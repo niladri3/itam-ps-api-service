@@ -63,7 +63,7 @@ public class ITAMPSAssetResource {
                     name = "endDate", value = "End Date",
                     dataType = "String", paramType = "query")
     })
-    @RequestMapping(value = "/itamassets", method = RequestMethod.GET)
+    @RequestMapping(value = "/itampsassets", method = RequestMethod.GET)
     @ResponseBody
     public ResponseEntity getItamAssetData(
             @RequestHeader(name = "customerUUID") String customerUUID,
