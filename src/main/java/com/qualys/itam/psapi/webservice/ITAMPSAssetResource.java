@@ -76,6 +76,7 @@ public class ITAMPSAssetResource {
 
         try {
             // TODO : Validations?
+            /*
             try {
                 SanityValidator.validateUUIDString(customerUUID);
             } catch (ValidationException e) {
@@ -83,6 +84,7 @@ public class ITAMPSAssetResource {
                 log.error(errorMsg, e);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(errorMsg, HttpStatus.BAD_REQUEST);
             }
+            */
             try {
 
                 int startPage = 0;
