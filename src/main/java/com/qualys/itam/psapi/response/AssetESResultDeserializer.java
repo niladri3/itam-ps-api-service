@@ -86,11 +86,13 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
 
 
         // IP Interfaces
-        if (node.get("interface") != null) {
-            for (JsonNode thisIpNode : node.get("interface")) {
+        if (node.get("interfaces") != null) {
+            for (JsonNode thisIpNode : node.get("interfaces")) {
                 TextNode curripv4AddrNode = null;
                 TextNode curripv6AddrNode = null;
                 TextNode currdnsHostNameNode = null;
+                TextNode currMacAddressNode = null;
+                TextNode currAddressesNode = null;
 
                 if (!(thisIpNode.get("addressIpV4").getNodeType().equals(JsonNodeType.NULL))) {
                     curripv4AddrNode = (TextNode) thisIpNode.get("addressIpV4");
@@ -104,12 +106,24 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
                     currdnsHostNameNode = (TextNode) thisIpNode.get("hostname");
                 }
 
+                if (!(thisIpNode.get("macAddress").getNodeType().equals(JsonNodeType.NULL))) {
+                    currMacAddressNode = (TextNode) thisIpNode.get("macAddress");
+                }
+
 
                 IPInterface currIPInterface = new IPInterface();
 
                 if (curripv4AddrNode != null) {
                     String curripv4Addr = curripv4AddrNode.asText();
                     currIPInterface.setAddressIpV4(curripv4Addr);
+                } else {
+                    if (!(thisIpNode.get("addresses").getNodeType().equals(JsonNodeType.NULL))) {
+                        currAddressesNode = (TextNode) thisIpNode.get("addresses");
+                        if (currAddressesNode != null) {
+                            String curripAddr = currAddressesNode.asText();
+                            currIPInterface.setAddressIpV4(curripAddr);
+                        }
+                    }
                 }
 
                 if (curripv6AddrNode != null) {
@@ -121,6 +135,12 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
                     String currdnsHostName = currdnsHostNameNode.asText();
                     currIPInterface.setHostname(currdnsHostName);
                 }
+
+                if (currMacAddressNode != null) {
+                    String currMacAddress = currMacAddressNode.asText();
+                    currIPInterface.setMacAddress(currMacAddress);
+                }
+
                 ipInterfaces.add(currIPInterface);
             }
             assetInfo.setIpInterfaces(ipInterfaces);

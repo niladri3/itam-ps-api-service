@@ -4,12 +4,12 @@ import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 //import com.qualys.itam.psapi.config.ITAMApiMonitoringConfig;
 import com.qualys.itam.psapi.exception.PlatformException;
 import com.qualys.itam.psapi.exception.ServiceException;
-import com.qualys.itam.psapi.exception.ValidationException;
 import com.qualys.itam.psapi.model.elasticsearch.ITAMPSAssetSearchResult;
+import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
 import com.qualys.itam.psapi.response.ITAMPSAssetSearchResponse;
+import com.qualys.itam.psapi.response.ITAMGrpByResponse;
 import com.qualys.itam.psapi.service.DatastoreService;
 import com.qualys.itam.psapi.util.GenericRESTResponseHandler;
-import com.qualys.itam.psapi.util.SanityValidator;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 
 @RestController
@@ -65,7 +66,7 @@ public class ITAMPSAssetResource {
     })
     @RequestMapping(value = "/itampsassets", method = RequestMethod.GET)
     @ResponseBody
-    public ResponseEntity getItamAssetData(
+    public ResponseEntity getITAMPSAssetData(
             @RequestHeader(name = "customerUUID") String customerUUID,
             @RequestParam(name = "filter", required = false) String filter,
             @RequestParam(name = "pageNumber", required = false) Number pageNumber,
@@ -132,6 +133,172 @@ public class ITAMPSAssetResource {
             //context.stop();
         }
     }
+
+
+    @ApiOperation(value = "Get count of assets for given customer and search criteria.", produces = "application/json", response = Void.class,
+            notes = "This API operation is used to get count of assets for given customer after applying given filter. " +
+                    "Assets will be bucketed based on given group by fields. User can limit number of buckets using limit. " +
+                    "Response data will be sorted on sort field. Sort fields which are not part of group by fields will be ignored.")
+    @ApiImplicitParams({
+            @ApiImplicitParam(
+                    name = "customerUUID", value = "Customer UUID", required = true,
+                    dataType = "String", paramType = "header"),
+            @ApiImplicitParam(
+                    name = "filter", value = "Filter criteria to list assets",
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "groupBy", value = "Comma separated list of groupBy parameters",
+                    dataType = "List<String>", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "limit", value = "Limit number of rows to be returned e.g. 5",
+                    dataType = "Number", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "sort", value = "Sorting fields in JSON format e.g. [{\"dateTime\":\"asc\"}]",
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "interval", value = "GroupBy interval for date fields. Valid values are y(year), q(quarter), M(month), w(week), d(day), h(hour), m(minute), s(second) e.g. 1d",
+                    dataType = "String", paramType = "query")
+    })
+    @RequestMapping(value = "/itampsassets/count", method = RequestMethod.GET)
+    @ResponseBody
+    public ResponseEntity getITAMPSAssetDataCount(
+            @RequestHeader(name = "customerUUID") String customerUUID,
+            @RequestParam(name = "filter", required = false) String filter,
+            @RequestParam(name = "groupBy", required = false) List<String> groupBy,
+            @RequestParam(name = "limit", required = false) Number limit,
+            @RequestParam(name = "sort", required = false) String sort,
+            @RequestParam(name = "interval", required = false) String interval,
+            @RequestParam(name = "startDate", required = false) String startDate,
+            @RequestParam(name = "endDate", required = false) String endDate) {
+
+        //Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
+        //monitoringConfig.getAssetCountAPIMeter().mark();
+        try {
+            /*
+            try {
+                SanityValidator.validateUUIDString(customerUUID);
+            } catch (ValidationException e) {
+                String errorMsg = "Failed to validate customerUUID. " + e.getMessage();
+                log.error(errorMsg, e);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.BAD_REQUEST);
+            }
+            */
+            try {
+
+                Map<String, Long> result_Map;
+                result_Map = datastoreService.countQuery(customerUUID, filter, groupBy, limit, sort, interval, startDate, endDate);
+
+                return GenericRESTResponseHandler.generateResponseJSON(result_Map, false);
+            } catch (ServiceException exception) {
+                log.error("Error while counting passive scan assets.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            } catch (PlatformException exception) {
+                log.error("Error while counting passive scan assets.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            } catch (Exception exception) {
+                log.error("Error while counting passive scan assets.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        } finally {
+            //context.stop();
+        }
+    }
+
+
+    @ApiOperation(value = "Get asset information with count grouped by Asset information for given customer and search criteria.", produces = "application/json", response = GenericGroupByIdResponseEntry.class,
+            notes = "This API operation is used to get asset information along with the count of assets grouped by asset information, for a given customer after applying given filter. " +
+                    "Assets will be bucketed based on the group by token. User can limit number of buckets using limit. " +
+                    "Response data will be sorted on sort field. Sort fields which are not part of group by fields will be ignored.")
+    @ApiImplicitParams({
+            @ApiImplicitParam(
+                    name = "customerUUID", value = "Customer UUID", required = true,
+                    dataType = "String", paramType = "header"),
+            @ApiImplicitParam(
+                    name = "groupByToken", value = "asset field on which to apply group-by", required = true,
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "filter", value = "Filter criteria to list assets",
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "limit", value = "Limit number of rows to be returned e.g. 5",
+                    dataType = "Number", paramType = "query")
+    })
+    @RequestMapping(value = "/itampsassets/groupByAssetInfo", method = RequestMethod.GET)
+    @ResponseBody
+    public ResponseEntity getITAMPSAssetDataWithCountGroupByAssetToken(
+            @RequestHeader(name = "customerUUID") String customerUUID,
+            @RequestParam(name = "groupByToken", required = true) String groupByToken,
+            @RequestParam(name = "filter", required = false) String filter,
+            @RequestParam(name = "limit", required = false) Number limit,
+            @RequestParam(name = "startDate", required = false) String startDate,
+            @RequestParam(name = "endDate", required = false) String endDate) {
+
+        //Timer.Context context = monitoringConfig.getAssetGroupByTimer().time();
+        //monitoringConfig.getAssetGroupByMeter().mark();
+        try {
+            ITAMGrpByResponse itamGrpByResponse = datastoreService.groupByAssetInfo(customerUUID, groupByToken, filter, limit, startDate, endDate);
+            List<GenericGroupByIdResponseEntry> groupByIdResponseList = itamGrpByResponse.getGenericGroupByIdResponseEntries();
+
+            long totalCount = itamGrpByResponse.getTotalCount();
+
+            if (totalCount == 0) {
+                return GenericRESTResponseHandler.generateErrorResponseJSON("No matching assets found.", HttpStatus.NOT_FOUND);
+            }
+
+            MultiValueMap<String, String> header = new LinkedMultiValueMap<>();
+            List<String> valueList = new ArrayList<>();
+            valueList.add(totalCount + "");
+            header.put(COUNT, valueList);
+
+            return GenericRESTResponseHandler.generateResponseJSON(groupByIdResponseList, header, false);
+        } catch (ServiceException exception) {
+            log.error("Error while performing aggregation on operating system name", exception);
+            return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        } catch (PlatformException exception) {
+            log.error("Error while performing aggregation on operating system name", exception);
+            return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        } catch (Exception exception) {
+            log.error("while performing aggregation on operating system name", exception);
+            return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        } finally {
+            //context.stop();
+        }
+    }
+
+
+
+    @ApiOperation(value = "API to allow aggregating assets on two levels for a given customer and search criteria ", produces = "application/json", response = ITAMPSAssetSearchResult.class,
+            notes = "This API operation is used to aggregate asset data by two attributes for given customer after applying given filter. " +
+                    "User can specify starting page number and page size. Response data will be sorted on sort field.")
+    @ApiImplicitParams({
+            @ApiImplicitParam(
+                    name = "customerUUID", value = "Customer UUID", required = true,
+                    dataType = "String", paramType = "header"),
+            @ApiImplicitParam(
+                    name = "filter", value = "Filter criteria to aggregate assets or softwares e.g. netbiosName: 'acme' AND name: 'acme.qualys.com'",
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "groupByToken", value = "An ordered list of group by tokens.",
+                    dataType = "List", paramType = "query"),
+
+            @ApiImplicitParam(
+                    name = "limit", value = "No. of results to be returned.",
+                    dataType = "Number", paramType = "query"),
+
+    })
+    @RequestMapping(value = "/itampsassets/multiLevelGrpBy", method = RequestMethod.GET)
+    public ResponseEntity subGrpBy(@RequestHeader(name = "customerUUID") String customerUUID,
+                                   @RequestParam(name = "filter", required = false) String filter,
+                                   @RequestParam(name = "groupByToken", required = true) List<String> groupByToken,
+                                   @RequestParam(name = "needNestedCounts") boolean needNested,
+                                   @RequestParam(name = "limit", required = false) Number limit) {
+        if (limit == null) {
+            log.debug("Limit param not provided. Using default limit value : [{}]", 5);
+            limit = 5;
+        }
+        return GenericRESTResponseHandler.generateResponseJSON(datastoreService.subGrpBy(customerUUID, filter, groupByToken, needNested, limit), false);
+    }
+
 
 
 }

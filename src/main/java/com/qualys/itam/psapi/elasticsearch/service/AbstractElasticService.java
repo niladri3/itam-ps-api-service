@@ -3,6 +3,7 @@ package com.qualys.itam.psapi.elasticsearch.service;
 import com.google.common.collect.ImmutableMap;
 import com.qualys.elasticsearch.service.ElasticSearchFactory;
 import com.qualys.itam.psapi.config.ElasticSearchConfig;
+import com.qualys.itam.psapi.config.SearchTokenMapping;
 import com.qualys.qql.QqlInterpreter;
 import org.elasticsearch.client.Client;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +33,9 @@ public class AbstractElasticService {
     @Autowired
     ElasticSearchFactory elasticSearchFactory;
 
+    @Autowired
+    private SearchTokenMapping searchTokenMappingConfig;
+
     /**
      * TODO : Move to ESService?
      *
@@ -55,6 +59,17 @@ public class AbstractElasticService {
         } catch (Exception e) {
             throw new org.elasticsearch.ElasticsearchException("Invalid filter:" + e.getMessage(), e);
         }
+    }
+
+
+    public String replaceUserTokens(String query) {
+        String updatedQuery = query;
+
+        for (Map.Entry<String, String> searchTokenMapping : searchTokenMappingConfig.getSearchTokens().entrySet()) {
+            updatedQuery = updatedQuery.replaceAll(searchTokenMapping.getKey() + "\\s*:(?!\\s*\\()", searchTokenMapping.getValue() + ":")
+                    .replaceAll(searchTokenMapping.getKey() + " \\s*is null\\s*", searchTokenMapping.getValue() + " is null ");
+        }
+        return updatedQuery;
     }
 
 }
