@@ -16,10 +16,6 @@ elasticsearch:
   index:
     name: itam-ps-idx1-v2
     type: psreconciledasset
-  artifacts:
-    hwmapping: catalog-idx1-v1
-    osmapping: catalog-idx1-v1
-    swmapping: catalog-idx1-v1
 
 spring-retry:
   noOfRetries: 6
