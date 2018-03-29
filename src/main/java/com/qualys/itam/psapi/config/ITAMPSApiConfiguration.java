@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestTemplate;
 
 @Configuration
-public class ITAMPsApiConfiguration {
+public class ITAMPSApiConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(RestTemplate.class)

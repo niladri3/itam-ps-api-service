@@ -1,0 +1,86 @@
+package com.qualys.itam.psapi.repository.impl;
+
+import com.qualys.itam.psapi.cassandra.code.CassandraErrorCode;
+import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
+//import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
+import com.qualys.itam.psapi.util.CollectionUtils;
+import com.qualys.itam.datastore.cassandra.repository.impl.CassandraCRUDRepositoryImpl;
+import com.qualys.itam.psapi.repository.PSAssetDetailsRepository;
+import com.qualys.itam.schema.dto.psa.PSAssetDetails;
+import info.archinnov.achilles.generated.manager.PSAssetDetails_Manager;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+
+@Repository
+public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PSAssetDetails> implements PSAssetDetailsRepository {
+
+    @Autowired
+    private PSAssetDetails_Manager psAssetDetailsManager;
+
+    /*
+    @Autowired
+    private ITAMPSApiMonitoringConfig monitoringConfig;
+    */
+
+
+    /*
+    @Override
+    public List<PSAssetDetails> getByCustLeIdAndLeAssetIds(long customerId, Map<String, String> LeIdLeAssetIdsMap) throws ITAMCassandraException {
+
+        List<PSAssetDetails> PSAssetDetailsList = new ArrayList<>();
+
+        if (LeIdLeAssetIdsMap == null || LeIdLeAssetIdsMap.isEmpty()) {
+            return PSAssetDetailsList;
+        }
+
+
+        try {
+            PSAssetDetailsList = this.psAssetDetailsManager.
+                    dsl().select().customerId().assetId()
+                    .assetUUID()
+                    .activity().allColumns()
+                    .asset().allColumns()
+                    .hardware().allColumns()
+                    .operatingSystem().allColumns()
+                    .fromBaseTable().where().customerId().Eq(customerId).assetId().IN(assetIds.toArray(new Long[assetIds.size()])).getList();
+        } catch (Exception e) {
+            //monitoringConfig.getCassandraReadExceptionMeter().mark();
+            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
+        }
+        return PSAssetDetailsList;
+    }
+    */
+
+
+    @Override
+    public PSAssetDetails getPSAssetDetails(long customerId, String leid, String leAssetId) throws ITAMCassandraException {
+        try {
+            return this.psAssetDetailsManager.dsl().select().
+                    customerId()
+                    .assetId()
+                    .assetUUID()
+                    .leId()
+                    .leAssetId()
+                    .firstSeen()
+                    .lastSeen()
+                    .operatingSystem().allColumns()
+                    .hardware().allColumns()
+                    .asset().allColumns()
+                    .users()
+                    .interfaces()
+                    .destPorts()
+                    .fromBaseTable().where()
+                    .customerId().Eq(customerId).leId().Eq(leid).leAssetId().Eq(leAssetId).getOne();
+        } catch (Exception e) {
+            //monitoringConfig.getCassandraReadExceptionMeter().mark();
+            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
+        }
+    }
+
+}
+

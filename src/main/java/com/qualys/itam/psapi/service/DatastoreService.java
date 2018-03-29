@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 //import com.qualys.itam.psapi.config.ITAMApiMonitoringConfig;
 import com.qualys.itam.cache.caches.CatalogArtifactCache;
 import com.qualys.itam.cache.exception.ITAMCacheException;
+import com.qualys.itam.psapi.cassandra.service.ITAMAssetCassandraService;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.response.SubGroupByResponseEntry;
 import com.qualys.itam.psapi.exception.ServiceException;
@@ -13,6 +14,7 @@ import com.qualys.itam.psapi.response.*;
 import com.qualys.itam.psapi.exception.ITAMDatabaseException;
 import com.qualys.itam.schema.SchemaConstants;
 import com.qualys.itam.schema.dto.catalog.*;
+import com.qualys.itam.schema.dto.psa.PSAssetDetails;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,6 +35,9 @@ public class DatastoreService {
 
     @Autowired
     private CatalogArtifactCache catalogArtifactCache;
+
+    @Autowired
+    private ITAMAssetCassandraService itamPSAssetCassandraService;
 
 
     @Value("${elasticsearch.index.name}")
@@ -569,6 +574,28 @@ public class DatastoreService {
         log.debug("subGroupByResults - {}", subGroupByResults);
         return subGroupByResults;
     }
+
+
+
+    // Get list of aset ids and total count from elastic search
+    // Retrieve asset details and other details from cassandra
+    // Build a result from the total count and read details.
+    public ITAMPSAssetDetailsResponse getITAMPSAssetDetailFromDataStore(String customerUUID, String leId, String leAssetId) throws ITAMDatabaseException {
+
+        ITAMPSAssetDetailsResponse itampsAssetDetailsResponse = new ITAMPSAssetDetailsResponse();
+
+        log.info("Fetching asset details from cassandra.");
+        // TODO: Get customerId from customerUUID
+        Long customerId = Long.parseLong(customerUUID);
+        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetails(customerId, leId, leAssetId);
+
+        if (psAssetDetails == null) {
+
+        }
+
+        return itampsAssetDetailsResponse;
+    }
+
 
 
 }

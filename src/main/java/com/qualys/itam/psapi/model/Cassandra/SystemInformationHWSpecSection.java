@@ -1,0 +1,21 @@
+package com.qualys.itam.psapi.model.Cassandra;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Data;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
+@Data
+public class SystemInformationHWSpecSection {
+    @JsonProperty
+    private String hwCategory;
+
+    @JsonProperty
+    private String hwManufacturer;
+
+    @JsonProperty
+    private String hwProduct;
+
+    @JsonProperty
+    private String hwModel;
+}
