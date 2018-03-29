@@ -7,7 +7,7 @@ server:
   context-path: /itam-ps-apiv1
 
 elasticsearch:
-  hosts: elsdataitam01.p09.eng.in03.qualys.com:50141
+  hosts: 10.114.98.106:50141
   port: 50140
   client.transport.ping_timeout: 10s
   client.transport.nodes_sampler_interval: 10s
@@ -24,30 +24,32 @@ spring-retry:
   backoffMaxInterval: 40000
 
 cassandra:
-  host: cassdb01.p09.eng.in03.qualys.com:50126
+  #host: 10.44.103.91:50126
+  host: 10.114.99.91:50126
   forceSchemaCreation: true
   cluster:
+    #name: eng_sjc01_p10
     name: eng_in03_p09
-    user: itam_admin
-    password: itamadminp09
+    user: itam_admin #itam_dev
+    password: itamadminp09 #itam_devsjc10
     defaultFetchSize: 10000
     callback.executor.pool: 10
-  pooling:
-    minThread: 5
-    maxThread: 10
-    timeout: 5000
-  keyspace:
-    default: qualys_itam
-  retries:
-    readTimeout: 3
-    writeTimeout: 3
-    unavailable: 3
-    logging: false
-  insertBatch: 1000
-  insertThreadPool: 15
+    pooling:
+      minThread: 5
+      maxThread: 10
+      timeout: 5000
+    keyspace:
+       default: qualys_itam
+    retries:
+      readTimeout: 3
+      writeTimeout: 3
+      unavailable: 3
+      logging: false
+    insertBatch: 1000
+    insertThreadPool: 15
 
 cache:
-  hostname: qredis01.p09.eng.in03.qualys.com
+  hostname: 10.114.97.37
   port: 50172
   connection.pool:
     maxTotal: 128
