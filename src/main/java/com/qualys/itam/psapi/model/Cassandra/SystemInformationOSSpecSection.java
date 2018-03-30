@@ -19,4 +19,10 @@ public class SystemInformationOSSpecSection {
 
     @JsonProperty
     private String osUpdate;
+
+    @JsonProperty
+    private String confidenceLevel;
+
+    @JsonProperty
+    private Double confidencePercentage;
 }

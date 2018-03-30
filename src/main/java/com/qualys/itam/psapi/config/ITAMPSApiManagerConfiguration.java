@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 public class ITAMPSApiManagerConfiguration extends ManagerConfiguration {
 
     @Bean
-    public PSAssetDetails_Manager getAssetDetailsAllDTOManager() {
+    public PSAssetDetails_Manager getPSAssetDetailsManager() {
         return this.managerFactory.forPSAssetDetails();
     }
 

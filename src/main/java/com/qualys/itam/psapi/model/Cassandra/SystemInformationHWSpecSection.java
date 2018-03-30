@@ -18,4 +18,10 @@ public class SystemInformationHWSpecSection {
 
     @JsonProperty
     private String hwModel;
+
+    @JsonProperty
+    private String confidenceLevel;
+
+    @JsonProperty
+    private Double confidencePercentage;
 }

@@ -9,12 +9,16 @@ import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.response.SubGroupByResponseEntry;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.exception.ValidationException;
+import com.qualys.itam.psapi.model.Cassandra.*;
 import com.qualys.itam.psapi.model.elasticsearch.*;
 import com.qualys.itam.psapi.response.*;
 import com.qualys.itam.psapi.exception.ITAMDatabaseException;
 import com.qualys.itam.schema.SchemaConstants;
 import com.qualys.itam.schema.dto.catalog.*;
+import com.qualys.itam.schema.dto.psa.AssetStringAttribute;
+import com.qualys.itam.schema.dto.psa.Confidence;
 import com.qualys.itam.schema.dto.psa.PSAssetDetails;
+import com.qualys.itam.schema.dto.udt.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -577,25 +581,197 @@ public class DatastoreService {
 
 
 
-    // Get list of aset ids and total count from elastic search
-    // Retrieve asset details and other details from cassandra
-    // Build a result from the total count and read details.
-    public ITAMPSAssetDetailsResponse getITAMPSAssetDetailFromDataStore(String customerUUID, String leId, String leAssetId) throws ITAMDatabaseException {
+    // Retrieve asset details summary from cassandra
+    public ITAMPSAssetDetailsAssetSummary getITAMPSAssetDetailsAssetSummary(String customerUUID, String leId, String leAssetId) throws ITAMDatabaseException {
 
-        ITAMPSAssetDetailsResponse itampsAssetDetailsResponse = new ITAMPSAssetDetailsResponse();
+        ITAMPSAssetDetailsAssetSummary itampsAssetDetailAssetSummary = new ITAMPSAssetDetailsAssetSummary();
 
         log.info("Fetching asset details from cassandra.");
         // TODO: Get customerId from customerUUID
         Long customerId = Long.parseLong(customerUUID);
-        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetails(customerId, leId, leAssetId);
+        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsAssetSummary(customerId, leId, leAssetId);
 
         if (psAssetDetails == null) {
+            log.info("No PS asset details fetched from cassandra.");
+        } else {
+            // populate the header section of Asset Summary
+            AssetSummaryHeaderSection headerSection = new AssetSummaryHeaderSection();
+            Asset psAsset = psAssetDetails.getAsset();
+            if (psAsset != null) {
+                headerSection.setHostName(psAssetDetails.getAsset().getAddress());
+            }
+            PSOperatingSystem psOperatingSystem = psAssetDetails.getOperatingSystem();
+            if (psOperatingSystem != null) {
+                headerSection.setOsFullName(psOperatingSystem.getFullName());
+                headerSection.setOsPublisher(psOperatingSystem.getPublisher());
+                headerSection.setOsProduct(psOperatingSystem.getProduct());
+                headerSection.setOsEdition(psOperatingSystem.getEdition());
+                headerSection.setOsMarketVersion(psOperatingSystem.getMarketVersion());
+                headerSection.setOsVersion(psOperatingSystem.getVersion());
+                headerSection.setOsUpdate(psOperatingSystem.getUpdate());
+            }
+            Hardware psHw = psAssetDetails.getHardware();
+            if (psHw != null) {
+                headerSection.setHwFullName(psHw.getFullName());
+                headerSection.setHwProduct(psHw.getProduct());
+                headerSection.setHwManufacturer(psHw.getManufacturer());
+                headerSection.setHwModel(psHw.getModel());
+            }
 
+            AssetSummaryIdentificationSection identificationSection = new AssetSummaryIdentificationSection();
+            identificationSection.setAssetId(psAssetDetails.getLeAssetId());
+            if (psAssetDetails.getInterfaces() != null && psAssetDetails.getInterfaces().size() > 0) {
+                Interface if0 = psAssetDetails.getInterfaces().get(0);
+                if (if0 != null) {
+                    identificationSection.setHostName(if0.getAddresses());
+                    identificationSection.setFqdn(if0.getHostname());
+                    if (psAsset != null) {
+                        identificationSection.setNetbiosName(psAsset.getNetbiosName());
+                    }
+                    identificationSection.setMacAddress(if0.getMacAddress());
+                    identificationSection.setIpv4Address(if0.getAddressIpV4());
+                    identificationSection.setIpv6Address(if0.getAddressIpV6());
+                    identificationSection.setAssetId(psAssetDetails.getLeAssetId());
+                }
+            }
+
+            AssetSummaryActivitySection assetSummaryActivitySection = new AssetSummaryActivitySection();
+            assetSummaryActivitySection.setCreatedOn(psAssetDetails.getFirstSeen());
+            assetSummaryActivitySection.setLastCheckedIn(psAssetDetails.getLastSeen());
+            if (psAsset != null) {
+                assetSummaryActivitySection.setLastSystemBoot(psAsset.getLastBoot());
+                assetSummaryActivitySection.setLastUserLogin(psAsset.getLastLoggedOnUser());
+            }
+
+            itampsAssetDetailAssetSummary.setHeaderSection(headerSection);
+            itampsAssetDetailAssetSummary.setIdentificationSection(identificationSection);
+            itampsAssetDetailAssetSummary.setActivitySection(assetSummaryActivitySection);
         }
 
-        return itampsAssetDetailsResponse;
+        return itampsAssetDetailAssetSummary;
     }
 
+
+    // Retrieve asset details system information from cassandra
+    public ITAMPSAssetDetailsSystemInformation getITAMPSAssetDetailsSystemInformation(String customerUUID, String leId, String leAssetId) throws ITAMDatabaseException {
+
+        ITAMPSAssetDetailsSystemInformation itampsAssetDetailsSystemInformation = new ITAMPSAssetDetailsSystemInformation();
+
+        log.info("Fetching asset details system information from cassandra.");
+        // TODO: Get customerId from customerUUID
+        Long customerId = Long.parseLong(customerUUID);
+        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsSystemInformation(customerId, leId, leAssetId);
+
+        if (psAssetDetails == null) {
+            log.info("No PS asset details system information fetched from cassandra.");
+        } else {
+            // populate the specification section of System Information
+            SystemInformationOSSpecSection systemInformationOSSpecSection = new SystemInformationOSSpecSection();
+            PSOperatingSystem psOperatingSystem = psAssetDetails.getOperatingSystem();
+            if (psOperatingSystem != null) {
+                systemInformationOSSpecSection.setOsCategory(psOperatingSystem.getCategory());
+                systemInformationOSSpecSection.setOsPublisher(psOperatingSystem.getPublisher());
+                systemInformationOSSpecSection.setOsName(psOperatingSystem.getProduct());
+                systemInformationOSSpecSection.setOsUpdate(psOperatingSystem.getUpdate());
+                Confidence osConfidence = psOperatingSystem.getConfidence();
+                if (osConfidence != null) {
+                    if (osConfidence.getLevel() != null) {
+                        systemInformationOSSpecSection.setConfidenceLevel(osConfidence.getLevel().name());
+                    }
+                    systemInformationOSSpecSection.setConfidencePercentage(osConfidence.getPercentage());
+                }
+            }
+            itampsAssetDetailsSystemInformation.setOsSpecSection(systemInformationOSSpecSection);
+
+            SystemInformationHWSpecSection systemInformationHWSpecSection = new SystemInformationHWSpecSection();
+            Hardware psHw = psAssetDetails.getHardware();
+            if (psHw != null) {
+                systemInformationHWSpecSection.setHwCategory(psHw.getCategory());
+                systemInformationHWSpecSection.setHwManufacturer(psHw.getManufacturer());
+                systemInformationHWSpecSection.setHwProduct(psHw.getProduct());
+                systemInformationHWSpecSection.setHwModel(psHw.getModel());
+            }
+            itampsAssetDetailsSystemInformation.setHwSpecSection(systemInformationHWSpecSection);
+
+            List<SystemInformationUser> systemInformationUserList = new ArrayList<SystemInformationUser>();
+            List<AssetStringAttribute> userList = psAssetDetails.getUsers();
+            if (userList != null && userList.size() > 0) {
+                for (AssetStringAttribute thisUser: userList) {
+                    SystemInformationUser systemInformationUser = new SystemInformationUser();
+                    systemInformationUser.setUserName(thisUser.getValue());
+                    systemInformationUser.setDetectedOn(thisUser.getTimestamp());
+                    systemInformationUserList.add(systemInformationUser);
+                }
+            }
+            itampsAssetDetailsSystemInformation.setUsersSectionList(systemInformationUserList);
+        }
+        return itampsAssetDetailsSystemInformation;
+    }
+
+
+    // Retrieve asset details network information from cassandra
+    public ITAMPSAssetDetailsNetworkInformation getITAMPSAssetDetailsNetworkInformation(String customerUUID, String leId, String leAssetId) throws ITAMDatabaseException {
+
+        ITAMPSAssetDetailsNetworkInformation itampsAssetDetailsNetworkInformation = new ITAMPSAssetDetailsNetworkInformation();
+
+        log.info("Fetching asset details network information from cassandra.");
+        // TODO: Get customerId from customerUUID
+        Long customerId = Long.parseLong(customerUUID);
+        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsNetworkInformation(customerId, leId, leAssetId);
+        if (psAssetDetails == null) {
+            log.info("No PS asset details network information fetched from cassandra.");
+        } else {
+            List<NetworkInformationInterface> networkInformationInterfaceList = new ArrayList<NetworkInformationInterface>();
+
+            if (psAssetDetails.getInterfaces() != null && psAssetDetails.getInterfaces().size() > 0) {
+                for (Interface thisInterface : psAssetDetails.getInterfaces()) {
+                    NetworkInformationInterface networkInformationInterface = new NetworkInformationInterface();
+                    networkInformationInterface.setInterfaceName(thisInterface.getInterfaceName());
+                    networkInformationInterface.setMacAddress(thisInterface.getMacAddress());
+                    networkInformationInterface.setIpv4Address(thisInterface.getAddressIpV4());
+                    networkInformationInterface.setIpv6Address(thisInterface.getAddressIpV6());
+                    networkInformationInterface.setDefaultGateway(thisInterface.getGatewayAddress());
+                    networkInformationInterface.setDnsServer(thisInterface.getDnsAddress());
+                    networkInformationInterfaceList.add(networkInformationInterface);
+                }
+            }
+            itampsAssetDetailsNetworkInformation.setNetworkInformationInterfaceList(networkInformationInterfaceList);
+        }
+
+        return itampsAssetDetailsNetworkInformation;
+    }
+
+
+    // Retrieve asset details open ports from cassandra
+    public ITAMPSAssetDetailsOpenPorts getITAMPSAssetDetailsOpenPorts(String customerUUID, String leId, String leAssetId) throws ITAMDatabaseException {
+
+        ITAMPSAssetDetailsOpenPorts itampsAssetDetailsOpenPorts = new ITAMPSAssetDetailsOpenPorts();
+
+        log.info("Fetching asset details open ports from cassandra.");
+        // TODO: Get customerId from customerUUID
+        Long customerId = Long.parseLong(customerUUID);
+        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsOpenPorts(customerId, leId, leAssetId);
+        if (psAssetDetails == null) {
+            log.info("No PS asset details open ports fetched from cassandra.");
+        } else {
+            List<DestinationPort> destinationPortList = new ArrayList<DestinationPort>();
+
+            if (psAssetDetails.getDestPorts() != null && psAssetDetails.getDestPorts().size() > 0) {
+                for (PSPort thisPort : psAssetDetails.getDestPorts()) {
+                    DestinationPort destinationPort = new DestinationPort();
+                    destinationPort.setPort(thisPort.getPort());
+                    destinationPort.setProtocol(thisPort.getProtocol());
+                    destinationPort.setService(thisPort.getDetectedService());
+                    destinationPort.setServiceDescription(thisPort.getDescription());
+                    destinationPort.setDetectedOn(thisPort.getTimestamp());
+                    destinationPortList.add(destinationPort);
+                }
+            }
+            itampsAssetDetailsOpenPorts.setOpenPortList(destinationPortList);
+        }
+
+        return itampsAssetDetailsOpenPorts;
+    }
 
 
 }

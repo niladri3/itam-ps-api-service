@@ -6,7 +6,7 @@ import lombok.Data;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
-public class OpenPort {
+public class DestinationPort {
     @JsonProperty
     private int port;
 
@@ -20,5 +20,5 @@ public class OpenPort {
     private String serviceDescription;
 
     @JsonProperty
-    private Long detectedOn;
+    private Double detectedOn;
 }

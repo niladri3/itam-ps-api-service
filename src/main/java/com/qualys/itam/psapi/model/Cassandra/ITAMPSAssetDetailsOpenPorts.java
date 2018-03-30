@@ -8,14 +8,7 @@ import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
-public class ITAMPSAssetDetailSystemInformation {
+public class ITAMPSAssetDetailsOpenPorts {
     @JsonProperty
-    private SystemInformationHWSpecSection hwSpecSection;
-
-    @JsonProperty
-    private SystemInformationOSSpecSection osSpecSection;
-
-    @JsonProperty
-    private List<SystemInformationUser> usersSectionList;
-
+    private List<DestinationPort> openPortList;
 }

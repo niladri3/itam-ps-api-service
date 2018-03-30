@@ -6,7 +6,7 @@ import lombok.Data;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
-public class ITAMPSAssetDetailAssetSummary {
+public class ITAMPSAssetDetailsAssetSummary {
     @JsonProperty
     private AssetSummaryHeaderSection headerSection;
 

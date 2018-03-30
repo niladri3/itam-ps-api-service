@@ -37,6 +37,7 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
         ArrayList<IPInterface> ipInterfaces = new ArrayList<IPInterface>();
         ArrayList<TagInfo> tags = new ArrayList<TagInfo>();
         String leAssetId = null;
+        String leId = null;
 
 
         // Asset Info
@@ -318,27 +319,30 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
 
         // Place-holder for Activity
         AssetActivity assetActivityDTO =  new AssetActivity();
+
+
+        if ( (node.get("lastSeen") != null) && (!(node.get("lastSeen").getNodeType().equals(JsonNodeType.NULL))) ) {
+            IntNode activityLastScanDateNode = (IntNode) node.get("lastSeen");
+            if (activityLastScanDateNode != null) {
+                assetActivityDTO.setLastScannedDate(activityLastScanDateNode.asLong());
+            }
+        }
+
+        if ( (node.get("firstSeen") != null) && (!(node.get("firstSeen").getNodeType().equals(JsonNodeType.NULL))) ) {
+            IntNode activityFirstSeenNode = (IntNode) node.get("firstSeen");
+            if (activityFirstSeenNode != null) {
+                assetActivityDTO.setFirstSeen(activityFirstSeenNode.asLong());
+            }
+        }
+
         ObjectNode activityInfoNode = (ObjectNode) node.get("activity");
-
         if ( activityInfoNode != null ) {
-
             if (!(activityInfoNode.get("source").getNodeType().equals(JsonNodeType.NULL))) {
                 TextNode activitySourceNode = (TextNode) activityInfoNode.get("source");
                 if (activitySourceNode != null) {
                     assetActivityDTO.setSource(activitySourceNode.asText());
                 }
             }
-
-
-            if (!(activityInfoNode.get("lastScanDate").getNodeType().equals(JsonNodeType.NULL))) {
-                LongNode activityLastScanDateNode = (LongNode) activityInfoNode.get("lastScanDate");
-                if (activityLastScanDateNode != null) {
-                    assetActivityDTO.setLastScannedDate(activityLastScanDateNode.asLong());
-                }
-
-            }
-
-
         }
 
         if ( (node.get("leAssetId") != null) && (!(node.get("leAssetId").getNodeType().equals(JsonNodeType.NULL))) ) {
@@ -348,7 +352,15 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
             }
         }
 
+        if ( (node.get("leId") != null) && (!(node.get("leId").getNodeType().equals(JsonNodeType.NULL))) ) {
+            TextNode leIdNode = (TextNode) node.get("leId");
+            if (leIdNode != null) {
+                leId = node.get("leId").asText();
+            }
+        }
+
         itamAssetSearchResult.setId(leAssetId);
+        itamAssetSearchResult.setLeid(leId);
         itamAssetSearchResult.setAsset(assetInfo);
         itamAssetSearchResult.setOperatingSystem(osInfo);
         itamAssetSearchResult.setHardware(hwInfoDTO);

@@ -17,4 +17,7 @@ public class AssetActivity {
 
     @JsonProperty
     private Long lastScannedDate;
+
+    @JsonProperty
+    private Long firstSeen;
 }

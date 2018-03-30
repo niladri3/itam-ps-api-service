@@ -10,13 +10,21 @@ import com.qualys.itam.schema.dto.psa.PSAssetDetails;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Created by shinge on 11/28/2017.
- */
+
 public interface PSAssetDetailsRepository extends CRUDRepository<PSAssetDetails, CassandraID, ResultSet, ResultSetFuture> {
 
 
     //List<PSAssetDetails> getByCustLeIdAndLeAssetIds(long customerId, Map<String, String> LeIdLeAssetIdsMap) throws ITAMDatabaseException;
 
     PSAssetDetails getPSAssetDetails(long customerId, String leid, String leAssetId) throws ITAMDatabaseException;
+
+    PSAssetDetails getPSAssetDetailsAssetSummary(long customerId, String leid, String leAssetId) throws ITAMDatabaseException;
+
+    PSAssetDetails getPSAssetDetailsSystemInformation(long customerId, String leid, String leAssetId) throws ITAMDatabaseException;
+
+    PSAssetDetails getPSAssetDetailsNetworkInformation(long customerId, String leid, String leAssetId) throws ITAMDatabaseException;
+
+    PSAssetDetails getPSAssetDetailsOpenPorts(long customerId, String leid, String leAssetId) throws ITAMDatabaseException;
+
+
 }

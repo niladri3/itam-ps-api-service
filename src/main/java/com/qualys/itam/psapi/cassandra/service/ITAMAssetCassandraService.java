@@ -19,4 +19,24 @@ public class ITAMAssetCassandraService {
                 .getPSAssetDetails(customerId, leId, leAssetId);
     }
 
+    public PSAssetDetails getPSAssetDetailsAssetSummary(long customerId, String leId, String leAssetId) throws ITAMDatabaseException {
+        return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
+                .getPSAssetDetailsAssetSummary(customerId, leId, leAssetId);
+    }
+
+    public PSAssetDetails getPSAssetDetailsSystemInformation(long customerId, String leId, String leAssetId) throws ITAMDatabaseException {
+        return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
+                .getPSAssetDetailsSystemInformation(customerId, leId, leAssetId);
+    }
+
+    public PSAssetDetails getPSAssetDetailsNetworkInformation(long customerId, String leId, String leAssetId) throws ITAMDatabaseException {
+        return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
+                .getPSAssetDetailsNetworkInformation(customerId, leId, leAssetId);
+    }
+
+    public PSAssetDetails getPSAssetDetailsOpenPorts(long customerId, String leId, String leAssetId) throws ITAMDatabaseException {
+        return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
+                .getPSAssetDetailsOpenPorts(customerId, leId, leAssetId);
+    }
+
 }

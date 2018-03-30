@@ -2,15 +2,11 @@ package com.qualys.itam.psapi.response;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.qualys.itam.psapi.model.Cassandra.ITAMPSAssetDetailAssetSummary;
-import com.qualys.itam.psapi.model.Cassandra.ITAMPSAssetDetailNetworkInformation;
-import com.qualys.itam.psapi.model.Cassandra.ITAMPSAssetDetailOpenPorts;
-import com.qualys.itam.psapi.model.Cassandra.ITAMPSAssetDetailSystemInformation;
+import com.qualys.itam.psapi.model.Cassandra.ITAMPSAssetDetailsAssetSummary;
+import com.qualys.itam.psapi.model.Cassandra.ITAMPSAssetDetailsNetworkInformation;
+import com.qualys.itam.psapi.model.Cassandra.ITAMPSAssetDetailsOpenPorts;
+import com.qualys.itam.psapi.model.Cassandra.ITAMPSAssetDetailsSystemInformation;
 import lombok.*;
-
-import java.io.Serializable;
-import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Getter
@@ -21,15 +17,15 @@ import java.util.List;
 public class ITAMPSAssetDetailsResponse {
 
     @JsonProperty
-    private ITAMPSAssetDetailAssetSummary psAssetSummary;
+    private ITAMPSAssetDetailsAssetSummary psAssetSummary;
 
     @JsonProperty
-    private ITAMPSAssetDetailSystemInformation psAssetSystemInformation;
+    private ITAMPSAssetDetailsSystemInformation psAssetSystemInformation;
 
     @JsonProperty
-    private ITAMPSAssetDetailNetworkInformation psAssetNetworkInformation;
+    private ITAMPSAssetDetailsNetworkInformation psAssetNetworkInformation;
 
     @JsonProperty
-    private ITAMPSAssetDetailOpenPorts psAssetOpenPortsInformation;
+    private ITAMPSAssetDetailsOpenPorts psAssetOpenPortsInformation;
 
 }
