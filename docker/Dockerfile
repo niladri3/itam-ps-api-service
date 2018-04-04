@@ -1,0 +1,79 @@
+#Base Image centos default version:latest
+ARG BASE_IMG=art-hq.intranet.qualys.com:5001/qualys-base/centos7/java
+ARG BASE_IMG_VERSION=latest
+
+FROM ${BASE_IMG}:${BASE_IMG_VERSION}
+
+
+#Labels
+#----------------------------------
+LABEL service="com.qualys.itam.itam-ps-api-service"
+LABEL description="This image encompasses the itam-ps-api-service. \
+It is responsible for providing the APIs needed to access the ITAM Passive scan reconciled data."
+#----------------------------------
+
+
+#Build Time arguments
+#----------------------------------
+ARG SERVICE_JAR=itam-ps-api-service-*.jar
+ARG STARTUP_SCRIPT=run_itam_ps-api_service.sh
+ARG CONFIG_FILE=0
+ARG CONFIG_DIR=/root/config/
+ARG LOG_DIR=/root/logs/
+ARG TARGET_DIR=/root/bin/
+ARG DATA_DIR=/root/itam/itam_ps_api_data
+ARG TARGET_JAR_NAME=app.jar
+ARG LIB_DIR=/root/lib/
+ARG SPRING_ACTIVE_PROFILE=override
+#----------------------------------
+
+
+#Image build time initialization
+#----------------------------------
+RUN mkdir -p ${TARGET_DIR} &&\
+	mkdir -p ${DATA_DIR} &&\
+    mkdir -p ${LOG_DIR} &&\
+	mkdir -p ${LIB_DIR}
+#----------------------------------
+
+
+#Environment variables
+#----------------------------------
+ENV ENABLE_DEBUG=0
+ENV ENABLE_JMX=0
+ENV SERVICE_JAR=${SERVICE_JAR}
+ENV CONFIG_FILE=${CONFIG_FILE}
+ENV CONFIG_DIR=${CONFIG_DIR}
+ENV DATA_DIR=${DATA_DIR}
+ENV TARGET_DIR=${TARGET_DIR}
+ENV LOG_DIR=${LOG_DIR}
+ENV LIB_DIR=${LIB_DIR}
+ENV TARGET_JAR_NAME=${TARGET_JAR_NAME}
+ENV SPRING_ACTIVE_PROFILE=${SPRING_ACTIVE_PROFILE}
+#----------------------------------
+
+
+#Setting volumes
+#----------------------------------
+VOLUME ${LOG_DIR}
+VOLUME ${DATA_DIR}
+VOLUME ${CONFIG_DIR}
+VOLUME ${LIB_DIR}
+#----------------------------------
+
+
+#Adding required libraries and jars
+#----------------------------------
+ADD ${SERVICE_JAR} ${TARGET_DIR}/${TARGET_JAR_NAME}
+ADD ${STARTUP_SCRIPT} ${TARGET_DIR}
+#ADD ${CONFIG_FILE} ${CONFIG_DIR}
+#----------------------------------
+
+#Setting working directory to root
+WORKDIR ${TARGET_DIR}
+
+#Marking startup script as executable
+RUN chmod +x *
+
+#Startup script
+ENTRYPOINT ["/bin/bash","run_itam_ps_api_service.sh"]
