@@ -623,7 +623,7 @@ public class DatastoreService {
             if (psAssetDetails.getInterfaces() != null && psAssetDetails.getInterfaces().size() > 0) {
                 Interface if0 = psAssetDetails.getInterfaces().get(0);
                 if (if0 != null) {
-                    identificationSection.setHostName(if0.getAddresses());
+                    identificationSection.setHostName(if0.getHostname());
                     identificationSection.setFqdn(if0.getHostname());
                     if (psAsset != null) {
                         identificationSection.setNetbiosName(psAsset.getNetbiosName());
