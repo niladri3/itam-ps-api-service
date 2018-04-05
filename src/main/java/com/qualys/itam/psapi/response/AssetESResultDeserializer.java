@@ -11,6 +11,7 @@ import com.qualys.itam.psapi.model.elasticsearch.ITAMPSAssetSearchResult;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 
 import com.qualys.itam.psapi.model.elasticsearch.*;
 
@@ -93,7 +94,7 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
                 TextNode curripv6AddrNode = null;
                 TextNode currdnsHostNameNode = null;
                 TextNode currMacAddressNode = null;
-                TextNode currAddressesNode = null;
+                ArrayNode currAddressesNode = null;
 
                 if (!(thisIpNode.get("addressIpV4").getNodeType().equals(JsonNodeType.NULL))) {
                     curripv4AddrNode = (TextNode) thisIpNode.get("addressIpV4");
@@ -119,9 +120,9 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
                     currIPInterface.setAddressIpV4(curripv4Addr);
                 } else {
                     if (!(thisIpNode.get("addresses").getNodeType().equals(JsonNodeType.NULL))) {
-                        currAddressesNode = (TextNode) thisIpNode.get("addresses");
+                        currAddressesNode = (ArrayNode) thisIpNode.get("addresses");
                         if (currAddressesNode != null) {
-                            String curripAddr = currAddressesNode.asText();
+                            String curripAddr = currAddressesNode.get(0).asText();
                             currIPInterface.setAddressIpV4(curripAddr);
                         }
                     }
