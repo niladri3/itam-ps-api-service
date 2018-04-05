@@ -20,5 +20,5 @@ public class DestinationPort {
     private String serviceDescription;
 
     @JsonProperty
-    private Double detectedOn;
+    private Long detectedOn;
 }
