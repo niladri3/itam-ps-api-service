@@ -333,7 +333,7 @@
                     <archive>
                         <manifest>
                             <addClasspath>true</addClasspath>
-                            <mainClass>com.qualys.itam.psapi.ITAMAPIServiceMain</mainClass>
+                            <mainClass>com.qualys.itam.psapi.ITAMPSAPIServiceMain</mainClass>
                         </manifest>
                     </archive>
                 </configuration>
