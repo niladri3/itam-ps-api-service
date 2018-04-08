@@ -119,8 +119,8 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
                     String curripv4Addr = curripv4AddrNode.asText();
                     currIPInterface.setAddressIpV4(curripv4Addr);
                 } else {
-                    if (!(thisIpNode.get("addresses").getNodeType().equals(JsonNodeType.NULL))) {
-                        currAddressesNode = (ArrayNode) thisIpNode.get("addresses");
+                    if (!(thisIpNode.get("address").getNodeType().equals(JsonNodeType.NULL))) {
+                        currAddressesNode = (ArrayNode) thisIpNode.get("address");
                         if (currAddressesNode != null) {
                             String curripAddr = currAddressesNode.get(0).asText();
                             currIPInterface.setAddressIpV4(curripAddr);
@@ -336,12 +336,12 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
             }
         }
 
-        ObjectNode activityInfoNode = (ObjectNode) node.get("activity");
-        if ( activityInfoNode != null ) {
-            if (!(activityInfoNode.get("source").getNodeType().equals(JsonNodeType.NULL))) {
-                TextNode activitySourceNode = (TextNode) activityInfoNode.get("source");
-                if (activitySourceNode != null) {
-                    assetActivityDTO.setSource(activitySourceNode.asText());
+        ObjectNode inventoryInfoNode = (ObjectNode) node.get("inventory");
+        if ( inventoryInfoNode != null ) {
+            if (!(inventoryInfoNode.get("source").getNodeType().equals(JsonNodeType.NULL))) {
+                TextNode inventorySourceNode = (TextNode) inventoryInfoNode.get("source");
+                if (inventorySourceNode != null) {
+                    assetActivityDTO.setSource(inventorySourceNode.asText());
                 }
             }
         }
