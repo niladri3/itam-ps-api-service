@@ -323,14 +323,14 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
 
 
         if ( (node.get("lastSeen") != null) && (!(node.get("lastSeen").getNodeType().equals(JsonNodeType.NULL))) ) {
-            IntNode activityLastScanDateNode = (IntNode) node.get("lastSeen");
+            LongNode activityLastScanDateNode = (LongNode) node.get("lastSeen");
             if (activityLastScanDateNode != null) {
                 assetActivityDTO.setLastScannedDate(activityLastScanDateNode.asLong());
             }
         }
 
         if ( (node.get("firstSeen") != null) && (!(node.get("firstSeen").getNodeType().equals(JsonNodeType.NULL))) ) {
-            IntNode activityFirstSeenNode = (IntNode) node.get("firstSeen");
+            LongNode activityFirstSeenNode = (LongNode) node.get("firstSeen");
             if (activityFirstSeenNode != null) {
                 assetActivityDTO.setFirstSeen(activityFirstSeenNode.asLong());
             }
