@@ -4,7 +4,7 @@ spring:
     version: 0.9.0
   cloud:
     consul:
-      host: 10.44.4.116
+      host: 10.114.12.87
       port: 80
       discovery:
         tags: itam-psapi-service
