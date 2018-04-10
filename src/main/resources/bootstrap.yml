@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: itam-psapi-service
+    version: 0.9.0
+  cloud:
+    consul:
+      host: 10.44.4.116
+      port: 80
+      discovery:
+        tags: itam-psapi-service
+        enabled: true
+      config:
+        enabled: true
+        format: files
+        fail-fast: true
+        default-context: master/itam-psapi-service-application
+        prefix: itam-psapi-service
+
+logging:
+  destination: 10.44.26.52:54001
+  ringbuffersize: 16384
+  file: application.json
+  path: /var/log/
+
+endpoints.metrics.filter.enabled: false

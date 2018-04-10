@@ -35,7 +35,7 @@
 
 
         <!-- Other Required Properties-->
-        <!-- <consul.version>1.1.2.RELEASE</consul.version> -->
+        <consul.version>1.1.2.RELEASE</consul.version>
 
         <!-- <elasticsearch.version>5.1.1</elasticsearch.version> -->
         <elasticsearch.version>5.5.0</elasticsearch.version>
@@ -73,45 +73,23 @@
                     <groupId>log4j</groupId>
                     <artifactId>log4j</artifactId>
                 </exclusion>
-                <exclusion>
-                    <groupId>org.springframework.cloud</groupId>
-                    <artifactId>spring-cloud-starter-consul-all</artifactId>
-                </exclusion>
             </exclusions>
         </dependency>
         <dependency>
             <groupId>com.qualys.itam.common</groupId>
             <artifactId>schema-ps</artifactId>
             <version>${itam.pscommon.version}</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.springframework.cloud</groupId>
-                    <artifactId>spring-cloud-starter-consul-all</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
         <dependency>
             <groupId>com.qualys.itam.common</groupId>
             <artifactId>service-ps</artifactId>
             <version>${itam.pscommon.version}</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.springframework.cloud</groupId>
-                    <artifactId>spring-cloud-starter-consul-all</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
 
         <dependency>
             <groupId>com.qualys.itam.common</groupId>
             <artifactId>itam-ps-cache</artifactId>
             <version>${itam.pscommon.version}</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.springframework.cloud</groupId>
-                    <artifactId>spring-cloud-starter-consul-all</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
 
 

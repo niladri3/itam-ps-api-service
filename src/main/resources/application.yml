@@ -7,14 +7,14 @@ server:
   context-path: /itam-ps-apiv1
 
 elasticsearch:
-  hosts: 10.114.98.106:50141
+  hosts: elsdataitam01.p10.eng.sjc01.qualys.com,elsdataitam02.p10.eng.sjc01.qualys.com,elsdataitam03.p10.eng.sjc01.qualys.com,elsdataitam04.p10.eng.sjc01.qualys.com,elsdataitam05.p10.eng.sjc01.qualys.com
   port: 50140
   client.transport.ping_timeout: 10s
   client.transport.nodes_sampler_interval: 10s
   cluster:
-    name: qelsitam_eng_in03_p09
+    name: qelsitam_eng_sjc01_p10
   index:
-    name: itam-ps-idx1-v2
+    name: itam-ps-idx1-v1
     type: psreconciledasset
 
 spring-retry:
@@ -24,14 +24,12 @@ spring-retry:
   backoffMaxInterval: 40000
 
 cassandra:
-  #host: 10.44.103.91:50126
-  host: 10.114.99.91:50126
+  host: cassdb01.p10.eng.sjc01.qualys.com:50126
   forceSchemaCreation: true
   cluster:
-    #name: eng_sjc01_p10
-    name: eng_in03_p09
-    user: itam_admin #itam_dev
-    password: itamadminp09 #itam_devsjc10
+    name: eng_sjc01_p10
+    user: itam_v2
+    password: itam_devsjc10
     defaultFetchSize: 10000
     callback.executor.pool: 10
     pooling:
@@ -49,7 +47,7 @@ cassandra:
     insertThreadPool: 15
 
 cache:
-  hostname: 10.114.97.37
+  hostname: qredis01.p10.eng.sjc01.qualys.com
   port: 50172
   connection.pool:
     maxTotal: 128
