@@ -28,7 +28,7 @@ cassandra:
   forceSchemaCreation: true
   cluster:
     name: eng_sjc01_p10
-    user: itam_v2
+    user: itam_dev
     password: itam_devsjc10
     defaultFetchSize: 10000
     callback.executor.pool: 10
@@ -37,7 +37,7 @@ cassandra:
       maxThread: 10
       timeout: 5000
     keyspace:
-       default: qualys_itam
+       default: itam_v2
     retries:
       readTimeout: 3
       writeTimeout: 3
