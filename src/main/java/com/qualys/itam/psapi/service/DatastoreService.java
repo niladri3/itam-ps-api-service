@@ -629,7 +629,8 @@ public class DatastoreService {
                         identificationSection.setNetbiosName(psAsset.getNetbiosName());
                     }
                     identificationSection.setMacAddress(if0.getMacAddress());
-                    identificationSection.setIpv4Address(if0.getAddressIpV4());
+                    identificationSection.setIpv4Address(if0.getAddress().get(0));
+                    headerSection.setIpAddress(if0.getAddress().get(0));
                     identificationSection.setIpv6Address(if0.getAddressIpV6());
                     identificationSection.setAssetId(psAssetDetails.getLeAssetId());
                 }
@@ -728,7 +729,7 @@ public class DatastoreService {
                     NetworkInformationInterface networkInformationInterface = new NetworkInformationInterface();
                     networkInformationInterface.setInterfaceName(thisInterface.getInterfaceName());
                     networkInformationInterface.setMacAddress(thisInterface.getMacAddress());
-                    networkInformationInterface.setIpv4Address(thisInterface.getAddressIpV4());
+                    networkInformationInterface.setIpv4Address(thisInterface.getAddress().get(0));
                     networkInformationInterface.setIpv6Address(thisInterface.getAddressIpV6());
                     networkInformationInterface.setDefaultGateway(thisInterface.getGatewayAddress());
                     networkInformationInterface.setDnsServer(thisInterface.getDnsAddress());

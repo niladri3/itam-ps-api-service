@@ -11,6 +11,7 @@ import com.qualys.itam.psapi.model.elasticsearch.ITAMPSAssetSearchResult;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 
 import com.qualys.itam.psapi.model.elasticsearch.*;
 
@@ -93,7 +94,7 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
                 TextNode curripv6AddrNode = null;
                 TextNode currdnsHostNameNode = null;
                 TextNode currMacAddressNode = null;
-                TextNode currAddressesNode = null;
+                ArrayNode currAddressesNode = null;
 
                 if (!(thisIpNode.get("addressIpV4").getNodeType().equals(JsonNodeType.NULL))) {
                     curripv4AddrNode = (TextNode) thisIpNode.get("addressIpV4");
@@ -118,10 +119,10 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
                     String curripv4Addr = curripv4AddrNode.asText();
                     currIPInterface.setAddressIpV4(curripv4Addr);
                 } else {
-                    if (!(thisIpNode.get("addresses").getNodeType().equals(JsonNodeType.NULL))) {
-                        currAddressesNode = (TextNode) thisIpNode.get("addresses");
+                    if (!(thisIpNode.get("address").getNodeType().equals(JsonNodeType.NULL))) {
+                        currAddressesNode = (ArrayNode) thisIpNode.get("address");
                         if (currAddressesNode != null) {
-                            String curripAddr = currAddressesNode.asText();
+                            String curripAddr = currAddressesNode.get(0).asText();
                             currIPInterface.setAddressIpV4(curripAddr);
                         }
                     }
@@ -322,25 +323,25 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
 
 
         if ( (node.get("lastSeen") != null) && (!(node.get("lastSeen").getNodeType().equals(JsonNodeType.NULL))) ) {
-            IntNode activityLastScanDateNode = (IntNode) node.get("lastSeen");
+            LongNode activityLastScanDateNode = (LongNode) node.get("lastSeen");
             if (activityLastScanDateNode != null) {
                 assetActivityDTO.setLastScannedDate(activityLastScanDateNode.asLong());
             }
         }
 
         if ( (node.get("firstSeen") != null) && (!(node.get("firstSeen").getNodeType().equals(JsonNodeType.NULL))) ) {
-            IntNode activityFirstSeenNode = (IntNode) node.get("firstSeen");
+            LongNode activityFirstSeenNode = (LongNode) node.get("firstSeen");
             if (activityFirstSeenNode != null) {
                 assetActivityDTO.setFirstSeen(activityFirstSeenNode.asLong());
             }
         }
 
-        ObjectNode activityInfoNode = (ObjectNode) node.get("activity");
-        if ( activityInfoNode != null ) {
-            if (!(activityInfoNode.get("source").getNodeType().equals(JsonNodeType.NULL))) {
-                TextNode activitySourceNode = (TextNode) activityInfoNode.get("source");
-                if (activitySourceNode != null) {
-                    assetActivityDTO.setSource(activitySourceNode.asText());
+        ObjectNode inventoryInfoNode = (ObjectNode) node.get("inventory");
+        if ( inventoryInfoNode != null ) {
+            if (!(inventoryInfoNode.get("source").getNodeType().equals(JsonNodeType.NULL))) {
+                TextNode inventorySourceNode = (TextNode) inventoryInfoNode.get("source");
+                if (inventorySourceNode != null) {
+                    assetActivityDTO.setSource(inventorySourceNode.asText());
                 }
             }
         }
