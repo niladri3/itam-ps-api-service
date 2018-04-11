@@ -1,5 +1,6 @@
 package com.qualys.itam.psapi.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.qualys.itam.psapi.elasticsearch.exception.ITAMElasticSearchException;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticPaginationRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticSearchRequest;
@@ -18,7 +19,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
-import java.util.List;
+import java.util.*;
 
 @Service
 @Slf4j
@@ -31,6 +32,19 @@ public class ITAMAssetElasticSearchService {
 
     @Autowired
     ElasticSearchService elasticSearchService;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    private static final Map<String, String> sortTokenMap =new HashMap<String, String>();
+    static {
+        sortTokenMap.put("activity", "inventory.lastUpdated");
+        sortTokenMap.put("asset", "asset.address");
+        sortTokenMap.put("operatingSystem", "operatingSystem.fullName");
+        sortTokenMap.put("product", "hardware.fullName");
+        sortTokenMap.put("lastLoginInUser", "asset.lastLoggedOnUser");
+
+    }
 
     public ElasticResult paginationSearch(String customerId, String filterQuery, int pageNumber, int pageSize, String sort, String startDate, String endDate) throws ServiceException {
 
@@ -55,10 +69,51 @@ public class ITAMAssetElasticSearchService {
             }
 
             // TODO : Validate sort param?
+            /*
+            sort parameter looks like [{"activity":"asc"}] or [{"activity":"desc"}] for sorting by the right most column on activity
+            if (sort.equals("activity")) {
+                sort = "[{\"inventory.lastUpdated\":\"desc\"}]";
+            }
+            */
             if (sort == null || sort.isEmpty()) {
                 // Note : Default sorting : last scanned dates for asset in descending order.
-                sort = "[{\"activity.lastScanDate\":\"desc\"}]";
+                //sort = "[{\"activity.lastScanDate\":\"desc\"}]";
+                sort = "[{\"inventory.lastUpdated\":\"desc\"}]";
                 log.debug("Using default sorting scheme while searching assets in ES : {}", sort);
+            } else {
+                // Parse the sort param string and substitute the sort token sent from UI to those in the ES
+                ArrayList<Map<String, String>> translatedSortMapList = new ArrayList<Map<String, String>>();
+                try {
+                    LinkedList<Map> list = objectMapper.readValue(sort, LinkedList.class);
+                    if (list != null) {
+                        for (Map sortMapTemp : list) {
+                            LinkedHashMap<String, String> translatedSortMap = new LinkedHashMap<String, String>();
+                            Iterator<Map.Entry> entryIterator = sortMapTemp.entrySet().iterator();
+                            while (entryIterator.hasNext()) {
+                                Map.Entry entry = entryIterator.next();
+                                String key = entry.getKey().toString();
+                                Object value = entry.getValue();
+
+                                String translatedSortKey = key;
+                                if (sortTokenMap.get(key) != null) {
+                                    translatedSortKey = sortTokenMap.get(key);
+                                }
+
+                                if (value instanceof String) {
+                                    translatedSortMap.put(translatedSortKey, (String) value);
+                                } else {
+                                    throw new Exception("This is an array of comma separated key:value JSON");
+                                }
+                            }
+                            translatedSortMapList.add(translatedSortMap);
+                        }
+                    }
+                } catch (Exception e) {
+                    throw new org.elasticsearch.ElasticsearchException("Invalid Json string for sort" + e.getMessage());
+                }
+                // Convert the sort map back to a string to pass to elasticPaginationRequest
+                String translatedSortString = objectMapper.writeValueAsString(translatedSortMapList);
+                sort = translatedSortString;
             }
 
             elasticPaginationRequest.setPageNumber(pageNumber);
@@ -79,6 +134,7 @@ public class ITAMAssetElasticSearchService {
         validateDate(startDate);
         validateDate(endDate);
 
+        /*
         String scanDateRangeFilter = "";
         if (!StringUtils.isEmpty(startDate) && !StringUtils.isEmpty(endDate)) {
             scanDateRangeFilter = " AND activity.lastScanDate: [" + Long.parseLong(startDate) + ".." + Long.parseLong(endDate) + "]";
@@ -88,6 +144,19 @@ public class ITAMAssetElasticSearchService {
             scanDateRangeFilter = " AND activity.lastScanDate <=" + Long.parseLong(endDate);
         }
         return scanDateRangeFilter;
+        */
+
+        String scanDateRangeFilter = "";
+        if (!StringUtils.isEmpty(startDate) && !StringUtils.isEmpty(endDate)) {
+            scanDateRangeFilter = " AND inventory.lastUpdated: [" + Long.parseLong(startDate) + ".." + Long.parseLong(endDate) + "]";
+        } else if (!StringUtils.isEmpty(startDate) && StringUtils.isEmpty(endDate)) {
+            scanDateRangeFilter = " AND inventory.lastUpdated >=" + Long.parseLong(startDate);
+        } else if (StringUtils.isEmpty(startDate) && !StringUtils.isEmpty(endDate)) {
+            scanDateRangeFilter = " AND inventory.lastUpdated <=" + Long.parseLong(endDate);
+        }
+        return scanDateRangeFilter;
+
+
     }
 
     private static void validateDate(String date) throws ValidationException {
@@ -128,7 +197,8 @@ public class ITAMAssetElasticSearchService {
             // TODO : Validate sort param?
             if (sort == null || sort.isEmpty()) {
                 // Note : Default sorting : last scanned dates for asset in descending order.
-                sort = "[{\"activity.lastScanDate\":\"desc\"}]";
+                //sort = "[{\"activity.lastScanDate\":\"desc\"}]";
+                sort = "[{\"inventory.lastUpdated\":\"desc\"}]";
                 log.debug("Using default sorting scheme : {}", sort);
             }
 

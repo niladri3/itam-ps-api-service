@@ -43,6 +43,8 @@ public class ITAMPSAssetResource {
 
     private static final String COUNT = "count";
 
+    private static final int DEFAULT_PAGE_SIZE = 50;
+
     @ApiOperation(value = "Get ITAM asset data for a given customer and search criteria.", produces = "application/json", response = ITAMPSAssetSearchResult.class,
             notes = "This API operation is used to get ITAM asset data for given customer after applying given filter. " +
                     "User can specify starting page number and page size. Response data will be sorted on sort field.")
@@ -94,7 +96,8 @@ public class ITAMPSAssetResource {
             try {
 
                 int startPage = 0;
-                int pageLimit = 10;
+                //int pageLimit = 10;
+                int pageLimit = DEFAULT_PAGE_SIZE;
                 if (pageNumber != null)
                     startPage = pageNumber.intValue();
 
