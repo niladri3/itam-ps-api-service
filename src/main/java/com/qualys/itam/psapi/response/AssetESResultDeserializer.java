@@ -45,7 +45,8 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
 
 
         // Asset Info
-        if (null != node.get("asset")) {
+        JsonNode jsonAssetNode = node.get("asset");
+        if (null != jsonAssetNode && !(jsonAssetNode instanceof NullNode)) {
             ObjectNode assetNode = (ObjectNode) node.get("asset");
             // Check if assetNode is non-null and retrieve field values of interest from assetNode.
             if (assetNode != null) {
@@ -167,8 +168,9 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
 
         // OS Info
         OSInfo osInfo = new OSInfo();
-        if (null != node.get("operatingSystem")) {
-            ObjectNode osNode = (ObjectNode) node.get("operatingSystem");
+        JsonNode osJsonNode = node.get("operatingSystem");
+        if (null != osJsonNode && !(osJsonNode instanceof NullNode)) {
+            ObjectNode osNode = (ObjectNode) osJsonNode;
 
             if (osNode != null) {
 
@@ -261,8 +263,9 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
 
         // HW Info
         HardwareInfo hwInfoDTO = new HardwareInfo();
-        if (null != node.get("hardware")) {
-            ObjectNode hwInfoNode = (ObjectNode) node.get("hardware");
+        JsonNode hwJsonNode = node.get("hardware");
+        if (null != hwJsonNode && !(hwJsonNode instanceof NullNode)) {
+            ObjectNode hwInfoNode = (ObjectNode) hwJsonNode;
 
             if ( hwInfoNode != null ) {
 
@@ -355,7 +358,7 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
             }
         }
 
-        if (null!= node.get("inventory")) {
+        if (null!= node.get("inventory") && !(node.get("inventory") instanceof NullNode)) {
             ObjectNode inventoryInfoNode = (ObjectNode) node.get("inventory");
             if ( inventoryInfoNode != null ) {
                 if (!(inventoryInfoNode.get("source").getNodeType().equals(JsonNodeType.NULL))) {
