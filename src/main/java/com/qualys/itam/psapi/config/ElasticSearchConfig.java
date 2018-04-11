@@ -16,6 +16,8 @@ import org.elasticsearch.common.settings.Settings;
 import org.elasticsearch.common.transport.InetSocketTransportAddress;
 import org.elasticsearch.transport.client.PreBuiltTransportClient;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -38,6 +40,8 @@ import java.util.Map;
 @Data
 @Configuration
 @ComponentScan("com.qualys")
+@ConfigurationProperties(prefix = "elasticsearch")
+@EnableConfigurationProperties
 @Slf4j
 public class ElasticSearchConfig {
     @Value("${elasticsearch.hosts}")

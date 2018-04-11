@@ -25,6 +25,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.net.Inet4Address;
+import java.net.Inet6Address;
+import java.net.InetAddress;
 import java.util.*;
 
 @Service
@@ -629,9 +632,22 @@ public class DatastoreService {
                         identificationSection.setNetbiosName(psAsset.getNetbiosName());
                     }
                     identificationSection.setMacAddress(if0.getMacAddress());
-                    identificationSection.setIpv4Address(if0.getAddress().get(0));
                     headerSection.setIpAddress(if0.getAddress().get(0));
-                    identificationSection.setIpv6Address(if0.getAddressIpV6());
+
+                    // Determine if the address is an ipv4 or ipv6 address
+                    String thisAddress = if0.getAddress().get(0);
+                    try {
+                        if (thisAddress != null) {
+                            InetAddress addressTmp = InetAddress.getByName(thisAddress);
+                            if (addressTmp instanceof Inet4Address) {
+                                identificationSection.setIpv4Address(thisAddress);
+                            } else if (addressTmp instanceof Inet6Address) {
+                                identificationSection.setIpv6Address(thisAddress);
+                            }
+                        }
+                    } catch (Exception e) {
+
+                    }
                     identificationSection.setAssetId(psAssetDetails.getLeAssetId());
                 }
             }
@@ -729,8 +745,21 @@ public class DatastoreService {
                     NetworkInformationInterface networkInformationInterface = new NetworkInformationInterface();
                     networkInformationInterface.setInterfaceName(thisInterface.getInterfaceName());
                     networkInformationInterface.setMacAddress(thisInterface.getMacAddress());
-                    networkInformationInterface.setIpv4Address(thisInterface.getAddress().get(0));
-                    networkInformationInterface.setIpv6Address(thisInterface.getAddressIpV6());
+
+                    // Determine if the address is an ipv4 or ipv6 address
+                    String thisAddress = thisInterface.getAddress().get(0);
+                    try {
+                        if (thisAddress != null) {
+                            InetAddress addressTmp = InetAddress.getByName(thisAddress);
+                            if (addressTmp instanceof Inet4Address) {
+                                networkInformationInterface.setIpv4Address(thisAddress);
+                            } else if (addressTmp instanceof Inet6Address) {
+                                networkInformationInterface.setIpv6Address(thisAddress);
+                            }
+                        }
+                    } catch (Exception e) {
+
+                    }
                     networkInformationInterface.setDefaultGateway(thisInterface.getGatewayAddress());
                     networkInformationInterface.setDnsServer(thisInterface.getDnsAddress());
                     networkInformationInterfaceList.add(networkInformationInterface);

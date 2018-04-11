@@ -1,25 +1,27 @@
 spring:
   application:
-    name: itam-psapi-service
+    name: itam-ps-api-service
     version: 0.9.0
   cloud:
     consul:
-      host: qconsul
+      #host: qconsul.p10.eng.sjc01.qualys.com
+      host: 10.44.4.116
       port: 80
       discovery:
-        tags: itam-psapi-service
+        tags: itam-ps-api-service
         enabled: true
       config:
         enabled: true
         format: files
         fail-fast: true
-        default-context: master/itam-psapi-service-application
-        prefix: itam-psapi-service
+        default-context: master/itam-ps-api-service-application
+        prefix: itam-ps-api-service
 
 logging:
   destination: 10.44.26.52:54001
   ringbuffersize: 16384
   file: application.json
-  path: /var/log/
+  #path: /var/log/
+  path: /tmp
 
 endpoints.metrics.filter.enabled: false

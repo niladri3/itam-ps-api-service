@@ -10,6 +10,9 @@ import com.qualys.itam.psapi.model.elasticsearch.IPInterface;
 import com.qualys.itam.psapi.model.elasticsearch.ITAMPSAssetSearchResult;
 
 import java.io.IOException;
+import java.net.Inet4Address;
+import java.net.Inet6Address;
+import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.Arrays;
 
@@ -123,7 +126,20 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
                         currAddressesNode = (ArrayNode) thisIpNode.get("address");
                         if (currAddressesNode != null) {
                             String curripAddr = currAddressesNode.get(0).asText();
-                            currIPInterface.setAddressIpV4(curripAddr);
+
+                            // Determine if the address is an ipv4 or ipv6 address
+                            try {
+                                if (curripAddr != null) {
+                                    InetAddress addressTmp = InetAddress.getByName(curripAddr);
+                                    if (addressTmp instanceof Inet4Address) {
+                                        currIPInterface.setAddressIpV4(curripAddr);
+                                    } else if (addressTmp instanceof Inet6Address) {
+                                        currIPInterface.setAddressIpV6(curripAddr);
+                                    }
+                                }
+                            } catch (Exception e) {
+
+                            }
                         }
                     }
                 }
@@ -151,176 +167,179 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
 
         // OS Info
         OSInfo osInfo = new OSInfo();
-        ObjectNode osNode = (ObjectNode) node.get("operatingSystem");
+        if (null != node.get("operatingSystem")) {
+            ObjectNode osNode = (ObjectNode) node.get("operatingSystem");
 
-        if (osNode != null) {
+            if (osNode != null) {
 
-            if (!(osNode.get("fullName").getNodeType().equals(JsonNodeType.NULL))) {
-                TextNode osFullNameNode = (TextNode) osNode.get("fullName");
-                if (osFullNameNode != null) {
-                    osInfo.setFullName(osFullNameNode.asText());
+                if (!(osNode.get("fullName").getNodeType().equals(JsonNodeType.NULL))) {
+                    TextNode osFullNameNode = (TextNode) osNode.get("fullName");
+                    if (osFullNameNode != null) {
+                        osInfo.setFullName(osFullNameNode.asText());
+                    }
                 }
-            }
 
-            if (!(osNode.get("name").getNodeType().equals(JsonNodeType.NULL))) {
-                TextNode osProductNameNode = (TextNode) osNode.get("name");
-                if (osProductNameNode != null) {
-                    osInfo.setOsProductName(osProductNameNode.asText());
+                if (!(osNode.get("name").getNodeType().equals(JsonNodeType.NULL))) {
+                    TextNode osProductNameNode = (TextNode) osNode.get("name");
+                    if (osProductNameNode != null) {
+                        osInfo.setOsProductName(osProductNameNode.asText());
+                    }
                 }
-            }
 
-            if (!(osNode.get("edition").getNodeType().equals(JsonNodeType.NULL))) {
-                TextNode osEditionNode = (TextNode) osNode.get("edition");
-                if (osEditionNode != null) {
-                    osInfo.setOsEdition(osEditionNode.asText());
+                if (!(osNode.get("edition").getNodeType().equals(JsonNodeType.NULL))) {
+                    TextNode osEditionNode = (TextNode) osNode.get("edition");
+                    if (osEditionNode != null) {
+                        osInfo.setOsEdition(osEditionNode.asText());
+                    }
                 }
-            }
 
 
-            if (!(osNode.get("marketVersion").getNodeType().equals(JsonNodeType.NULL))) {
-                TextNode osMarketVersionNode = (TextNode) osNode.get("marketVersion");
-                if (osMarketVersionNode != null) {
-                    osInfo.setOsMarketVersion(osMarketVersionNode.asText());
+                if (!(osNode.get("marketVersion").getNodeType().equals(JsonNodeType.NULL))) {
+                    TextNode osMarketVersionNode = (TextNode) osNode.get("marketVersion");
+                    if (osMarketVersionNode != null) {
+                        osInfo.setOsMarketVersion(osMarketVersionNode.asText());
+                    }
                 }
-            }
 
 
-            if (!(osNode.get("version").getNodeType().equals(JsonNodeType.NULL))) {
-                TextNode osVersionNode = (TextNode) osNode.get("version");
-                if (osVersionNode != null) {
-                    osInfo.setOsVersion(osVersionNode.asText());
+                if (!(osNode.get("version").getNodeType().equals(JsonNodeType.NULL))) {
+                    TextNode osVersionNode = (TextNode) osNode.get("version");
+                    if (osVersionNode != null) {
+                        osInfo.setOsVersion(osVersionNode.asText());
+                    }
                 }
-            }
 
 
-            if (!(osNode.get("update").getNodeType().equals(JsonNodeType.NULL))) {
-                TextNode osUpdateNode = (TextNode) osNode.get("update");
-                if (osUpdateNode != null) {
-                    osInfo.setOsUpdate(osUpdateNode.asText());
+                if (!(osNode.get("update").getNodeType().equals(JsonNodeType.NULL))) {
+                    TextNode osUpdateNode = (TextNode) osNode.get("update");
+                    if (osUpdateNode != null) {
+                        osInfo.setOsUpdate(osUpdateNode.asText());
+                    }
                 }
-            }
 
 
-            if (!(osNode.get("category1").getNodeType().equals(JsonNodeType.NULL))) {
-                TextNode osCategory1Node = (TextNode) osNode.get("category1");
-                if (osCategory1Node != null) {
-                    osInfo.setOsCategory1(osCategory1Node.asText());
+                if (!(osNode.get("category1").getNodeType().equals(JsonNodeType.NULL))) {
+                    TextNode osCategory1Node = (TextNode) osNode.get("category1");
+                    if (osCategory1Node != null) {
+                        osInfo.setOsCategory1(osCategory1Node.asText());
+                    }
                 }
-            }
 
-            if (!(osNode.get("category2").getNodeType().equals(JsonNodeType.NULL))) {
-                TextNode osCategory2Node = (TextNode) osNode.get("category2");
-                if (osCategory2Node != null) {
-                    osInfo.setOsCategory2(osCategory2Node.asText());
+                if (!(osNode.get("category2").getNodeType().equals(JsonNodeType.NULL))) {
+                    TextNode osCategory2Node = (TextNode) osNode.get("category2");
+                    if (osCategory2Node != null) {
+                        osInfo.setOsCategory2(osCategory2Node.asText());
+                    }
                 }
-            }
 
 
-            if (!(osNode.get("confidence").getNodeType().equals(JsonNodeType.NULL))) {
-                ObjectNode osConfidenceNode = (ObjectNode) osNode.get("confidence");
+                if (!(osNode.get("confidence").getNodeType().equals(JsonNodeType.NULL))) {
+                    ObjectNode osConfidenceNode = (ObjectNode) osNode.get("confidence");
 
-                if (osConfidenceNode != null) {
+                    if (osConfidenceNode != null) {
 
-                    if (!(osConfidenceNode.get("level").getNodeType().equals(JsonNodeType.NULL))) {
-                        TextNode osConfidenceLevelNode = (TextNode) osConfidenceNode.get("level");
-                        if (osConfidenceLevelNode != null) {
-                            osInfo.setOsConfidenceLevel(osConfidenceLevelNode.asText());
+                        if (!(osConfidenceNode.get("level").getNodeType().equals(JsonNodeType.NULL))) {
+                            TextNode osConfidenceLevelNode = (TextNode) osConfidenceNode.get("level");
+                            if (osConfidenceLevelNode != null) {
+                                osInfo.setOsConfidenceLevel(osConfidenceLevelNode.asText());
+                            }
                         }
+
+                        if (!(osConfidenceNode.get("percentage").getNodeType().equals(JsonNodeType.NULL))) {
+                            DoubleNode osConfidencePercentageNode = (DoubleNode) osConfidenceNode.get("percentage");
+                            if (osConfidencePercentageNode != null) {
+                                osInfo.setOsConfidencePercentage(osConfidencePercentageNode.asDouble());
+                            }
+                        }
+
                     }
 
-                    if (!(osConfidenceNode.get("percentage").getNodeType().equals(JsonNodeType.NULL))) {
-                        DoubleNode osConfidencePercentageNode = (DoubleNode) osConfidenceNode.get("percentage");
-                        if (osConfidencePercentageNode != null) {
-                            osInfo.setOsConfidencePercentage(osConfidencePercentageNode.asDouble());
-                        }
-                    }
-
                 }
-
             }
-
-
         }
+
 
         // HW Info
         HardwareInfo hwInfoDTO = new HardwareInfo();
-        ObjectNode hwInfoNode = (ObjectNode) node.get("hardware");
+        if (null != node.get("hardware")) {
+            ObjectNode hwInfoNode = (ObjectNode) node.get("hardware");
 
-        if ( hwInfoNode != null ) {
+            if ( hwInfoNode != null ) {
 
-            if (!(hwInfoNode.get("fullName").getNodeType().equals(JsonNodeType.NULL))) {
-                TextNode hwFullNameNode = (TextNode) hwInfoNode.get("fullName");
-                if (hwFullNameNode != null) {
-                    hwInfoDTO.setFullName(hwFullNameNode.asText());
-                }
-            }
-
-
-            if (!(hwInfoNode.get("product").getNodeType().equals(JsonNodeType.NULL))) {
-                TextNode hwProductNameNode = (TextNode) hwInfoNode.get("product");
-                if (hwProductNameNode != null) {
-                    hwInfoDTO.setHwProductName(hwProductNameNode.asText());
-                }
-
-            }
-
-
-            if (!(hwInfoNode.get("model").getNodeType().equals(JsonNodeType.NULL))) {
-                TextNode hwProductModelNode = (TextNode) hwInfoNode.get("model");
-                if (hwProductModelNode != null) {
-                    hwInfoDTO.setHwProductModel(hwProductModelNode.asText());
-                }
-            }
-
-
-            if (!(hwInfoNode.get("category1").getNodeType().equals(JsonNodeType.NULL))) {
-                TextNode hwCategory1Node = (TextNode) hwInfoNode.get("category1");
-                if (hwCategory1Node != null) {
-                    hwInfoDTO.setHwCategory1(hwCategory1Node.asText());
-                }
-
-            }
-
-
-            if (!(hwInfoNode.get("category2").getNodeType().equals(JsonNodeType.NULL))) {
-                TextNode hwCategory2Node = (TextNode) hwInfoNode.get("category2");
-                if (hwCategory2Node != null) {
-                    hwInfoDTO.setHwCategory2(hwCategory2Node.asText());
-                }
-
-            }
-
-
-            if ((hwInfoNode.get("confidence") != null) && (!(hwInfoNode.get("confidence").getNodeType().equals(JsonNodeType.NULL))) ) {
-                ObjectNode hwConfidenceNode = (ObjectNode) hwInfoNode.get("confidence");
-
-                if (hwConfidenceNode != null) {
-                    if (!(hwConfidenceNode.get("level").getNodeType().equals(JsonNodeType.NULL))) {
-                        TextNode hwConfidenceLevelNode = (TextNode) hwConfidenceNode.get("level");
-                        if (hwConfidenceLevelNode != null) {
-                            hwInfoDTO.setHwConfidenceLevel(hwConfidenceLevelNode.asText());
-                        }
-
+                if (!(hwInfoNode.get("fullName").getNodeType().equals(JsonNodeType.NULL))) {
+                    TextNode hwFullNameNode = (TextNode) hwInfoNode.get("fullName");
+                    if (hwFullNameNode != null) {
+                        hwInfoDTO.setFullName(hwFullNameNode.asText());
                     }
+                }
 
 
-                    if (!(hwConfidenceNode.get("percentage").getNodeType().equals(JsonNodeType.NULL))) {
-                        DoubleNode hwConfidencePercentageNode = (DoubleNode) hwConfidenceNode.get("percentage");
-                        if (hwConfidencePercentageNode != null) {
-                            hwInfoDTO.setHwConfidencePercentage(hwConfidencePercentageNode.asDouble());
-                        }
-
+                if (!(hwInfoNode.get("product").getNodeType().equals(JsonNodeType.NULL))) {
+                    TextNode hwProductNameNode = (TextNode) hwInfoNode.get("product");
+                    if (hwProductNameNode != null) {
+                        hwInfoDTO.setHwProductName(hwProductNameNode.asText());
                     }
 
                 }
 
-            }
 
+                if (!(hwInfoNode.get("model").getNodeType().equals(JsonNodeType.NULL))) {
+                    TextNode hwProductModelNode = (TextNode) hwInfoNode.get("model");
+                    if (hwProductModelNode != null) {
+                        hwInfoDTO.setHwProductModel(hwProductModelNode.asText());
+                    }
+                }
+
+
+                if (!(hwInfoNode.get("category1").getNodeType().equals(JsonNodeType.NULL))) {
+                    TextNode hwCategory1Node = (TextNode) hwInfoNode.get("category1");
+                    if (hwCategory1Node != null) {
+                        hwInfoDTO.setHwCategory1(hwCategory1Node.asText());
+                    }
+
+                }
+
+
+                if (!(hwInfoNode.get("category2").getNodeType().equals(JsonNodeType.NULL))) {
+                    TextNode hwCategory2Node = (TextNode) hwInfoNode.get("category2");
+                    if (hwCategory2Node != null) {
+                        hwInfoDTO.setHwCategory2(hwCategory2Node.asText());
+                    }
+
+                }
+
+
+                if ((hwInfoNode.get("confidence") != null) && (!(hwInfoNode.get("confidence").getNodeType().equals(JsonNodeType.NULL))) ) {
+                    ObjectNode hwConfidenceNode = (ObjectNode) hwInfoNode.get("confidence");
+
+                    if (hwConfidenceNode != null) {
+                        if (!(hwConfidenceNode.get("level").getNodeType().equals(JsonNodeType.NULL))) {
+                            TextNode hwConfidenceLevelNode = (TextNode) hwConfidenceNode.get("level");
+                            if (hwConfidenceLevelNode != null) {
+                                hwInfoDTO.setHwConfidenceLevel(hwConfidenceLevelNode.asText());
+                            }
+
+                        }
+
+
+                        if (!(hwConfidenceNode.get("percentage").getNodeType().equals(JsonNodeType.NULL))) {
+                            DoubleNode hwConfidencePercentageNode = (DoubleNode) hwConfidenceNode.get("percentage");
+                            if (hwConfidencePercentageNode != null) {
+                                hwInfoDTO.setHwConfidencePercentage(hwConfidencePercentageNode.asDouble());
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
         }
+
 
         // Place-holder for Activity
         AssetActivity assetActivityDTO =  new AssetActivity();
-
 
         if ( (node.get("lastSeen") != null) && (!(node.get("lastSeen").getNodeType().equals(JsonNodeType.NULL))) ) {
             LongNode activityLastScanDateNode = (LongNode) node.get("lastSeen");
@@ -336,12 +355,14 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
             }
         }
 
-        ObjectNode inventoryInfoNode = (ObjectNode) node.get("inventory");
-        if ( inventoryInfoNode != null ) {
-            if (!(inventoryInfoNode.get("source").getNodeType().equals(JsonNodeType.NULL))) {
-                TextNode inventorySourceNode = (TextNode) inventoryInfoNode.get("source");
-                if (inventorySourceNode != null) {
-                    assetActivityDTO.setSource(inventorySourceNode.asText());
+        if (null!= node.get("inventory")) {
+            ObjectNode inventoryInfoNode = (ObjectNode) node.get("inventory");
+            if ( inventoryInfoNode != null ) {
+                if (!(inventoryInfoNode.get("source").getNodeType().equals(JsonNodeType.NULL))) {
+                    TextNode inventorySourceNode = (TextNode) inventoryInfoNode.get("source");
+                    if (inventorySourceNode != null) {
+                        assetActivityDTO.setSource(inventorySourceNode.asText());
+                    }
                 }
             }
         }

@@ -60,6 +60,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-consul-all</artifactId>
+            <version>${consul.version}</version>
+        </dependency>
+        <dependency>
             <groupId>com.qualys.itam.common</groupId>
             <artifactId>itam-ps-datastore</artifactId>
             <version>${itam.pscommon.version}</version>
