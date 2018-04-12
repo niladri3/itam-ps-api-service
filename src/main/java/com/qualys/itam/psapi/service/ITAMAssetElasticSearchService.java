@@ -1,10 +1,8 @@
 package com.qualys.itam.psapi.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.qualys.itam.psapi.elasticsearch.exception.ITAMElasticSearchException;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticPaginationRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticSearchRequest;
-import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.response.SubGroupByResponseEntry;
 import com.qualys.itam.psapi.elasticsearch.service.ElasticSearchService;
@@ -19,6 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 @Service
@@ -55,7 +54,7 @@ public class ITAMAssetElasticSearchService {
             // Add customerId filter
             StringBuilder queryBuilder = new StringBuilder();
             // TODO : Validate inout dates.
-            String scanDateRangeFilter = buildLastScanDateFilter(startDate, endDate);
+            String scanDateRangeFilter = buildLastUpdatedDateFilter(startDate, endDate);
             if (null != filterQuery) {
                 queryBuilder.append("customerId: `" + customerId + "` AND (" + filterQuery + ")" + scanDateRangeFilter);
             } else {
@@ -130,7 +129,7 @@ public class ITAMAssetElasticSearchService {
         }
     }
 
-    private static String buildLastScanDateFilter(String startDate, String endDate) throws ValidationException {
+    private static String buildLastUpdatedDateFilter(String startDate, String endDate) throws ValidationException {
         validateDate(startDate);
         validateDate(endDate);
 
@@ -146,17 +145,32 @@ public class ITAMAssetElasticSearchService {
         return scanDateRangeFilter;
         */
 
-        String scanDateRangeFilter = "";
+        String formattedStartDate = "\"" + formatDateFromLong(startDate) + "\"";
+        String formattedEndDate = "\"" + formatDateFromLong(endDate) + "\"";
+
+        String inventoryLastUpdatedDateRangeFilter = "";
         if (!StringUtils.isEmpty(startDate) && !StringUtils.isEmpty(endDate)) {
-            scanDateRangeFilter = " AND inventory.lastUpdated: [" + Long.parseLong(startDate) + ".." + Long.parseLong(endDate) + "]";
+            inventoryLastUpdatedDateRangeFilter = " AND inventory.lastUpdated: [" + formattedStartDate + ".." + formattedEndDate + "]";
         } else if (!StringUtils.isEmpty(startDate) && StringUtils.isEmpty(endDate)) {
-            scanDateRangeFilter = " AND inventory.lastUpdated >=" + Long.parseLong(startDate);
+            inventoryLastUpdatedDateRangeFilter = " AND inventory.lastUpdated >=" + formattedStartDate;
         } else if (StringUtils.isEmpty(startDate) && !StringUtils.isEmpty(endDate)) {
-            scanDateRangeFilter = " AND inventory.lastUpdated <=" + Long.parseLong(endDate);
+            inventoryLastUpdatedDateRangeFilter = " AND inventory.lastUpdated <=" + formattedEndDate;
         }
-        return scanDateRangeFilter;
+        return inventoryLastUpdatedDateRangeFilter;
 
 
+    }
+
+    private static String formatDateFromLong(String dateInMillis) {
+        if (!StringUtils.isEmpty(dateInMillis)) {
+            Calendar c = Calendar.getInstance();
+            c.setTimeInMillis(Long.parseLong(dateInMillis));
+            Date d = (Date) c.getTime();
+            SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            String time = format.format(d);
+            return time;
+        }
+        return null;
     }
 
     private static void validateDate(String date) throws ValidationException {
@@ -180,7 +194,7 @@ public class ITAMAssetElasticSearchService {
             // Add customerUUID filter
             StringBuilder queryBuilder = new StringBuilder();
 
-            String scanDateRangeFilter = buildLastScanDateFilter(startDate, endDate);
+            String scanDateRangeFilter = buildLastUpdatedDateFilter(startDate, endDate);
             if (null != filterQuery) {
                 queryBuilder.append("customerId: `" + customerId + "` AND (" + filterQuery + ")" + scanDateRangeFilter);
             } else {
