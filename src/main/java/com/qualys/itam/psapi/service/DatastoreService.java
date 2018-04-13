@@ -176,7 +176,7 @@ public class DatastoreService {
     }
 
     public ITAMGrpByResponse groupByOsName(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String startDate, String endDate) throws ServiceException, ITAMCacheException, IOException {
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, null, null, startDate, startDate, false);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, null, null, startDate, endDate, false);
         //String customerId = itamAssetElasticSearchService.readCustomerUUIDForId(customerUUID);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
         long totalCount = elasticResult.getTotalCount();
