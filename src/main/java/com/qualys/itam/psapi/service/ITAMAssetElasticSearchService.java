@@ -62,6 +62,7 @@ public class ITAMAssetElasticSearchService {
             }
             String modifiedFilterQuery = queryBuilder.toString();
 
+            modifiedFilterQuery = elasticSearchService.replaceUserTokens(modifiedFilterQuery);
             log.debug("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
             if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery)) {
                 elasticPaginationRequest.setFilter(modifiedFilterQuery);
