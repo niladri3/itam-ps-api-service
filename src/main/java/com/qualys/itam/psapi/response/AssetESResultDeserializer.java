@@ -92,8 +92,8 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
 
 
         // IP Interfaces
-        if (node.get("interfaces") != null) {
-            for (JsonNode thisIpNode : node.get("interfaces")) {
+        if (node.get("interface") != null) {
+            for (JsonNode thisIpNode : node.get("interface")) {
                 TextNode curripv4AddrNode = null;
                 TextNode curripv6AddrNode = null;
                 TextNode currdnsHostNameNode = null;
