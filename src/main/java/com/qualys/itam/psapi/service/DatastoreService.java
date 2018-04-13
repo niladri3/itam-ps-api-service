@@ -786,8 +786,8 @@ public class DatastoreService {
         } else {
             List<DestinationPort> destinationPortList = new ArrayList<DestinationPort>();
 
-            if (psAssetDetails.getDestPorts() != null && psAssetDetails.getDestPorts().size() > 0) {
-                for (PSPort thisPort : psAssetDetails.getDestPorts()) {
+            if (psAssetDetails.getSourcePorts() != null && psAssetDetails.getSourcePorts().size() > 0) {
+                for (PSPort thisPort : psAssetDetails.getSourcePorts()) {
                     DestinationPort destinationPort = new DestinationPort();
                     destinationPort.setPort(thisPort.getPort());
                     destinationPort.setProtocol(thisPort.getProtocol());

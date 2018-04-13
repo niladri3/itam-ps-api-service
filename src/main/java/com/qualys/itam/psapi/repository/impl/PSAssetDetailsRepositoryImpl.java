@@ -73,7 +73,7 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
                     .asset().allColumns()
                     .users()
                     .interfaces()
-                    .destPorts()
+                    .sourcePorts()
                     .fromBaseTable().where()
                     .customerId().Eq(customerId).leId().Eq(leid).leAssetId().Eq(leAssetId).getOne();
         } catch (Exception e) {
@@ -140,7 +140,7 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
     public PSAssetDetails getPSAssetDetailsOpenPorts(long customerId, String leid, String leAssetId) throws ITAMCassandraException {
         try {
             return this.psAssetDetailsManager.dsl().select()
-                    .destPorts()
+                    .sourcePorts()
                     .fromBaseTable().where()
                     .customerId().Eq(customerId).leId().Eq(leid).leAssetId().Eq(leAssetId).getOne();
         } catch (Exception e) {
