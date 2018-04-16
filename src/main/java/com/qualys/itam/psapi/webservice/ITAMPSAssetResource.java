@@ -4,10 +4,7 @@ import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 //import com.qualys.itam.psapi.config.ITAMApiMonitoringConfig;
 import com.qualys.itam.psapi.exception.PlatformException;
 import com.qualys.itam.psapi.exception.ServiceException;
-import com.qualys.itam.psapi.model.Cassandra.ITAMPSAssetDetailsAssetSummary;
-import com.qualys.itam.psapi.model.Cassandra.ITAMPSAssetDetailsNetworkInformation;
-import com.qualys.itam.psapi.model.Cassandra.ITAMPSAssetDetailsOpenPorts;
-import com.qualys.itam.psapi.model.Cassandra.ITAMPSAssetDetailsSystemInformation;
+import com.qualys.itam.psapi.model.Cassandra.*;
 import com.qualys.itam.psapi.model.elasticsearch.ITAMPSAssetSearchResult;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
 import com.qualys.itam.psapi.response.ITAMPSAssetDetailsResponse;
@@ -512,6 +509,117 @@ public class ITAMPSAssetResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             } catch (Exception exception) {
                 log.error("Error while retrieving open ports information.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        } finally {
+            //context.stop();
+        }
+    }
+
+
+
+    @ApiOperation(value = "Get traffic information for a given customer, leId and leAssetId.", produces = "application/json", response = ITAMPSAssetDetailsTrafficSummary.class,
+            notes = "This API operation is used to get traffic information for a passive scanned asset. ")
+    @ApiImplicitParams({
+            @ApiImplicitParam(
+                    name = "customerUUID", value = "Customer UUID", required = true,
+                    dataType = "String", paramType = "header"),
+            @ApiImplicitParam(
+                    name = "leId", value = "The Id of the Lan Enforcer Appliance",
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "leAssetId", value = "Passive Scan Asset Id scanned by a specific LE",
+                    dataType = "String", paramType = "query")
+    })
+    @RequestMapping(value = "/itampsassetdetails/trafficsummary", method = RequestMethod.GET)
+    @ResponseBody
+    public ResponseEntity getITAMPSAssetDetailsTrafficSummary(
+            @RequestHeader(name = "customerUUID") String customerUUID,
+            @RequestParam(name = "leId", required = true) String leId,
+            @RequestParam(name = "leAssetId", required = true) String leAssetId) {
+
+        //Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
+        //monitoringConfig.getAssetCountAPIMeter().mark();
+        try {
+            /*
+            try {
+                SanityValidator.validateUUIDString(customerUUID);
+            } catch (ValidationException e) {
+                String errorMsg = "Failed to validate customerUUID. " + e.getMessage();
+                log.error(errorMsg, e);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.BAD_REQUEST);
+            }
+            */
+            try {
+
+                ITAMPSAssetDetailsTrafficSummary itampsAssetDetailsTrafficSummary = datastoreService.getITAMPSAssetDetailsTrafficSummary(customerUUID, leId, leAssetId);
+
+                return GenericRESTResponseHandler.generateResponseJSON(itampsAssetDetailsTrafficSummary, false);
+            } catch (ServiceException exception) {
+                log.error("Error while retrieving traffic summary information.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            } catch (PlatformException exception) {
+                log.error("Error while retrieving traffic summary information.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            } catch (Exception exception) {
+                log.error("Error while retrieving traffic summary information.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        } finally {
+            //context.stop();
+        }
+    }
+
+
+    @ApiOperation(value = "Get destination ports services information for a given customer, leId, leAssetId and timestamp.", produces = "application/json", response = TrafficSummaryDestPortServicesInfo.class,
+            notes = "This API operation is used to get destination ports services information at a specific timestamp for a passive scanned asset. ")
+    @ApiImplicitParams({
+            @ApiImplicitParam(
+                    name = "customerUUID", value = "Customer UUID", required = true,
+                    dataType = "String", paramType = "header"),
+            @ApiImplicitParam(
+                    name = "leId", value = "The Id of the Lan Enforcer Appliance",
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "leAssetId", value = "Passive Scan Asset Id scanned by a specific LE",
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "timestamp", value = "timestamp",
+                    dataType = "Long", paramType = "query")
+    })
+    @RequestMapping(value = "/itampsassetdetails/destportservicestrafficinfo", method = RequestMethod.GET)
+    @ResponseBody
+    public ResponseEntity getITAMPSAssetDetailsDestPortServicesTrafficInfo(
+            @RequestHeader(name = "customerUUID") String customerUUID,
+            @RequestParam(name = "leId", required = true) String leId,
+            @RequestParam(name = "leAssetId", required = true) String leAssetId,
+            @RequestParam(name = "timestamp", required = true) Long timestamp) {
+
+        //Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
+        //monitoringConfig.getAssetCountAPIMeter().mark();
+        try {
+            /*
+            try {
+                SanityValidator.validateUUIDString(customerUUID);
+            } catch (ValidationException e) {
+                String errorMsg = "Failed to validate customerUUID. " + e.getMessage();
+                log.error(errorMsg, e);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.BAD_REQUEST);
+            }
+            */
+            try {
+
+                TrafficSummaryDestPortServicesInfo trafficSummaryDestPortServicesInfo = datastoreService.getITAMPSAssetDetailsDestPortServicesTrafficInfo(customerUUID, leId, leAssetId, timestamp);
+
+                return GenericRESTResponseHandler.generateResponseJSON(trafficSummaryDestPortServicesInfo, false);
+            } catch (ServiceException exception) {
+                log.error("Error while retrieving destination port services traffic information.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            } catch (PlatformException exception) {
+                log.error("Error while retrieving destination port services traffic information.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            } catch (Exception exception) {
+                log.error("Error while retrieving destination port services traffic information.", exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         } finally {

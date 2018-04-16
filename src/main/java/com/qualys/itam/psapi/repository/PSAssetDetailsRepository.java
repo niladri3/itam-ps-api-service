@@ -6,6 +6,7 @@ import com.qualys.itam.datastore.cassandra.repository.CRUDRepository;
 import com.qualys.itam.psapi.exception.ITAMDatabaseException;
 import com.qualys.itam.schema.dto.CassandraID;
 import com.qualys.itam.schema.dto.psa.PSAssetDetails;
+import com.qualys.itam.schema.dto.psa.PSTraffic;
 
 import java.util.List;
 import java.util.Map;
@@ -25,6 +26,12 @@ public interface PSAssetDetailsRepository extends CRUDRepository<PSAssetDetails,
     PSAssetDetails getPSAssetDetailsNetworkInformation(long customerId, String leid, String leAssetId) throws ITAMDatabaseException;
 
     PSAssetDetails getPSAssetDetailsOpenPorts(long customerId, String leid, String leAssetId) throws ITAMDatabaseException;
+
+    List<PSTraffic> getPSAssetDetailsTraffic(long customerId, String leid, String leAssetId) throws ITAMDatabaseException;
+
+    PSAssetDetails getPSAssetDetailsDestPortServicesTrafficLatest(long customerId, String leid, String leAssetId) throws ITAMDatabaseException;
+
+    PSTraffic getPSAssetDetailsDestPortServicesTrafficForTimeStamp(long customerId, String leid, String leAssetId, Long timestamp) throws ITAMDatabaseException;
 
 
 }

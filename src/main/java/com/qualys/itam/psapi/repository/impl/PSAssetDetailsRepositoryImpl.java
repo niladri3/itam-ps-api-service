@@ -7,7 +7,9 @@ import com.qualys.itam.psapi.util.CollectionUtils;
 import com.qualys.itam.datastore.cassandra.repository.impl.CassandraCRUDRepositoryImpl;
 import com.qualys.itam.psapi.repository.PSAssetDetailsRepository;
 import com.qualys.itam.schema.dto.psa.PSAssetDetails;
+import com.qualys.itam.schema.dto.psa.PSTraffic;
 import info.archinnov.achilles.generated.manager.PSAssetDetails_Manager;
+import info.archinnov.achilles.generated.manager.PSTraffic_Manager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -21,6 +23,9 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
 
     @Autowired
     private PSAssetDetails_Manager psAssetDetailsManager;
+
+    @Autowired
+    private PSTraffic_Manager psTrafficManager;
 
     /*
     @Autowired
@@ -143,6 +148,51 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
                     .sourcePorts()
                     .fromBaseTable().where()
                     .customerId().Eq(customerId).leId().Eq(leid).leAssetId().Eq(leAssetId).getOne();
+        } catch (Exception e) {
+            //monitoringConfig.getCassandraReadExceptionMeter().mark();
+            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
+        }
+    }
+
+    @Override
+    public List<PSTraffic> getPSAssetDetailsTraffic(long customerId, String leid, String leAssetId) throws ITAMCassandraException {
+        try {
+            return this.psTrafficManager.dsl().select()
+                    .timestamp()
+                    .rxBytes()
+                    .txBytes()
+                    .fromBaseTable().where()
+                    .customerId().Eq(customerId).leId().Eq(leid).leAssetId().Eq(leAssetId).orderByTimestampDescending().getList();
+        } catch (Exception e) {
+            //monitoringConfig.getCassandraReadExceptionMeter().mark();
+            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
+        }
+    }
+
+    @Override
+    public PSAssetDetails getPSAssetDetailsDestPortServicesTrafficLatest(long customerId, String leid, String leAssetId) throws ITAMCassandraException {
+        try {
+            return this.psAssetDetailsManager.dsl().select()
+                    .rxBytes()
+                    .txBytes()
+                    .destPorts()
+                    .fromBaseTable().where()
+                    .customerId().Eq(customerId).leId().Eq(leid).leAssetId().Eq(leAssetId).getOne();
+        } catch (Exception e) {
+            //monitoringConfig.getCassandraReadExceptionMeter().mark();
+            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
+        }
+    }
+
+    @Override
+    public PSTraffic getPSAssetDetailsDestPortServicesTrafficForTimeStamp(long customerId, String leid, String leAssetId, Long timestamp) throws ITAMCassandraException {
+        try {
+            return this.psTrafficManager.dsl().select()
+                    .rxBytes()
+                    .txBytes()
+                    .destPorts()
+                    .fromBaseTable().where()
+                    .customerId().Eq(customerId).leId().Eq(leid).leAssetId().Eq(leAssetId).timestamp().Eq(timestamp).getOne();
         } catch (Exception e) {
             //monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);

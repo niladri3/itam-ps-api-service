@@ -18,6 +18,7 @@ import com.qualys.itam.schema.dto.catalog.*;
 import com.qualys.itam.schema.dto.psa.AssetStringAttribute;
 import com.qualys.itam.schema.dto.psa.Confidence;
 import com.qualys.itam.schema.dto.psa.PSAssetDetails;
+import com.qualys.itam.schema.dto.psa.PSTraffic;
 import com.qualys.itam.schema.dto.udt.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -803,5 +804,98 @@ public class DatastoreService {
         return itampsAssetDetailsOpenPorts;
     }
 
+
+    // Retrieve asset details traffic summary from cassandra
+    public ITAMPSAssetDetailsTrafficSummary getITAMPSAssetDetailsTrafficSummary(String customerUUID, String leId, String leAssetId) throws ITAMDatabaseException {
+
+        ITAMPSAssetDetailsTrafficSummary itampsAssetDetailsTrafficSummary = new ITAMPSAssetDetailsTrafficSummary();
+
+        log.info("Fetching asset details traffic information from cassandra.");
+        // TODO: Get customerId from customerUUID
+        Long customerId = Long.parseLong(customerUUID);
+        List<PSTraffic> psTrafficList = itamPSAssetCassandraService.getPSAssetDetailsTraffic(customerId, leId, leAssetId);
+        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsDestPortServicesTrafficLatest(customerId, leId, leAssetId);
+
+        if ( (psTrafficList == null) || (psTrafficList.isEmpty()) ) {
+            log.info("No PS asset details traffic information fetched from cassandra.");
+        } else {
+            // populate the top graph section of traffic information
+            List<TrafficSummaryTopGraphData> trafficSummaryTopGraphDataList = new ArrayList<TrafficSummaryTopGraphData>();
+            for (PSTraffic thisPSTraffic: psTrafficList) {
+                TrafficSummaryTopGraphData trafficSummaryTopGraphData = new TrafficSummaryTopGraphData();
+                trafficSummaryTopGraphData.setTimestamp(thisPSTraffic.getTimestamp());
+                trafficSummaryTopGraphData.setIngressBytes(thisPSTraffic.getRxBytes());
+                trafficSummaryTopGraphData.setEgressBytes(thisPSTraffic.getTxBytes());
+                trafficSummaryTopGraphDataList.add(trafficSummaryTopGraphData);
+            }
+
+            TrafficSummaryDestPortServicesInfo trafficSummaryDestPortServicesInfo = new TrafficSummaryDestPortServicesInfo();
+            if (psAssetDetails.getRxBytes() != null) {
+                trafficSummaryDestPortServicesInfo.setIngressBytes(psAssetDetails.getRxBytes());
+            }
+            if (psAssetDetails.getTxBytes() != null) {
+                trafficSummaryDestPortServicesInfo.setEgressBytes(psAssetDetails.getTxBytes());
+            }
+
+            List<TrafficSummaryDestPortServiceEntry> trafficSummaryDestPortServiceEntryList = new ArrayList<TrafficSummaryDestPortServiceEntry>();
+            if (psAssetDetails.getDestPorts() != null && psAssetDetails.getDestPorts().size() > 0) {
+                for (PSPort thisPort : psAssetDetails.getDestPorts()) {
+                    TrafficSummaryDestPortServiceEntry trafficSummaryDestPortServiceEntry = new TrafficSummaryDestPortServiceEntry();
+                    trafficSummaryDestPortServiceEntry.setPort(thisPort.getPort());
+                    trafficSummaryDestPortServiceEntry.setProtocol(thisPort.getProtocol());
+                    trafficSummaryDestPortServiceEntry.setService(thisPort.getDetectedService());
+                    trafficSummaryDestPortServiceEntry.setServiceDescritpion(thisPort.getDescription());
+                    trafficSummaryDestPortServiceEntry.setIngressBytes(thisPort.getRxBytes());
+                    trafficSummaryDestPortServiceEntry.setEgressBytes(thisPort.getTxBytes());
+                    trafficSummaryDestPortServiceEntryList.add(trafficSummaryDestPortServiceEntry);
+                }
+            }
+            trafficSummaryDestPortServicesInfo.setTrafficSummaryDestPortServiceList(trafficSummaryDestPortServiceEntryList);
+            itampsAssetDetailsTrafficSummary.setTrafficSummaryTopGraphDataList(trafficSummaryTopGraphDataList);
+            itampsAssetDetailsTrafficSummary.setTrafficSummaryDestPortServicesInfo(trafficSummaryDestPortServicesInfo);
+
+        }
+        return itampsAssetDetailsTrafficSummary;
+    }
+
+
+    // Retrieve asset details traffic summary from cassandra
+    public TrafficSummaryDestPortServicesInfo getITAMPSAssetDetailsDestPortServicesTrafficInfo(String customerUUID, String leId, String leAssetId, Long timestamp) throws ITAMDatabaseException {
+
+        TrafficSummaryDestPortServicesInfo trafficSummaryDestPortServicesInfo = new TrafficSummaryDestPortServicesInfo();
+
+        log.info("Fetching asset details destination port services traffic information from cassandra.");
+        // TODO: Get customerId from customerUUID
+        Long customerId = Long.parseLong(customerUUID);
+        PSTraffic psTraffic = itamPSAssetCassandraService.getPSAssetDetailsDestPortServicesTrafficForTimeStamp(customerId, leId, leAssetId, timestamp);
+
+        if (psTraffic == null) {
+            log.info("No PS asset details destination port services traffic information fetched from cassandra.");
+        } else {
+            // Populate the ingress, egress and the destination port services traffic list for the timestamp
+            if (psTraffic.getRxBytes() != null) {
+                trafficSummaryDestPortServicesInfo.setIngressBytes(psTraffic.getRxBytes());
+            }
+            if (psTraffic.getTxBytes() != null) {
+                trafficSummaryDestPortServicesInfo.setEgressBytes(psTraffic.getTxBytes());
+            }
+
+            List<TrafficSummaryDestPortServiceEntry> trafficSummaryDestPortServiceEntryList = new ArrayList<TrafficSummaryDestPortServiceEntry>();
+            if (psTraffic.getDestPorts() != null && psTraffic.getDestPorts().size() > 0) {
+                for (PSPort thisPort : psTraffic.getDestPorts()) {
+                    TrafficSummaryDestPortServiceEntry trafficSummaryDestPortServiceEntry = new TrafficSummaryDestPortServiceEntry();
+                    trafficSummaryDestPortServiceEntry.setPort(thisPort.getPort());
+                    trafficSummaryDestPortServiceEntry.setProtocol(thisPort.getProtocol());
+                    trafficSummaryDestPortServiceEntry.setService(thisPort.getDetectedService());
+                    trafficSummaryDestPortServiceEntry.setServiceDescritpion(thisPort.getDescription());
+                    trafficSummaryDestPortServiceEntry.setIngressBytes(thisPort.getRxBytes());
+                    trafficSummaryDestPortServiceEntry.setEgressBytes(thisPort.getTxBytes());
+                    trafficSummaryDestPortServiceEntryList.add(trafficSummaryDestPortServiceEntry);
+                }
+            }
+            trafficSummaryDestPortServicesInfo.setTrafficSummaryDestPortServiceList(trafficSummaryDestPortServiceEntryList);
+        }
+        return trafficSummaryDestPortServicesInfo;
+    }
 
 }
