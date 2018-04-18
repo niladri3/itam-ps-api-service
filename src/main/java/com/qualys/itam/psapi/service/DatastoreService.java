@@ -602,7 +602,11 @@ public class DatastoreService {
             AssetSummaryHeaderSection headerSection = new AssetSummaryHeaderSection();
             Asset psAsset = psAssetDetails.getAsset();
             if (psAsset != null) {
-                headerSection.setHostName(psAssetDetails.getAsset().getAddress());
+                if (psAsset.getName() != null) {
+                    headerSection.setHostName(psAssetDetails.getAsset().getName());
+                } else {
+                    headerSection.setHostName(psAssetDetails.getAsset().getAddress());
+                }
             }
             PSOperatingSystem psOperatingSystem = psAssetDetails.getOperatingSystem();
             if (psOperatingSystem != null) {
