@@ -6,7 +6,7 @@ import com.qualys.itam.datastore.cassandra.repository.CRUDRepository;
 import com.qualys.itam.psapi.exception.ITAMDatabaseException;
 import com.qualys.itam.schema.dto.CassandraID;
 import com.qualys.itam.schema.dto.psa.PSAssetDetails;
-import com.qualys.itam.schema.dto.psa.PSTraffic;
+//import com.qualys.itam.schema.dto.psa.PSTraffic;
 
 import java.util.List;
 import java.util.Map;
@@ -17,14 +17,15 @@ public interface PSAssetDetailsRepository extends CRUDRepository<PSAssetDetails,
 
     //List<PSAssetDetails> getByCustLeIdAndLeAssetIds(long customerId, Map<String, String> LeIdLeAssetIdsMap) throws ITAMDatabaseException;
 
-    PSAssetDetails getPSAssetDetails(long customerId, String leid, String leAssetId) throws ITAMDatabaseException;
+    PSAssetDetails getPSAssetDetails(String customerId, String leAssetId) throws ITAMDatabaseException;
 
-    PSAssetDetails getPSAssetDetailsAssetSummary(long customerId, String leid, String leAssetId) throws ITAMDatabaseException;
+    PSAssetDetails getPSAssetDetailsAssetSummary(String customerId, String leAssetId) throws ITAMDatabaseException;
 
-    PSAssetDetails getPSAssetDetailsSystemInformation(long customerId, String leid, String leAssetId) throws ITAMDatabaseException;
+    PSAssetDetails getPSAssetDetailsSystemInformation(String customerId, String leAssetId) throws ITAMDatabaseException;
 
-    PSAssetDetails getPSAssetDetailsNetworkInformation(long customerId, String leid, String leAssetId) throws ITAMDatabaseException;
+    PSAssetDetails getPSAssetDetailsNetworkInformation(String customerId, String leAssetId) throws ITAMDatabaseException;
 
+    /*
     PSAssetDetails getPSAssetDetailsOpenPorts(long customerId, String leid, String leAssetId) throws ITAMDatabaseException;
 
     List<PSTraffic> getPSAssetDetailsTraffic(long customerId, String leid, String leAssetId) throws ITAMDatabaseException;
@@ -32,6 +33,6 @@ public interface PSAssetDetailsRepository extends CRUDRepository<PSAssetDetails,
     PSAssetDetails getPSAssetDetailsDestPortServicesTrafficLatest(long customerId, String leid, String leAssetId) throws ITAMDatabaseException;
 
     PSTraffic getPSAssetDetailsDestPortServicesTrafficForTimeStamp(long customerId, String leid, String leAssetId, Long timestamp) throws ITAMDatabaseException;
-
+    */
 
 }

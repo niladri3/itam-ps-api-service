@@ -7,9 +7,9 @@ import com.qualys.itam.psapi.util.CollectionUtils;
 import com.qualys.itam.datastore.cassandra.repository.impl.CassandraCRUDRepositoryImpl;
 import com.qualys.itam.psapi.repository.PSAssetDetailsRepository;
 import com.qualys.itam.schema.dto.psa.PSAssetDetails;
-import com.qualys.itam.schema.dto.psa.PSTraffic;
+//import com.qualys.itam.schema.dto.psa.PSTraffic;
 import info.archinnov.achilles.generated.manager.PSAssetDetails_Manager;
-import info.archinnov.achilles.generated.manager.PSTraffic_Manager;
+//import info.archinnov.achilles.generated.manager.PSTraffic_Manager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -24,8 +24,10 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
     @Autowired
     private PSAssetDetails_Manager psAssetDetailsManager;
 
+    /*
     @Autowired
     private PSTraffic_Manager psTrafficManager;
+    */
 
     /*
     @Autowired
@@ -63,11 +65,11 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
 
 
     @Override
-    public PSAssetDetails getPSAssetDetails(long customerId, String leid, String leAssetId) throws ITAMCassandraException {
+    public PSAssetDetails getPSAssetDetails(String customerId, String leAssetId) throws ITAMCassandraException {
         try {
             return this.psAssetDetailsManager.dsl().select()
                     .customerId()
-                    .assetId()
+                    //.assetId()
                     .assetUUID()
                     .leId()
                     .leAssetId()
@@ -78,9 +80,9 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
                     .asset().allColumns()
                     .users()
                     .interfaces()
-                    .sourcePorts()
+                    //.sourcePorts()
                     .fromBaseTable().where()
-                    .customerId().Eq(customerId).leId().Eq(leid).leAssetId().Eq(leAssetId).getOne();
+                    .customerId().Eq(customerId).leAssetId().Eq(leAssetId).getOne();
         } catch (Exception e) {
             //monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
@@ -88,11 +90,11 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
     }
 
     @Override
-    public PSAssetDetails getPSAssetDetailsAssetSummary(long customerId, String leid, String leAssetId) throws ITAMCassandraException {
+    public PSAssetDetails getPSAssetDetailsAssetSummary(String customerId, String leAssetId) throws ITAMCassandraException {
         try {
             return this.psAssetDetailsManager.dsl().select()
                     .customerId()
-                    .assetId()
+                    //.assetId()
                     .assetUUID()
                     .leId()
                     .leAssetId()
@@ -103,7 +105,7 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
                     .asset().allColumns()
                     .interfaces()
                     .fromBaseTable().where()
-                    .customerId().Eq(customerId).leId().Eq(leid).leAssetId().Eq(leAssetId).getOne();
+                    .customerId().Eq(customerId).leAssetId().Eq(leAssetId).getOne();
         } catch (Exception e) {
             //monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
@@ -112,14 +114,14 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
 
 
     @Override
-    public PSAssetDetails getPSAssetDetailsSystemInformation(long customerId, String leid, String leAssetId) throws ITAMCassandraException {
+    public PSAssetDetails getPSAssetDetailsSystemInformation(String customerId, String leAssetId) throws ITAMCassandraException {
         try {
             return this.psAssetDetailsManager.dsl().select()
                     .operatingSystem().allColumns()
                     .hardware().allColumns()
                     .users()
                     .fromBaseTable().where()
-                    .customerId().Eq(customerId).leId().Eq(leid).leAssetId().Eq(leAssetId).getOne();
+                    .customerId().Eq(customerId).leAssetId().Eq(leAssetId).getOne();
         } catch (Exception e) {
             //monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
@@ -128,12 +130,12 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
 
 
     @Override
-    public PSAssetDetails getPSAssetDetailsNetworkInformation(long customerId, String leid, String leAssetId) throws ITAMCassandraException {
+    public PSAssetDetails getPSAssetDetailsNetworkInformation(String customerId, String leAssetId) throws ITAMCassandraException {
         try {
             return this.psAssetDetailsManager.dsl().select()
                     .interfaces()
                     .fromBaseTable().where()
-                    .customerId().Eq(customerId).leId().Eq(leid).leAssetId().Eq(leAssetId).getOne();
+                    .customerId().Eq(customerId).leAssetId().Eq(leAssetId).getOne();
         } catch (Exception e) {
             //monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
@@ -141,6 +143,7 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
     }
 
 
+    /*
     @Override
     public PSAssetDetails getPSAssetDetailsOpenPorts(long customerId, String leid, String leAssetId) throws ITAMCassandraException {
         try {
@@ -198,6 +201,7 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
         }
     }
+    */
 
 }
 

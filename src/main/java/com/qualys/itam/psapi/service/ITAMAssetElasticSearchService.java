@@ -81,36 +81,36 @@ public class ITAMAssetElasticSearchService {
                 sort = "[{\"inventory.lastUpdated\":\"desc\"}]";
                 log.debug("Using default sorting scheme while searching assets in ES : {}", sort);
             } else {
-                // Parse the sort param string and substitute the sort token sent from UI to those in the ES
-                ArrayList<Map<String, String>> translatedSortMapList = new ArrayList<Map<String, String>>();
-                try {
-                    LinkedList<Map> list = objectMapper.readValue(sort, LinkedList.class);
-                    if (list != null) {
-                        for (Map sortMapTemp : list) {
-                            LinkedHashMap<String, String> translatedSortMap = new LinkedHashMap<String, String>();
-                            Iterator<Map.Entry> entryIterator = sortMapTemp.entrySet().iterator();
-                            while (entryIterator.hasNext()) {
-                                Map.Entry entry = entryIterator.next();
-                                String key = entry.getKey().toString();
-                                Object value = entry.getValue();
+                    // Parse the sort param string and substitute the sort token sent from UI to those in the ES
+                    ArrayList<Map<String, String>> translatedSortMapList = new ArrayList<Map<String, String>>();
+                    try {
+                        LinkedList<Map> list = objectMapper.readValue(sort, LinkedList.class);
+                        if (list != null) {
+                            for (Map sortMapTemp : list) {
+                                LinkedHashMap<String, String> translatedSortMap = new LinkedHashMap<String, String>();
+                                Iterator<Map.Entry> entryIterator = sortMapTemp.entrySet().iterator();
+                                while (entryIterator.hasNext()) {
+                                    Map.Entry entry = entryIterator.next();
+                                    String key = entry.getKey().toString();
+                                    Object value = entry.getValue();
 
-                                String translatedSortKey = key;
-                                if (sortTokenMap.get(key) != null) {
-                                    translatedSortKey = sortTokenMap.get(key);
-                                }
+                                    String translatedSortKey = key;
+                                    if (sortTokenMap.get(key) != null) {
+                                        translatedSortKey = sortTokenMap.get(key);
+                                    }
 
-                                if (value instanceof String) {
-                                    translatedSortMap.put(translatedSortKey, (String) value);
-                                } else {
-                                    throw new Exception("This is an array of comma separated key:value JSON");
+                                    if (value instanceof String) {
+                                        translatedSortMap.put(translatedSortKey, (String) value);
+                                    } else {
+                                        throw new Exception("This is an array of comma separated key:value JSON");
+                                    }
                                 }
+                                translatedSortMapList.add(translatedSortMap);
                             }
-                            translatedSortMapList.add(translatedSortMap);
                         }
+                    } catch (Exception e) {
+                        throw new org.elasticsearch.ElasticsearchException("Invalid Json string for sort" + e.getMessage());
                     }
-                } catch (Exception e) {
-                    throw new org.elasticsearch.ElasticsearchException("Invalid Json string for sort" + e.getMessage());
-                }
                 // Convert the sort map back to a string to pass to elasticPaginationRequest
                 String translatedSortString = objectMapper.writeValueAsString(translatedSortMapList);
                 sort = translatedSortString;

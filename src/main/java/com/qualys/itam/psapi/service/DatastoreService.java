@@ -18,7 +18,7 @@ import com.qualys.itam.schema.dto.catalog.*;
 import com.qualys.itam.schema.dto.psa.AssetStringAttribute;
 import com.qualys.itam.schema.dto.psa.Confidence;
 import com.qualys.itam.schema.dto.psa.PSAssetDetails;
-import com.qualys.itam.schema.dto.psa.PSTraffic;
+//import com.qualys.itam.schema.dto.psa.PSTraffic;
 import com.qualys.itam.schema.dto.udt.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -592,8 +592,8 @@ public class DatastoreService {
 
         log.info("Fetching asset details from cassandra.");
         // TODO: Get customerId from customerUUID
-        Long customerId = Long.parseLong(customerUUID);
-        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsAssetSummary(customerId, leId, leAssetId);
+        //Long customerId = Long.parseLong(customerUUID);
+        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsAssetSummary(customerUUID, leAssetId);
 
         if (psAssetDetails == null) {
             log.info("No PS asset details fetched from cassandra.");
@@ -628,6 +628,43 @@ public class DatastoreService {
 
             AssetSummaryIdentificationSection identificationSection = new AssetSummaryIdentificationSection();
             identificationSection.setAssetId(psAssetDetails.getLeAssetId());
+            if (psAssetDetails.getInterfaces() != null) {
+                Map<String, Interface> interfacesMap = psAssetDetails.getInterfaces();
+                for (Map.Entry<String, Interface> interfaceEntry: interfacesMap.entrySet()) {
+                    if (!(interfaceEntry.getKey().equals("External"))) {
+                        String curripAddress = interfaceEntry.getKey();
+                        headerSection.setIpAddress(curripAddress);
+                        // Determine if the address if ipv4 or ipv6
+                        try {
+                            if (curripAddress != null) {
+                                InetAddress addressTmp = InetAddress.getByName(curripAddress);
+                                if (addressTmp instanceof Inet4Address) {
+                                    identificationSection.setIpv4Address(curripAddress);
+                                } else if (addressTmp instanceof Inet6Address) {
+                                    identificationSection.setIpv6Address(curripAddress);
+                                }
+                            }
+                        } catch (Exception e) {
+
+                        }
+                        if (interfaceEntry.getValue() != null) {
+                            String currHostName = interfaceEntry.getValue().getHostname();
+                            identificationSection.setHostName(currHostName);
+                            identificationSection.setFqdn(currHostName);
+
+                            String currMacAddress = interfaceEntry.getValue().getMacAddress();
+                            identificationSection.setMacAddress(currMacAddress);
+                        }
+                        if (psAsset != null) {
+                            identificationSection.setNetbiosName(psAsset.getNetbiosName());
+                        }
+                        identificationSection.setAssetId(psAssetDetails.getLeAssetId());
+                        break;
+                    }
+                }
+            }
+
+            /*
             if (psAssetDetails.getInterfaces() != null && psAssetDetails.getInterfaces().size() > 0) {
                 Interface if0 = psAssetDetails.getInterfaces().get(0);
                 if (if0 != null) {
@@ -656,6 +693,7 @@ public class DatastoreService {
                     identificationSection.setAssetId(psAssetDetails.getLeAssetId());
                 }
             }
+            */
 
             AssetSummaryActivitySection assetSummaryActivitySection = new AssetSummaryActivitySection();
             assetSummaryActivitySection.setCreatedOn(psAssetDetails.getFirstSeen());
@@ -681,8 +719,8 @@ public class DatastoreService {
 
         log.info("Fetching asset details system information from cassandra.");
         // TODO: Get customerId from customerUUID
-        Long customerId = Long.parseLong(customerUUID);
-        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsSystemInformation(customerId, leId, leAssetId);
+        //Long customerId = Long.parseLong(customerUUID);
+        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsSystemInformation(customerUUID, leAssetId);
 
         if (psAssetDetails == null) {
             log.info("No PS asset details system information fetched from cassandra.");
@@ -716,7 +754,17 @@ public class DatastoreService {
             itampsAssetDetailsSystemInformation.setHwSpecSection(systemInformationHWSpecSection);
 
             List<SystemInformationUser> systemInformationUserList = new ArrayList<SystemInformationUser>();
-            List<AssetStringAttribute> userList = psAssetDetails.getUsers();
+            Map<String, AssetStringAttribute> userMap = psAssetDetails.getUsers();
+            for (Map.Entry<String, AssetStringAttribute> userEntry: userMap.entrySet()) {
+                //String userName = userEntry.getKey();
+                //Long detectedOn = userEntry.getValue().getTimestamp();
+                SystemInformationUser systemInformationUser = new SystemInformationUser();
+                systemInformationUser.setUserName(userEntry.getKey());
+                systemInformationUser.setDetectedOn(userEntry.getValue().getTimestamp());
+                systemInformationUserList.add(systemInformationUser);
+
+            }
+            /*
             if (userList != null && userList.size() > 0) {
                 for (AssetStringAttribute thisUser: userList) {
                     SystemInformationUser systemInformationUser = new SystemInformationUser();
@@ -725,6 +773,7 @@ public class DatastoreService {
                     systemInformationUserList.add(systemInformationUser);
                 }
             }
+            */
             itampsAssetDetailsSystemInformation.setUsersSectionList(systemInformationUserList);
         }
         return itampsAssetDetailsSystemInformation;
@@ -738,13 +787,50 @@ public class DatastoreService {
 
         log.info("Fetching asset details network information from cassandra.");
         // TODO: Get customerId from customerUUID
-        Long customerId = Long.parseLong(customerUUID);
-        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsNetworkInformation(customerId, leId, leAssetId);
+        //Long customerId = Long.parseLong(customerUUID);
+        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsNetworkInformation(customerUUID, leAssetId);
         if (psAssetDetails == null) {
             log.info("No PS asset details network information fetched from cassandra.");
         } else {
             List<NetworkInformationInterface> networkInformationInterfaceList = new ArrayList<NetworkInformationInterface>();
+            if (psAssetDetails.getInterfaces() != null) {
+                Map<String, Interface> interfacesMap = psAssetDetails.getInterfaces();
+                for (Map.Entry<String, Interface> interfaceEntry: interfacesMap.entrySet()) {
+                    if (!(interfaceEntry.getKey().equals("External"))) {
+                        NetworkInformationInterface networkInformationInterface = new NetworkInformationInterface();
+                        String curripAddress = interfaceEntry.getKey();
+                        // Determine if the address if ipv4 or ipv6
+                        try {
+                            if (curripAddress != null) {
+                                InetAddress addressTmp = InetAddress.getByName(curripAddress);
+                                if (addressTmp instanceof Inet4Address) {
+                                    networkInformationInterface.setIpv4Address(curripAddress);
+                                } else if (addressTmp instanceof Inet6Address) {
+                                    networkInformationInterface.setIpv6Address(curripAddress);
+                                }
+                            }
+                        } catch (Exception e) {
 
+                        }
+                        if (interfaceEntry.getValue() != null) {
+                            String currInterfaceName = interfaceEntry.getValue().getInterfaceName();
+                            networkInformationInterface.setInterfaceName(currInterfaceName);
+
+                            String currMacAddress = interfaceEntry.getValue().getMacAddress();
+                            networkInformationInterface.setMacAddress(currMacAddress);
+
+                            String currDefaultGateway = interfaceEntry.getValue().getGatewayAddress();
+                            networkInformationInterface.setDefaultGateway(currDefaultGateway);
+
+                            String currDnsAddress = interfaceEntry.getValue().getDnsAddress();
+                            networkInformationInterface.setDnsServer(currDnsAddress);
+                        }
+                        networkInformationInterfaceList.add(networkInformationInterface);
+
+                    }
+                }
+            }
+            /*
             if (psAssetDetails.getInterfaces() != null && psAssetDetails.getInterfaces().size() > 0) {
                 for (Interface thisInterface : psAssetDetails.getInterfaces()) {
                     NetworkInformationInterface networkInformationInterface = new NetworkInformationInterface();
@@ -770,6 +856,7 @@ public class DatastoreService {
                     networkInformationInterfaceList.add(networkInformationInterface);
                 }
             }
+            */
             itampsAssetDetailsNetworkInformation.setNetworkInformationInterfaceList(networkInformationInterfaceList);
         }
 
@@ -777,11 +864,13 @@ public class DatastoreService {
     }
 
 
+
     // Retrieve asset details open ports from cassandra
     public ITAMPSAssetDetailsOpenPorts getITAMPSAssetDetailsOpenPorts(String customerUUID, String leId, String leAssetId) throws ITAMDatabaseException {
 
         ITAMPSAssetDetailsOpenPorts itampsAssetDetailsOpenPorts = new ITAMPSAssetDetailsOpenPorts();
 
+        /*
         log.info("Fetching asset details open ports from cassandra.");
         // TODO: Get customerId from customerUUID
         Long customerId = Long.parseLong(customerUUID);
@@ -804,9 +893,12 @@ public class DatastoreService {
             }
             itampsAssetDetailsOpenPorts.setOpenPortList(destinationPortList);
         }
+        */
 
         return itampsAssetDetailsOpenPorts;
     }
+
+
 
 
     // Retrieve asset details traffic summary from cassandra
@@ -814,6 +906,7 @@ public class DatastoreService {
 
         ITAMPSAssetDetailsTrafficSummary itampsAssetDetailsTrafficSummary = new ITAMPSAssetDetailsTrafficSummary();
 
+        /*
         log.info("Fetching asset details traffic information from cassandra.");
         // TODO: Get customerId from customerUUID
         Long customerId = Long.parseLong(customerUUID);
@@ -859,8 +952,11 @@ public class DatastoreService {
             itampsAssetDetailsTrafficSummary.setTrafficSummaryDestPortServicesInfo(trafficSummaryDestPortServicesInfo);
 
         }
+        */
         return itampsAssetDetailsTrafficSummary;
     }
+
+
 
 
     // Retrieve asset details traffic summary from cassandra
@@ -868,6 +964,7 @@ public class DatastoreService {
 
         TrafficSummaryDestPortServicesInfo trafficSummaryDestPortServicesInfo = new TrafficSummaryDestPortServicesInfo();
 
+        /*
         log.info("Fetching asset details destination port services traffic information from cassandra.");
         // TODO: Get customerId from customerUUID
         Long customerId = Long.parseLong(customerUUID);
@@ -899,7 +996,9 @@ public class DatastoreService {
             }
             trafficSummaryDestPortServicesInfo.setTrafficSummaryDestPortServiceList(trafficSummaryDestPortServiceEntryList);
         }
+        */
         return trafficSummaryDestPortServicesInfo;
     }
+
 
 }
