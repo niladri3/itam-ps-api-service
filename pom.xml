@@ -7,11 +7,11 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>1.5.4.RELEASE</version>
+        <version>2.0.0.RELEASE</version>
     </parent>
 
     <groupId>com.qualys.itam</groupId>
-    <artifactId>itam-ps-api-service</artifactId>
+    <artifactId>itam-api-service</artifactId>
     <version>1.0.0.0-SNAPSHOT</version>
     <!--<packaging>war</packaging>-->
 
@@ -30,32 +30,28 @@
         <!-- Platform experimental libraries-es Properties -->
         <libraries-es.version>1.0-SNAPSHOT</libraries-es.version>
 
-        <itam.common.version>1.0.0.0-SNAPSHOT</itam.common.version>
         <itam.pscommon.version>1.0.0.0-SNAPSHOT</itam.pscommon.version>
 
 
         <!-- Other Required Properties-->
-        <consul.version>1.1.2.RELEASE</consul.version>
+        <!-- <consul.version>1.1.2.RELEASE</consul.version> -->
 
         <!-- <elasticsearch.version>5.1.1</elasticsearch.version> -->
         <elasticsearch.version>5.5.0</elasticsearch.version>
         <!--<qql-elasticsearch.version>1.0.13.1</qql-elasticsearch.version>-->
         <!-- <qql-elasticsearch.version>1.1.0.2</qql-elasticsearch.version> -->
-
+        <!--<swagger-version>2.8.0</swagger-version>-->
         <swagger-version>2.6.1</swagger-version>
-        <springboot-test.version>1.5.4.RELEASE</springboot-test.version>
-        <spring-version>4.3.9.RELEASE</spring-version>
-        <spring-retry.version>1.1.5.RELEASE</spring-retry.version>
 
         <!--Cassandra Dependency Properties-->
-        <achilles.version>5.2.1</achilles.version>
-        <cassandra.driver>3.1.0</cassandra.driver>
+        <achilles.version>5.3.1</achilles.version>
+        <cassandra.driver>3.3.0</cassandra.driver>
 
         <jacoco.version>0.7.9</jacoco.version>
         <jacoco.codecoverage.ratio>0.1</jacoco.codecoverage.ratio>
 
         <antlr.version>4.5</antlr.version>
-
+        <consul.version>2.0.0.M7</consul.version>
     </properties>
 
     <dependencies>
@@ -64,40 +60,68 @@
             <artifactId>spring-cloud-starter-consul-all</artifactId>
             <version>${consul.version}</version>
         </dependency>
+        <!--<dependency>
+            <groupId>com.ryantenney.metrics</groupId>
+            <artifactId>metrics-spring</artifactId>
+            <version>3.1.2</version>
+        </dependency>-->
+        <!--<dependency>-->
+            <!--<groupId>com.qualys.itam.common</groupId>-->
+            <!--<artifactId>itam-datastore</artifactId>-->
+            <!--<version>${itam.common.version}</version>-->
+            <!--&lt;!&ndash; TODO : Required? &ndash;&gt;-->
+            <!--<exclusions>-->
+                <!--<exclusion>-->
+                    <!--<groupId>org.slf4j</groupId>-->
+                    <!--<artifactId>slf4j-log4j12</artifactId>-->
+                <!--</exclusion>-->
+                <!--<exclusion>-->
+                    <!--<groupId>log4j</groupId>-->
+                    <!--<artifactId>log4j</artifactId>-->
+                <!--</exclusion>-->
+            <!--</exclusions>-->
+        <!--</dependency>-->
+
+        <!--<dependency>-->
+            <!--<groupId>com.qualys.itam.common</groupId>-->
+            <!--<artifactId>schema</artifactId>-->
+            <!--<version>${itam.common.version}</version>-->
+        <!--</dependency>-->
+        <!--<dependency>-->
+            <!--<groupId>com.qualys.itam.common</groupId>-->
+            <!--<artifactId>service</artifactId>-->
+            <!--<version>${itam.common.version}</version>-->
+        <!--</dependency>-->
+
+        <!--<dependency>-->
+            <!--<groupId>com.qualys.itam.common</groupId>-->
+            <!--<artifactId>itam-cache</artifactId>-->
+            <!--<version>${itam.common.version}</version>-->
+        <!--</dependency>-->
+
         <dependency>
             <groupId>com.qualys.itam.common</groupId>
-            <artifactId>itam-ps-datastore</artifactId>
+            <artifactId>common-ps-all</artifactId>
             <version>${itam.pscommon.version}</version>
-            <!-- TODO : Required? -->
             <exclusions>
+                <exclusion>
+                    <groupId>ch.qos.logback</groupId>
+                    <artifactId>logback-classic</artifactId>
+                </exclusion>
                 <exclusion>
                     <groupId>org.slf4j</groupId>
                     <artifactId>slf4j-log4j12</artifactId>
                 </exclusion>
                 <exclusion>
-                    <groupId>log4j</groupId>
-                    <artifactId>log4j</artifactId>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-api</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.qualys.itam.common</groupId>
+                    <artifactId>itam-ua-parser</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
-        <dependency>
-            <groupId>com.qualys.itam.common</groupId>
-            <artifactId>schema-ps</artifactId>
-            <version>${itam.pscommon.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.qualys.itam.common</groupId>
-            <artifactId>service-ps</artifactId>
-            <version>${itam.pscommon.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>com.qualys.itam.common</groupId>
-            <artifactId>itam-ps-cache</artifactId>
-            <version>${itam.pscommon.version}</version>
-        </dependency>
-
-
         <dependency>
             <groupId>com.qualys.platform</groupId>
             <artifactId>libraries-es</artifactId>
@@ -150,20 +174,17 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
-            <version>${springboot-test.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-
         <dependency>
             <groupId>com.netflix.archaius</groupId>
             <artifactId>archaius-core</artifactId>
             <version>0.7.1</version>
         </dependency>
-
 
         <!--
         <dependency>
@@ -172,32 +193,23 @@
             <version>${qql-elasticsearch.version}</version>
         </dependency>
         -->
-        <dependency>
+        <!--<dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
             <version>2.8.8</version>
-        </dependency>
+        </dependency>-->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-beans</artifactId>
-            <version>${spring-version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-context</artifactId>
-            <version>${spring-version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-web</artifactId>
-            <version>${spring-version}</version>
         </dependency>
-        <dependency>
-            <groupId>org.springframework.retry</groupId>
-            <artifactId>spring-retry</artifactId>
-            <version>${spring-retry.version}</version>
-        </dependency>
-
         <dependency>
             <groupId>com.google.code.gson</groupId>
             <artifactId>gson</artifactId>
@@ -205,19 +217,16 @@
         </dependency>
 
         <dependency>
+            <groupId>org.springframework.retry</groupId>
+            <artifactId>spring-retry</artifactId>
+        </dependency>
+
+        <dependency>
             <groupId>com.googlecode.json-simple</groupId>
             <artifactId>json-simple</artifactId>
             <version>1.1</version>
         </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-configuration-processor</artifactId>
-            <optional>true</optional>
-        </dependency>
     </dependencies>
-
-
 
     <repositories>
         <repository>
@@ -401,7 +410,6 @@
 
                         </resource>
                     </webResources>-->
-                    <!--<warName>itampsapi</warName>-->
                 </configuration>
             </plugin>
         </plugins>
