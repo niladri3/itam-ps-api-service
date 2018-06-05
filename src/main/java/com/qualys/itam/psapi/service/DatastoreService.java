@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.qualys.itam.cache.caches.CatalogArtifactCache;
 import com.qualys.itam.cache.exception.ITAMCacheException;
 import com.qualys.itam.psapi.cassandra.service.ITAMAssetCassandraService;
+import com.qualys.itam.psapi.constants.AssetGroupByAttribute;
+import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.response.SubGroupByResponseEntry;
 import com.qualys.itam.psapi.exception.ServiceException;
@@ -13,7 +15,10 @@ import com.qualys.itam.psapi.model.Cassandra.*;
 import com.qualys.itam.psapi.model.elasticsearch.*;
 import com.qualys.itam.psapi.response.*;
 import com.qualys.itam.psapi.exception.ITAMDatabaseException;
+import com.qualys.itam.psapi.util.APIUtils;
+import com.qualys.itam.psapi.util.CollectionUtils;
 import com.qualys.itam.schema.SchemaConstants;
+import com.qualys.itam.schema.dto.AssetDetailsAllDTO;
 import com.qualys.itam.schema.dto.catalog.*;
 import com.qualys.itam.schema.dto.psa.AssetStringAttribute;
 import com.qualys.itam.schema.dto.psa.Confidence;
@@ -54,6 +59,7 @@ public class DatastoreService {
     @Value("${elasticsearch.index.type}")
     private String esIndexType;
 
+    /*
     // Get list of aset ids and total count from elastic search
     // Retrieve asset details and other details from cassandra
     // Build a result from the total count and read details.
@@ -81,8 +87,219 @@ public class DatastoreService {
 
         return itamPSAssetSearchResponse;
     }
+    */
+
+    // Get list of aset ids and total count from elastic search
+    // Retrieve asset details and other details from cassandra
+    // Build a result from the total count and read details.
+    public ITAMPSAssetSearchResponse paginationSearch(String customerUUID, String filterQuery, int pageNumber, int pageSize, String sort, String startDate, String endDate) throws ValidationException, ITAMDatabaseException {
+        ESAssetIdsSearchResult elasticResult = itamAssetElasticSearchService.paginationSearchForAssetIds(customerUUID, filterQuery, pageNumber, pageSize, sort, startDate, endDate);
+
+        ITAMPSAssetSearchResponse itamPsAssetSearchResponse = new ITAMPSAssetSearchResponse();
+        itamPsAssetSearchResponse.setTotalCount(elasticResult.getTotalCount());
+        log.info("Total no. of matching assets found in ES : {}", elasticResult.getTotalCount());
+
+        log.info("Fetching asset details from cassandra.");
+        List<PSAssetDetails> psAssetDetailsDTOList = itamPSAssetCassandraService.getByCustLeIdAndLeAssetIds(elasticResult.getCustomerId(), elasticResult.getIds());
+
+        List<ITAMPSAssetSearchResult> itamPsAssetSearchResults = null;
+        if (!CollectionUtils.isNullOrEmpty(psAssetDetailsDTOList)) {
+            itamPsAssetSearchResults = new ArrayList<>();
+            for (PSAssetDetails psAssetDetailsDTO : psAssetDetailsDTOList) {
+                itamPsAssetSearchResults.add(buildITAMAssetSearchResult(psAssetDetailsDTO));
+            }
+            itamPsAssetSearchResponse.setItamPSAssetSearchResults(itamPsAssetSearchResults);
+        } else {
+            log.debug("No matching assets found in cassandra.");
+            itamPsAssetSearchResponse.setItamPSAssetSearchResults(new ArrayList<>());
+        }
+
+        return itamPsAssetSearchResponse;
+    }
 
 
+    private ITAMPSAssetSearchResult buildITAMAssetSearchResult(PSAssetDetails psAssetDetailsDTO) {
+        log.debug("Reconciled asset details read from cassandra : [{}]", psAssetDetailsDTO);
+        ITAMPSAssetSearchResult itamPsAssetSearchResult = null;
+        if (psAssetDetailsDTO == null) {
+            log.debug("Asset details after parsing cassandra result : [{}]", itamPsAssetSearchResult);
+            return null;
+        }
+
+        itamPsAssetSearchResult = new ITAMPSAssetSearchResult();
+
+        // set Id (leAssetId)
+        itamPsAssetSearchResult.setId(psAssetDetailsDTO.getLeAssetId());
+
+        // set leId
+        itamPsAssetSearchResult.setLeid(psAssetDetailsDTO.getLeId());
+
+        // set PSAssetInfo
+        Asset asset = psAssetDetailsDTO.getAsset();
+        // read details from asset
+        if (asset != null) {
+
+            PSAssetInfo assetInfo = new PSAssetInfo();
+            assetInfo.setName(asset.getName());
+
+            List<IPInterface> ipInterfaces = null;
+            if (psAssetDetailsDTO.getInterfaces() != null) {
+                ipInterfaces = new ArrayList<>();
+                Map<String, Interface> interfacesMap = psAssetDetailsDTO.getInterfaces();
+                for (Map.Entry<String, Interface> interfaceEntry: interfacesMap.entrySet()) {
+                    if (!(interfaceEntry.getKey().equals("External"))) {
+                        IPInterface ipInterface = new IPInterface();
+                        String curripAddress = interfaceEntry.getKey();
+                        // Determine if the address if ipv4 or ipv6
+                        try {
+                            if (curripAddress != null) {
+                                InetAddress addressTmp = InetAddress.getByName(curripAddress);
+                                if (addressTmp instanceof Inet4Address) {
+                                    ipInterface.setAddressIpV4(curripAddress);
+                                } else if (addressTmp instanceof Inet6Address) {
+                                    ipInterface.setAddressIpV6(curripAddress);
+                                }
+                            }
+                        } catch (Exception e) {
+
+                        }
+                        if (interfaceEntry.getValue() != null) {
+                            String currHostName = interfaceEntry.getValue().getHostname();
+                            ipInterface.setHostname(currHostName);
+
+                            String currMacAddress = interfaceEntry.getValue().getMacAddress();
+                            ipInterface.setMacAddress(currMacAddress);
+                        }
+                        ipInterfaces.add(ipInterface);
+                    }
+
+                }
+            }
+            assetInfo.setIpInterfaces(ipInterfaces);
+            itamPsAssetSearchResult.setAsset(assetInfo);
+
+            // set TagInfo
+            List<TagInfo> tagInfos = new ArrayList<>();
+            if (asset.getTags() != null) {
+                for (Tag tag : asset.getTags()) {
+                    TagInfo tagInfo = new TagInfo();
+                    tagInfo.setTagId(tag.getId());
+                    tagInfo.setTagName(tag.getName());
+                    // TODO : Colour and
+                    tagInfos.add(tagInfo);
+                }
+            }
+            itamPsAssetSearchResult.setTag(tagInfos);
+
+            // set lastLogon
+            itamPsAssetSearchResult.setLastLogon(asset.getLastLoggedOnUser());
+        }
+
+
+        // set OS info
+        PSOperatingSystem os = psAssetDetailsDTO.getOperatingSystem();
+        if (os != null) {
+            OSInfo osInfo = new OSInfo();
+            osInfo.setFullName(os.getFullName());
+            osInfo.setOsCategory1(APIUtils.checkAndHandleNA(os.getCategory1()));
+            osInfo.setOsCategory2(APIUtils.checkAndHandleNA(os.getCategory2()));
+            // TODO : Confirm
+            osInfo.setOsProductName(APIUtils.checkAndHandleNA(os.getProduct()));
+            osInfo.setOsEdition(APIUtils.checkAndHandleNA(os.getEdition()));
+            osInfo.setOsMarketVersion(APIUtils.checkAndHandleNA(os.getMarketVersion()));
+            osInfo.setOsUpdate(APIUtils.checkAndHandleNA(os.getUpdate()));
+            osInfo.setOsVersion(APIUtils.checkAndHandleNA(os.getVersion()));
+            if (os.getConfidence() != null) {
+                osInfo.setOsConfidenceLevel(os.getConfidence().getLevel().toString());
+                osInfo.setOsConfidencePercentage(os.getConfidence().getPercentage());
+            }
+            //osInfo.setToken1(os.getToken1());
+            //osInfo.setToken2(os.getToken2());
+            //osInfo.setToken3(os.getToken3());
+            itamPsAssetSearchResult.setOperatingSystem(osInfo);
+        }
+
+        // set hardware info
+        Hardware hardware = psAssetDetailsDTO.getHardware();
+        if (hardware != null) {
+            HardwareInfo hardwareInfo = new HardwareInfo();
+            hardwareInfo.setHwCategory1(APIUtils.checkAndHandleNA(hardware.getCategory1()));
+            hardwareInfo.setHwCategory2(APIUtils.checkAndHandleNA(hardware.getCategory2()));
+            hardwareInfo.setFullName(hardware.getFullName());
+            hardwareInfo.setHwProductName(APIUtils.checkAndHandleNA(hardware.getProduct()));
+            hardwareInfo.setHwProductModel(APIUtils.checkAndHandleNA(hardware.getModel()));
+            hardwareInfo.setManufacturer(APIUtils.checkAndHandleNA(hardware.getManufacturer()));
+            //hardwareInfo.setToken1(hardware.getToken1());
+            //hardwareInfo.setToken2(hardware.getToken2());
+            //hardwareInfo.setToken3(hardware.getToken3());
+
+            if (hardware.getLifecycle() != null) {
+                HardwareInfo.LifeCycle lifeCycle = new HardwareInfo.LifeCycle();
+                lifeCycle.setStage(hardware.getLifecycle().getStatus());
+                // The above should be
+                // lifeCycle.setStage(hardware.getLifecycle().getStage());
+
+                lifeCycle.setGaDate(APIUtils.getDate(hardware.getLifecycle().getGa()));
+                hardwareInfo.setLifeCycle(lifeCycle);
+            }
+            itamPsAssetSearchResult.setHardware(hardwareInfo);
+        }
+
+        Activity activity = psAssetDetailsDTO.getActivity();
+        if (activity != null) {
+            AssetActivity assetActivity = new AssetActivity();
+            assetActivity.setLastScannedDate(APIUtils.getDate(activity.getLastScanDate()));
+            assetActivity.setSource(activity.getSource());
+            itamPsAssetSearchResult.setActivity(assetActivity);
+        }
+        Inventory inventory = psAssetDetailsDTO.getInventory();
+        if (inventory != null) {
+            InventoryInfo inventoryInfo = new InventoryInfo();
+            inventoryInfo.setLastUpdated(APIUtils.getDate(inventory.getLastUpdated()));
+            inventoryInfo.setCreated(APIUtils.getDate(inventory.getCreated()));
+            inventoryInfo.setSource(inventory.getSource());
+            itamPsAssetSearchResult.setInventory(inventoryInfo);
+        }
+        log.debug("Asset details after parsing cassandra result : [{}]", itamPsAssetSearchResult);
+        return itamPsAssetSearchResult;
+    }
+
+
+    public ElasticResult countQuery(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String interval, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException {
+        log.info("Processing count request for assets.");
+        // Translate the groupBy list into list of equivalent ES attributes.
+        List<String> esGroupByList = new ArrayList<>();
+
+        if (!CollectionUtils.isNullOrEmpty(groupByList)) {
+            for (String groupByAttr : groupByList) {
+                AssetGroupByAttribute assetGroupByAttribute = AssetGroupByAttribute.forAttributeValue(groupByAttr);
+                if (assetGroupByAttribute != null) {
+                    esGroupByList.add(assetGroupByAttribute.getCountGroupByToken());
+                } else {
+                    esGroupByList.add(groupByAttr);
+                }
+            }
+        }
+
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, esGroupByList, limit, sort, interval, startDate, endDate, false, pageNumber, pageSize);
+
+        LinkedHashMap<String, Long> buckets = (LinkedHashMap<String, Long>) elasticResult.getCount();
+
+        // TODO : Revisit for sort order.
+        if (buckets.containsKey(Constants.NA_ARTIFACT_VALUE)) {
+            long naCount = buckets.remove(Constants.NA_ARTIFACT_VALUE);
+            buckets.put(Constants.EMPTY_ARTIFACT_VALUE, naCount);
+        }
+        if (buckets.containsKey(Constants.EMPTY_ARTIFACT_VALUE)) {
+            buckets.remove(Constants.EMPTY_ARTIFACT_VALUE);
+        }
+
+        elasticResult.setCount(buckets);
+
+        return elasticResult;
+    }
+
+    /*
     public Map<String, Long> countQuery(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String interval, String startDate, String endDate) throws ServiceException {
         log.info("Processing count request for passive scan assets.");
         ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, interval, startDate, endDate, false);
@@ -98,21 +315,40 @@ public class DatastoreService {
 
         return elasticResult.getCount();
     }
+    */
 
 
-    private ITAMGrpByResponse formattedCountQuery(String customerUUID, String groupByToken, String filterQuery, Number limit, String startDate, String endDate) throws ServiceException {
-        List<String> groupByList = new ArrayList<>();
-        groupByList.add(groupByToken);
+    private ITAMGrpByResponse formattedCountQuery(String customerUUID, List<String> groupByList, String filterQuery, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException {
+        // Translate the groupBy list into list of equivalent ES attributes.
+        List<String> esGroupByList = new ArrayList<>();
+
+        if (!CollectionUtils.isNullOrEmpty(groupByList)) {
+            for (String groupByAttr : groupByList) {
+                AssetGroupByAttribute assetGroupByAttribute = AssetGroupByAttribute.forAttributeValue(groupByAttr);
+                if (assetGroupByAttribute != null) {
+                    esGroupByList.add(assetGroupByAttribute.getCountGroupByToken());
+                } else {
+                    esGroupByList.add(groupByAttr);
+                }
+            }
+        }
 
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, null, null, startDate, endDate, false);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, esGroupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
+
         long totalCount = elasticResult.getTotalCount();
         itamGrpByResponse.setTotalCount(totalCount);
+        long bucketCount = elasticResult.getBucketCount();
+        itamGrpByResponse.setBucketCount(bucketCount);
+
         Map<String, Long> aggrFieldWithCountMap = elasticResult.getCount();
+        if (aggrFieldWithCountMap != null) {
+            aggrFieldWithCountMap.remove(Constants.EMPTY_ARTIFACT_VALUE);
+        }
         for (Map.Entry<String, Long> entry : aggrFieldWithCountMap.entrySet()) {
             LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
-            currGroupByEntryFields.put(groupByToken, checkAndHandleNA(entry.getKey()));
+            currGroupByEntryFields.put(groupByList.get(0), APIUtils.checkAndHandleNA(entry.getKey()));
             long currGroupByEntryCount = entry.getValue();
             GenericGroupByIdResponseEntry currRespEntry = new GenericGroupByIdResponseEntry();
             currRespEntry.setCount(currGroupByEntryCount);
@@ -124,7 +360,8 @@ public class DatastoreService {
     }
 
 
-    public ITAMGrpByResponse groupByAssetInfo(String customerUUID, String groupByToken, String filterQuery, Number limit, String startDate, String endDate) throws ServiceException, ITAMCacheException, IOException {
+
+    public ITAMGrpByResponse groupByAssetInfo(String customerUUID, String groupByToken, String filterQuery, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         /*
         operatingSystem.name => groupByOSName
         operatingSystem.edition => groupByOSEdition
@@ -140,24 +377,36 @@ public class DatastoreService {
         ITAMGrpByResponse itamGrpByResponse = null;
         if (groupByToken.equals("operatingSystem.name")) {
             groupBy.add("operatingSystem.productId");
-            itamGrpByResponse = groupByOsName(customerUUID, filterQuery, groupBy, limit, startDate, endDate);
+            itamGrpByResponse = groupByOsName(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("operatingSystem.edition")) {
             groupBy.add("operatingSystem.editionId");
-            itamGrpByResponse = groupByOsEdition(customerUUID, filterQuery, groupBy, limit, startDate, endDate);
+            itamGrpByResponse = groupByOsEdition(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+        } else if (groupByToken.equals("operatingSystem.category")) {
+            groupBy.add("operatingSystem.categoryId");
+            itamGrpByResponse = groupByOsCategory(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+        } else if (groupByToken.equals("operatingSystem.publisher")) {
+            groupBy.add("operatingSystem.publisherId");
+            itamGrpByResponse = groupByOsPublisher(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("operatingSystem.marketVersion")) {
             groupBy.add("operatingSystem.marketVersionId");
-            itamGrpByResponse = groupByOsMarketVersion(customerUUID, filterQuery, groupBy, limit, startDate, endDate);
+            itamGrpByResponse = groupByOsMarketVersion(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("operatingSystem.version")) {
             groupBy.add("operatingSystem.versionId");
-            itamGrpByResponse = groupByOsVersion(customerUUID, filterQuery, groupBy, limit, startDate, endDate);
+            itamGrpByResponse = groupByOsVersion(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("hardware.product")) {
             groupBy.add("hardware.productId");
-            itamGrpByResponse = groupByHwProduct(customerUUID, filterQuery, groupBy, limit, startDate, endDate);
+            itamGrpByResponse = groupByHwProduct(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("hardware.model")) {
             groupBy.add("hardware.modelId");
-            itamGrpByResponse = groupByHwModel(customerUUID, filterQuery, groupBy, limit, startDate, endDate);
+            itamGrpByResponse = groupByHwModel(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+        } else if (groupByToken.equals("hardware.category")) {
+            groupBy.add("hardware.categoryId");
+            itamGrpByResponse = groupByHwCategory(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+        } else if (groupByToken.equals("hardware.manufacturer")) {
+            groupBy.add("hardware.manufacturerId");
+            itamGrpByResponse = groupByHwPublisher(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else {
-            itamGrpByResponse = formattedCountQuery(customerUUID, groupByToken, filterQuery, limit, startDate, endDate);
+            itamGrpByResponse = formattedCountQuery(customerUUID, groupBy, filterQuery, limit, sort, startDate, endDate, pageNumber, pageSize);
         }
         return itamGrpByResponse;
     }
@@ -176,83 +425,94 @@ public class DatastoreService {
         return currGroupByEntryFields;
     }
 
-    public ITAMGrpByResponse groupByOsName(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String startDate, String endDate) throws ServiceException, ITAMCacheException, IOException {
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, null, null, startDate, endDate, false);
+    public ITAMGrpByResponse groupByOsName(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
         //String customerId = itamAssetElasticSearchService.readCustomerUUIDForId(customerUUID);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
         long totalCount = elasticResult.getTotalCount();
         itamGrpByResponse.setTotalCount(totalCount);
+
+        long bucketCount = elasticResult.getBucketCount();
+        itamGrpByResponse.setBucketCount(bucketCount);
+
         Map<String, Long> idFieldWithCountMap = elasticResult.getCount();
+
         /* Iterate through the ids in idFieldWithCountMap
         For each of those ids, look up the catalog artifact cache for the key as the id value
         The value for the key is a json object that needs to be de-serialized to that specific artifact DTO.
          */
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
-        // Handle unmapped os.
-        GenericGroupByIdResponseEntry unknownResponseEntry = buildUnknownGroupByEntry(idFieldWithCountMap, "operatingSystem.category",
-                "operatingSystem.publisher",
-                "operatingSystem.name",
-                "operatingSystem.marketVersion");
-        if (unknownResponseEntry != null) {
-            groupByIdResponseList.add(unknownResponseEntry);
-        }
+
         for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
             SWProduct osProductResult = null;
-            try {
-                osProductResult = (SWProduct) catalogArtifactCache.get(entry.getKey());
-            } catch (ITAMCacheException e) {
-                //monitoringConfig.getRedisReadExceptionMeter().mark();
-                log.error("Error while reading OS product details from catalog cache.");
-                throw e;
-            }
-            if (osProductResult != null) {
-
-                // From osProductResult, we want to extract Category name, Publisher name and OS Product name and along with that append entry.getValue()
-                LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
-
-                String category = "n/a";
-                if (osProductResult.getTaxonomy() != null) {
-                    category = checkAndHandleNA(osProductResult.getTaxonomy().getCategory());
-                }
-                String publisher = "n/a";
-                if (osProductResult.getManufacturer() != null) {
-                    publisher = checkAndHandleNA(osProductResult.getManufacturer().getName());
-                }
-                String osName = checkAndHandleNA(osProductResult.getName());
-
-                currGroupByEntryFields.put("operatingSystem.category", category);
-                currGroupByEntryFields.put("operatingSystem.publisher", publisher);
-                currGroupByEntryFields.put("operatingSystem.name", osName);
-                long currGroupByEntryCount = entry.getValue();
-                GenericGroupByIdResponseEntry currRespEntry = new GenericGroupByIdResponseEntry();
-                currRespEntry.setCount(currGroupByEntryCount);
-                currRespEntry.setFields(currGroupByEntryFields);
+            GenericGroupByIdResponseEntry currRespEntry = null;
+            // Handle unmapped os.
+            if (entry.getKey().equalsIgnoreCase(Constants.UNKNOWN_ID)) {
+                currRespEntry = buildUnknownGroupByEntry(entry.getValue(), "operatingSystem.category",
+                        "operatingSystem.publisher",
+                        "operatingSystem.name");
                 groupByIdResponseList.add(currRespEntry);
+            } else {
+                try {
+                    osProductResult = (SWProduct) catalogArtifactCache.get(entry.getKey(), SWProduct.class);
+                } catch (ITAMCacheException e) {
+                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    log.error("Error while reading OS product details from catalog cache.");
+                    throw e;
+                }
+                if (osProductResult != null) {
+
+                    // From osProductResult, we want to extract Category name, Publisher name and OS Product name and along with that append entry.getValue()
+                    LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
+
+                    String category = null;
+                    if (osProductResult.getTaxonomy() != null) {
+                        category = APIUtils.checkAndHandleNA(osProductResult.getTaxonomy().getCategory());
+                    }
+                    String publisher = null;
+                    if (osProductResult.getManufacturer() != null) {
+                        publisher = APIUtils.checkAndHandleNA(osProductResult.getManufacturer().getName());
+                    }
+                    String osName = APIUtils.checkAndHandleNA(osProductResult.getName());
+
+                    currGroupByEntryFields.put("operatingSystem.category", category);
+                    currGroupByEntryFields.put("operatingSystem.publisher", publisher);
+                    currGroupByEntryFields.put("operatingSystem.name", osName);
+                    long currGroupByEntryCount = entry.getValue();
+                    currRespEntry = new GenericGroupByIdResponseEntry();
+                    currRespEntry.setCount(currGroupByEntryCount);
+                    currRespEntry.setFields(currGroupByEntryFields);
+                    groupByIdResponseList.add(currRespEntry);
+                }
             }
         }
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
 
-    private GenericGroupByIdResponseEntry buildUnknownGroupByEntry(Map<String, Long> idFieldWithCountMap, String ... fieldNames) {
+    private GenericGroupByIdResponseEntry buildUnknownGroupByEntry(long count, String... fieldNames) {
         GenericGroupByIdResponseEntry unknownResponseEntry = null;
-        if (idFieldWithCountMap.containsKey(SchemaConstants.UNKNOWN_ID)) {
-            unknownResponseEntry = new GenericGroupByIdResponseEntry();
-            LinkedHashMap<String, String> currGroupByEntryFields = buildUnknownFields(fieldNames);
+        /*if (idFieldWithCountMap.containsKey(SchemaConstants.UNKNOWN_ID)) {*/
+        unknownResponseEntry = new GenericGroupByIdResponseEntry();
+        LinkedHashMap<String, String> currGroupByEntryFields = buildUnknownFields(fieldNames);
 
-            unknownResponseEntry.setFields(currGroupByEntryFields);
-            unknownResponseEntry.setCount(idFieldWithCountMap.get(Constants.UNKNOWN_ID));
-            idFieldWithCountMap.remove(Constants.UNKNOWN_ID);
-        }
+        unknownResponseEntry.setFields(currGroupByEntryFields);
+        unknownResponseEntry.setCount(count);
+            /*idFieldWithCountMap.remove(Constants.UNKNOWN_ID);*/
+        /*}*/
         return unknownResponseEntry;
     }
 
 
-    public ITAMGrpByResponse groupByOsMarketVersion(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String startDate, String endDate) throws ServiceException, ITAMCacheException, IOException {
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, null, null, startDate, endDate, false);
+    public ITAMGrpByResponse groupByOsMarketVersion(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
+
         long totalCount = elasticResult.getTotalCount();
         itamGrpByResponse.setTotalCount(totalCount);
+        long bucketCount = elasticResult.getBucketCount();
+        itamGrpByResponse.setBucketCount(bucketCount);
+
         Map<String, Long> idFieldWithCountMap = elasticResult.getCount();
         /* Iterate through the ids in idFieldWithCountMap
         For each of those ids, look up the catalog artifact cache for the key as the id value
@@ -260,177 +520,202 @@ public class DatastoreService {
          */
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
         // Handle unmapped os.
-        GenericGroupByIdResponseEntry unknownResponseEntry = buildUnknownGroupByEntry(idFieldWithCountMap, "operatingSystem.category",
+        /*GenericGroupByIdResponseEntry unknownResponseEntry = buildUnknownGroupByEntry(idFieldWithCountMap, "operatingSystem.category",
                 "operatingSystem.publisher",
                 "operatingSystem.name",
                 "operatingSystem.marketVersion");
         if (unknownResponseEntry != null) {
             groupByIdResponseList.add(unknownResponseEntry);
-        }
+        }*/
 
         for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
             SWMktVersion osMarketVerionResult = null;
-            try {
-                osMarketVerionResult = (SWMktVersion) catalogArtifactCache.get(entry.getKey());
-            } catch (ITAMCacheException e) {
-                //monitoringConfig.getRedisReadExceptionMeter().mark();
-                log.error("Error while reading OS market version details from catalog cache.");
-                throw e;
-            }
-            if (osMarketVerionResult != null) {
-
-                // From osMarketVerionResult, we want to extract Category name, Publisher name, OS Product name and OS Market Version and along with that append entry.getValue()
-                LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
-                String category = "n/a";
-                if (osMarketVerionResult.getTaxonomy() != null) {
-                    category = checkAndHandleNA(osMarketVerionResult.getTaxonomy().getCategory());
-                }
-                String publisher = "n/a";
-                if (osMarketVerionResult.getManufacturer() != null) {
-                    publisher = checkAndHandleNA(osMarketVerionResult.getManufacturer().getName());
-                }
-                String osName = "n/a";
-                if (osMarketVerionResult.getProduct() != null) {
-                    osName = checkAndHandleNA(osMarketVerionResult.getProduct().getName());
-                }
-                String osMarketVersion = checkAndHandleNA(osMarketVerionResult.getName());
-                currGroupByEntryFields.put("operatingSystem.category", category);
-                currGroupByEntryFields.put("operatingSystem.publisher", publisher);
-                currGroupByEntryFields.put("operatingSystem.name", osName);
-                currGroupByEntryFields.put("operatingSystem.marketVersion", osMarketVersion);
-                long currGroupByEntryCount = entry.getValue();
-                GenericGroupByIdResponseEntry currRespEntry = new GenericGroupByIdResponseEntry();
-                currRespEntry.setCount(currGroupByEntryCount);
-                currRespEntry.setFields(currGroupByEntryFields);
+            GenericGroupByIdResponseEntry currRespEntry = new GenericGroupByIdResponseEntry();
+            // Handle unmapped os.
+            if (entry.getKey().equalsIgnoreCase(Constants.UNKNOWN_ID)) {
+                currRespEntry = buildUnknownGroupByEntry(entry.getValue(), "operatingSystem.category",
+                        "operatingSystem.publisher",
+                        "operatingSystem.name",
+                        "operatingSystem.marketVersion");
                 groupByIdResponseList.add(currRespEntry);
+            } else {
+                try {
+
+                    osMarketVerionResult = (SWMktVersion) catalogArtifactCache.get(entry.getKey(), SWMktVersion.class);
+                } catch (ITAMCacheException e) {
+                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    log.error("Error while reading OS market version details from catalog cache.");
+                    throw e;
+                }
+                if (osMarketVerionResult != null) {
+
+                    // From osMarketVerionResult, we want to extract Category name, Publisher name, OS Product name and OS Market Version and along with that append entry.getValue()
+                    LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
+                    String category = null;
+                    if (osMarketVerionResult.getTaxonomy() != null) {
+                        category = APIUtils.checkAndHandleNA(osMarketVerionResult.getTaxonomy().getCategory());
+                    }
+                    String publisher = null;
+                    if (osMarketVerionResult.getManufacturer() != null) {
+                        publisher = APIUtils.checkAndHandleNA(osMarketVerionResult.getManufacturer().getName());
+                    }
+                    String osName = null;
+                    if (osMarketVerionResult.getProduct() != null) {
+                        osName = APIUtils.checkAndHandleNA(osMarketVerionResult.getProduct().getName());
+                    }
+                    String osMarketVersion = APIUtils.checkAndHandleNA(osMarketVerionResult.getName());
+                    currGroupByEntryFields.put("operatingSystem.category", category);
+                    currGroupByEntryFields.put("operatingSystem.publisher", publisher);
+                    currGroupByEntryFields.put("operatingSystem.name", osName);
+                    currGroupByEntryFields.put("operatingSystem.marketVersion", osMarketVersion);
+                    long currGroupByEntryCount = entry.getValue();
+
+                    currRespEntry.setCount(currGroupByEntryCount);
+                    currRespEntry.setFields(currGroupByEntryFields);
+                    groupByIdResponseList.add(currRespEntry);
+                }
             }
         }
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
 
-    public ITAMGrpByResponse groupByOsVersion(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String startDate, String endDate) throws ServiceException, ITAMCacheException, IOException {
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, null, null, startDate, endDate, false);
+
+    public ITAMGrpByResponse groupByOsVersion(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
+
         long totalCount = elasticResult.getTotalCount();
         itamGrpByResponse.setTotalCount(totalCount);
+        long bucketCount = elasticResult.getBucketCount();
+        itamGrpByResponse.setBucketCount(bucketCount);
+
         Map<String, Long> idFieldWithCountMap = elasticResult.getCount();
         /* Iterate through the ids in idFieldWithCountMap
         For each of those ids, look up the catalog artifact cache for the key as the id value
         The value for the key is a json object that needs to be de-serialized to that specific artifact DTO.
          */
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
-        // Handle unmapped os.
-        GenericGroupByIdResponseEntry unknownResponseEntry = buildUnknownGroupByEntry(idFieldWithCountMap, "operatingSystem.category",
-                "operatingSystem.publisher",
-                "operatingSystem.name",
-                "operatingSystem.marketVersion",
-                "operatingSystem.version");
-        if (unknownResponseEntry != null) {
-            groupByIdResponseList.add(unknownResponseEntry);
-        }
 
         for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
             SWVersion osVersionResult = null;
-            try {
-                osVersionResult = (SWVersion) catalogArtifactCache.get(entry.getKey());
-            } catch (ITAMCacheException e) {
-                //monitoringConfig.getRedisReadExceptionMeter().mark();
-                log.error("Error while reading OS version details from catalog cache.");
-                throw e;
-            }
-            if (osVersionResult != null) {
-
-                // From osVerionResult, we want to extract Category name, Publisher name, OS Product name, OS Market Version and OS Version and along with that append entry.getValue()
-                LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
-                String category = "n/a";
-                if (osVersionResult.getTaxonomy() != null) {
-                    category = checkAndHandleNA(osVersionResult.getTaxonomy().getCategory());
-                }
-                String publisher = "n/a";
-                if (osVersionResult.getManufacturer() != null) {
-                    publisher = checkAndHandleNA(osVersionResult.getManufacturer().getName());
-                }
-                String osName = "n/a";
-                if (osVersionResult.getProduct() != null) {
-                    osName = checkAndHandleNA(osVersionResult.getProduct().getName());
-                }
-                String osMarketVersion = "n/a";
-                if (osVersionResult.getSwMktVersion() != null) {
-                    osMarketVersion = checkAndHandleNA(osVersionResult.getSwMktVersion().getName());
-                }
-
-                String osVersion = checkAndHandleNA(osVersionResult.getName());
-                currGroupByEntryFields.put("operatingSystem.category", category);
-                currGroupByEntryFields.put("operatingSystem.publisher", publisher);
-                currGroupByEntryFields.put("operatingSystem.name", osName);
-                currGroupByEntryFields.put("operatingSystem.marketVersion", osMarketVersion);
-                currGroupByEntryFields.put("operatingSystem.version", osVersion);
-                long currGroupByEntryCount = entry.getValue();
-                GenericGroupByIdResponseEntry currRespEntry = new GenericGroupByIdResponseEntry();
-                currRespEntry.setCount(currGroupByEntryCount);
-                currRespEntry.setFields(currGroupByEntryFields);
+            GenericGroupByIdResponseEntry currRespEntry = null;
+            // Handle unmapped os.
+            if (entry.getKey().equalsIgnoreCase(Constants.UNKNOWN_ID)) {
+                currRespEntry = buildUnknownGroupByEntry(entry.getValue(), "operatingSystem.category",
+                        "operatingSystem.publisher",
+                        "operatingSystem.name",
+                        "operatingSystem.marketVersion",
+                        "operatingSystem.version");
                 groupByIdResponseList.add(currRespEntry);
+            } else {
+                try {
+                    osVersionResult = (SWVersion) catalogArtifactCache.get(entry.getKey(), SWVersion.class);
+                } catch (ITAMCacheException e) {
+                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    log.error("Error while reading OS version details from catalog cache.");
+                    throw e;
+                }
+                if (osVersionResult != null) {
+
+                    // From osVerionResult, we want to extract Category name, Publisher name, OS Product name, OS Market Version and OS Version and along with that append entry.getValue()
+                    LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
+                    String category = null;
+                    if (osVersionResult.getTaxonomy() != null) {
+                        category = APIUtils.checkAndHandleNA(osVersionResult.getTaxonomy().getCategory());
+                    }
+                    String publisher = null;
+                    if (osVersionResult.getManufacturer() != null) {
+                        publisher = APIUtils.checkAndHandleNA(osVersionResult.getManufacturer().getName());
+                    }
+                    String osName = null;
+                    if (osVersionResult.getProduct() != null) {
+                        osName = APIUtils.checkAndHandleNA(osVersionResult.getProduct().getName());
+                    }
+                    String osMarketVersion = null;
+                    if (osVersionResult.getSwMktVersion() != null) {
+                        osMarketVersion = APIUtils.checkAndHandleNA(osVersionResult.getSwMktVersion().getName());
+                    }
+
+                    String osVersion = APIUtils.checkAndHandleNA(osVersionResult.getName());
+                    currGroupByEntryFields.put("operatingSystem.category", category);
+                    currGroupByEntryFields.put("operatingSystem.publisher", publisher);
+                    currGroupByEntryFields.put("operatingSystem.name", osName);
+                    currGroupByEntryFields.put("operatingSystem.marketVersion", osMarketVersion);
+                    currGroupByEntryFields.put("operatingSystem.version", osVersion);
+                    long currGroupByEntryCount = entry.getValue();
+                    currRespEntry = new GenericGroupByIdResponseEntry();
+                    currRespEntry.setCount(currGroupByEntryCount);
+                    currRespEntry.setFields(currGroupByEntryFields);
+                    groupByIdResponseList.add(currRespEntry);
+                }
             }
         }
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
 
-    public ITAMGrpByResponse groupByOsEdition(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String startDate, String endDate) throws ServiceException, ITAMCacheException, IOException {
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, null, null, startDate, endDate, false);
+
+    public ITAMGrpByResponse groupByOsEdition(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
+
         itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
+        long bucketCount = elasticResult.getBucketCount();
+        itamGrpByResponse.setBucketCount(bucketCount);
+
         Map<String, Long> idFieldWithCountMap = elasticResult.getCount();
         /* Iterate through the ids in idFieldWithCountMap
         For each of those ids, look up the catalog artifact cache for the key as the id value
         The value for the key is a json object that needs to be de-serialized to that specific artifact DTO.
          */
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
-        // Handle unmapped os.
-        GenericGroupByIdResponseEntry unknownResponseEntry = buildUnknownGroupByEntry(idFieldWithCountMap, "operatingSystem.category",
-                "operatingSystem.publisher",
-                "operatingSystem.name",
-                "operatingSystem.edition");
-        if (unknownResponseEntry != null) {
-            groupByIdResponseList.add(unknownResponseEntry);
-        }
 
         for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
             SWEdition osEditionResult = null;
-            try {
-                osEditionResult = (SWEdition) catalogArtifactCache.get(entry.getKey());
-            } catch (ITAMCacheException e) {
-                log.error(" Error while reading OS edition details from catalog cache.");
-                //monitoringConfig.getRedisReadExceptionMeter().mark();
-                throw e;
-            }
-            if (osEditionResult != null) {
-
-                // From osEditionResult, we want to extract Category name, Publisher name, OS Product name and Edition and along with that append entry.getValue()
-                LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
-                String category = "n/a";
-                if (osEditionResult.getTaxonomy() != null) {
-                    category = checkAndHandleNA(osEditionResult.getTaxonomy().getCategory());
-                }
-                String publisher = "n/a";
-                if (osEditionResult.getManufacturer() != null) {
-                    publisher = checkAndHandleNA(osEditionResult.getManufacturer().getName());
-                }
-                String osName = "n/a";
-                if (osEditionResult.getProduct() != null) {
-                    osName = checkAndHandleNA(osEditionResult.getProduct().getName());
-                }
-                String osEdition = checkAndHandleNA(osEditionResult.getName());
-                currGroupByEntryFields.put("operatingSystem.category", category);
-                currGroupByEntryFields.put("operatingSystem.publisher", publisher);
-                currGroupByEntryFields.put("operatingSystem.name", osName);
-                currGroupByEntryFields.put("operatingSystem.edition", osEdition);
-                long currGroupByEntryCount = entry.getValue();
-                GenericGroupByIdResponseEntry currRespEntry = new GenericGroupByIdResponseEntry();
-                currRespEntry.setCount(currGroupByEntryCount);
-                currRespEntry.setFields(currGroupByEntryFields);
+            GenericGroupByIdResponseEntry currRespEntry = null;
+            // Handle unmapped os.
+            if (entry.getKey().equalsIgnoreCase(Constants.UNKNOWN_ID)) {
+                currRespEntry = buildUnknownGroupByEntry(entry.getValue(), "operatingSystem.category",
+                        "operatingSystem.publisher",
+                        "operatingSystem.name",
+                        "operatingSystem.edition");
                 groupByIdResponseList.add(currRespEntry);
+            } else {
+                try {
+                    osEditionResult = (SWEdition) catalogArtifactCache.get(entry.getKey(), SWEdition.class);
+                } catch (ITAMCacheException e) {
+                    log.error(" Error while reading OS edition details from catalog cache.");
+                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    throw e;
+                }
+                if (osEditionResult != null) {
+
+                    // From osEditionResult, we want to extract Category name, Publisher name, OS Product name and Edition and along with that append entry.getValue()
+                    LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
+                    String category = null;
+                    if (osEditionResult.getTaxonomy() != null) {
+                        category = APIUtils.checkAndHandleNA(osEditionResult.getTaxonomy().getCategory());
+                    }
+                    String publisher = null;
+                    if (osEditionResult.getManufacturer() != null) {
+                        publisher = APIUtils.checkAndHandleNA(osEditionResult.getManufacturer().getName());
+                    }
+                    String osName = null;
+                    if (osEditionResult.getProduct() != null) {
+                        osName = APIUtils.checkAndHandleNA(osEditionResult.getProduct().getName());
+                    }
+                    String osEdition = APIUtils.checkAndHandleNA(osEditionResult.getName());
+                    currGroupByEntryFields.put("operatingSystem.category", category);
+                    currGroupByEntryFields.put("operatingSystem.publisher", publisher);
+                    currGroupByEntryFields.put("operatingSystem.name", osName);
+                    currGroupByEntryFields.put("operatingSystem.edition", osEdition);
+                    long currGroupByEntryCount = entry.getValue();
+                    currRespEntry = new GenericGroupByIdResponseEntry();
+                    currRespEntry.setCount(currGroupByEntryCount);
+                    currRespEntry.setFields(currGroupByEntryFields);
+                    groupByIdResponseList.add(currRespEntry);
+                }
             }
         }
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
@@ -438,58 +723,279 @@ public class DatastoreService {
     }
 
 
-    public ITAMGrpByResponse groupByHwProduct(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String startDate, String endDate) throws ServiceException, ITAMCacheException, IOException {
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, null, null, startDate, endDate, false);
+    public ITAMGrpByResponse groupByOsCategory(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
-        long totalCount = elasticResult.getTotalCount();
-        itamGrpByResponse.setTotalCount(totalCount);
+
+        itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
+        long bucketCount = elasticResult.getBucketCount();
+        itamGrpByResponse.setBucketCount(bucketCount);
+
         Map<String, Long> idFieldWithCountMap = elasticResult.getCount();
         /* Iterate through the ids in idFieldWithCountMap
         For each of those ids, look up the catalog artifact cache for the key as the id value
         The value for the key is a json object that needs to be de-serialized to that specific artifact DTO.
          */
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
-        // Handle unmapped hw.
-        GenericGroupByIdResponseEntry unknownResponseEntry = buildUnknownGroupByEntry(idFieldWithCountMap, "hardware.category",
-                "hardware.manufacturer",
-                "hardware.product");
-        if (unknownResponseEntry != null) {
-            groupByIdResponseList.add(unknownResponseEntry);
+
+        for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
+            Taxonomy taxonomy = null;
+            GenericGroupByIdResponseEntry currRespEntry = null;
+            // Handle unmapped os.
+            if (entry.getKey().equalsIgnoreCase(Constants.UNKNOWN_ID)) {
+                currRespEntry = buildUnknownGroupByEntry(entry.getValue(), "operatingSystem.category"
+                        , "operatingSystem.category1"
+                        , "operatingSystem.category2");
+                groupByIdResponseList.add(currRespEntry);
+            } else {
+                try {
+                    taxonomy = (Taxonomy) catalogArtifactCache.get(entry.getKey(), Taxonomy.class);
+                } catch (ITAMCacheException e) {
+                    log.error(" Error while reading OS taxonomy details from catalog cache.");
+                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    throw e;
+                }
+                if (taxonomy != null) {
+
+                    LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
+                    String category = APIUtils.checkAndHandleNA(taxonomy.getCategory());
+                    String level1 = APIUtils.checkAndHandleNA(taxonomy.getLevel1());
+                    String level2 = APIUtils.checkAndHandleNA(taxonomy.getLevel2());
+
+                    currGroupByEntryFields.put("operatingSystem.category", category);
+                    currGroupByEntryFields.put("operatingSystem.category1", level1);
+                    currGroupByEntryFields.put("operatingSystem.category2", level2);
+
+                    long currGroupByEntryCount = entry.getValue();
+                    currRespEntry = new GenericGroupByIdResponseEntry();
+                    currRespEntry.setCount(currGroupByEntryCount);
+                    currRespEntry.setFields(currGroupByEntryFields);
+                    groupByIdResponseList.add(currRespEntry);
+                }
+            }
         }
+        itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
+        return itamGrpByResponse;
+    }
+
+    public ITAMGrpByResponse groupByOsPublisher(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
+        ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
+
+        itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
+        long bucketCount = elasticResult.getBucketCount();
+        itamGrpByResponse.setBucketCount(bucketCount);
+
+        Map<String, Long> idFieldWithCountMap = elasticResult.getCount();
+        /* Iterate through the ids in idFieldWithCountMap
+        For each of those ids, look up the catalog artifact cache for the key as the id value
+        The value for the key is a json object that needs to be de-serialized to that specific artifact DTO.
+         */
+        List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
+
+        for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
+            Manufacturer publisher = null;
+            GenericGroupByIdResponseEntry currRespEntry = null;
+            // Handle unmapped os.
+            if (entry.getKey().equalsIgnoreCase(Constants.UNKNOWN_ID)) {
+                currRespEntry = buildUnknownGroupByEntry(entry.getValue(), "operatingSystem.publisher");
+                groupByIdResponseList.add(currRespEntry);
+            } else {
+                try {
+                    publisher = (Manufacturer) catalogArtifactCache.get(entry.getKey(), Manufacturer.class);
+                } catch (ITAMCacheException e) {
+                    log.error(" Error while reading OS publisher details from catalog cache.");
+                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    throw e;
+                }
+                if (publisher != null) {
+
+                    LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
+                    String publisherName = APIUtils.checkAndHandleNA(publisher.getName());
+                    currGroupByEntryFields.put("operatingSystem.publisher", publisherName);
+
+                    long currGroupByEntryCount = entry.getValue();
+                    currRespEntry = new GenericGroupByIdResponseEntry();
+                    currRespEntry.setCount(currGroupByEntryCount);
+                    currRespEntry.setFields(currGroupByEntryFields);
+                    groupByIdResponseList.add(currRespEntry);
+                }
+            }
+        }
+        itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
+        return itamGrpByResponse;
+    }
+
+
+    public ITAMGrpByResponse groupByHwPublisher(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, null, null, startDate, endDate, false, pageNumber, pageSize);
+        ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
+
+        itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
+        long bucketCount = elasticResult.getBucketCount();
+        itamGrpByResponse.setBucketCount(bucketCount);
+
+        Map<String, Long> idFieldWithCountMap = elasticResult.getCount();
+        /* Iterate through the ids in idFieldWithCountMap
+        For each of those ids, look up the catalog artifact cache for the key as the id value
+        The value for the key is a json object that needs to be de-serialized to that specific artifact DTO.
+         */
+        List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
+
+        for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
+            Manufacturer publisher = null;
+            GenericGroupByIdResponseEntry currRespEntry = null;
+            // Handle unmapped os.
+            if (entry.getKey().equalsIgnoreCase(Constants.UNKNOWN_ID)) {
+                currRespEntry = buildUnknownGroupByEntry(entry.getValue(), "hardware.manufacturer");
+                groupByIdResponseList.add(currRespEntry);
+            } else {
+                try {
+                    publisher = (Manufacturer) catalogArtifactCache.get(entry.getKey(), Manufacturer.class);
+                } catch (ITAMCacheException e) {
+                    log.error(" Error while reading HW Manufacturer details from catalog cache.");
+                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    throw e;
+                }
+                if (publisher != null) {
+
+                    LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
+                    String publisherName = APIUtils.checkAndHandleNA(publisher.getName());
+                    currGroupByEntryFields.put("hardware.manufacturer", publisherName);
+
+                    long currGroupByEntryCount = entry.getValue();
+                    currRespEntry = new GenericGroupByIdResponseEntry();
+                    currRespEntry.setCount(currGroupByEntryCount);
+                    currRespEntry.setFields(currGroupByEntryFields);
+                    groupByIdResponseList.add(currRespEntry);
+                }
+            }
+        }
+        itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
+        return itamGrpByResponse;
+    }
+
+    public ITAMGrpByResponse groupByHwCategory(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
+        ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
+
+        itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
+        long bucketCount = elasticResult.getBucketCount();
+        itamGrpByResponse.setBucketCount(bucketCount);
+
+        Map<String, Long> idFieldWithCountMap = elasticResult.getCount();
+        /* Iterate through the ids in idFieldWithCountMap
+        For each of those ids, look up the catalog artifact cache for the key as the id value
+        The value for the key is a json object that needs to be de-serialized to that specific artifact DTO.
+         */
+        List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
+
+        for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
+            Taxonomy taxonomy = null;
+            GenericGroupByIdResponseEntry currRespEntry = null;
+            // Handle unmapped hw.
+            if (entry.getKey().equalsIgnoreCase(Constants.UNKNOWN_ID)) {
+                currRespEntry = buildUnknownGroupByEntry(entry.getValue(), "hardware.category"
+                        , "hardware.category1"
+                        , "hardware.category2");
+                groupByIdResponseList.add(currRespEntry);
+            } else {
+                try {
+                    taxonomy = (Taxonomy) catalogArtifactCache.get(entry.getKey(), Taxonomy.class);
+                } catch (ITAMCacheException e) {
+                    log.error(" Error while reading OS taxonomy details from catalog cache.");
+                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    throw e;
+                }
+                if (taxonomy != null) {
+
+                    LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
+                    String category = APIUtils.checkAndHandleNA(taxonomy.getCategory());
+                    String level1 = APIUtils.checkAndHandleNA(taxonomy.getLevel1());
+                    String level2 = APIUtils.checkAndHandleNA(taxonomy.getLevel2());
+
+                    currGroupByEntryFields.put("hardware.category", category);
+                    currGroupByEntryFields.put("hardware.category1", level1);
+                    currGroupByEntryFields.put("hardware.category2", level2);
+
+                    long currGroupByEntryCount = entry.getValue();
+                    currRespEntry = new GenericGroupByIdResponseEntry();
+                    currRespEntry.setCount(currGroupByEntryCount);
+                    currRespEntry.setFields(currGroupByEntryFields);
+                    groupByIdResponseList.add(currRespEntry);
+                }
+            }
+        }
+        itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
+        return itamGrpByResponse;
+    }
+
+    public ITAMGrpByResponse groupByHwProduct(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
+        ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
+
+        long totalCount = elasticResult.getTotalCount();
+        itamGrpByResponse.setTotalCount(totalCount);
+        long bucketCount = elasticResult.getBucketCount();
+        itamGrpByResponse.setBucketCount(bucketCount);
+
+        Map<String, Long> idFieldWithCountMap = elasticResult.getCount();
+        /* Iterate through the ids in idFieldWithCountMap
+        For each of those ids, look up the catalog artifact cache for the key as the id value
+        The value for the key is a json object that needs to be de-serialized to that specific artifact DTO.
+         */
+        List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
 
         for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
             HWProduct hwProductResult = null;
-            try {
-                hwProductResult = (HWProduct) catalogArtifactCache.get(entry.getKey());
-            } catch (ITAMCacheException e) {
-                log.error(" Error while reading hardware product details from catalog cache.");
-                //monitoringConfig.getRedisReadExceptionMeter().mark();
-                throw e;
-            }
-            if (hwProductResult != null) {
-
-                // From hwProductResult, we want to extract Category name, manufacturer and HW Product name and along with that append entry.getValue()
-                LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
-                String category = "n/a";
-                if (hwProductResult.getTaxonomy() != null) {
-                    category = checkAndHandleNA(hwProductResult.getTaxonomy().getCategory());
-                }
-                String manufacturer = "n/a";
-                if (hwProductResult.getManufacturer() != null) {
-                    manufacturer = checkAndHandleNA(hwProductResult.getManufacturer().getName());
-                }
-                String hwProductName = "n/a";
-                if (hwProductResult.getName() != null) {
-                    hwProductName = checkAndHandleNA(hwProductResult.getName());
-                }
-                currGroupByEntryFields.put("hardware.category", category);
-                currGroupByEntryFields.put("hardware.manufacturer", manufacturer);
-                currGroupByEntryFields.put("hardware.product", hwProductName);
-                long currGroupByEntryCount = entry.getValue();
-                GenericGroupByIdResponseEntry currRespEntry = new GenericGroupByIdResponseEntry();
-                currRespEntry.setCount(currGroupByEntryCount);
-                currRespEntry.setFields(currGroupByEntryFields);
+            GenericGroupByIdResponseEntry currRespEntry = null;
+            // Handle unmapped os.
+            if (entry.getKey().equalsIgnoreCase(Constants.UNKNOWN_ID)) {
+                currRespEntry = buildUnknownGroupByEntry(entry.getValue(), "hardware.category1",
+                        "hardware.category2",
+                        "hardware.manufacturer",
+                        "hardware.product",
+                        "hardware.category");
                 groupByIdResponseList.add(currRespEntry);
+            } else {
+                try {
+                    hwProductResult = (HWProduct) catalogArtifactCache.get(entry.getKey(), HWProduct.class);
+                } catch (ITAMCacheException e) {
+                    log.error(" Error while reading hardware product details from catalog cache.");
+                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    throw e;
+                }
+                if (hwProductResult != null) {
+
+                    // From hwProductResult, we want to extract Category name, manufacturer and HW Product name and along with that append entry.getValue()
+                    LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
+                    String category = null;
+                    String categoryLevel1 = null;
+                    String categoryLevel2 = null;
+                    if (hwProductResult.getTaxonomy() != null) {
+                        category = APIUtils.checkAndHandleNA(hwProductResult.getTaxonomy().getCategory());
+                        categoryLevel1 = APIUtils.checkAndHandleNA(hwProductResult.getTaxonomy().getLevel1());
+                        categoryLevel2 = APIUtils.checkAndHandleNA(hwProductResult.getTaxonomy().getLevel2());
+                    }
+                    String manufacturer = null;
+                    if (hwProductResult.getManufacturer() != null) {
+                        manufacturer = APIUtils.checkAndHandleNA(hwProductResult.getManufacturer().getName());
+                    }
+                    String hwProductName = null;
+                    if (hwProductResult.getName() != null) {
+                        hwProductName = APIUtils.checkAndHandleNA(hwProductResult.getName());
+                    }
+                    currGroupByEntryFields.put("hardware.category1", categoryLevel1);
+                    currGroupByEntryFields.put("hardware.category2", categoryLevel2);
+                    currGroupByEntryFields.put("hardware.manufacturer", manufacturer);
+                    currGroupByEntryFields.put("hardware.product", hwProductName);
+                    currGroupByEntryFields.put("hardware.category", category);
+                    long currGroupByEntryCount = entry.getValue();
+                    currRespEntry = new GenericGroupByIdResponseEntry();
+                    currRespEntry.setCount(currGroupByEntryCount);
+                    currRespEntry.setFields(currGroupByEntryFields);
+                    groupByIdResponseList.add(currRespEntry);
+                }
             }
         }
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
@@ -497,67 +1003,82 @@ public class DatastoreService {
     }
 
 
-    public ITAMGrpByResponse groupByHwModel(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String startDate, String endDate) throws ServiceException, ITAMCacheException, IOException {
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, null, null, startDate, endDate, false);
+    public ITAMGrpByResponse groupByHwModel(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
+
         long totalCount = elasticResult.getTotalCount();
         itamGrpByResponse.setTotalCount(totalCount);
+        long bucketCount = elasticResult.getBucketCount();
+        itamGrpByResponse.setBucketCount(bucketCount);
+
         Map<String, Long> idFieldWithCountMap = elasticResult.getCount();
         /* Iterate through the ids in idFieldWithCountMap
         For each of those ids, look up the catalog artifact cache for the key as the id value
         The value for the key is a json object that needs to be de-serialized to that specific artifact DTO.
          */
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
-        // Handle unmapped hw.
-        GenericGroupByIdResponseEntry unknownResponseEntry = buildUnknownGroupByEntry(idFieldWithCountMap, "hardware.category",
-                "hardware.manufacturer",
-                "hardware.product",
-                "hardware.model");
-        if (unknownResponseEntry != null) {
-            groupByIdResponseList.add(unknownResponseEntry);
-        }
 
         for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
             HWModel hwModelResult = null;
-            try {
-
-                hwModelResult = (HWModel) catalogArtifactCache.get(entry.getKey());
-            } catch (ITAMCacheException e) {
-                log.error(" Error while reading hardware model details from catalog cache.");
-                //monitoringConfig.getRedisReadExceptionMeter().mark();
-                throw e;
-            }
-            if (hwModelResult != null) {
-
-                // From hwModelResult, we want to extract Category name, manufacturer, HW Product name and model and along with that append entry.getValue()
-                LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
-                String category = "n/a";
-                if (hwModelResult.getTaxonomy() != null) {
-                    category = checkAndHandleNA(hwModelResult.getTaxonomy().getCategory());
-                }
-                String manufacturer = "n/a";
-                if (hwModelResult.getManufacturer() != null) {
-                    manufacturer = checkAndHandleNA(hwModelResult.getManufacturer().getName());
-                }
-                String hwProductName = "n/a";
-                if (hwModelResult.getHwproduct() != null) {
-                    hwProductName = checkAndHandleNA(hwModelResult.getHwproduct().getName());
-                }
-                String hwModel = checkAndHandleNA(hwModelResult.getName());
-                currGroupByEntryFields.put("hardware.category", category);
-                currGroupByEntryFields.put("hardware.manufacturer", manufacturer);
-                currGroupByEntryFields.put("hardware.product", hwProductName);
-                currGroupByEntryFields.put("hardware.model", hwModel);
-                long currGroupByEntryCount = entry.getValue();
-                GenericGroupByIdResponseEntry currRespEntry = new GenericGroupByIdResponseEntry();
-                currRespEntry.setCount(currGroupByEntryCount);
-                currRespEntry.setFields(currGroupByEntryFields);
+            GenericGroupByIdResponseEntry currRespEntry = null;
+            // Handle unmapped hw.
+            if (entry.getKey().equalsIgnoreCase(Constants.UNKNOWN_ID)) {
+                currRespEntry = buildUnknownGroupByEntry(entry.getValue(), "hardware.category1",
+                        "hardware.category2",
+                        "hardware.manufacturer",
+                        "hardware.product",
+                        "hardware.model",
+                        "hardware.category");
                 groupByIdResponseList.add(currRespEntry);
+            } else {
+                try {
+
+                    hwModelResult = (HWModel) catalogArtifactCache.get(entry.getKey(), HWModel.class);
+                } catch (ITAMCacheException e) {
+                    log.error(" Error while reading hardware model details from catalog cache.");
+                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    throw e;
+                }
+                if (hwModelResult != null) {
+
+                    // From hwModelResult, we want to extract Category name, manufacturer, HW Product name and model and along with that append entry.getValue()
+                    LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
+                    String category = null;
+                    String categoryLevel1 = null;
+                    String categoryLevel2 = null;
+                    if (hwModelResult.getTaxonomy() != null) {
+                        category = APIUtils.checkAndHandleNA(hwModelResult.getTaxonomy().getCategory());
+                        categoryLevel1 = APIUtils.checkAndHandleNA(hwModelResult.getTaxonomy().getLevel1());
+                        categoryLevel2 = APIUtils.checkAndHandleNA(hwModelResult.getTaxonomy().getLevel2());
+                    }
+                    String manufacturer = null;
+                    if (hwModelResult.getManufacturer() != null) {
+                        manufacturer = APIUtils.checkAndHandleNA(hwModelResult.getManufacturer().getName());
+                    }
+                    String hwProductName = null;
+                    if (hwModelResult.getHwproduct() != null) {
+                        hwProductName = APIUtils.checkAndHandleNA(hwModelResult.getHwproduct().getName());
+                    }
+                    String hwModel = APIUtils.checkAndHandleNA(hwModelResult.getName());
+                    currGroupByEntryFields.put("hardware.category1", categoryLevel1);
+                    currGroupByEntryFields.put("hardware.category", category);
+                    currGroupByEntryFields.put("hardware.manufacturer", manufacturer);
+                    currGroupByEntryFields.put("hardware.product", hwProductName);
+                    currGroupByEntryFields.put("hardware.model", hwModel);
+                    currGroupByEntryFields.put("hardware.category2", categoryLevel2);
+                    long currGroupByEntryCount = entry.getValue();
+                    currRespEntry = new GenericGroupByIdResponseEntry();
+                    currRespEntry.setCount(currGroupByEntryCount);
+                    currRespEntry.setFields(currGroupByEntryFields);
+                    groupByIdResponseList.add(currRespEntry);
+                }
             }
         }
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
+
 
     private String checkAndHandleNA(String value) {
 

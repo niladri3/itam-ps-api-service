@@ -4,11 +4,12 @@ import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.Map;
 
+
 public class ESAssetIdsSearchResult {
     private String scrollId;
     private LinkedHashMap<String, Long> count;
-    private LinkedList<Long> ids;
-    private long customerId;
+    private LinkedList<String> ids;
+    private String customerId;
     private long totalCount;
     public static final String COUNT = "count";
 
@@ -26,19 +27,19 @@ public class ESAssetIdsSearchResult {
         this.count = count;
     }
 
-    public LinkedList<Long> getIds() {
+    public LinkedList<String> getIds() {
         return ids;
     }
 
-    public void setIds(LinkedList<Long> ids) {
+    public void setIds(LinkedList<String> ids) {
         this.ids = ids;
     }
 
-    public long getCustomerId() {
+    public String getCustomerId() {
         return customerId;
     }
 
-    public void setCustomerId(long customerId) {
+    public void setCustomerId(String customerId) {
         this.customerId = customerId;
     }
 
@@ -58,3 +59,5 @@ public class ESAssetIdsSearchResult {
         this.scrollId = scrollId;
     }
 }
+
+

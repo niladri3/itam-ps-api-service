@@ -2,6 +2,7 @@ package com.qualys.itam.psapi.webservice;
 
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 //import com.qualys.itam.psapi.config.ITAMApiMonitoringConfig;
+import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.exception.PlatformException;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.model.Cassandra.*;
@@ -39,8 +40,10 @@ public class ITAMPSAssetResource {
     private DatastoreService datastoreService;
 
     private static final String COUNT = "count";
+    private static final String BUCKET_COUNT = "bucket-count";
 
-    private static final int DEFAULT_PAGE_SIZE = 50;
+    private static final Long DEFAULT_PAGE_NUMBER = 0l;
+    private static final Long DEFAULT_PAGE_SIZE = -1l;
 
     @ApiOperation(value = "Get ITAM asset data for a given customer and search criteria.", produces = "application/json", response = ITAMPSAssetSearchResult.class,
             notes = "This API operation is used to get ITAM asset data for given customer after applying given filter. " +
@@ -93,8 +96,7 @@ public class ITAMPSAssetResource {
             try {
 
                 int startPage = 0;
-                //int pageLimit = 10;
-                int pageLimit = DEFAULT_PAGE_SIZE;
+                int pageLimit = 10;
                 if (pageNumber != null)
                     startPage = pageNumber.intValue();
 
@@ -162,7 +164,13 @@ public class ITAMPSAssetResource {
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
                     name = "interval", value = "GroupBy interval for date fields. Valid values are y(year), q(quarter), M(month), w(week), d(day), h(hour), m(minute), s(second) e.g. 1d",
-                    dataType = "String", paramType = "query")
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "pageNumber", value = "Page Number, start from zero e.g. 2",
+                    dataType = "Number", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "pageSize", value = "Limit number of rows to be returned per page, default is -1  e.g. 50.Setting pageSize to -1 will get all the records",
+                    dataType = "Number", paramType = "query")
     })
     @RequestMapping(value = "/itampsassets/count", method = RequestMethod.GET)
     @ResponseBody
@@ -174,7 +182,14 @@ public class ITAMPSAssetResource {
             @RequestParam(name = "sort", required = false) String sort,
             @RequestParam(name = "interval", required = false) String interval,
             @RequestParam(name = "startDate", required = false) String startDate,
-            @RequestParam(name = "endDate", required = false) String endDate) {
+            @RequestParam(name = "endDate", required = false) String endDate,
+            @RequestParam(name = "pageNumber", required = false) Number pageNumber,
+            @RequestParam(name = "pageSize", required = false) Number pageSize) {
+
+        if(pageNumber==null)
+            pageNumber=DEFAULT_PAGE_NUMBER;
+        if(pageSize==null)
+            pageSize=DEFAULT_PAGE_SIZE;
 
         //Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
         //monitoringConfig.getAssetCountAPIMeter().mark();
@@ -191,9 +206,21 @@ public class ITAMPSAssetResource {
             try {
 
                 Map<String, Long> result_Map;
-                result_Map = datastoreService.countQuery(customerUUID, filter, groupBy, limit, sort, interval, startDate, endDate);
+                ElasticResult elasticResult = datastoreService.countQuery(customerUUID, filter, groupBy, limit, sort, interval, startDate, endDate, pageNumber.longValue(), pageSize.longValue());
 
-                return GenericRESTResponseHandler.generateResponseJSON(result_Map, false);
+                long totalCount = elasticResult.getTotalCount();
+                long bucketCount = elasticResult.getBucketCount();
+
+                MultiValueMap<String, String> header = new LinkedMultiValueMap<>();
+                List<String> valueList = new ArrayList<>();
+                valueList.add(totalCount + "");
+                header.put(COUNT, valueList);
+
+                valueList = new ArrayList<>();
+                valueList.add(bucketCount + "");
+                header.put(BUCKET_COUNT, valueList);
+
+                return GenericRESTResponseHandler.generateResponseJSON(elasticResult.getCount(), header, false);
             } catch (ServiceException exception) {
                 log.error("Error while counting passive scan assets.", exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
@@ -226,6 +253,15 @@ public class ITAMPSAssetResource {
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
                     name = "limit", value = "Limit number of rows to be returned e.g. 5",
+                    dataType = "Number", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "sort", value = "Sorting fields in JSON format e.g. [{\"dateTime\":\"asc\"}]",
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "pageNumber", value = "Page Number, start from zero e.g. 2",
+                    dataType = "Number", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "pageSize", value = "Limit number of rows to be returned per page, default is -1  e.g. 50.Setting pageSize to -1 will get all the records",
                     dataType = "Number", paramType = "query")
     })
     @RequestMapping(value = "/itampsassets/groupByAssetInfo", method = RequestMethod.GET)
@@ -235,16 +271,25 @@ public class ITAMPSAssetResource {
             @RequestParam(name = "groupByToken", required = true) String groupByToken,
             @RequestParam(name = "filter", required = false) String filter,
             @RequestParam(name = "limit", required = false) Number limit,
+            @RequestParam(name = "sort", required = false) String sort,
             @RequestParam(name = "startDate", required = false) String startDate,
-            @RequestParam(name = "endDate", required = false) String endDate) {
+            @RequestParam(name = "endDate", required = false) String endDate,
+            @RequestParam(name = "pageNumber", required = false) Number pageNumber,
+            @RequestParam(name = "pageSize", required = false) Number pageSize) {
+
+        if(pageNumber==null)
+            pageNumber=DEFAULT_PAGE_NUMBER;
+        if(pageSize==null)
+            pageSize=DEFAULT_PAGE_SIZE;
 
         //Timer.Context context = monitoringConfig.getAssetGroupByTimer().time();
         //monitoringConfig.getAssetGroupByMeter().mark();
         try {
-            ITAMGrpByResponse itamGrpByResponse = datastoreService.groupByAssetInfo(customerUUID, groupByToken, filter, limit, startDate, endDate);
+            ITAMGrpByResponse itamGrpByResponse = datastoreService.groupByAssetInfo(customerUUID, groupByToken, filter, limit, sort, startDate, endDate, pageNumber.longValue(), pageSize.longValue());
             List<GenericGroupByIdResponseEntry> groupByIdResponseList = itamGrpByResponse.getGenericGroupByIdResponseEntries();
 
             long totalCount = itamGrpByResponse.getTotalCount();
+            long bucketCount = itamGrpByResponse.getBucketCount();
 
             if (totalCount == 0) {
                 return GenericRESTResponseHandler.generateErrorResponseJSON("No matching assets found.", HttpStatus.NOT_FOUND);
@@ -254,6 +299,10 @@ public class ITAMPSAssetResource {
             List<String> valueList = new ArrayList<>();
             valueList.add(totalCount + "");
             header.put(COUNT, valueList);
+
+            valueList = new ArrayList<>();
+            valueList.add(bucketCount + "");
+            header.put(BUCKET_COUNT, valueList);
 
             return GenericRESTResponseHandler.generateResponseJSON(groupByIdResponseList, header, false);
         } catch (ServiceException exception) {
@@ -269,7 +318,6 @@ public class ITAMPSAssetResource {
             //context.stop();
         }
     }
-
 
 
     @ApiOperation(value = "API to allow aggregating assets on two levels for a given customer and search criteria ", produces = "application/json", response = ITAMPSAssetSearchResult.class,

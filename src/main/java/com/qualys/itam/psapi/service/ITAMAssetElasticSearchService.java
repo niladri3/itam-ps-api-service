@@ -1,11 +1,14 @@
 package com.qualys.itam.psapi.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticPaginationRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticSearchRequest;
+import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.response.SubGroupByResponseEntry;
 import com.qualys.itam.psapi.elasticsearch.service.ElasticSearchService;
+import com.qualys.itam.psapi.elasticsearch.util.ElasticSearchUtil;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.exception.ValidationException;
 //import com.qualys.itam.psapi.response.SubGroupByResponseEntry;
@@ -19,6 +22,7 @@ import org.springframework.util.StringUtils;
 
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -29,20 +33,37 @@ public class ITAMAssetElasticSearchService {
     @Value("${elasticsearch.index.type}")
     private String esIndexType;
 
+    @Value("${elasticsearch.page.offset.multiplier:100}")
+    private Integer pageOffsetMultiplier;
+
     @Autowired
     ElasticSearchService elasticSearchService;
+
+    /*
+    @Autowired
+    ElasticSearchConfig config;
+    */
 
     @Autowired
     private ObjectMapper objectMapper;
 
-    private static final Map<String, String> sortTokenMap =new HashMap<String, String>();
-    static {
-        sortTokenMap.put("activity", "inventory.lastUpdated");
-        sortTokenMap.put("asset", "asset.address");
-        sortTokenMap.put("operatingSystem", "operatingSystem.fullName");
-        sortTokenMap.put("product", "hardware.fullName");
-        sortTokenMap.put("lastLoginInUser", "asset.lastLoggedOnUser");
+    @Autowired
+    private ElasticSearchUtil elasticSearchUtil;
 
+
+    private static final Map<String, String> sortTokenMapForAsset =new HashMap<String, String>();
+    static {
+        sortTokenMapForAsset.put("asset", "asset.name"); // TODO: Do we need to specify as asset.fullName.keyword?
+        sortTokenMapForAsset.put("asset", "asset.address");
+        sortTokenMapForAsset.put("operatingSystem", "operatingSystem.fullName"); // TODO: Do we need to specify as operatingSystem.fullName.keyword?
+        sortTokenMapForAsset.put("product", "hardware.fullName"); // TODO: Do we need to specify as hardware.fullName.keyword?
+        sortTokenMapForAsset.put("lastLoginInUser", "asset.lastLoggedOnUser");
+        sortTokenMapForAsset.put("activity", "inventory.lastUpdated");
+    }
+
+    private static final Map<String, String> sortTokenMapForAssetGroupBy =new HashMap<String, String>();
+    static {
+        sortTokenMapForAsset.put("accounts.username", "asset.accounts.name"); // TODO: Do we need to specify as asset.accounts.name.keyword?
     }
 
     public ElasticResult paginationSearch(String customerId, String filterQuery, int pageNumber, int pageSize, String sort, String startDate, String endDate) throws ServiceException {
@@ -95,8 +116,8 @@ public class ITAMAssetElasticSearchService {
                                     Object value = entry.getValue();
 
                                     String translatedSortKey = key;
-                                    if (sortTokenMap.get(key) != null) {
-                                        translatedSortKey = sortTokenMap.get(key);
+                                    if (sortTokenMapForAsset.get(key) != null) {
+                                        translatedSortKey = sortTokenMapForAsset.get(key);
                                     }
 
                                     if (value instanceof String) {
@@ -121,6 +142,89 @@ public class ITAMAssetElasticSearchService {
             elasticPaginationRequest.setSortParam(sort);
 
             return elasticSearchService.paginationSearch(elasticPaginationRequest, esIndexType, CollectionUtils.getArray(esIndexName));
+        } /*catch (ElasticIndexException ie) {
+            throw new ElasticsearchException(ElasticsearchErrorCode.ELASTIC_NODE_NOT_AVAILABLE_EXCEPTION, ie);
+        } */ catch (Exception ex) {
+            ServiceException se = new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_EXECUTE_SEARCH_QUERY, ex);
+            se.setMessageParams(ex.getMessage());
+            throw se;
+        }
+    }
+
+
+    public ESAssetIdsSearchResult paginationSearchForAssetIds(String customerUUID, String filterQuery, int pageNumber, int pageSize, String sort, String startDate, String endDate) throws ServiceException, ValidationException {
+
+        try {
+
+            ElasticPaginationRequest elasticPaginationRequest = new ElasticPaginationRequest();
+
+            // Add customerId filter
+            StringBuilder queryBuilder = new StringBuilder();
+            // TODO : Validate inout dates.
+            String lastUpdatedDateFilter = buildLastUpdatedDateFilter(startDate, endDate);
+            if (null != filterQuery) {
+                queryBuilder.append("customerUUID: `" + customerUUID + "` AND (" + filterQuery + ")" + lastUpdatedDateFilter);
+                //queryBuilder.append(filterQuery + " AND customerUUID: " + customerUUID + lastUpdatedDateFilter);
+            } else {
+                queryBuilder.append("customerUUID: `" + customerUUID + "`" + lastUpdatedDateFilter);
+                //queryBuilder.append("customerUUID: " + customerUUID + lastUpdatedDateFilter);
+            }
+            String modifiedFilterQuery = queryBuilder.toString();
+            modifiedFilterQuery = elasticSearchService.replaceUserTokens(modifiedFilterQuery);
+            log.debug("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
+            if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery)) {
+                elasticPaginationRequest.setFilter(modifiedFilterQuery);
+            }
+
+            // TODO : Validate sort param?
+            if (sort == null || sort.isEmpty()) {
+                // Note : Default sorting : last scanned dates for asset in descending order.
+                sort = "[{\"inventory.lastUpdated\":\"desc\"}]";
+                log.debug("Using default sorting scheme while searching assets in ES : {}", sort);
+            } else {
+                // Parse the sort param string and substitute the sort token sent from UI to those in the ES
+                ArrayList<Map<String, String>> translatedSortMapList = new ArrayList<Map<String, String>>();
+                try {
+                    LinkedList<Map> list = objectMapper.readValue(sort, LinkedList.class);
+                    if (list != null) {
+                        for (Map sortMapTemp : list) {
+                            LinkedHashMap<String, String> translatedSortMap = new LinkedHashMap<String, String>();
+                            Iterator<Map.Entry> entryIterator = sortMapTemp.entrySet().iterator();
+                            while (entryIterator.hasNext()) {
+                                Map.Entry entry = entryIterator.next();
+                                String key = entry.getKey().toString();
+                                Object value = entry.getValue();
+
+                                String translatedSortKey = key;
+                                if (sortTokenMapForAsset.get(key) != null) {
+                                    translatedSortKey = sortTokenMapForAsset.get(key);
+                                }
+
+                                if (value instanceof String) {
+                                    translatedSortMap.put(translatedSortKey, (String) value);
+                                } else {
+                                    throw new Exception("This is an array of comma separated key:value JSON");
+                                }
+                            }
+                            translatedSortMapList.add(translatedSortMap);
+                        }
+                    }
+                } catch (Exception e) {
+                    throw new org.elasticsearch.ElasticsearchException("Invalid Json string for sort" + e.getMessage());
+                }
+                // Convert the sort map back to a string to pass to elasticPaginationRequest
+                String translatedSortString = objectMapper.writeValueAsString(translatedSortMapList);
+                sort = translatedSortString;
+            }
+
+            elasticPaginationRequest.setPageNumber(pageNumber);
+            elasticPaginationRequest.setPageSize(pageSize);
+            elasticPaginationRequest.setSortParam(sort);
+
+            log.info("Searching for matching asset IDs in ES on type [{}] and index [{}]", esIndexName, CollectionUtils.getArray(esIndexName));
+            ESAssetIdsSearchResult esAssetIdsSearchResult = elasticSearchService.paginationSearchForIds(elasticPaginationRequest, esIndexType, CollectionUtils.getArray(esIndexName));
+            esAssetIdsSearchResult.setCustomerId(customerUUID);
+            return esAssetIdsSearchResult;
         } /*catch (ElasticIndexException ie) {
             throw new ElasticsearchException(ElasticsearchErrorCode.ELASTIC_NODE_NOT_AVAILABLE_EXCEPTION, ie);
         } */ catch (Exception ex) {
@@ -186,7 +290,7 @@ public class ITAMAssetElasticSearchService {
     }
 
 
-    public ElasticResult countQuery(String customerId, String filterQuery, List<String> groupByList, Number limit, String sort, String interval, String startDate, String endDate, boolean needNestedTotalCount) throws ServiceException {
+    public ElasticResult countQuery(String customerId, String filterQuery, List<String> groupByList, Number limit, String sort, String interval, String startDate, String endDate, boolean needNestedTotalCount, Long pageNumber, Long pageSize) throws ServiceException {
         ElasticResult elasticResult;
         try {
             String[] indices = CollectionUtils.getArray(esIndexName);
@@ -195,11 +299,11 @@ public class ITAMAssetElasticSearchService {
             // Add customerUUID filter
             StringBuilder queryBuilder = new StringBuilder();
 
-            String scanDateRangeFilter = buildLastUpdatedDateFilter(startDate, endDate);
+            String lastUpdatedDateFilter = buildLastUpdatedDateFilter(startDate, endDate);
             if (null != filterQuery) {
-                queryBuilder.append("customerId: `" + customerId + "` AND (" + filterQuery + ")" + scanDateRangeFilter);
+                queryBuilder.append("customerUUID: `" + customerId + "` AND (" + filterQuery + ")" + lastUpdatedDateFilter);
             } else {
-                queryBuilder.append("customerId: `" + customerId + "`" + scanDateRangeFilter);
+                queryBuilder.append("customerUUID: `" + customerId + "`" + lastUpdatedDateFilter);
             }
             String modifiedFilterQuery = queryBuilder.toString();
 
@@ -211,14 +315,48 @@ public class ITAMAssetElasticSearchService {
             }
             // TODO : Validate sort param?
             if (sort == null || sort.isEmpty()) {
-                // Note : Default sorting : last scanned dates for asset in descending order.
-                //sort = "[{\"activity.lastScanDate\":\"desc\"}]";
-                sort = "[{\"inventory.lastUpdated\":\"desc\"}]";
+                // Note : Default sorting for group by is on count
+                sort = "[{\"count\":\"desc\"}]";
                 log.debug("Using default sorting scheme : {}", sort);
+            } else {
+                // Parse the sort param string and substitute the sort token sent from UI to those in the ES
+                ArrayList<Map<String, String>> translatedSortMapList = new ArrayList<Map<String, String>>();
+                try {
+                    LinkedList<Map> list = objectMapper.readValue(sort, LinkedList.class);
+                    if (list != null) {
+                        for (Map sortMapTemp : list) {
+                            LinkedHashMap<String, String> translatedSortMap = new LinkedHashMap<String, String>();
+                            Iterator<Map.Entry> entryIterator = sortMapTemp.entrySet().iterator();
+                            while (entryIterator.hasNext()) {
+                                Map.Entry entry = entryIterator.next();
+                                String key = entry.getKey().toString();
+                                Object value = entry.getValue();
+
+                                String translatedSortKey = key;
+                                if (sortTokenMapForAssetGroupBy.get(key) != null) {
+                                    translatedSortKey = sortTokenMapForAssetGroupBy.get(key);
+                                }
+
+                                if (value instanceof String) {
+                                    translatedSortMap.put(translatedSortKey, (String) value);
+                                } else {
+                                    throw new Exception("This is an array of comma separated key:value JSON");
+                                }
+                            }
+                            translatedSortMapList.add(translatedSortMap);
+                        }
+                    }
+                } catch (Exception e) {
+                    throw new org.elasticsearch.ElasticsearchException("Invalid Json string for sort" + e.getMessage());
+                }
+                // Convert the sort map back to a string to pass to elasticPaginationRequest
+                String translatedSortString = objectMapper.writeValueAsString(translatedSortMapList);
+                sort = translatedSortString;
             }
 
+
             elasticSearchRequest.setGroupByList(groupByList);
-            elasticSearchRequest.setLimit(limit);
+            elasticSearchRequest.setLimit((pageSize <= 0 ? 100000 : pageSize * pageOffsetMultiplier));
             elasticSearchRequest.setSort(sort);
             elasticSearchRequest.setInterval(interval);
             elasticSearchRequest.setNeedNestedTotalCount(needNestedTotalCount);
@@ -227,6 +365,17 @@ public class ITAMAssetElasticSearchService {
 
             log.info("Counting matching artifacts in elasticsearch on type :[{}] and index :[{}]", esIndexName, CollectionUtils.getArray(esIndexName));
             elasticResult = elasticSearchService.countQuery(elasticSearchRequest, esIndexType, indices);
+
+            // if sorting on "count" or the "group by token", do pagination here, else defer pagination to much later
+            LinkedHashMap<String, String> sortMap = null;
+            if (sort != null) {
+                sortMap = elasticSearchUtil.convertMultiJsonToMap(sort);
+                if ( (sortMap.containsKey(Constants.COUNT)) || ((groupByList.size() > 0) && (sortMap.containsKey(groupByList.get(0)))) ) {
+                    if (pageSize > 0 && pageSize.longValue() < elasticResult.getBucketCount()) {
+                        elasticResult = getPaginatedResult(pageNumber, pageSize, elasticResult);
+                    }
+                }
+            }
         } /*catch (ElasticIndexException ie) {
             throw new ElasticsearchException(ElasticsearchErrorCode.ELASTIC_NODE_NOT_AVAILABLE_EXCEPTION, ie);
         } */ catch (Exception e) {
@@ -235,6 +384,24 @@ public class ITAMAssetElasticSearchService {
             throw se;
         }
         return elasticResult;
+    }
+
+
+    public ElasticResult getPaginatedResult(Long pageNumber, Long pageSize, ElasticResult elasticResult) {
+        if (pageNumber.longValue() < 0)
+            return elasticResult;
+
+        //Filtering bucket keys based on the pagination parameters
+        List<String> filteredKeys = new ArrayList<>(elasticResult.getCount().keySet().stream().skip(pageNumber * pageSize).limit((pageSize)).collect(Collectors.toList()));
+        //Getting paginated count map based on filtered keys
+        LinkedHashMap filteredMap = new LinkedHashMap<>(elasticResult.getCount());
+        filteredMap.keySet().retainAll(filteredKeys);
+
+        return ElasticResult.builder()
+                .bucketCount(elasticResult.getBucketCount())
+                .count(filteredMap)
+                .totalCount(elasticResult.getTotalCount())
+                .build();
     }
 
 

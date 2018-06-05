@@ -15,7 +15,7 @@ import java.util.Map;
 public interface PSAssetDetailsRepository extends CRUDRepository<PSAssetDetails, CassandraID, ResultSet, ResultSetFuture> {
 
 
-    //List<PSAssetDetails> getByCustLeIdAndLeAssetIds(long customerId, Map<String, String> LeIdLeAssetIdsMap) throws ITAMDatabaseException;
+    List<PSAssetDetails> getByCustLeIdAndLeAssetIds(String customerId, List<String> leAssetIds) throws ITAMDatabaseException;
 
     PSAssetDetails getPSAssetDetails(String customerId, String leAssetId) throws ITAMDatabaseException;
 

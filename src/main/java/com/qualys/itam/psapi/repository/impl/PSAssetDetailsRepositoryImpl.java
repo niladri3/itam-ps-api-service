@@ -35,33 +35,38 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
     */
 
 
-    /*
+
     @Override
-    public List<PSAssetDetails> getByCustLeIdAndLeAssetIds(long customerId, Map<String, String> LeIdLeAssetIdsMap) throws ITAMCassandraException {
+    public List<PSAssetDetails> getByCustLeIdAndLeAssetIds(String customerId, List<String> leAssetIds) throws ITAMCassandraException {
 
         List<PSAssetDetails> PSAssetDetailsList = new ArrayList<>();
 
-        if (LeIdLeAssetIdsMap == null || LeIdLeAssetIdsMap.isEmpty()) {
+        if (CollectionUtils.isNullOrEmpty(leAssetIds)) {
             return PSAssetDetailsList;
         }
 
-
         try {
             PSAssetDetailsList = this.psAssetDetailsManager.
-                    dsl().select().customerId().assetId()
-                    .assetUUID()
+                    dsl().select().customerId().leAssetId()
+                    .leId()
+                    .lastSeen()
+                    .firstSeen()
+                    .lastModifiedDate()
+                    .users()
+                    .interfaces()
                     .activity().allColumns()
+                    .inventory().allColumns()
                     .asset().allColumns()
                     .hardware().allColumns()
                     .operatingSystem().allColumns()
-                    .fromBaseTable().where().customerId().Eq(customerId).assetId().IN(assetIds.toArray(new Long[assetIds.size()])).getList();
+                    .fromBaseTable().where().customerId().Eq(customerId).leAssetId().IN(leAssetIds.toArray(new String[leAssetIds.size()])).getList();
         } catch (Exception e) {
             //monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
         }
         return PSAssetDetailsList;
     }
-    */
+
 
 
     @Override

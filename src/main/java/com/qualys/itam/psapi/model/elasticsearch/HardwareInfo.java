@@ -35,4 +35,12 @@ public class HardwareInfo {
 
     @JsonProperty
     private Double hwConfidencePercentage;
+
+    protected LifeCycle lifeCycle;
+
+    @Data
+    public static class LifeCycle {
+        private Long gaDate;
+        private String stage;
+    }
 }

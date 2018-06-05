@@ -46,5 +46,8 @@ public class ITAMPSAssetSearchResult implements Serializable {
     @JsonProperty
     private List<TagInfo> tag;
 
+    @JsonProperty("inventory")
+    private InventoryInfo inventory;
+
 }
 

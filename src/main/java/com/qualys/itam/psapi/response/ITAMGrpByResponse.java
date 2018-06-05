@@ -9,4 +9,5 @@ public class ITAMGrpByResponse {
 
     private List<GenericGroupByIdResponseEntry> genericGroupByIdResponseEntries;
     private long totalCount;
+    private long bucketCount;
 }

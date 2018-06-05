@@ -1,12 +1,13 @@
 package com.qualys.itam.psapi.elasticsearch.response;
 
-import lombok.ToString;
+import lombok.*;
 
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+/*
 @ToString
 public class ElasticResult {
     private String scrollId;
@@ -51,4 +52,46 @@ public class ElasticResult {
     public void setScrollId(String scrollId) {
         this.scrollId = scrollId;
     }
+}
+*/
+
+/**
+ * A POJO to hold ES Query response data
+ */
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@ToString
+@Data
+public class ElasticResult {
+
+    /**
+     * Not used in current Impl.
+     * For future use cases.
+     */
+    private String scrollId;
+
+    /**
+     * Map of bucket name versus bucket count
+     * Populated for Group Bys
+     */
+    private LinkedHashMap<String, Long> count = new LinkedHashMap<>();
+
+    /**
+     * List of attribute name versus attribute data.
+     */
+    private LinkedList<Map<String, Object>> data = new LinkedList<>();
+
+    /**
+     * Total count of matching records
+     */
+    private long totalCount = 0l;
+
+    /**
+     * Total count of buckets
+     */
+    private long bucketCount = 0l;
+
+    public static String COUNT = "count";
+
 }

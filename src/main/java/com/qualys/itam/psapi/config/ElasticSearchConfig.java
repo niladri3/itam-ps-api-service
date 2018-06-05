@@ -3,6 +3,7 @@ package com.qualys.itam.psapi.config;
 //import com.esotericsoftware.minlog.Log;
 import com.qualys.elasticsearch.config.KeyResolvers;
 import com.qualys.elasticsearch.service.ElasticSearchFactory;
+import com.qualys.itam.datastore.elasticsearch.config.ElasticSearchConfiguration;
 import com.qualys.itam.psapi.elasticsearch.code.ElasticSearchErrorCode;
 import com.qualys.itam.psapi.elasticsearch.exception.ElasticsearchConfigurationException;
 import com.qualys.itam.psapi.exception.RetriableException;
@@ -43,7 +44,11 @@ import java.util.Map;
 @ConfigurationProperties(prefix = "elasticsearch")
 @EnableConfigurationProperties
 @Slf4j
-public class ElasticSearchConfig {
+public class ElasticSearchConfig extends ElasticSearchConfiguration {
+
+    @Value("${elasticsearch.page.offset.multiplier:100}")
+    private Integer pageOffsetMultiplier;
+
     @Value("${elasticsearch.hosts}")
     private String elasticsearchHosts;
 
