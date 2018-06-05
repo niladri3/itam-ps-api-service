@@ -5,7 +5,7 @@ spring:
   cloud:
     consul:
       #host: qconsul.p10.eng.sjc01.qualys.com
-      host: 10.44.4.116
+      host: 10.114.12.87 # points to qconsul.p09.eng.in03.qualys.com
       port: 80
       discovery:
         tags: itam-ps-api-service
@@ -15,7 +15,7 @@ spring:
         format: files
         fail-fast: true
         default-context: master/itam-ps-api-service-application
-        prefix: itam-ps-api-service
+        prefix: itamps-api-service
 
 logging:
   destination: 10.44.26.52:54001
