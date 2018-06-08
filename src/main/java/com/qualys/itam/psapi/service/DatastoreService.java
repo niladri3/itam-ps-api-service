@@ -143,13 +143,14 @@ public class DatastoreService {
             assetInfo.setName(asset.getName());
 
             List<IPInterface> ipInterfaces = null;
+
             if (psAssetDetailsDTO.getInterfaces() != null) {
                 ipInterfaces = new ArrayList<>();
-                Map<String, Interface> interfacesMap = psAssetDetailsDTO.getInterfaces();
-                for (Map.Entry<String, Interface> interfaceEntry: interfacesMap.entrySet()) {
-                    if (!(interfaceEntry.getKey().equals("External"))) {
+                Set<Interface> interfacesSet = psAssetDetailsDTO.getInterfaces();
+                for (Interface currInterface: interfacesSet) {
+                    if (!(currInterface.getAddress().equals("External"))) {
                         IPInterface ipInterface = new IPInterface();
-                        String curripAddress = interfaceEntry.getKey();
+                        String curripAddress = currInterface.getAddress();
                         // Determine if the address if ipv4 or ipv6
                         try {
                             if (curripAddress != null) {
@@ -163,23 +164,24 @@ public class DatastoreService {
                         } catch (Exception e) {
 
                         }
-                        if (interfaceEntry.getValue() != null) {
-                            String currHostName = interfaceEntry.getValue().getHostname();
-                            ipInterface.setHostname(currHostName);
+                        String currHostName = currInterface.getHostname();
+                        ipInterface.setHostname(currHostName);
 
-                            String currMacAddress = interfaceEntry.getValue().getMacAddress();
-                            ipInterface.setMacAddress(currMacAddress);
-                        }
+                        String currMacAddress = currInterface.getMacAddress();
+                        ipInterface.setMacAddress(currMacAddress);
+
                         ipInterfaces.add(ipInterface);
                     }
-
                 }
+
             }
+
             assetInfo.setIpInterfaces(ipInterfaces);
             itamPsAssetSearchResult.setAsset(assetInfo);
 
             // set TagInfo
             List<TagInfo> tagInfos = new ArrayList<>();
+            /* // Tags is disabled for now
             if (asset.getTags() != null) {
                 for (Tag tag : asset.getTags()) {
                     TagInfo tagInfo = new TagInfo();
@@ -189,6 +191,7 @@ public class DatastoreService {
                     tagInfos.add(tagInfo);
                 }
             }
+            */
             itamPsAssetSearchResult.setTag(tagInfos);
 
             // set lastLogon
@@ -1149,11 +1152,12 @@ public class DatastoreService {
 
             AssetSummaryIdentificationSection identificationSection = new AssetSummaryIdentificationSection();
             identificationSection.setAssetId(psAssetDetails.getLeAssetId());
+
             if (psAssetDetails.getInterfaces() != null) {
-                Map<String, Interface> interfacesMap = psAssetDetails.getInterfaces();
-                for (Map.Entry<String, Interface> interfaceEntry: interfacesMap.entrySet()) {
-                    if (!(interfaceEntry.getKey().equals("External"))) {
-                        String curripAddress = interfaceEntry.getKey();
+                Set<Interface> interfacesSet = psAssetDetails.getInterfaces();
+                for (Interface currInterface: interfacesSet) {
+                    if (!(currInterface.getAddress().equals("External"))) {
+                        String curripAddress = currInterface.getAddress();
                         headerSection.setIpAddress(curripAddress);
                         // Determine if the address if ipv4 or ipv6
                         try {
@@ -1168,14 +1172,13 @@ public class DatastoreService {
                         } catch (Exception e) {
 
                         }
-                        if (interfaceEntry.getValue() != null) {
-                            String currHostName = interfaceEntry.getValue().getHostname();
-                            identificationSection.setHostName(currHostName);
-                            identificationSection.setFqdn(currHostName);
+                        String currHostName = currInterface.getHostname();
+                        identificationSection.setHostName(currHostName);
+                        identificationSection.setFqdn(currHostName);
 
-                            String currMacAddress = interfaceEntry.getValue().getMacAddress();
-                            identificationSection.setMacAddress(currMacAddress);
-                        }
+                        String currMacAddress = currInterface.getMacAddress();
+                        identificationSection.setMacAddress(currMacAddress);
+
                         if (psAsset != null) {
                             identificationSection.setNetbiosName(psAsset.getNetbiosName());
                         }
@@ -1185,36 +1188,6 @@ public class DatastoreService {
                 }
             }
 
-            /*
-            if (psAssetDetails.getInterfaces() != null && psAssetDetails.getInterfaces().size() > 0) {
-                Interface if0 = psAssetDetails.getInterfaces().get(0);
-                if (if0 != null) {
-                    identificationSection.setHostName(if0.getHostname());
-                    identificationSection.setFqdn(if0.getHostname());
-                    if (psAsset != null) {
-                        identificationSection.setNetbiosName(psAsset.getNetbiosName());
-                    }
-                    identificationSection.setMacAddress(if0.getMacAddress());
-                    headerSection.setIpAddress(if0.getAddress().get(0));
-
-                    // Determine if the address is an ipv4 or ipv6 address
-                    String thisAddress = if0.getAddress().get(0);
-                    try {
-                        if (thisAddress != null) {
-                            InetAddress addressTmp = InetAddress.getByName(thisAddress);
-                            if (addressTmp instanceof Inet4Address) {
-                                identificationSection.setIpv4Address(thisAddress);
-                            } else if (addressTmp instanceof Inet6Address) {
-                                identificationSection.setIpv6Address(thisAddress);
-                            }
-                        }
-                    } catch (Exception e) {
-
-                    }
-                    identificationSection.setAssetId(psAssetDetails.getLeAssetId());
-                }
-            }
-            */
 
             AssetSummaryActivitySection assetSummaryActivitySection = new AssetSummaryActivitySection();
             assetSummaryActivitySection.setCreatedOn(psAssetDetails.getFirstSeen());
@@ -1275,26 +1248,14 @@ public class DatastoreService {
             itampsAssetDetailsSystemInformation.setHwSpecSection(systemInformationHWSpecSection);
 
             List<SystemInformationUser> systemInformationUserList = new ArrayList<SystemInformationUser>();
-            Map<String, AssetStringAttribute> userMap = psAssetDetails.getUsers();
-            for (Map.Entry<String, AssetStringAttribute> userEntry: userMap.entrySet()) {
-                //String userName = userEntry.getKey();
-                //Long detectedOn = userEntry.getValue().getTimestamp();
+            Set<AssetStringAttribute> userSet = psAssetDetails.getUsers();
+            for (AssetStringAttribute currUser : userSet) {
                 SystemInformationUser systemInformationUser = new SystemInformationUser();
-                systemInformationUser.setUserName(userEntry.getKey());
-                systemInformationUser.setDetectedOn(userEntry.getValue().getTimestamp());
+                systemInformationUser.setUserName(currUser.getValue());
+                systemInformationUser.setDetectedOn(currUser.getTimestamp());
                 systemInformationUserList.add(systemInformationUser);
+            }
 
-            }
-            /*
-            if (userList != null && userList.size() > 0) {
-                for (AssetStringAttribute thisUser: userList) {
-                    SystemInformationUser systemInformationUser = new SystemInformationUser();
-                    systemInformationUser.setUserName(thisUser.getValue());
-                    systemInformationUser.setDetectedOn(thisUser.getTimestamp());
-                    systemInformationUserList.add(systemInformationUser);
-                }
-            }
-            */
             itampsAssetDetailsSystemInformation.setUsersSectionList(systemInformationUserList);
         }
         return itampsAssetDetailsSystemInformation;
@@ -1314,12 +1275,14 @@ public class DatastoreService {
             log.info("No PS asset details network information fetched from cassandra.");
         } else {
             List<NetworkInformationInterface> networkInformationInterfaceList = new ArrayList<NetworkInformationInterface>();
+
+
             if (psAssetDetails.getInterfaces() != null) {
-                Map<String, Interface> interfacesMap = psAssetDetails.getInterfaces();
-                for (Map.Entry<String, Interface> interfaceEntry: interfacesMap.entrySet()) {
-                    if (!(interfaceEntry.getKey().equals("External"))) {
+                Set<Interface> interfacesSet = psAssetDetails.getInterfaces();
+                for (Interface currInterface: interfacesSet) {
+                    if (!(currInterface.getAddress().equals("External"))) {
                         NetworkInformationInterface networkInformationInterface = new NetworkInformationInterface();
-                        String curripAddress = interfaceEntry.getKey();
+                        String curripAddress = currInterface.getAddress();
                         // Determine if the address if ipv4 or ipv6
                         try {
                             if (curripAddress != null) {
@@ -1333,51 +1296,25 @@ public class DatastoreService {
                         } catch (Exception e) {
 
                         }
-                        if (interfaceEntry.getValue() != null) {
-                            String currInterfaceName = interfaceEntry.getValue().getInterfaceName();
-                            networkInformationInterface.setInterfaceName(currInterfaceName);
+                        String currInterfaceName = currInterface.getInterfaceName();
+                        networkInformationInterface.setInterfaceName(currInterfaceName);
 
-                            String currMacAddress = interfaceEntry.getValue().getMacAddress();
-                            networkInformationInterface.setMacAddress(currMacAddress);
+                        String currMacAddress = currInterface.getMacAddress();
+                        networkInformationInterface.setMacAddress(currMacAddress);
 
-                            String currDefaultGateway = interfaceEntry.getValue().getGatewayAddress();
-                            networkInformationInterface.setDefaultGateway(currDefaultGateway);
+                        String currDefaultGateway = currInterface.getGatewayAddress();
+                        networkInformationInterface.setDefaultGateway(currDefaultGateway);
 
-                            String currDnsAddress = interfaceEntry.getValue().getDnsAddress();
-                            networkInformationInterface.setDnsServer(currDnsAddress);
-                        }
+                        String currDnsAddress = currInterface.getDnsAddress();
+                        networkInformationInterface.setDnsServer(currDnsAddress);
+
                         networkInformationInterfaceList.add(networkInformationInterface);
 
                     }
                 }
             }
-            /*
-            if (psAssetDetails.getInterfaces() != null && psAssetDetails.getInterfaces().size() > 0) {
-                for (Interface thisInterface : psAssetDetails.getInterfaces()) {
-                    NetworkInformationInterface networkInformationInterface = new NetworkInformationInterface();
-                    networkInformationInterface.setInterfaceName(thisInterface.getInterfaceName());
-                    networkInformationInterface.setMacAddress(thisInterface.getMacAddress());
 
-                    // Determine if the address is an ipv4 or ipv6 address
-                    String thisAddress = thisInterface.getAddress().get(0);
-                    try {
-                        if (thisAddress != null) {
-                            InetAddress addressTmp = InetAddress.getByName(thisAddress);
-                            if (addressTmp instanceof Inet4Address) {
-                                networkInformationInterface.setIpv4Address(thisAddress);
-                            } else if (addressTmp instanceof Inet6Address) {
-                                networkInformationInterface.setIpv6Address(thisAddress);
-                            }
-                        }
-                    } catch (Exception e) {
 
-                    }
-                    networkInformationInterface.setDefaultGateway(thisInterface.getGatewayAddress());
-                    networkInformationInterface.setDnsServer(thisInterface.getDnsAddress());
-                    networkInformationInterfaceList.add(networkInformationInterface);
-                }
-            }
-            */
             itampsAssetDetailsNetworkInformation.setNetworkInformationInterfaceList(networkInformationInterfaceList);
         }
 
