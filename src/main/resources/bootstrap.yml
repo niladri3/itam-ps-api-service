@@ -5,7 +5,8 @@ spring:
   cloud:
     consul:
       #host: qconsul.p10.eng.sjc01.qualys.com
-      host: 10.114.12.87 # points to qconsul.p09.eng.in03.qualys.com
+      host: 10.44.4.116 # points to qconsul.p10.eng.sjc01.qualys.com
+      #host: 10.114.12.87 # points to qconsul.p09.eng.in03.qualys.com
       port: 80
       discovery:
         tags: itam-ps-api-service
