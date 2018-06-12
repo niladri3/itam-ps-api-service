@@ -345,6 +345,7 @@ public class ITAMPSAssetResource {
                                    @RequestParam(name = "groupByToken", required = true) List<String> groupByToken,
                                    @RequestParam(name = "needNestedCounts") boolean needNested,
                                    @RequestParam(name = "limit", required = false) Number limit) {
+
         if (limit == null) {
             log.debug("Limit param not provided. Using default limit value : [{}]", 5);
             limit = 5;
@@ -375,6 +376,7 @@ public class ITAMPSAssetResource {
 
         //Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
         //monitoringConfig.getAssetCountAPIMeter().mark();
+
         try {
             /*
             try {
@@ -428,6 +430,7 @@ public class ITAMPSAssetResource {
 
         //Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
         //monitoringConfig.getAssetCountAPIMeter().mark();
+
         try {
             /*
             try {
@@ -481,6 +484,7 @@ public class ITAMPSAssetResource {
 
         //Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
         //monitoringConfig.getAssetCountAPIMeter().mark();
+
         try {
             /*
             try {
@@ -534,6 +538,7 @@ public class ITAMPSAssetResource {
 
         //Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
         //monitoringConfig.getAssetCountAPIMeter().mark();
+
         try {
             /*
             try {
@@ -588,6 +593,7 @@ public class ITAMPSAssetResource {
 
         //Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
         //monitoringConfig.getAssetCountAPIMeter().mark();
+
         try {
             /*
             try {
@@ -645,6 +651,7 @@ public class ITAMPSAssetResource {
 
         //Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
         //monitoringConfig.getAssetCountAPIMeter().mark();
+
         try {
             /*
             try {

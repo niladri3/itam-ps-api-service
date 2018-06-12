@@ -40,12 +40,12 @@ public class ITAMAssetCassandraService {
                 .getPSAssetDetailsNetworkInformation(customerId, leAssetId);
     }
 
-    /*
-    public PSAssetDetails getPSAssetDetailsOpenPorts(long customerId, String leId, String leAssetId) throws ITAMDatabaseException {
+
+    public PSAssetDetails getPSAssetDetailsOpenPorts(String customerId, String leAssetId) throws ITAMDatabaseException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
-                .getPSAssetDetailsOpenPorts(customerId, leId, leAssetId);
+                .getPSAssetDetailsOpenPorts(customerId, leAssetId);
     }
-    */
+
 
     /*
     public List<PSTraffic> getPSAssetDetailsTraffic(long customerId, String leId, String leAssetId) throws ITAMDatabaseException {

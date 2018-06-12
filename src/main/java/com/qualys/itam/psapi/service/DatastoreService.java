@@ -1249,11 +1249,13 @@ public class DatastoreService {
 
             List<SystemInformationUser> systemInformationUserList = new ArrayList<SystemInformationUser>();
             Set<AssetStringAttribute> userSet = psAssetDetails.getUsers();
-            for (AssetStringAttribute currUser : userSet) {
-                SystemInformationUser systemInformationUser = new SystemInformationUser();
-                systemInformationUser.setUserName(currUser.getValue());
-                systemInformationUser.setDetectedOn(currUser.getTimestamp());
-                systemInformationUserList.add(systemInformationUser);
+            if (userSet != null) {
+                for (AssetStringAttribute currUser : userSet) {
+                    SystemInformationUser systemInformationUser = new SystemInformationUser();
+                    systemInformationUser.setUserName(currUser.getValue());
+                    systemInformationUser.setDetectedOn(currUser.getTimestamp());
+                    systemInformationUserList.add(systemInformationUser);
+                }
             }
 
             itampsAssetDetailsSystemInformation.setUsersSectionList(systemInformationUserList);
@@ -1328,30 +1330,30 @@ public class DatastoreService {
 
         ITAMPSAssetDetailsOpenPorts itampsAssetDetailsOpenPorts = new ITAMPSAssetDetailsOpenPorts();
 
-        /*
+
         log.info("Fetching asset details open ports from cassandra.");
         // TODO: Get customerId from customerUUID
-        Long customerId = Long.parseLong(customerUUID);
-        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsOpenPorts(customerId, leId, leAssetId);
+        //Long customerId = Long.parseLong(customerUUID);
+        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsOpenPorts(customerUUID, leAssetId);
         if (psAssetDetails == null) {
             log.info("No PS asset details open ports fetched from cassandra.");
         } else {
             List<DestinationPort> destinationPortList = new ArrayList<DestinationPort>();
 
-            if (psAssetDetails.getSourcePorts() != null && psAssetDetails.getSourcePorts().size() > 0) {
-                for (PSPort thisPort : psAssetDetails.getSourcePorts()) {
+            if (psAssetDetails.getOpenPort() != null && psAssetDetails.getOpenPort().size() > 0) {
+                for (PSPort thisPort : psAssetDetails.getOpenPort()) {
                     DestinationPort destinationPort = new DestinationPort();
                     destinationPort.setPort(thisPort.getPort());
                     destinationPort.setProtocol(thisPort.getProtocol());
                     destinationPort.setService(thisPort.getDetectedService());
                     destinationPort.setServiceDescription(thisPort.getDescription());
-                    destinationPort.setDetectedOn(thisPort.getTimestamp());
+                    //destinationPort.setDetectedOn(thisPort.getTimestamp());
                     destinationPortList.add(destinationPort);
                 }
             }
             itampsAssetDetailsOpenPorts.setOpenPortList(destinationPortList);
         }
-        */
+
 
         return itampsAssetDetailsOpenPorts;
     }

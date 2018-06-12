@@ -148,20 +148,20 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
     }
 
 
-    /*
+
     @Override
-    public PSAssetDetails getPSAssetDetailsOpenPorts(long customerId, String leid, String leAssetId) throws ITAMCassandraException {
+    public PSAssetDetails getPSAssetDetailsOpenPorts(String customerId, String leAssetId) throws ITAMCassandraException {
         try {
-            return this.psAssetDetailsManager.dsl().select()
-                    .sourcePorts()
+            return this.psAssetDetailsManager.dsl().select().openPort()
                     .fromBaseTable().where()
-                    .customerId().Eq(customerId).leId().Eq(leid).leAssetId().Eq(leAssetId).getOne();
+                    .customerId().Eq(customerId).leAssetDocId().Eq(leAssetId).getOne();
         } catch (Exception e) {
             //monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
         }
     }
 
+    /*
     @Override
     public List<PSTraffic> getPSAssetDetailsTraffic(long customerId, String leid, String leAssetId) throws ITAMCassandraException {
         try {
