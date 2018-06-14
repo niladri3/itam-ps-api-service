@@ -223,8 +223,8 @@ public class DatastoreService {
             osInfo.setOsUpdate(APIUtils.checkAndHandleNA(os.getUpdate()));
             osInfo.setOsVersion(APIUtils.checkAndHandleNA(os.getVersion()));
             if (os.getConfidence() != null) {
-                osInfo.setOsConfidenceLevel(os.getConfidence().getLevel().toString());
-                osInfo.setOsConfidencePercentage(os.getConfidence().getPercentage());
+                osInfo.setOsConfidenceLevel(os.getConfidence().getLevel()==null?"":os.getConfidence().getLevel().toString());
+                osInfo.setOsConfidencePercentage(os.getConfidence().getPercentage()==null?0L:os.getConfidence().getPercentage());
             }
             //osInfo.setToken1(os.getToken1());
             //osInfo.setToken2(os.getToken2());
