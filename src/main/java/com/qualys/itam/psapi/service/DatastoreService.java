@@ -144,14 +144,16 @@ public class DatastoreService {
 
             List<IPInterface> ipInterfaces = null;
 
-            if (psAssetDetailsDTO.getInterfaces() != null) {
+            if (!CollectionUtils.isNullOrEmpty(psAssetDetailsDTO.getInterfaces())) {
                 ipInterfaces = new ArrayList<>();
                 Set<Interface> interfacesSet = psAssetDetailsDTO.getInterfaces();
                 for (Interface currInterface: interfacesSet) {
                     if (!(currInterface.getAddress().equals("External"))) {
                         IPInterface ipInterface = new IPInterface();
-                        String curripAddress = currInterface.getAddress();
-                        // Determine if the address if ipv4 or ipv6
+                        // TODO : Temp change : IPV4Address will always be set with asset.address
+                        String curripAddress = asset.getAddress();
+                        ipInterface.setAddressIpV4(curripAddress);
+                        /*// Determine if the address if ipv4 or ipv6
                         try {
                             if (curripAddress != null) {
                                 InetAddress addressTmp = InetAddress.getByName(curripAddress);
@@ -163,7 +165,7 @@ public class DatastoreService {
                             }
                         } catch (Exception e) {
 
-                        }
+                        }*/
                         String currHostName = currInterface.getHostname();
                         ipInterface.setHostname(currHostName);
 
@@ -174,6 +176,10 @@ public class DatastoreService {
                     }
                 }
 
+            } // TODO : Temp change : IPV4Address will always be set with asset.address
+            else {
+                IPInterface ipInterface = new IPInterface();
+                ipInterface.setAddressIpV4(asset.getAddress());
             }
 
             assetInfo.setIpInterfaces(ipInterfaces);
