@@ -178,8 +178,12 @@ public class DatastoreService {
 
             } // TODO : Temp change : IPV4Address will always be set with asset.address
             else {
-                IPInterface ipInterface = new IPInterface();
-                ipInterface.setAddressIpV4(asset.getAddress());
+                ipInterfaces = new ArrayList<IPInterface>() {{
+                    IPInterface ipInterface = new IPInterface();
+                    ipInterface.setAddressIpV4(asset.getAddress());
+                    add(ipInterface);
+                }};
+
             }
 
             assetInfo.setIpInterfaces(ipInterfaces);
