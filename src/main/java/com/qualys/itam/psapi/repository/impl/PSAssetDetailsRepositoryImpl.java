@@ -152,7 +152,7 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
     @Override
     public PSAssetDetails getPSAssetDetailsOpenPorts(String customerId, String leAssetId) throws ITAMCassandraException {
         try {
-            return this.psAssetDetailsManager.dsl().select().openPort()
+            return this.psAssetDetailsManager.dsl().select().openPorts()
                     .fromBaseTable().where()
                     .customerId().Eq(customerId).leAssetDocId().Eq(leAssetId).getOne();
         } catch (Exception e) {
