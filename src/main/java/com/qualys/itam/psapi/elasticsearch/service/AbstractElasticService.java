@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.qualys.elasticsearch.service.ElasticSearchFactory;
 import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.config.SearchTokenMapping;
+import com.qualys.itam.psapi.service.Constants;
 import com.qualys.qql.QqlInterpreter;
 import org.elasticsearch.client.Client;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -68,6 +69,16 @@ public class AbstractElasticService {
         for (Map.Entry<String, String> searchTokenMapping : searchTokenMappingConfig.getSearchTokens().entrySet()) {
             updatedQuery = updatedQuery.replaceAll(searchTokenMapping.getKey() + "\\s*:(?!\\s*\\()", searchTokenMapping.getValue() + ":")
                     .replaceAll(searchTokenMapping.getKey() + " \\s*is null\\s*", searchTokenMapping.getValue() + " is null ");
+        }
+        return updatedQuery;
+    }
+
+    public String replaceTrafficSummaryTokens(String query) {
+        String updatedQuery = query;
+
+        for (Map.Entry<String, String> tokenMapping : Constants.trafficSummaryTokens.entrySet()) {
+            updatedQuery = updatedQuery.replaceAll(tokenMapping.getKey() + "\\s*:(?!\\s*\\()", tokenMapping.getValue() + ":")
+                    .replaceAll(tokenMapping.getKey() + " \\s*is null\\s*", tokenMapping.getValue() + " is null ");
         }
         return updatedQuery;
     }

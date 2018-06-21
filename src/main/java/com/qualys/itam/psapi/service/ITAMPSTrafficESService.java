@@ -4,6 +4,7 @@ import com.qualys.elasticsearch.search.GroupByQuery;
 import com.qualys.itam.psapi.elasticsearch.request.DateHistogramESRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticSearchRequest;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
+import com.qualys.itam.psapi.elasticsearch.service.AbstractElasticService;
 import com.qualys.itam.psapi.elasticsearch.service.ElasticSearchService;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
 import com.qualys.itam.psapi.service.util.TrafficESUtils;
@@ -21,7 +22,7 @@ import java.util.Map;
  * Created by shinge on 6/13/2018.
  */
 @Service
-public class ITAMPSTrafficESService {
+public class ITAMPSTrafficESService extends AbstractElasticService {
 
     @Autowired
     private ITAMAssetElasticSearchService itamAssetElasticSearchService;
@@ -49,7 +50,9 @@ public class ITAMPSTrafficESService {
         } else {
             modifiedQueryBuilder.append(" AND ").append(leAssetIdFilter);
         }
-        esRequest.setFilter(modifiedQueryBuilder.toString());
+        String modifiedQuery = modifiedQueryBuilder.toString();
+        modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
+        esRequest.setFilter(modifiedQuery);
 
         // set groupBy field list
         Map<String, GroupBYOperation> groupByTokenMap = new HashMap<String, GroupBYOperation>() {{
@@ -98,7 +101,10 @@ public class ITAMPSTrafficESService {
         } else {
             modifiedQueryBuilder.append(" AND ").append(leAssetIdFilter);
         }
-        esRequest.setFilter(modifiedQueryBuilder.toString());
+        String modifiedQuery = modifiedQueryBuilder.toString();
+        modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
+        esRequest.setFilter(modifiedQuery);
+
 
         esRequest.setGroupByQueryList(groupByList);
         esRequest.setNeedNestedTotalCount(false);
@@ -129,7 +135,9 @@ public class ITAMPSTrafficESService {
         } else {
             modifiedQueryBuilder.append(" AND ").append(leAssetIdFilter);
         }
-        esRequest.setFilter(modifiedQueryBuilder.toString());
+        String modifiedQuery = modifiedQueryBuilder.toString();
+        modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
+        esRequest.setFilter(modifiedQuery);
         esRequest.setNeedNestedTotalCount(false);
         List<GenericGroupByIdResponseEntry> responseEntryList = elasticSearchService.countQueryWithTriFieldSubAggs(esRequest, TRAFFIC_ES_TYPE, trafficIndices.toArray(new String[trafficIndices.size()]));
         return responseEntryList;

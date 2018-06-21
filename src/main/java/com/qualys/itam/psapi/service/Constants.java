@@ -1,5 +1,8 @@
 package com.qualys.itam.psapi.service;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class Constants {
 
     public static final String UNKNOWN_ID = "-1";
@@ -14,4 +17,15 @@ public class Constants {
 
     public static final String ES_FIELD_DATE_PATTERN = "yyyy-MM-dd HH:mm:ss";
     public static final String ES_TRAFFIC_INDEX_NAME_DATE_PATTERN = "yyyy-MM-dd";
+
+
+    public static Map<String, String> trafficSummaryTokens = new HashMap<String, String>(){{
+        put("traffic.timestamp", "timestamp");
+        put("traffic.total", "total");
+        put("traffic.ingress", "rxBytes");
+        put("traffic.egress", "txBytes");
+        put("traffic.port", "serverPort");
+        put("traffic.service", "detectedService");
+        put("traffic.application", "serverApplication");
+    }};
 }
