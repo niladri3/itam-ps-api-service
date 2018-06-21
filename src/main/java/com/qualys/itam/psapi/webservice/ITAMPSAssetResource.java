@@ -622,7 +622,7 @@ public class ITAMPSAssetResource {
                     interval = DEFAULT_TRAFFIC_HISTOGRAM_INTERVAL;
                 }
                 if (StringUtils.isEmpty(dateField)) {
-                    interval = DEFAULT_TRAFFIC_HISTOGRAM_DATE_FIELD;
+                    dateField = DEFAULT_TRAFFIC_HISTOGRAM_DATE_FIELD;
                 }
                 ElasticResult elasticResult = datastoreService.getITAMPSAssetDetailsTrafficSummary(customerUUID, leAssetId, filter, dateField, groupByList, interval, startTS, endTs);
 
