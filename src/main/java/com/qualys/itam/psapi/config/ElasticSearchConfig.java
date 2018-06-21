@@ -79,11 +79,14 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     @Value("${elasticsearch.index.type}")
     private String esIndexDocumentType;
 
+    @Value("${elasticsearch.traffic.index.name.prefix:itam-ps-traffic}")
+    private String esTrafficIndexNamePrefix;
+
 
     //private Map<String, String> artifacts = new LinkedHashMap<>();
 
     //public String getIndexNameForType(String mappingType) {
-        //return artifacts.get(mappingType);
+    //return artifacts.get(mappingType);
     //}
 
     //private static final String SWMAPPING_ES_TYPE = "swmapping";
@@ -170,13 +173,9 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         builder.client(client);
         KeyResolvers keyResolvers = new KeyResolvers();
         keyResolvers.addKeyResolver(esIndexName, Pair.of(esIndexName, esIndexDocumentType));
-        //keyResolvers.addKeyResolver(getIndexNameForType(SWMAPPING_ES_TYPE), Pair.of(getIndexNameForType(SWMAPPING_ES_TYPE), SWMAPPING_ES_TYPE));
-        //keyResolvers.addKeyResolver(getIndexNameForType(HWMAPPING_ES_TYPE), Pair.of(getIndexNameForType(HWMAPPING_ES_TYPE), HWMAPPING_ES_TYPE));
-        //keyResolvers.addKeyResolver(getIndexNameForType(OSMAPPING_ES_TYPE), Pair.of(getIndexNameForType(OSMAPPING_ES_TYPE), OSMAPPING_ES_TYPE));
+        keyResolvers.addKeyResolver("itam-ps-traffic-2018-01-01", Pair.of("itam-ps-traffic-2018-01-01", "pstraffic"));
         builder.keyResolvers(keyResolvers);
         ElasticSearchFactory esFactory = builder.build();
-
-
         return esFactory;
     }
 

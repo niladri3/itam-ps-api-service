@@ -1,7 +1,11 @@
 package com.qualys.itam.psapi.util;
 
-import org.apache.commons.lang.StringUtils;
 import com.qualys.itam.psapi.service.Constants;
+import org.apache.commons.lang.StringUtils;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
 
 /**
  * Utility class
@@ -26,5 +30,18 @@ public class APIUtils {
             value = Constants.EMPTY_ARTIFACT_VALUE;
         }
         return value;
+    }
+
+    // TODO : Validate pattern ?
+    public static String formatDateFromLong(String dateInMillis, String pattern) {
+        if (!org.springframework.util.StringUtils.isEmpty(dateInMillis)) {
+            Calendar c = Calendar.getInstance();
+            c.setTimeInMillis(Long.parseLong(dateInMillis));
+            Date d = (Date) c.getTime();
+            SimpleDateFormat format = new SimpleDateFormat(pattern);
+            String time = format.format(d);
+            return time;
+        }
+        return null;
     }
 }

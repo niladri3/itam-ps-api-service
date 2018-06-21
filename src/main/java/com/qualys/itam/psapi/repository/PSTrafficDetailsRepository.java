@@ -1,0 +1,21 @@
+package com.qualys.itam.psapi.repository;
+
+import com.datastax.driver.core.ResultSet;
+import com.datastax.driver.core.ResultSetFuture;
+import com.qualys.itam.datastore.cassandra.repository.CRUDRepository;
+import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
+import com.qualys.itam.schema.dto.CassandraID;
+import com.qualys.itam.schema.dto.psa.PSTraffic;
+
+import java.util.List;
+
+/**
+ * Created by shinge on 6/19/2018.
+ */
+public interface PSTrafficDetailsRepository extends CRUDRepository<PSTraffic, CassandraID, ResultSet, ResultSetFuture> {
+
+    List<PSTraffic> readByAppAsServerAndServiceFamilyForTSRange(String customerId, String leAssetId,
+                                                                String application, String detectedService, String TrafficAs, Long startTs, Long endTs) throws ITAMCassandraException;
+
+    /*List<PSTraffic> readByAppAsClientAndServiceFamilyForTSRange(String customerId, String leAssetDocIdFrom, String application, String trafficAs, Long startTs, Long endTs) throws ITAMCassandraException;*/
+}

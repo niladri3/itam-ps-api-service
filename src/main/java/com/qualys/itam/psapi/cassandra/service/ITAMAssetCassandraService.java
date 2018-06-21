@@ -1,16 +1,16 @@
 package com.qualys.itam.psapi.cassandra.service;
 
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
-//import com.qualys.itam.psapi.config.ITAMApiMonitoringConfig;
-import com.qualys.itam.psapi.repository.PSAssetDetailsRepository;
 import com.qualys.itam.psapi.exception.ITAMDatabaseException;
+import com.qualys.itam.psapi.repository.PSAssetDetailsRepository;
+import com.qualys.itam.psapi.repository.PSTrafficDetailsRepository;
 import com.qualys.itam.schema.dto.psa.PSAssetDetails;
-//import com.qualys.itam.schema.dto.psa.PSTraffic;
+import com.qualys.itam.schema.dto.psa.PSTraffic;
 import com.qualys.itam.service.config.ApplicationContextProvider;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+
 
 @Service
 public class ITAMAssetCassandraService {
@@ -40,6 +40,11 @@ public class ITAMAssetCassandraService {
                 .getPSAssetDetailsNetworkInformation(customerId, leAssetId);
     }
 
+    public PSAssetDetails getPSAssetMergeHistory(String customerId, String leAssetId) throws ITAMDatabaseException {
+        return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
+                .getPSAssetMergeHistory(customerId, leAssetId);
+    }
+
 
     public PSAssetDetails getPSAssetDetailsOpenPorts(String customerId, String leAssetId) throws ITAMDatabaseException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
@@ -67,5 +72,10 @@ public class ITAMAssetCassandraService {
                 .getPSAssetDetailsDestPortServicesTrafficForTimeStamp(customerId, leId, leAssetId, timestamp);
     }
     */
+
+    public List<PSTraffic> getTrafficDetailsByAppTrafficAsAndServiceFamilyForTSRange(String customerId, String leAssetDocIdFrom, String application, String detectedService, String trafficAs, Long startTs, Long endTs) throws ITAMCassandraException {
+        return ApplicationContextProvider.getApplicationContext().getBean(PSTrafficDetailsRepository.class)
+                .readByAppAsServerAndServiceFamilyForTSRange(customerId, leAssetDocIdFrom, application, detectedService, trafficAs, startTs, endTs);
+    }
 
 }

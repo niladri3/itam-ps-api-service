@@ -8,9 +8,8 @@ import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.model.Cassandra.*;
 import com.qualys.itam.psapi.model.elasticsearch.ITAMPSAssetSearchResult;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
-import com.qualys.itam.psapi.response.ITAMPSAssetDetailsResponse;
-import com.qualys.itam.psapi.response.ITAMPSAssetSearchResponse;
 import com.qualys.itam.psapi.response.ITAMGrpByResponse;
+import com.qualys.itam.psapi.response.ITAMPSAssetSearchResponse;
 import com.qualys.itam.psapi.service.DatastoreService;
 import com.qualys.itam.psapi.util.GenericRESTResponseHandler;
 import io.swagger.annotations.Api;
@@ -23,6 +22,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -36,6 +36,8 @@ import java.util.Map;
 @Slf4j
 public class ITAMPSAssetResource {
 
+    private static final String DEFAULT_TRAFFIC_HISTOGRAM_INTERVAL = "5m";
+    private static final String DEFAULT_TRAFFIC_HISTOGRAM_DATE_FIELD = "timestamp";
     @Autowired
     private DatastoreService datastoreService;
 
@@ -577,38 +579,160 @@ public class ITAMPSAssetResource {
             @ApiImplicitParam(
                     name = "customerUUID", value = "Customer UUID", required = true,
                     dataType = "String", paramType = "header"),
+
             @ApiImplicitParam(
-                    name = "leId", value = "The Id of the Lan Enforcer Appliance",
+                    name = "leAssetId", value = "Passive Scan Asset Id scanned by a specific LE", required = true,
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
-                    name = "leAssetId", value = "Passive Scan Asset Id scanned by a specific LE",
-                    dataType = "String", paramType = "query")
+                    name = "filter", value = "Search filter on traffic attributes.",
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "dateField", value = "Traffic field over which traffic data distribution will be calculated.",
+                    dataType = "String", paramType = "query", defaultValue = DEFAULT_TRAFFIC_HISTOGRAM_DATE_FIELD),
+            @ApiImplicitParam(
+                    name = "groupBy", value = "Traffic data distribution attributes ", required = true,
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "interval", value = "Traffic data distribution interval ",
+                    dataType = "String", paramType = "query", defaultValue = DEFAULT_TRAFFIC_HISTOGRAM_INTERVAL),
+            @ApiImplicitParam(
+                    name = "startTS", value = "Starting timestamp in the range over which traffic distribution will be calculated.",
+                    required = true, dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "endTS", value = "Ending timestamp in the range over which traffic distribution will be calculated. ",
+                    required = true, dataType = "String", paramType = "query")
     })
-    @RequestMapping(value = "/itampsassetdetails/trafficsummary", method = RequestMethod.GET)
+    @RequestMapping(value = "/itampsassetdetails/trafficvolume", method = RequestMethod.GET)
     @ResponseBody
     public ResponseEntity getITAMPSAssetDetailsTrafficSummary(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestParam(name = "leId", required = true) String leId,
-            @RequestParam(name = "leAssetId", required = true) String leAssetId) {
-
-        //Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
-        //monitoringConfig.getAssetCountAPIMeter().mark();
+            @RequestParam(name = "leAssetId") String leAssetId,
+            @RequestParam(name = "filter", required = false) String filter,
+            @RequestParam(name = "dateField", required = false) String dateField,
+            @RequestParam(name = "groupBy") List<String> groupByList,
+            @RequestParam(name = "interval", required = false) String interval,
+            @RequestParam(name = "startTS") String startTS,
+            @RequestParam(name = "endTS") String endTs) {
 
         try {
-            /*
+
             try {
-                SanityValidator.validateUUIDString(customerUUID);
-            } catch (ValidationException e) {
-                String errorMsg = "Failed to validate customerUUID. " + e.getMessage();
-                log.error(errorMsg, e);
-                return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.BAD_REQUEST);
+
+                if (StringUtils.isEmpty(interval)) {
+                    interval = DEFAULT_TRAFFIC_HISTOGRAM_INTERVAL;
+                }
+                if (StringUtils.isEmpty(dateField)) {
+                    interval = DEFAULT_TRAFFIC_HISTOGRAM_DATE_FIELD;
+                }
+                ElasticResult elasticResult = datastoreService.getITAMPSAssetDetailsTrafficSummary(customerUUID, leAssetId, filter, dateField, groupByList, interval, startTS, endTs);
+
+                return GenericRESTResponseHandler.generateResponseJSON(elasticResult.getHistogramESResults(), false);
+            } catch (ServiceException exception) {
+                log.error("Error while retrieving traffic summary information.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            } catch (PlatformException exception) {
+                log.error("Error while retrieving traffic summary information.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            } catch (Exception exception) {
+                log.error("Error while retrieving traffic summary information.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
-            */
+        } finally {
+            //context.stop();
+        }
+    }
+
+
+    @ApiOperation(value = "Get traffic information for a given customer, leId and leAssetId.", produces = "application/json", response = ITAMPSAssetDetailsTrafficSummary.class,
+            notes = "This API operation is used to get traffic information for a passive scanned asset. ")
+    @ApiImplicitParams({
+            @ApiImplicitParam(
+                    name = "customerUUID", value = "Customer UUID", required = true,
+                    dataType = "String", paramType = "header"),
+            @ApiImplicitParam(
+                    name = "leAssetId", value = "Passive Scan Asset Id scanned by a specific LE", required = true,
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "filter", value = "Search filter on traffic attributes.",
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "startTS", value = "Starting timestamp in the range over which traffic distribution will be calculated.",
+                    required = true, dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "endTS", value = "Ending timestamp in the range over which traffic distribution will be calculated. ",
+                    required = true, dataType = "String", paramType = "query")
+    })
+    @RequestMapping(value = "/itampsassetdetails/traffictable", method = RequestMethod.GET)
+    @ResponseBody
+    public ResponseEntity getITAMPSAssetDetailsTrafficTable(
+            @RequestHeader(name = "customerUUID") String customerUUID,
+            @RequestParam(name = "leAssetId") String leAssetId,
+            @RequestParam(name = "filter", required = false) String filter,
+            @RequestParam(name = "startTS", required = false) String startTS,
+            @RequestParam(name = "endTS", required = false) String endTs) {
+
+        try {
+
             try {
 
-                ITAMPSAssetDetailsTrafficSummary itampsAssetDetailsTrafficSummary = datastoreService.getITAMPSAssetDetailsTrafficSummary(customerUUID, leId, leAssetId);
+                List<GenericGroupByIdResponseEntry> groupByIdResponseEntries = datastoreService.trafficTable(customerUUID, leAssetId, filter, startTS, endTs);
 
-                return GenericRESTResponseHandler.generateResponseJSON(itampsAssetDetailsTrafficSummary, false);
+                return GenericRESTResponseHandler.generateResponseJSON(groupByIdResponseEntries, false);
+            } catch (ServiceException exception) {
+                log.error("Error while retrieving traffic summary information.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            } catch (PlatformException exception) {
+                log.error("Error while retrieving traffic summary information.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            } catch (Exception exception) {
+                log.error("Error while retrieving traffic summary information.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        } finally {
+            //context.stop();
+        }
+    }
+
+    @ApiOperation(value = "Get traffic information for a given customer, leId and leAssetId.", produces = "application/json", response = ITAMPSAssetDetailsTrafficSummary.class,
+            notes = "This API operation is used to get traffic information for a passive scanned asset. ")
+    @ApiImplicitParams({
+            @ApiImplicitParam(
+                    name = "customerUUID", value = "Customer UUID", required = true,
+                    dataType = "String", paramType = "header"),
+            @ApiImplicitParam(
+                    name = "leAssetId", value = "Passive Scan Asset Id scanned by a specific LE",
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "filter", value = "Search filter on traffic attributes.",
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "groupBy", value = "Traffic data distribution attributes ", required = true,
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "startTS", value = "Starting timestamp in the range over which traffic distribution will be calculated.",
+                    required = true, dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "endTS", value = "Ending timestamp in the range over which traffic distribution will be calculated. ",
+                    required = true, dataType = "String", paramType = "query")
+
+    })
+    @RequestMapping(value = "/itampsassetdetails/aggs", method = RequestMethod.GET)
+    @ResponseBody
+    public ResponseEntity getITAMPSAssetAggregatedValues(
+            @RequestHeader(name = "customerUUID") String customerUUID,
+            @RequestParam(name = "leAssetId") String leAssetId,
+            @RequestParam(name = "filter", required = false) String filter,
+            @RequestParam(name = "groupBy", required = false) List<String> groupBy,
+            @RequestParam(name = "startTS", required = false) String startTS,
+            @RequestParam(name = "endTS", required = false) String endTs) {
+
+        try {
+
+            try {
+
+                ElasticResult elasticResult = datastoreService.countQueryForDiffAggTypes(customerUUID, leAssetId, filter, groupBy, startTS, endTs);
+
+                return GenericRESTResponseHandler.generateResponseJSON(elasticResult.getGenericCount(), false);
             } catch (ServiceException exception) {
                 log.error("Error while retrieving traffic summary information.", exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
@@ -649,19 +773,9 @@ public class ITAMPSAssetResource {
             @RequestParam(name = "leAssetId", required = true) String leAssetId,
             @RequestParam(name = "timestamp", required = true) Long timestamp) {
 
-        //Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
-        //monitoringConfig.getAssetCountAPIMeter().mark();
 
         try {
-            /*
-            try {
-                SanityValidator.validateUUIDString(customerUUID);
-            } catch (ValidationException e) {
-                String errorMsg = "Failed to validate customerUUID. " + e.getMessage();
-                log.error(errorMsg, e);
-                return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.BAD_REQUEST);
-            }
-            */
+
             try {
 
                 TrafficSummaryDestPortServicesInfo trafficSummaryDestPortServicesInfo = datastoreService.getITAMPSAssetDetailsDestPortServicesTrafficInfo(customerUUID, leId, leAssetId, timestamp);
@@ -683,5 +797,10 @@ public class ITAMPSAssetResource {
     }
 
 
+    @RequestMapping(value = "/itampsassetdetails/trafficindices", method = RequestMethod.GET)
+    public ResponseEntity findIndices(@RequestParam(name = "startTs", required = true) String startTs,
+                                      @RequestParam(name = "endTs", required = true) String endTs) {
+        return GenericRESTResponseHandler.generateResponseJSON(datastoreService.findIndices(startTs, endTs));
+    }
 
 }

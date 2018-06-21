@@ -3,17 +3,21 @@ package com.qualys.itam.psapi.elasticsearch.service;
 import com.google.common.collect.ImmutableMap;
 import com.qualys.elasticsearch.ParsedQuery;
 import com.qualys.elasticsearch.schema.Field;
-//import com.qualys.itam.psapi.config.ITAMApiMonitoringConfig;
+import com.qualys.elasticsearch.search.GroupByQuery;
 import com.qualys.itam.psapi.elasticsearch.code.ElasticSearchErrorCode;
 import com.qualys.itam.psapi.elasticsearch.code.QQLValidationError;
 import com.qualys.itam.psapi.elasticsearch.exception.ITAMElasticSearchException;
+import com.qualys.itam.psapi.elasticsearch.request.DateHistogramESRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticPaginationRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticScrollRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticSearchRequest;
+import com.qualys.itam.psapi.elasticsearch.response.DateHistogramResult;
 import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
-import com.qualys.itam.psapi.elasticsearch.util.ElasticSearchUtil;
 import com.qualys.itam.psapi.elasticsearch.response.SubGroupByResponseEntry;
+import com.qualys.itam.psapi.elasticsearch.util.ElasticSearchUtil;
+import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
+import com.qualys.itam.psapi.service.GroupBYOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.action.search.SearchRequestBuilder;
 import org.elasticsearch.action.search.SearchResponse;
@@ -45,12 +49,19 @@ import org.elasticsearch.search.aggregations.bucket.terms.Terms;
 import org.elasticsearch.search.aggregations.bucket.terms.TermsAggregationBuilder;
 import org.elasticsearch.search.aggregations.metrics.cardinality.Cardinality;
 import org.elasticsearch.search.aggregations.metrics.cardinality.CardinalityAggregationBuilder;
+import org.elasticsearch.search.aggregations.metrics.sum.InternalSum;
+import org.elasticsearch.search.aggregations.metrics.sum.Sum;
+import org.elasticsearch.search.aggregations.metrics.sum.SumAggregationBuilder;
 import org.elasticsearch.search.sort.SortOrder;
+import org.joda.time.DateTime;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.util.*;
+
+//import com.qualys.itam.psapi.config.ITAMApiMonitoringConfig;
 
 @Slf4j
 @Service
@@ -72,8 +83,8 @@ public class ElasticSearchService extends AbstractElasticService {
     private static final String ES_LEASSETDOCID_PROPERTY_NAME = "leAssetDocId";
 
     private static final String ITAM_FILTERED_AGGREGATION_NAME = "filtered";
-    private static final String TOTAL_COUNT_AGGREGATION_SUFFIX = ".total_count";
-    private static final String MULTIFIELD_TOTAL_COUNT_AGGREGATION_NAME = "multifield" + TOTAL_COUNT_AGGREGATION_SUFFIX;
+    private static final String TOTAL_COUNT_AGGREGATION_SUFFIX = ".terms";
+    private static final String MULTIFIELD_TERMS_AGGREGATION_NAME = "multifield.terms";
 
     private static final long CARDINALITY_PRECISION_THRESHOLD = 40000;
     private static final int TERMS_AGGREGATION_SIZE_FIELD_MAX_VALUE = 100000;
@@ -358,7 +369,184 @@ public class ElasticSearchService extends AbstractElasticService {
         return elasticResult;
     }
 
+    public ElasticResult countQueryForDiffAggTypes(ElasticSearchRequest elasticSearchRequest, String type, String... indices) throws ITAMElasticSearchException {
+        ElasticResult elasticResult = new ElasticResult();
+        try {
+            log.debug("Preparing SearchRequestBuilder");
+            SearchRequestBuilder searchRequestBuilder = client.prepareSearch(indices).
+                    setIndicesOptions(IndicesOptions.fromOptions
+                            (true, true, true, true));
+            if (type != null) {
+                searchRequestBuilder.setTypes(type);
+            }
+            String indexName = indices[0]; // TODO : esConfig.getEsIndexName();?
 
+            if (elasticSearchRequest.getFilter() != null) {
+
+                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", "itam-ps-traffic-2018-01-01"))).factory().call();
+
+                if (builders != null)
+                    builders.forEach(searchRequestBuilder::setQuery);
+            }
+
+            if (elasticSearchRequest.getGroupByQueryList() != null && elasticSearchRequest.getGroupByQueryList().size() > 0) {
+                //Map<String, Object> fieldMap = getFieldMapping(indices);
+
+                List<AbstractAggregationBuilder> aggregationBuilderList = prepareDiffAggTypes(elasticSearchRequest.getGroupByQueryList()
+                , "itam-ps-traffic-2018-01-01");
+
+                aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
+
+                searchRequestBuilder.setFetchSource(false);
+
+                log.debug("Firing query : " + searchRequestBuilder);
+
+                SearchResponse response = null;
+                try {
+                    response = searchRequestBuilder.execute().actionGet();
+                    log.debug("ES query returned response : {}", response); // TODO : check readable?
+                } catch (Exception e) {
+                    //monitoringConfig.getEsReadExceptionMeter().mark();
+                    throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
+                }
+                if (!elasticSearchRequest.isNeedNestedTotalCount()) {
+                    elasticResult.setTotalCount(response.getHits().getTotalHits());
+                }
+
+                Map<String, Aggregation> aggregationMap = response.getAggregations().getAsMap();
+                Iterator<String> keyIterator = aggregationMap.keySet().iterator();
+                while (keyIterator.hasNext()) {
+                    String key = keyIterator.next();
+                    Aggregation aggregation = aggregationMap.get(key);
+                    if (aggregation instanceof Sum) {
+                        Sum sum = (Sum) aggregation;
+
+                        elasticResult.getGenericCount().put(sum.getName(), sum.getValue());
+                    }
+
+
+                }
+            } else {
+                SearchResponse response = searchRequestBuilder.execute().actionGet();
+                // TODO : if(elasticSearchRequest.isNestedTotalCount())
+                elasticResult.getCount().put(ElasticResult.COUNT, response.getHits().totalHits());
+                // Set total count
+                elasticResult.setTotalCount(response.getHits().getTotalHits());
+            }
+        } catch (ITAMElasticSearchException e) {
+            throw e;
+        } catch (Exception e) {
+            StringBuilder errorMessageBldr = new StringBuilder(e.getMessage());
+            Throwable cause = e.getCause();
+
+            while (cause != null) {
+                errorMessageBldr.append(" ");
+                errorMessageBldr.append(cause.getMessage());
+                cause = cause.getCause();
+            }
+
+            throw new ITAMElasticSearchException("ElasticSearch Query execution failed due to:" + errorMessageBldr.toString(), e);
+        }
+
+        return elasticResult;
+    }
+
+    public ElasticResult countQueryDateHistogram(DateHistogramESRequest dateHistogramESRequest, String type, String... indices) throws ITAMElasticSearchException {
+        ElasticResult elasticResult = new ElasticResult();
+        try {
+            log.debug("Preparing SearchRequestBuilder");
+            SearchRequestBuilder searchRequestBuilder = client.prepareSearch(indices).
+                    setIndicesOptions(IndicesOptions.fromOptions
+                            (true, true, true, true));
+            if (type != null) {
+                searchRequestBuilder.setTypes(type);
+            }
+            String indexName = indices[0]; // TODO : esConfig.getEsIndexName();?
+
+            if (dateHistogramESRequest.getFilter() != null) {
+
+                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(dateHistogramESRequest.getFilter(), ImmutableMap.of("platform.entityClass", "itam-ps-traffic-2018-01-01"))).factory().call();
+
+                if (builders != null)
+                    builders.forEach(searchRequestBuilder::setQuery);
+            }
+
+            if (dateHistogramESRequest.getAggFields() != null && dateHistogramESRequest.getAggFields().size() > 0) {
+                //Map<String, Object> fieldMap = getFieldMapping(indices);
+
+                List<AbstractAggregationBuilder> aggregationBuilderList = prepareHistogramGroupBy(dateHistogramESRequest.getDateField(), dateHistogramESRequest.getAggFields(),
+                        dateHistogramESRequest.isNeedNestedTotalCount(), dateHistogramESRequest.getLimit(), dateHistogramESRequest.getSort(), dateHistogramESRequest.getInterval(), "itam-ps-traffic-2018-01-01");
+
+                aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
+
+                searchRequestBuilder.setFetchSource(false);
+
+                log.debug("Firing query : " + searchRequestBuilder);
+
+                SearchResponse response = null;
+                try {
+                    response = searchRequestBuilder.execute().actionGet();
+                    log.debug("ES query returned response : {}", response); // TODO : check readable?
+                } catch (Exception e) {
+                    //monitoringConfig.getEsReadExceptionMeter().mark();
+                    throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
+                }
+                if (!dateHistogramESRequest.isNeedNestedTotalCount()) {
+                    elasticResult.setTotalCount(response.getHits().getTotalHits());
+                }
+
+                Map<String, Aggregation> aggregationMap = response.getAggregations().getAsMap();
+                Iterator<String> keyIterator = aggregationMap.keySet().iterator();
+                while (keyIterator.hasNext()) {
+                    String key = keyIterator.next();
+                    Aggregation aggregation = aggregationMap.get(key);
+                    if (aggregation instanceof MultiBucketsAggregation) {
+                        MultiBucketsAggregation multiBucketsAggregation = (MultiBucketsAggregation) aggregation;
+
+                        Map<String, List<DateHistogramResult>> histogramESResults = elasticResult.getHistogramESResults();
+                        for (Map.Entry<String, GroupBYOperation> groupByEntry : dateHistogramESRequest.getAggFields().entrySet()) {
+                            histogramESResults.put(groupByEntry.getKey(), new ArrayList<>());
+                        }
+                        for (MultiBucketsAggregation.Bucket bucket : multiBucketsAggregation.getBuckets()) {
+                            DateTime bucketKey = (DateTime) bucket.getKey();
+                            for (Map.Entry<String, GroupBYOperation> groupByEntry : dateHistogramESRequest.getAggFields().entrySet()) {
+                                switch (groupByEntry.getValue()) {
+                                    // NOTE : Only sum supported.
+                                    case SUM: InternalSum sum = bucket.getAggregations().get(groupByEntry.getKey());
+                                                histogramESResults.get(groupByEntry.getKey()).add(new DateHistogramResult(((DateTime) bucket.getKey()).getMillis(), sum.getValue()));
+                                                break;
+                                    default: continue; // TODO : Revisit
+                                }
+
+
+                            }
+                        }
+                    }
+                }
+            } else {
+                SearchResponse response = searchRequestBuilder.execute().actionGet();
+                // TODO : if(elasticSearchRequest.isNestedTotalCount())
+                elasticResult.getCount().put(ElasticResult.COUNT, response.getHits().totalHits());
+                // Set total count
+                elasticResult.setTotalCount(response.getHits().getTotalHits());
+            }
+        } catch (ITAMElasticSearchException e) {
+            throw e;
+        } catch (Exception e) {
+                StringBuilder errorMessageBldr = new StringBuilder(e.getMessage());
+            Throwable cause = e.getCause();
+
+            while (cause != null) {
+                errorMessageBldr.append(" ");
+                errorMessageBldr.append(cause.getMessage());
+                cause = cause.getCause();
+            }
+
+            throw new ITAMElasticSearchException("ElasticSearch Query execution failed due to:" + errorMessageBldr.toString(), e);
+        }
+
+        return elasticResult;
+    }
     /**
      * Get document count after applying filter and group by fields.
      *
@@ -683,7 +871,7 @@ public class ElasticSearchService extends AbstractElasticService {
     }
 
 
-    public List<SubGroupByResponseEntry> countQueryWithSubAggs(ElasticSearchRequest elasticSearchRequest, String filter, String type, String... indices) throws ITAMElasticSearchException {
+    public List<SubGroupByResponseEntry> countQueryWithBiFieldSubAggs(ElasticSearchRequest elasticSearchRequest, String filter, String type, String... indices) throws ITAMElasticSearchException {
         List<SubGroupByResponseEntry> result = new ArrayList<>();
         try {
             log.info("Preparing SearchRequestBuilder");
@@ -704,7 +892,7 @@ public class ElasticSearchService extends AbstractElasticService {
                 filterArray = filter.split(":");
             }
             /*if(elasticSearchRequest.getGroupByList() != null && elasticSearchRequest.getGroupByList().size() > 0) {*/
-            List<AbstractAggregationBuilder> aggregationBuilderList = prepareSubAggregations(elasticSearchRequest.getFilter(), elasticSearchRequest.getGroupByList(),
+            List<AbstractAggregationBuilder> aggregationBuilderList = prepareBiFieldSubAggregations(elasticSearchRequest.getFilter(), elasticSearchRequest.getGroupByList(),
                     elasticSearchRequest.isNeedNestedTotalCount(), elasticSearchRequest.getLimit(), elasticSearchRequest.getSort(), elasticSearchRequest.getInterval());
 
             aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
@@ -856,6 +1044,107 @@ public class ElasticSearchService extends AbstractElasticService {
 
     }
 
+    public List<GenericGroupByIdResponseEntry> countQueryWithTriFieldSubAggs(ElasticSearchRequest elasticSearchRequest, String type, String... indices) throws ITAMElasticSearchException {
+        List<GenericGroupByIdResponseEntry> result = new ArrayList<>();
+        try {
+            log.debug("Preparing SearchRequestBuilder");
+            SearchRequestBuilder searchRequestBuilder = client.prepareSearch(indices).setIndicesOptions(IndicesOptions.fromOptions(true, true, true, true));
+            if (type != null) {
+                searchRequestBuilder.setTypes(type);
+            }
+            String indexName = indices[0];
+            if (elasticSearchRequest.getFilter() != null) {
+                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", "itam-ps-traffic-2018-01-01"))).factory().call();
+                if (builders != null)
+                    builders.forEach(searchRequestBuilder::setQuery);
+            }
+
+            List<AbstractAggregationBuilder> aggregationBuilderList = prepareTriFieldSubAggregations(elasticSearchRequest.getFilter(), elasticSearchRequest.getGroupByList(),
+                    elasticSearchRequest.isNeedNestedTotalCount(), elasticSearchRequest.getLimit(), elasticSearchRequest.getSort(), elasticSearchRequest.getInterval(), "itam-ps-traffic-2018-01-01");
+
+            aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
+
+            log.debug("Firing query : {} " + searchRequestBuilder);
+            SearchResponse response = null;
+            try {
+                response = searchRequestBuilder.execute().actionGet();
+                log.debug("ES query returned response : {}", response);
+            } catch (Exception e) {
+
+                throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
+            }
+
+            Map<String, Aggregation> aggregationMap = response.getAggregations().getAsMap();
+            Iterator<String> keyIterator = aggregationMap.keySet().iterator();
+            while (keyIterator.hasNext()) {
+                log.info("ES query returned successfully. Reading aggregation results.");
+                String key = keyIterator.next();
+                Aggregation aggregation = aggregationMap.get(key);
+
+                Terms filterAgg = (Terms) aggregation;
+                /*Terms outerTermsAgg = filterAgg.getAggregations().get(MULTIFIELD_TERMS_AGGREGATION_NAME);*/
+                result = readTriFieldAggregations(elasticSearchRequest, filterAgg);
+
+            }
+
+
+            return result;
+
+        } catch (ITAMElasticSearchException e) {
+            throw e;
+        } catch (Exception e) {
+            e.printStackTrace();
+            StringBuilder errorMessageBldr = new StringBuilder(e.getMessage());
+            Throwable cause = e.getCause();
+
+            while (cause != null) {
+                errorMessageBldr.append(" ");
+                errorMessageBldr.append(cause.getMessage());
+                cause = cause.getCause();
+            }
+
+            throw new ITAMElasticSearchException("ElasticSearch Query execution failed due to:" + errorMessageBldr.toString(), e);
+        }
+
+
+    }
+
+    private List<GenericGroupByIdResponseEntry> readTriFieldAggregations(ElasticSearchRequest elasticSearchRequest, Terms outerTermsAgg) {
+        List<String> termsFields = elasticSearchRequest.getGroupByList().subList(0, 3);
+        List<GenericGroupByIdResponseEntry> responseEntries = new ArrayList<>();
+        // Get the buckets
+        List<? extends Terms.Bucket> buckets = outerTermsAgg.getBuckets();
+        if (CollectionUtils.isEmpty(buckets)) {
+            return responseEntries;
+        }
+
+        for (Terms.Bucket bucket : buckets) {
+            GenericGroupByIdResponseEntry outerEntry = new GenericGroupByIdResponseEntry();
+            String concatenatedKey = bucket.getKeyAsString();
+            String [] splitKeys = parseConcatenatedMultiFieldKey(concatenatedKey);
+            LinkedHashMap<String, String> fieldMap = new LinkedHashMap<>();
+            for (int i = 0; i<splitKeys.length; i++) {
+                fieldMap.put(termsFields.get(i), splitKeys[i]);
+            }
+            Sum first = (Sum) bucket.getAggregations().get(elasticSearchRequest.getGroupByList().get(3));
+            fieldMap.put(elasticSearchRequest.getGroupByList().get(3), "" + first.getValue());
+            Sum second = (Sum) bucket.getAggregations().get(elasticSearchRequest.getGroupByList().get(4));
+            fieldMap.put(elasticSearchRequest.getGroupByList().get(4), "" + second.getValue());
+            fieldMap.put("total", "" + (first.getValue() + second.getValue()));
+            outerEntry.setFields(fieldMap);
+            responseEntries.add(outerEntry);
+        }
+
+        return responseEntries;
+    }
+
+    private String[] parseConcatenatedMultiFieldKey(String concatenatedKey) {
+        if (!StringUtils.isEmpty(concatenatedKey)) {
+            String[] keys = concatenatedKey.split("#");
+            return keys;
+        }
+        return null;
+    }
 
     private List<AbstractAggregationBuilder> prepareGroupBy(List<String> groupByList, boolean needNestedAgg, Number limit, String sortField, String interval) throws ITAMElasticSearchException {
 
@@ -932,7 +1221,89 @@ public class ElasticSearchService extends AbstractElasticService {
         }
         return aggregationBuilderList;
     }
+    private List<AbstractAggregationBuilder> prepareDiffAggTypes(List<GroupByQuery> groupByList, String indexName) throws ITAMElasticSearchException {
 
+        List<AbstractAggregationBuilder> aggregationBuilderList = new ArrayList<>(1);
+
+
+
+        for (GroupByQuery groupByQuery : groupByList) {
+            String groupBy = groupByQuery.getGroupByField();
+
+            // TODO : Parameter
+            Field currGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupBy);
+            String currGroupByTokenFieldType = currGroupByTokenField.type();
+
+
+            //Determine if the current group by token has a keyword sub field
+            if (TEXT_STR.equalsIgnoreCase(currGroupByTokenFieldType)) {
+                Field currGroupByTokenKeywordField = elasticSearchFactory.getSchemaMetaDataManager().getType(indexName).fields().get(currGroupByTokenField.fullName() + ".keyword");
+                if (currGroupByTokenKeywordField != null) {
+                    String keywordFieldType = currGroupByTokenKeywordField.type();
+                    if (KEYWORD_STRING.equalsIgnoreCase(currGroupByTokenKeywordField.type())) {
+                        groupBy = groupBy + ".keyword";
+                    }
+                }
+
+            }
+
+            //Find out if the current groupByString is part of a nested document
+            currGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupBy);
+            currGroupByTokenFieldType = currGroupByTokenField.type();
+            String type = currGroupByTokenFieldType;
+
+            if (type == null)
+                throw new ITAMElasticSearchException("Invalid groupBy field " + groupByQuery);
+
+            switch (groupByQuery.getOperation()) {
+                case "SUM" : SumAggregationBuilder sumAggregationBuilder = AggregationBuilders.sum(groupBy).field(groupBy);
+                    aggregationBuilderList.add(sumAggregationBuilder);
+                    break;
+                default :  throw new ITAMElasticSearchException("Operation not supported." + groupByQuery.getOperation());
+            }
+
+
+
+        }
+        return aggregationBuilderList;
+    }
+    private List<AbstractAggregationBuilder> prepareHistogramGroupBy(String dateField, Map<String, GroupBYOperation> groupByList, boolean needNestedAgg, Number limit, String sortField, String interval, String indexName) throws ITAMElasticSearchException {
+
+        List<AbstractAggregationBuilder> aggregationBuilderList = new ArrayList<>(1);
+
+        LinkedHashMap<String, String> sortMap = null;
+        if (sortField != null) {
+            sortMap = elasticSearchUtil.convertMultiJsonToMap(sortField);
+        }
+
+
+        Field dateGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, dateField);
+        String dateGroupByTokenFieldType = dateGroupByTokenField.type();
+        boolean isNested = dateGroupByTokenField.isNested();
+        String type = dateGroupByTokenFieldType;
+        if (type == null /*|| !DATE_STR.equalsIgnoreCase(type)*/) {
+            throw new ITAMElasticSearchException("Invalid groupBy field :" + dateField);
+        }
+        DateHistogramAggregationBuilder parentHistogramAggBuilder = null;
+        /*if (DATE_STR.equalsIgnoreCase(type)) {*/
+            parentHistogramAggBuilder = AggregationBuilders.dateHistogram(dateField).field(dateField);
+            if (interval != null)
+                parentHistogramAggBuilder.dateHistogramInterval(new DateHistogramInterval(interval));
+            else
+                parentHistogramAggBuilder.dateHistogramInterval(DateHistogramInterval.YEAR);
+            addTimeSort(sortMap, parentHistogramAggBuilder, dateField);
+            aggregationBuilderList.add(parentHistogramAggBuilder);
+        /*}*/
+        for (Map.Entry<String, GroupBYOperation> groupByEntry : groupByList.entrySet()) {
+            switch (groupByEntry.getValue()) {
+                case SUM: SumAggregationBuilder sumAggregationBuilder = AggregationBuilders.sum(groupByEntry.getKey()).field(groupByEntry.getKey());
+                            parentHistogramAggBuilder.subAggregation(sumAggregationBuilder);
+                            break;
+                default :  throw new ITAMElasticSearchException("Operation not supported." + groupByEntry.getValue());
+            }
+        }
+        return aggregationBuilderList;
+    }
 
     private CardinalityAggregationBuilder getCardinalityAggregationBuilder(String aggName, String groupByField) {
         CardinalityAggregationBuilder cardinality = AggregationBuilders
@@ -951,6 +1322,13 @@ public class ElasticSearchService extends AbstractElasticService {
         return cardinality;
     }
 
+    private TermsAggregationBuilder getMultiFieldTermsAggregationBuilder(String aggName, String scriptString) {
+        TermsAggregationBuilder terms = AggregationBuilders
+                .terms(aggName);
+        Script script = new Script(scriptString);
+        terms.script(script);
+        return terms;
+    }
 
     private List<AbstractAggregationBuilder> prepareGroupByOld(List<String> groupByList, boolean needNestedAgg, Number limit, String sortField, String interval) throws ITAMElasticSearchException {
 
@@ -1214,7 +1592,7 @@ public class ElasticSearchService extends AbstractElasticService {
      * @param interval
      * @return
      */
-    private List<AbstractAggregationBuilder> prepareSubAggregations(String filterQuery, List<String> groupByList, boolean needNestedAgg, Number limit, String sortField, String interval) throws Exception {
+    private List<AbstractAggregationBuilder> prepareBiFieldSubAggregations(String filterQuery, List<String> groupByList, boolean needNestedAgg, Number limit, String sortField, String interval) throws Exception {
         List<AbstractAggregationBuilder> aggregationBuilderList = new ArrayList<>(1);
 
         String outerGrpByField = groupByList.get(0);
@@ -1291,52 +1669,80 @@ public class ElasticSearchService extends AbstractElasticService {
         }
         return aggregationBuilderList;
     }
-    /*
-    public static Object getGroupByType(String token, Map<String, Object> mapping) {
-        if (mapping.containsKey(token)) {
-            return mapping.get(token);
+
+    /**
+     * TODO : Add aggs other than terms
+     *
+     * @param groupByList
+     * @param needNestedAgg
+     * @param limit
+     * @param sortField
+     * @param interval
+     * @return
+     */
+    private List<AbstractAggregationBuilder> prepareTriFieldSubAggregations(String filterQuery, List<String> groupByList, boolean needNestedAgg, Number limit, String sortField, String interval, String indexName) throws Exception {
+        List<AbstractAggregationBuilder> aggregationBuilderList = new ArrayList<>(1);
+
+        String firstGrpByField = groupByList.get(0);
+        String secondGrpByField = groupByList.get(1);
+        String thirdGrpByField = groupByList.get(2);
+
+        log.info("Building aggregations for : outer - [{}] and inner - [{}]", firstGrpByField, secondGrpByField);
+
+
+        // TODO : Checking only for outer field.
+        Field firstGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByList.get(0));
+        String firstGroupByTokenType = firstGroupByTokenField.type();
+
+        Field secondGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByList.get(1));
+        String secondGroupByTokenType = secondGroupByTokenField.type();
+
+        Field thirdGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByList.get(1));
+        String thirdGroupByTokenType = thirdGroupByTokenField.type();
+
+        //Determine if the current group by token has a keyword sub field
+        if (TEXT_STR.equalsIgnoreCase(firstGroupByTokenType)) {
+            Field currGroupByTokenKeywordField = elasticSearchFactory.getSchemaMetaDataManager().getType(indexName).fields().get(firstGroupByTokenField.fullName() + ".keyword");
+            if (currGroupByTokenKeywordField != null) {
+                if (KEYWORD_STRING.equalsIgnoreCase(currGroupByTokenKeywordField.type())) {
+                    firstGrpByField = groupByList.get(0) + ".keyword";
+                }
+            }
+        }
+        //Determine if the current group by token has a keyword sub field
+        if (TEXT_STR.equalsIgnoreCase(secondGroupByTokenType)) {
+            Field currGroupByTokenKeywordField = elasticSearchFactory.getSchemaMetaDataManager().getType(indexName).fields().get(secondGroupByTokenField.fullName() + ".keyword");
+            if (currGroupByTokenKeywordField != null) {
+                if (KEYWORD_STRING.equalsIgnoreCase(currGroupByTokenKeywordField.type())) {
+                    secondGrpByField = groupByList.get(1) + ".keyword";
+                }
+            }
+        }
+        //Determine if the current group by token has a keyword sub field
+        if (TEXT_STR.equalsIgnoreCase(thirdGroupByTokenType)) {
+            Field currGroupByTokenKeywordField = elasticSearchFactory.getSchemaMetaDataManager().getType(indexName).fields().get(thirdGroupByTokenField.fullName() + ".keyword");
+            if (currGroupByTokenKeywordField != null) {
+                if (KEYWORD_STRING.equalsIgnoreCase(currGroupByTokenKeywordField.type())) {
+                    thirdGrpByField = groupByList.get(2) + ".keyword";
+                }
+            }
+        }
+        List<QueryBuilder> queryBuilders = new ArrayList<>();
+        if (StringUtils.isEmpty(filterQuery)) {
+            log.debug("No filter provided. Building 'match_all' query.");
+            queryBuilders.add(QueryBuilders.matchAllQuery());
         } else {
-            int index = token.indexOf(".");
-            if(index < 0)
-                return null;
-
-            String currentToken = token.substring(0, index);
-            String nextToken = token.substring(index + 1);
-
-            Object tempMapping = mapping.get(currentToken);
-
-            if(tempMapping instanceof Map)
-                return getGroupByType(nextToken, (Map) mapping.get(currentToken));
-            else
-                return tempMapping;
+            queryBuilders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", indexName))).factory().call();
         }
+        String scriptString = "doc['" + firstGrpByField + "'].value + '#' + doc['" + secondGrpByField + "'].value + '#' + doc['" + thirdGrpByField + "'].value";
+        TermsAggregationBuilder termsAggregationBuilder = getMultiFieldTermsAggregationBuilder(MULTIFIELD_TERMS_AGGREGATION_NAME, scriptString);
+        if (limit != null)
+            termsAggregationBuilder.size(limit.intValue());
+        termsAggregationBuilder.subAggregation(AggregationBuilders.sum(groupByList.get(3)).field(groupByList.get(3)));
+        termsAggregationBuilder.subAggregation(AggregationBuilders.sum(groupByList.get(4)).field(groupByList.get(4)));
+        aggregationBuilderList.add(termsAggregationBuilder);
+        return aggregationBuilderList;
     }
-
-
-    private String getNestingPath(String groupByToken, String prevToken, Map<String, Object> mapping) {
-        int index = groupByToken.indexOf(".");
-        if (index < 0)
-            return null;
-
-        String currentToken = groupByToken.substring(0, index);
-        Object currTokenMapping = mapping.get(currentToken);
-
-        if (prevToken != null) {
-            currentToken = prevToken + "." + currentToken;
-        }
-
-        if (NESTED_STR.equalsIgnoreCase(currTokenMapping.toString()) ) {
-            return currentToken;
-        } else if (currTokenMapping instanceof Map){
-            String nextToken = groupByToken.substring(index + 1);
-            //getNestingPath(nextToken, currentToken, (Map) mapping.get(currentToken));
-            return getNestingPath(nextToken, currentToken, (Map) currTokenMapping);
-        } else {
-            return null;
-        }
-    }
-    */
-
 
     /**
      * Scroll search

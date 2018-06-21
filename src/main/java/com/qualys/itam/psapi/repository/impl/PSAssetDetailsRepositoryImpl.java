@@ -59,7 +59,7 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
                     .asset().allColumns()
                     .hardware().allColumns()
                     .operatingSystem().allColumns()
-                    .fromBaseTable().where().customerId().Eq(customerId).leAssetDocId().IN(leAssetIds.toArray(new String[leAssetIds.size()])).getList();
+                    .fromBaseTable().where().customerId().Eq(customerId).leAssetId().IN(leAssetIds.toArray(new String[leAssetIds.size()])).getList();
         } catch (Exception e) {
             //monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
@@ -87,7 +87,7 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
                     .interfaces()
                     //.sourcePorts()
                     .fromBaseTable().where()
-                    .customerId().Eq(customerId).leAssetDocId().Eq(leAssetId).getOne();
+                    .customerId().Eq(customerId).leAssetId().Eq(leAssetId).getOne();
         } catch (Exception e) {
             //monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
@@ -110,7 +110,7 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
                     .asset().allColumns()
                     .interfaces()
                     .fromBaseTable().where()
-                    .customerId().Eq(customerId).leAssetDocId().Eq(leAssetId).getOne();
+                    .customerId().Eq(customerId).leAssetId().Eq(leAssetId).getOne();
         } catch (Exception e) {
             //monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
@@ -126,7 +126,7 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
                     .hardware().allColumns()
                     .users()
                     .fromBaseTable().where()
-                    .customerId().Eq(customerId).leAssetDocId().Eq(leAssetId).getOne();
+                    .customerId().Eq(customerId).leAssetId().Eq(leAssetId).getOne();
         } catch (Exception e) {
             //monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
@@ -140,7 +140,7 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
             return this.psAssetDetailsManager.dsl().select()
                     .interfaces()
                     .fromBaseTable().where()
-                    .customerId().Eq(customerId).leAssetDocId().Eq(leAssetId).getOne();
+                    .customerId().Eq(customerId).leAssetId().Eq(leAssetId).getOne();
         } catch (Exception e) {
             //monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
@@ -154,7 +154,20 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
         try {
             return this.psAssetDetailsManager.dsl().select().openPorts()
                     .fromBaseTable().where()
-                    .customerId().Eq(customerId).leAssetDocId().Eq(leAssetId).getOne();
+                    .customerId().Eq(customerId).leAssetId().Eq(leAssetId).getOne();
+        } catch (Exception e) {
+            //monitoringConfig.getCassandraReadExceptionMeter().mark();
+            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
+        }
+    }
+
+    @Override
+    public PSAssetDetails getPSAssetMergeHistory(String customerId, String leAssetId) throws ITAMCassandraException {
+        try {
+            return this.psAssetDetailsManager.dsl().select()
+                    .assetMergeHistory()
+                    .fromBaseTable().where()
+                    .customerId().Eq(customerId).leAssetId().Eq(leAssetId).getOne();
         } catch (Exception e) {
             //monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);

@@ -1,7 +1,7 @@
 package com.qualys.itam.psapi.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-//import com.qualys.itam.psapi.config.ITAMApiMonitoringConfig;
+import com.qualys.elasticsearch.search.GroupByQuery;
 import com.qualys.itam.cache.caches.CatalogArtifactCache;
 import com.qualys.itam.cache.exception.ITAMCacheException;
 import com.qualys.itam.psapi.cassandra.service.ITAMAssetCassandraService;
@@ -9,21 +9,18 @@ import com.qualys.itam.psapi.constants.AssetGroupByAttribute;
 import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.response.SubGroupByResponseEntry;
+import com.qualys.itam.psapi.exception.ITAMDatabaseException;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.exception.ValidationException;
 import com.qualys.itam.psapi.model.Cassandra.*;
 import com.qualys.itam.psapi.model.elasticsearch.*;
-import com.qualys.itam.psapi.response.*;
-import com.qualys.itam.psapi.exception.ITAMDatabaseException;
+import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
+import com.qualys.itam.psapi.response.ITAMGrpByResponse;
+import com.qualys.itam.psapi.response.ITAMPSAssetSearchResponse;
 import com.qualys.itam.psapi.util.APIUtils;
 import com.qualys.itam.psapi.util.CollectionUtils;
-import com.qualys.itam.schema.SchemaConstants;
-import com.qualys.itam.schema.dto.AssetDetailsAllDTO;
 import com.qualys.itam.schema.dto.catalog.*;
-import com.qualys.itam.schema.dto.psa.AssetStringAttribute;
-import com.qualys.itam.schema.dto.psa.Confidence;
-import com.qualys.itam.schema.dto.psa.PSAssetDetails;
-//import com.qualys.itam.schema.dto.psa.PSTraffic;
+import com.qualys.itam.schema.dto.psa.*;
 import com.qualys.itam.schema.dto.udt.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +32,9 @@ import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.util.*;
+
+//import com.qualys.itam.psapi.config.ITAMApiMonitoringConfig;
+//import com.qualys.itam.schema.dto.psa.PSTraffic;
 
 @Service
 @Slf4j
@@ -52,6 +52,8 @@ public class DatastoreService {
     @Autowired
     private ITAMAssetCassandraService itamPSAssetCassandraService;
 
+    @Autowired
+    private ITAMPSTrafficESService trafficESService;
 
     @Value("${elasticsearch.index.name}")
     private String esIndexName;
@@ -102,6 +104,7 @@ public class DatastoreService {
         log.info("Fetching asset details from cassandra.");
         List<PSAssetDetails> psAssetDetailsDTOList = itamPSAssetCassandraService.getByCustLeIdAndLeAssetIds(elasticResult.getCustomerId(), elasticResult.getIds());
 
+        log.info("Read asset details from cassandra.");
         List<ITAMPSAssetSearchResult> itamPsAssetSearchResults = null;
         if (!CollectionUtils.isNullOrEmpty(psAssetDetailsDTOList)) {
             itamPsAssetSearchResults = new ArrayList<>();
@@ -1372,61 +1375,68 @@ public class DatastoreService {
 
 
     // Retrieve asset details traffic summary from cassandra
-    public ITAMPSAssetDetailsTrafficSummary getITAMPSAssetDetailsTrafficSummary(String customerUUID, String leId, String leAssetId) throws ITAMDatabaseException {
+    public ElasticResult getITAMPSAssetDetailsTrafficSummary(String customerUUID, String leAssetId, String filter, String dateField, List<String> groupByList, String interval, String startTS, String endTS) throws ITAMDatabaseException {
 
-        ITAMPSAssetDetailsTrafficSummary itampsAssetDetailsTrafficSummary = new ITAMPSAssetDetailsTrafficSummary();
+        List<String> leAssetIds = readMergeHistoryForAsset(customerUUID, leAssetId);
+        // Add active leAssetId
+        leAssetIds.add(leAssetId);
+        return trafficESService.trafficHistogram(customerUUID, leAssetIds, filter, dateField, groupByList, interval, startTS, endTS);
 
-        /*
-        log.info("Fetching asset details traffic information from cassandra.");
-        // TODO: Get customerId from customerUUID
-        Long customerId = Long.parseLong(customerUUID);
-        List<PSTraffic> psTrafficList = itamPSAssetCassandraService.getPSAssetDetailsTraffic(customerId, leId, leAssetId);
-        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsDestPortServicesTrafficLatest(customerId, leId, leAssetId);
-
-        if ( (psTrafficList == null) || (psTrafficList.isEmpty()) ) {
-            log.info("No PS asset details traffic information fetched from cassandra.");
-        } else {
-            // populate the top graph section of traffic information
-            List<TrafficSummaryTopGraphData> trafficSummaryTopGraphDataList = new ArrayList<TrafficSummaryTopGraphData>();
-            for (PSTraffic thisPSTraffic: psTrafficList) {
-                TrafficSummaryTopGraphData trafficSummaryTopGraphData = new TrafficSummaryTopGraphData();
-                trafficSummaryTopGraphData.setTimestamp(thisPSTraffic.getTimestamp());
-                trafficSummaryTopGraphData.setIngressBytes(thisPSTraffic.getRxBytes());
-                trafficSummaryTopGraphData.setEgressBytes(thisPSTraffic.getTxBytes());
-                trafficSummaryTopGraphDataList.add(trafficSummaryTopGraphData);
-            }
-
-            TrafficSummaryDestPortServicesInfo trafficSummaryDestPortServicesInfo = new TrafficSummaryDestPortServicesInfo();
-            if (psAssetDetails.getRxBytes() != null) {
-                trafficSummaryDestPortServicesInfo.setIngressBytes(psAssetDetails.getRxBytes());
-            }
-            if (psAssetDetails.getTxBytes() != null) {
-                trafficSummaryDestPortServicesInfo.setEgressBytes(psAssetDetails.getTxBytes());
-            }
-
-            List<TrafficSummaryDestPortServiceEntry> trafficSummaryDestPortServiceEntryList = new ArrayList<TrafficSummaryDestPortServiceEntry>();
-            if (psAssetDetails.getDestPorts() != null && psAssetDetails.getDestPorts().size() > 0) {
-                for (PSPort thisPort : psAssetDetails.getDestPorts()) {
-                    TrafficSummaryDestPortServiceEntry trafficSummaryDestPortServiceEntry = new TrafficSummaryDestPortServiceEntry();
-                    trafficSummaryDestPortServiceEntry.setPort(thisPort.getPort());
-                    trafficSummaryDestPortServiceEntry.setProtocol(thisPort.getProtocol());
-                    trafficSummaryDestPortServiceEntry.setService(thisPort.getDetectedService());
-                    trafficSummaryDestPortServiceEntry.setServiceDescritpion(thisPort.getDescription());
-                    trafficSummaryDestPortServiceEntry.setIngressBytes(thisPort.getRxBytes());
-                    trafficSummaryDestPortServiceEntry.setEgressBytes(thisPort.getTxBytes());
-                    trafficSummaryDestPortServiceEntryList.add(trafficSummaryDestPortServiceEntry);
-                }
-            }
-            trafficSummaryDestPortServicesInfo.setTrafficSummaryDestPortServiceList(trafficSummaryDestPortServiceEntryList);
-            itampsAssetDetailsTrafficSummary.setTrafficSummaryTopGraphDataList(trafficSummaryTopGraphDataList);
-            itampsAssetDetailsTrafficSummary.setTrafficSummaryDestPortServicesInfo(trafficSummaryDestPortServicesInfo);
-
-        }
-        */
-        return itampsAssetDetailsTrafficSummary;
     }
 
 
+    public List<GenericGroupByIdResponseEntry> trafficTable(String customerUUID, String leAssetId, String filter, String startTS, String endTS) throws ITAMDatabaseException {
+
+
+        List<String> leAssetIds = readMergeHistoryForAsset(customerUUID, leAssetId);
+        List<String> groupByTokenList = new ArrayList<String>() {{
+            add("serverPort");
+            add("serverApplication");
+            add("trafficAs");
+            add("txBytes");
+            add("rxBytes");
+        }};
+        // Add active leAssetId
+        leAssetIds.add(leAssetId);
+        List<GenericGroupByIdResponseEntry> responseEntries = trafficESService.trafficTable(customerUUID, leAssetIds, null, startTS, endTS);
+
+        for (GenericGroupByIdResponseEntry entry : responseEntries) {
+            LinkedHashMap<String, String> fieldsMap = (LinkedHashMap)entry.getFields();
+            // TODO : leAssetId list?
+            List<PSTraffic> trafficList = itamPSAssetCassandraService.getTrafficDetailsByAppTrafficAsAndServiceFamilyForTSRange(customerUUID, leAssetId, fieldsMap.get("serverApplication")
+            , fieldsMap.get("detectedService")
+            , fieldsMap.get("trafficAs")
+            , Long.parseLong(startTS)
+            , Long.parseLong(endTS));
+            List<Map<String, Object>> detailsList = new ArrayList<>();
+            if (!CollectionUtils.isNullOrEmpty(trafficList)) {
+                Map<String, Object> details = new HashMap<String, Object>();
+                for (PSTraffic traffic : trafficList) {
+                    details.put("protocol", traffic.getProtocol());
+                    details.put("port", traffic.getServerPort());
+                    details.put("ingress", traffic.getRxBytes());
+                    details.put("egress", traffic.getTxBytes());
+                }
+                detailsList.add(details);
+            }
+            entry.setDetailsList(detailsList);
+
+        }
+        return responseEntries;
+    }
+
+    private List<String> readMergeHistoryForAsset(String customerUUID, String leAssetId) throws ITAMDatabaseException {
+        List<String> leAssetIds = new ArrayList<>();
+        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetMergeHistory(customerUUID, leAssetId);
+        if (psAssetDetails != null) {
+            if (psAssetDetails.getAssetMergeHistory() != null) {
+                for (AssetMerge assetMerge : psAssetDetails.getAssetMergeHistory()) {
+                    leAssetIds.add(assetMerge.getLeAssetId());
+                }
+            }
+        }
+        return leAssetIds;
+    }
 
 
     // Retrieve asset details traffic summary from cassandra
@@ -1470,5 +1480,20 @@ public class DatastoreService {
         return trafficSummaryDestPortServicesInfo;
     }
 
+    public List<String> findIndices(String startTs, String endTs) {
+        return trafficESService.findIndices(startTs, endTs);
+    }
 
+    public ElasticResult countQueryForDiffAggTypes(String customerId, String leAssetId, String filterQuery, List<String> groupByList, String startTs, String endTs) throws ITAMDatabaseException {
+        List<String> leAssetIds = readMergeHistoryForAsset(customerId, leAssetId);
+        leAssetIds.add(leAssetId);
+        List<GroupByQuery> grpQueryList = new ArrayList<>();
+        for (String grp : groupByList) {
+            GroupByQuery query = new GroupByQuery();
+            query.setGroupByField(grp);
+            query.setOperation("SUM");
+            grpQueryList.add(query);
+        }
+        return trafficESService.countQueryForDiffAggTypes(customerId, leAssetIds, filterQuery, grpQueryList, startTs, endTs);
+    }
 }

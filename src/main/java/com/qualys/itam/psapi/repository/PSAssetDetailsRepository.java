@@ -3,13 +3,14 @@ package com.qualys.itam.psapi.repository;
 import com.datastax.driver.core.ResultSet;
 import com.datastax.driver.core.ResultSetFuture;
 import com.qualys.itam.datastore.cassandra.repository.CRUDRepository;
+import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.exception.ITAMDatabaseException;
 import com.qualys.itam.schema.dto.CassandraID;
 import com.qualys.itam.schema.dto.psa.PSAssetDetails;
-//import com.qualys.itam.schema.dto.psa.PSTraffic;
 
 import java.util.List;
-import java.util.Map;
+
+//import com.qualys.itam.schema.dto.psa.PSTraffic;
 
 
 public interface PSAssetDetailsRepository extends CRUDRepository<PSAssetDetails, CassandraID, ResultSet, ResultSetFuture> {
@@ -27,6 +28,7 @@ public interface PSAssetDetailsRepository extends CRUDRepository<PSAssetDetails,
 
 
     PSAssetDetails getPSAssetDetailsOpenPorts(String customerId, String leAssetId) throws ITAMDatabaseException;
+    PSAssetDetails getPSAssetMergeHistory(String customerId, String leAssetId) throws ITAMCassandraException;
 
     /*
     List<PSTraffic> getPSAssetDetailsTraffic(long customerId, String leid, String leAssetId) throws ITAMDatabaseException;

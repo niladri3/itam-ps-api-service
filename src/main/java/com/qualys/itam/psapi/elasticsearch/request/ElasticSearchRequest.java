@@ -1,10 +1,17 @@
 package com.qualys.itam.psapi.elasticsearch.request;
 
+import com.qualys.elasticsearch.search.GroupByQuery;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.List;
 
 public class ElasticSearchRequest {
     private String filter;
     private List<String> groupByList;
+    @Getter
+    @Setter
+    private List<GroupByQuery> groupByQueryList;
     private String sort;
     private Number limit;
     private String interval;

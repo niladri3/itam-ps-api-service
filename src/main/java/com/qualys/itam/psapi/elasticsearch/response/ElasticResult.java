@@ -2,10 +2,7 @@ package com.qualys.itam.psapi.elasticsearch.response;
 
 import lombok.*;
 
-import java.util.LinkedHashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /*
 @ToString
@@ -82,6 +79,9 @@ public class ElasticResult {
      */
     private LinkedList<Map<String, Object>> data = new LinkedList<>();
 
+    private Map<String, List<DateHistogramResult>> histogramESResults = new HashMap<>();
+
+    private LinkedHashMap<String, Object> genericCount = new LinkedHashMap<>();
     /**
      * Total count of matching records
      */

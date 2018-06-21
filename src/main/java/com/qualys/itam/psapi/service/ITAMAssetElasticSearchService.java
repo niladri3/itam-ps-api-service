@@ -1,7 +1,6 @@
 package com.qualys.itam.psapi.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticPaginationRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticSearchRequest;
 import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
@@ -11,7 +10,7 @@ import com.qualys.itam.psapi.elasticsearch.service.ElasticSearchService;
 import com.qualys.itam.psapi.elasticsearch.util.ElasticSearchUtil;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.exception.ValidationException;
-//import com.qualys.itam.psapi.response.SubGroupByResponseEntry;
+import com.qualys.itam.psapi.util.APIUtils;
 import com.qualys.itam.psapi.util.CollectionUtils;
 import com.qualys.itam.psapi.util.ITAMApiServiceErrorCode;
 import lombok.extern.slf4j.Slf4j;
@@ -20,9 +19,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
-import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
+
 
 @Service
 @Slf4j
@@ -243,20 +242,8 @@ public class ITAMAssetElasticSearchService {
         validateDate(startDate);
         validateDate(endDate);
 
-        /*
-        String scanDateRangeFilter = "";
-        if (!StringUtils.isEmpty(startDate) && !StringUtils.isEmpty(endDate)) {
-            scanDateRangeFilter = " AND activity.lastScanDate: [" + Long.parseLong(startDate) + ".." + Long.parseLong(endDate) + "]";
-        } else if (!StringUtils.isEmpty(startDate) && StringUtils.isEmpty(endDate)) {
-            scanDateRangeFilter = " AND activity.lastScanDate >=" + Long.parseLong(startDate);
-        } else if (StringUtils.isEmpty(startDate) && !StringUtils.isEmpty(endDate)) {
-            scanDateRangeFilter = " AND activity.lastScanDate <=" + Long.parseLong(endDate);
-        }
-        return scanDateRangeFilter;
-        */
-
-        String formattedStartDate = "\"" + formatDateFromLong(startDate) + "\"";
-        String formattedEndDate = "\"" + formatDateFromLong(endDate) + "\"";
+        String formattedStartDate = "\"" + APIUtils.formatDateFromLong(startDate, Constants.ES_FIELD_DATE_PATTERN) + "\"";
+        String formattedEndDate = "\"" + APIUtils.formatDateFromLong(endDate, Constants.ES_FIELD_DATE_PATTERN) + "\"";
 
         String inventoryLastUpdatedDateRangeFilter = "";
         if (!StringUtils.isEmpty(startDate) && !StringUtils.isEmpty(endDate)) {
@@ -269,18 +256,6 @@ public class ITAMAssetElasticSearchService {
         return inventoryLastUpdatedDateRangeFilter;
 
 
-    }
-
-    private static String formatDateFromLong(String dateInMillis) {
-        if (!StringUtils.isEmpty(dateInMillis)) {
-            Calendar c = Calendar.getInstance();
-            c.setTimeInMillis(Long.parseLong(dateInMillis));
-            Date d = (Date) c.getTime();
-            SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-            String time = format.format(d);
-            return time;
-        }
-        return null;
     }
 
     private static void validateDate(String date) throws ValidationException {
@@ -467,7 +442,7 @@ public class ITAMAssetElasticSearchService {
         log.debug("ElasticSearchRequest - {}", elasticSearchRequest);
 
         log.info("Grouping assets in ES on type [{}] and index [{}]", esIndexName, CollectionUtils.getArray(esIndexName));
-        return elasticSearchService.countQueryWithSubAggs(elasticSearchRequest, filter, esIndexType, CollectionUtils.getArray(esIndexName));
+        return elasticSearchService.countQueryWithBiFieldSubAggs(elasticSearchRequest, filter, esIndexType, CollectionUtils.getArray(esIndexName));
     }
 
 
