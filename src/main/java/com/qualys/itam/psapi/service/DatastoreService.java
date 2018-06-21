@@ -1386,7 +1386,7 @@ public class DatastoreService {
 
 
     public List<GenericGroupByIdResponseEntry> trafficTable(String customerUUID, String leAssetId, String filter, String startTS, String endTS) throws ITAMDatabaseException {
-
+    
 
         List<String> leAssetIds = readMergeHistoryForAsset(customerUUID, leAssetId);
         List<String> groupByTokenList = new ArrayList<String>() {{
@@ -1398,7 +1398,7 @@ public class DatastoreService {
         }};
         // Add active leAssetId
         leAssetIds.add(leAssetId);
-        List<GenericGroupByIdResponseEntry> responseEntries = trafficESService.trafficTable(customerUUID, leAssetIds, null, startTS, endTS);
+        List<GenericGroupByIdResponseEntry> responseEntries = trafficESService.trafficTable(customerUUID, leAssetIds, filter, startTS, endTS);
 
         for (GenericGroupByIdResponseEntry entry : responseEntries) {
             LinkedHashMap<String, String> fieldsMap = (LinkedHashMap)entry.getFields();
