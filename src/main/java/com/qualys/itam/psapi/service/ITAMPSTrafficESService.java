@@ -43,11 +43,11 @@ public class ITAMPSTrafficESService {
         // build and set filter
         String timeStampFilter = buildTimestampFilter(startTs, endTs);
         StringBuilder modifiedQueryBuilder = new StringBuilder(timeStampFilter);
-        String leAssetDocIdFilter = "leAssetIdFrom : " + leAssetIds + "";
+        String leAssetIdFilter = "leAssetIdFrom : " + leAssetIds + "";
         if (!StringUtils.isEmpty(filterQuery)) {
-            modifiedQueryBuilder.append(" AND ").append(filterQuery).append(" AND ").append(leAssetDocIdFilter);
+            modifiedQueryBuilder.append(" AND ").append(filterQuery).append(" AND ").append(leAssetIdFilter);
         } else {
-            modifiedQueryBuilder.append(" AND ").append(leAssetDocIdFilter);
+            modifiedQueryBuilder.append(" AND ").append(leAssetIdFilter);
         }
         esRequest.setFilter(modifiedQueryBuilder.toString());
 
@@ -92,11 +92,11 @@ public class ITAMPSTrafficESService {
 
         String timeStampFilter = buildTimestampFilter(startTs, endTs);
         StringBuilder modifiedQueryBuilder = new StringBuilder(timeStampFilter);
-        String leAssetDocIdFilter = "leAssetIdFrom : " + leAssetIds + "";
+        String leAssetIdFilter = "leAssetIdFrom : " + leAssetIds + "";
         if (!StringUtils.isEmpty(filterQuery)) {
-            modifiedQueryBuilder.append(" AND ").append(filterQuery).append(" AND ").append(leAssetDocIdFilter);
+            modifiedQueryBuilder.append(" AND ").append(filterQuery).append(" AND ").append(leAssetIdFilter);
         } else {
-            modifiedQueryBuilder.append(" AND ").append(leAssetDocIdFilter);
+            modifiedQueryBuilder.append(" AND ").append(leAssetIdFilter);
         }
         esRequest.setFilter(modifiedQueryBuilder.toString());
 
@@ -123,11 +123,11 @@ public class ITAMPSTrafficESService {
         String timeStampFilter = buildTimestampFilter(startTs, endTs);
         StringBuilder modifiedQueryBuilder = new StringBuilder(timeStampFilter);
 
-        String leAssetDocIdFilter = "leAssetIdFrom : " + leAssetIds + "";
+        String leAssetIdFilter = "leAssetIdFrom : " + leAssetIds + "";
         if (!StringUtils.isEmpty(filterQuery)) {
-            modifiedQueryBuilder.append(" AND ").append(filterQuery).append(" AND ").append(leAssetDocIdFilter);
+            modifiedQueryBuilder.append(" AND ").append(filterQuery).append(" AND ").append(leAssetIdFilter);
         } else {
-            modifiedQueryBuilder.append(" AND ").append(leAssetDocIdFilter);
+            modifiedQueryBuilder.append(" AND ").append(leAssetIdFilter);
         }
         esRequest.setFilter(modifiedQueryBuilder.toString());
         esRequest.setNeedNestedTotalCount(false);

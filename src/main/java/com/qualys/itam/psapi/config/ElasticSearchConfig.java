@@ -82,17 +82,6 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     @Value("${elasticsearch.traffic.index.name.prefix:itam-ps-traffic}")
     private String esTrafficIndexNamePrefix;
 
-
-    //private Map<String, String> artifacts = new LinkedHashMap<>();
-
-    //public String getIndexNameForType(String mappingType) {
-    //return artifacts.get(mappingType);
-    //}
-
-    //private static final String SWMAPPING_ES_TYPE = "swmapping";
-    //private static final String HWMAPPING_ES_TYPE = "hwmapping";
-    //private static final String OSMAPPING_ES_TYPE = "osmapping";
-
     @Bean
     @Primary
     @Singleton

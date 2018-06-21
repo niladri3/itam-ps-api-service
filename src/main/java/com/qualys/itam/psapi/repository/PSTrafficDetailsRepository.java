@@ -17,5 +17,5 @@ public interface PSTrafficDetailsRepository extends CRUDRepository<PSTraffic, Ca
     List<PSTraffic> readByAppAsServerAndServiceFamilyForTSRange(String customerId, String leAssetId,
                                                                 String application, String detectedService, String TrafficAs, Long startTs, Long endTs) throws ITAMCassandraException;
 
-    /*List<PSTraffic> readByAppAsClientAndServiceFamilyForTSRange(String customerId, String leAssetDocIdFrom, String application, String trafficAs, Long startTs, Long endTs) throws ITAMCassandraException;*/
+    /*List<PSTraffic> readByAppAsClientAndServiceFamilyForTSRange(String customerId, String leAssetIdFrom, String application, String trafficAs, Long startTs, Long endTs) throws ITAMCassandraException;*/
 }

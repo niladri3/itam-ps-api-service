@@ -591,7 +591,7 @@ public class ITAMPSAssetResource {
                     dataType = "String", paramType = "query", defaultValue = DEFAULT_TRAFFIC_HISTOGRAM_DATE_FIELD),
             @ApiImplicitParam(
                     name = "groupBy", value = "Traffic data distribution attributes ", required = true,
-                    dataType = "String", paramType = "query"),
+                    dataType = "List<String>", paramType = "query"),
             @ApiImplicitParam(
                     name = "interval", value = "Traffic data distribution interval ",
                     dataType = "String", paramType = "query", defaultValue = DEFAULT_TRAFFIC_HISTOGRAM_INTERVAL),
@@ -707,7 +707,7 @@ public class ITAMPSAssetResource {
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
                     name = "groupBy", value = "Traffic data distribution attributes ", required = true,
-                    dataType = "String", paramType = "query"),
+                    dataType = "List<String>", paramType = "query"),
             @ApiImplicitParam(
                     name = "startTS", value = "Starting timestamp in the range over which traffic distribution will be calculated.",
                     required = true, dataType = "String", paramType = "query"),
