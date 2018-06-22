@@ -473,7 +473,7 @@ public class ElasticSearchService extends AbstractElasticService {
             if (dateHistogramESRequest.getAggFields() != null && dateHistogramESRequest.getAggFields().size() > 0) {
                 //Map<String, Object> fieldMap = getFieldMapping(indices);
 
-                List<AbstractAggregationBuilder> aggregationBuilderList = prepareHistogramGroupBy(dateHistogramESRequest.getDateField(), dateHistogramESRequest.getAggFields(),
+                List<AbstractAggregationBuilder> aggregationBuilderList = prepareDateHistogramGroupBy(dateHistogramESRequest.getDateField(), dateHistogramESRequest.getAggFields(),
                         dateHistogramESRequest.isNeedNestedTotalCount(), dateHistogramESRequest.getLimit(), dateHistogramESRequest.getSort(), dateHistogramESRequest.getInterval(), "itam-ps-traffic-2018-01-01");
 
                 aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
@@ -1266,7 +1266,7 @@ public class ElasticSearchService extends AbstractElasticService {
         }
         return aggregationBuilderList;
     }
-    private List<AbstractAggregationBuilder> prepareHistogramGroupBy(String dateField, Map<String, GroupBYOperation> groupByList, boolean needNestedAgg, Number limit, String sortField, String interval, String indexName) throws ITAMElasticSearchException {
+    private List<AbstractAggregationBuilder> prepareDateHistogramGroupBy(String dateField, Map<String, GroupBYOperation> groupByList, boolean needNestedAgg, Number limit, String sortField, String interval, String indexName) throws ITAMElasticSearchException {
 
         List<AbstractAggregationBuilder> aggregationBuilderList = new ArrayList<>(1);
 
@@ -1577,7 +1577,7 @@ public class ElasticSearchService extends AbstractElasticService {
                     throw new ITAMElasticSearchException(String.format("Invalid sort parameter %s in %s Valid parameters are asc, desc, count_asc, count_desc", order, groupByStr));
             }
         } else {
-            aggBuilder.order(Histogram.Order.COUNT_DESC);
+            aggBuilder.order(Histogram.Order.KEY_ASC);
         }
     }
 

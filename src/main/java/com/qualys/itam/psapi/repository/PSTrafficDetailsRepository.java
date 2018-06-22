@@ -14,7 +14,7 @@ import java.util.List;
  */
 public interface PSTrafficDetailsRepository extends CRUDRepository<PSTraffic, CassandraID, ResultSet, ResultSetFuture> {
 
-    List<PSTraffic> readByAppAsServerAndServiceFamilyForTSRange(String customerId, String leAssetId,
+    List<PSTraffic> readByAppAsServerAndServiceFamilyForTSRange(String customerId, List<String> leAssetIds,
                                                                 String application, String detectedService, String TrafficAs, Long startTs, Long endTs) throws ITAMCassandraException;
 
     /*List<PSTraffic> readByAppAsClientAndServiceFamilyForTSRange(String customerId, String leAssetIdFrom, String application, String trafficAs, Long startTs, Long endTs) throws ITAMCassandraException;*/

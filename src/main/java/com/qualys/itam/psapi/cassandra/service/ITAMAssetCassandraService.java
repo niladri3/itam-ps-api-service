@@ -73,9 +73,9 @@ public class ITAMAssetCassandraService {
     }
     */
 
-    public List<PSTraffic> getTrafficDetailsByAppTrafficAsAndServiceFamilyForTSRange(String customerId, String leAssetIdFrom, String application, String detectedService, String trafficAs, Long startTs, Long endTs) throws ITAMCassandraException {
+    public List<PSTraffic> getTrafficDetailsByAppTrafficAsAndServiceFamilyForTSRange(String customerId, List<String> leAssetIds, String application, String detectedService, String trafficAs, Long startTs, Long endTs) throws ITAMCassandraException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSTrafficDetailsRepository.class)
-                .readByAppAsServerAndServiceFamilyForTSRange(customerId, leAssetIdFrom, application, detectedService, trafficAs, startTs, endTs);
+                .readByAppAsServerAndServiceFamilyForTSRange(customerId, leAssetIds, application, detectedService, trafficAs, startTs, endTs);
     }
 
 }

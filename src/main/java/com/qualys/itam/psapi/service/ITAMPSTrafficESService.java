@@ -42,15 +42,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         DateHistogramESRequest esRequest = new DateHistogramESRequest();
 
         // build and set filter
-        String timeStampFilter = buildTimestampFilter(startTs, endTs);
-        StringBuilder modifiedQueryBuilder = new StringBuilder(timeStampFilter);
-        String leAssetIdFilter = "leAssetIdFrom : " + leAssetIds + "";
-        if (!StringUtils.isEmpty(filterQuery)) {
-            modifiedQueryBuilder.append(" AND ").append(filterQuery).append(" AND ").append(leAssetIdFilter);
-        } else {
-            modifiedQueryBuilder.append(" AND ").append(leAssetIdFilter);
-        }
-        String modifiedQuery = modifiedQueryBuilder.toString();
+        String modifiedQuery = buildSearchFilter(filterQuery, leAssetIds, startTs, endTs);
         modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
         esRequest.setFilter(modifiedQuery);
 
@@ -93,15 +85,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         List<String> trafficIndices = TrafficESUtils.getIndexNamesForTSRange(startTs, endTs);
         ElasticSearchRequest esRequest = new ElasticSearchRequest();
 
-        String timeStampFilter = buildTimestampFilter(startTs, endTs);
-        StringBuilder modifiedQueryBuilder = new StringBuilder(timeStampFilter);
-        String leAssetIdFilter = "leAssetIdFrom : " + leAssetIds + "";
-        if (!StringUtils.isEmpty(filterQuery)) {
-            modifiedQueryBuilder.append(" AND ").append(filterQuery).append(" AND ").append(leAssetIdFilter);
-        } else {
-            modifiedQueryBuilder.append(" AND ").append(leAssetIdFilter);
-        }
-        String modifiedQuery = modifiedQueryBuilder.toString();
+        String modifiedQuery = buildSearchFilter(filterQuery, leAssetIds, startTs, endTs);
         modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
         esRequest.setFilter(modifiedQuery);
 
@@ -126,6 +110,15 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         }};
         esRequest.setGroupByList(groupByTokenList);
 
+        String modifiedQuery = buildSearchFilter(filterQuery, leAssetIds, startTs, endTs);
+        modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
+        esRequest.setFilter(modifiedQuery);
+        esRequest.setNeedNestedTotalCount(false);
+        List<GenericGroupByIdResponseEntry> responseEntryList = elasticSearchService.countQueryWithTriFieldSubAggs(esRequest, TRAFFIC_ES_TYPE, trafficIndices.toArray(new String[trafficIndices.size()]));
+        return responseEntryList;
+    }
+
+    private String buildSearchFilter(String filterQuery, List<String> leAssetIds, String startTs, String endTs) {
         String timeStampFilter = buildTimestampFilter(startTs, endTs);
         StringBuilder modifiedQueryBuilder = new StringBuilder(timeStampFilter);
 
@@ -135,12 +128,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         } else {
             modifiedQueryBuilder.append(" AND ").append(leAssetIdFilter);
         }
-        String modifiedQuery = modifiedQueryBuilder.toString();
-        modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
-        esRequest.setFilter(modifiedQuery);
-        esRequest.setNeedNestedTotalCount(false);
-        List<GenericGroupByIdResponseEntry> responseEntryList = elasticSearchService.countQueryWithTriFieldSubAggs(esRequest, TRAFFIC_ES_TYPE, trafficIndices.toArray(new String[trafficIndices.size()]));
-        return responseEntryList;
+        return modifiedQueryBuilder.toString();
     }
 
     public List<String> findIndices(String startTS, String endTS) {
