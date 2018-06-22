@@ -796,11 +796,4 @@ public class ITAMPSAssetResource {
         }
     }
 
-
-    @RequestMapping(value = "/itampsassetdetails/trafficindices", method = RequestMethod.GET)
-    public ResponseEntity findIndices(@RequestParam(name = "startTs", required = true) String startTs,
-                                      @RequestParam(name = "endTs", required = true) String endTs) {
-        return GenericRESTResponseHandler.generateResponseJSON(datastoreService.findIndices(startTs, endTs));
-    }
-
 }

@@ -81,15 +81,13 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         return timeStampFilter;
     }
 
-    public ElasticResult countQueryForDiffAggTypes(String customerId, List<String> leAssetIds, String filterQuery, List<GroupByQuery> groupByList, String startTs, String endTs) {
+    public ElasticResult countQueryForDiffAggTypes(String customerUUID, List<String> leAssetIds, String filterQuery, List<GroupByQuery> groupByList, String startTs, String endTs) {
         List<String> trafficIndices = TrafficESUtils.getIndexNamesForTSRange(startTs, endTs);
         ElasticSearchRequest esRequest = new ElasticSearchRequest();
 
         String modifiedQuery = buildSearchFilter(filterQuery, leAssetIds, startTs, endTs);
         modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
         esRequest.setFilter(modifiedQuery);
-
-
         esRequest.setGroupByQueryList(groupByList);
         esRequest.setNeedNestedTotalCount(false);
         ElasticResult elasticResult = elasticSearchService.countQueryForDiffAggTypes(esRequest, TRAFFIC_ES_TYPE, trafficIndices.toArray(new String [trafficIndices.size()]));
@@ -131,8 +129,4 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         return modifiedQueryBuilder.toString();
     }
 
-    public List<String> findIndices(String startTS, String endTS) {
-        List<String> trafficIndices = TrafficESUtils.getIndexNamesForTSRange(startTS, endTS);
-        return trafficIndices;
-    }
 }

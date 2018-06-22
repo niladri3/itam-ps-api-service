@@ -1479,10 +1479,6 @@ public class DatastoreService {
         return trafficSummaryDestPortServicesInfo;
     }
 
-    public List<String> findIndices(String startTs, String endTs) {
-        return trafficESService.findIndices(startTs, endTs);
-    }
-
     public ElasticResult countQueryForDiffAggTypes(String customerId, String leAssetId, String filterQuery, List<String> groupByList, String startTs, String endTs) throws ITAMDatabaseException {
         List<String> leAssetIds = readMergeHistoryForAsset(customerId, leAssetId);
         leAssetIds.add(leAssetId);
