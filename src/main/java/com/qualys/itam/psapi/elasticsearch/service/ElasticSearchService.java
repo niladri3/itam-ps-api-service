@@ -502,7 +502,7 @@ public class ElasticSearchService extends AbstractElasticService {
                     if (aggregation instanceof MultiBucketsAggregation) {
                         MultiBucketsAggregation multiBucketsAggregation = (MultiBucketsAggregation) aggregation;
 
-                        Map<String, List<DateHistogramResult>> histogramESResults = elasticResult.getHistogramESResults();
+                        Map<String, List<List>> histogramESResults = elasticResult.getHistogramESResults();
                         for (Map.Entry<String, GroupBYOperation> groupByEntry : dateHistogramESRequest.getAggFields().entrySet()) {
                             histogramESResults.put(groupByEntry.getKey(), new ArrayList<>());
                         }
@@ -512,7 +512,8 @@ public class ElasticSearchService extends AbstractElasticService {
                                 switch (groupByEntry.getValue()) {
                                     // NOTE : Only sum supported.
                                     case SUM: InternalSum sum = bucket.getAggregations().get(groupByEntry.getKey());
-                                                histogramESResults.get(groupByEntry.getKey()).add(new DateHistogramResult(((DateTime) bucket.getKey()).getMillis(), sum.getValue()));
+                                                histogramESResults.get(groupByEntry.getKey()).add(new ArrayList(){{ add(((DateTime) bucket.getKey()).getMillis());
+                                                add(sum.getValue());}});
                                                 break;
                                     default: continue; // TODO : Revisit
                                 }

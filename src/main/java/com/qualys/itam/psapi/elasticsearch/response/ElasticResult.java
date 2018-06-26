@@ -79,7 +79,7 @@ public class ElasticResult {
      */
     private LinkedList<Map<String, Object>> data = new LinkedList<>();
 
-    private Map<String, List<DateHistogramResult>> histogramESResults = new HashMap<>();
+    private Map<String, List<List>> histogramESResults = new HashMap<>();
 
     private LinkedHashMap<String, Object> genericCount = new LinkedHashMap<>();
     /**
