@@ -41,4 +41,13 @@ public class OSInfo {
 
     @JsonProperty
     private Double osConfidencePercentage;
+
+    @JsonProperty
+    private String token1;
+
+    @JsonProperty
+    private String token2;
+
+    @JsonProperty
+    private String token3;
 }

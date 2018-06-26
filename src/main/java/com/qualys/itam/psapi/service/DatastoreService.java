@@ -229,9 +229,9 @@ public class DatastoreService {
                 osInfo.setOsConfidenceLevel(os.getConfidence().getLevel()==null?"":os.getConfidence().getLevel().toString());
                 osInfo.setOsConfidencePercentage(os.getConfidence().getPercentage()==null?0L:os.getConfidence().getPercentage());
             }
-            //osInfo.setToken1(os.getToken1());
-            //osInfo.setToken2(os.getToken2());
-            //osInfo.setToken3(os.getToken3());
+            osInfo.setToken1(os.getToken1());
+            osInfo.setToken2(os.getToken2());
+            osInfo.setToken3(os.getToken3());
             itamPsAssetSearchResult.setOperatingSystem(osInfo);
         }
 
@@ -245,9 +245,9 @@ public class DatastoreService {
             hardwareInfo.setHwProductName(APIUtils.checkAndHandleNA(hardware.getProduct()));
             hardwareInfo.setHwProductModel(APIUtils.checkAndHandleNA(hardware.getModel()));
             hardwareInfo.setManufacturer(APIUtils.checkAndHandleNA(hardware.getManufacturer()));
-            //hardwareInfo.setToken1(hardware.getToken1());
-            //hardwareInfo.setToken2(hardware.getToken2());
-            //hardwareInfo.setToken3(hardware.getToken3());
+            hardwareInfo.setToken1(hardware.getToken1());
+            hardwareInfo.setToken2(hardware.getToken2());
+            hardwareInfo.setToken3(hardware.getToken3());
 
             if (hardware.getLifecycle() != null) {
                 HardwareInfo.LifeCycle lifeCycle = new HardwareInfo.LifeCycle();

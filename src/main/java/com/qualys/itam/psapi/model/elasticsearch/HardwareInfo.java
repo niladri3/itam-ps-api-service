@@ -38,6 +38,15 @@ public class HardwareInfo {
 
     protected LifeCycle lifeCycle;
 
+    @JsonProperty
+    private String token1;
+
+    @JsonProperty
+    private String token2;
+
+    @JsonProperty
+    private String token3;
+
     @Data
     public static class LifeCycle {
         private Long gaDate;
