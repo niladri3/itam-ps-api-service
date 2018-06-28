@@ -55,10 +55,10 @@ public class ITAMAssetElasticSearchService {
     static {
         sortTokenMapForAsset.put("asset", "asset.name"); // TODO: Do we need to specify as asset.fullName.keyword?
         sortTokenMapForAsset.put("asset", "asset.address");
-        sortTokenMapForAsset.put("operatingSystem", "operatingSystem.fullName"); // TODO: Do we need to specify as operatingSystem.fullName.keyword?
-        sortTokenMapForAsset.put("product", "hardware.fullName"); // TODO: Do we need to specify as hardware.fullName.keyword?
+        sortTokenMapForAsset.put("operatingSystem", "operatingSystem.token1"); // TODO: Do we need to specify as operatingSystem.fullName.keyword?
+        sortTokenMapForAsset.put("product", "hardware.token1"); // TODO: Do we need to specify as hardware.fullName.keyword?
         sortTokenMapForAsset.put("lastLoginInUser", "asset.lastLoggedOnUser");
-        sortTokenMapForAsset.put("activity", "inventory.lastUpdated");
+        sortTokenMapForAsset.put("inventory", "inventory.lastUpdated");
     }
 
     private static final Map<String, String> sortTokenMapForAssetGroupBy =new HashMap<String, String>();

@@ -28,4 +28,11 @@ public class Constants {
         put("traffic.service", "detectedService");
         put("traffic.application", "serverApplication");
     }};
+
+    // asset sort tokens
+    public static final String ORDERBYASSET_NAME = "asset";
+    public static final String ORDERBYASSET_INVENTORY_LASTUPDATED = "inventory";
+    public static final String ORDERBYASSET_HW_FULLNAME = "product";
+    public static final String ORDERBYASSET_OS_FULLNAME = "operatingSystem";
+    public static final String ORDERBYASSET_LAST_LOGIN_USER = "lastLoginInUser";
 }

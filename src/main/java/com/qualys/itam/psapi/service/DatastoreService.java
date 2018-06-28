@@ -6,9 +6,11 @@ import com.qualys.itam.cache.caches.CatalogArtifactCache;
 import com.qualys.itam.cache.exception.ITAMCacheException;
 import com.qualys.itam.psapi.cassandra.service.ITAMAssetCassandraService;
 import com.qualys.itam.psapi.constants.AssetGroupByAttribute;
+import com.qualys.itam.psapi.elasticsearch.code.QQLValidationError;
 import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.response.SubGroupByResponseEntry;
+import com.qualys.itam.psapi.elasticsearch.util.ElasticSearchUtil;
 import com.qualys.itam.psapi.exception.ITAMDatabaseException;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.exception.ValidationException;
@@ -17,6 +19,7 @@ import com.qualys.itam.psapi.model.elasticsearch.*;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
 import com.qualys.itam.psapi.response.ITAMGrpByResponse;
 import com.qualys.itam.psapi.response.ITAMPSAssetSearchResponse;
+import com.qualys.itam.psapi.service.helper.sort.asset.*;
 import com.qualys.itam.psapi.util.APIUtils;
 import com.qualys.itam.psapi.util.CollectionUtils;
 import com.qualys.itam.schema.dto.catalog.*;
@@ -26,6 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.io.IOException;
 import java.net.Inet4Address;
@@ -54,6 +58,9 @@ public class DatastoreService {
 
     @Autowired
     private ITAMPSTrafficESService trafficESService;
+
+    @Autowired
+    private ElasticSearchUtil elasticSearchUtil;
 
     @Value("${elasticsearch.index.name}")
     private String esIndexName;
@@ -111,6 +118,22 @@ public class DatastoreService {
             for (PSAssetDetails psAssetDetailsDTO : psAssetDetailsDTOList) {
                 itamPsAssetSearchResults.add(buildITAMAssetSearchResult(psAssetDetailsDTO));
             }
+            // Sort now
+            if (!StringUtils.isEmpty(sort)) {
+                LinkedHashMap<String, String> sortParamMap = elasticSearchUtil.convertMultiJsonToMap(sort);
+                log.debug("sort parameter map : {}", sortParamMap);
+
+                Iterator<String> iterator = sortParamMap.keySet().iterator();
+                while (iterator.hasNext()) {
+                    String key = iterator.next();
+                    if (Constants.ASC.equalsIgnoreCase(sortParamMap.get(key)))
+                        itamPsAssetSearchResults = sortAssetsList(itamPsAssetSearchResults, key, Constants.ASC);
+                    else if (Constants.DESC.equalsIgnoreCase(sortParamMap.get(key)))
+                        itamPsAssetSearchResults = sortAssetsList(itamPsAssetSearchResults, key, Constants.DESC);
+                    else
+                        throw new ServiceException(QQLValidationError.QQL_INVALID_SORT_PARAM_EXCEPTION, String.format("Invalid sort parameter %s in %s Valid parameters are asc, desc, count_asc, count_desc", sortParamMap.get(key), key));
+                }
+            }
             itamPsAssetSearchResponse.setItamPSAssetSearchResults(itamPsAssetSearchResults);
         } else {
             log.debug("No matching assets found in cassandra.");
@@ -120,6 +143,24 @@ public class DatastoreService {
         return itamPsAssetSearchResponse;
     }
 
+    private List<ITAMPSAssetSearchResult> sortAssetsList(List<ITAMPSAssetSearchResult> itamAssetSearchResults, String sortField, String sortOrder) {
+        ITAMPSAssetSearchResultComparator fieldComparator = null;
+        switch (sortField) {
+            case Constants.ORDERBYASSET_NAME : fieldComparator = new AssetNameComparator(sortOrder);
+                break;
+            case Constants.ORDERBYASSET_OS_FULLNAME : fieldComparator = new OSToken1Comparator(sortOrder);
+                break;
+            case Constants.ORDERBYASSET_HW_FULLNAME : fieldComparator = new HardwareToken1Comparator(sortOrder);
+                break;
+            case Constants.ORDERBYASSET_LAST_LOGIN_USER : fieldComparator = new LastLoginUserComparator(sortOrder);
+                break;
+            case Constants.ORDERBYASSET_INVENTORY_LASTUPDATED : fieldComparator = new InventoryLastUpdatedComparator(sortOrder);
+                break;
+            default: throw new RuntimeException("Sort by " + sortField + "not supported.");
+        }
+        Collections.sort(itamAssetSearchResults, fieldComparator);
+        return itamAssetSearchResults;
+    }
 
     private ITAMPSAssetSearchResult buildITAMAssetSearchResult(PSAssetDetails psAssetDetailsDTO) {
         log.debug("Reconciled asset details read from cassandra : [{}]", psAssetDetailsDTO);

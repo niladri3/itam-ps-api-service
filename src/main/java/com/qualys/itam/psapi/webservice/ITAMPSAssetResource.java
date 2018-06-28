@@ -44,6 +44,8 @@ public class ITAMPSAssetResource {
     private static final String COUNT = "count";
     private static final String BUCKET_COUNT = "bucket-count";
 
+    private static final String DEFAULT_ASSETS_SEARCH_SORT_STRING = "[{\"inventory\":\"desc\"}]"; // TODO
+
     private static final Long DEFAULT_PAGE_NUMBER = 0l;
     private static final Long DEFAULT_PAGE_SIZE = -1l;
 
@@ -105,6 +107,9 @@ public class ITAMPSAssetResource {
                 if (pageSize != null)
                     pageLimit = pageSize.intValue();
 
+                if (StringUtils.isEmpty(sort)) {
+                    sort = DEFAULT_ASSETS_SEARCH_SORT_STRING;
+                }
                 ITAMPSAssetSearchResponse ITAMPSAssetSearchResponse = datastoreService.paginationSearch(customerUUID, filter, startPage, pageLimit, sort, startDate, endDate);
                 long totalCount = ITAMPSAssetSearchResponse.getTotalCount();
                 List<ITAMPSAssetSearchResult> itamPSAssetSearchResults = ITAMPSAssetSearchResponse.getItamPSAssetSearchResults();
@@ -535,7 +540,7 @@ public class ITAMPSAssetResource {
     @ResponseBody
     public ResponseEntity getITAMPSAssetDetailsOpenPorts(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestParam(name = "leId", required = true) String leId,
+            @RequestParam(name = "leId", required = false) String leId,
             @RequestParam(name = "leAssetId", required = true) String leAssetId) {
 
         //Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
