@@ -422,6 +422,7 @@ public class DatastoreService {
             groupBy.add("hardware.manufacturerId");
             itamGrpByResponse = groupByHwPublisher(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else {
+            groupBy.add(groupByToken);
             itamGrpByResponse = formattedCountQuery(customerUUID, groupBy, filterQuery, limit, sort, startDate, endDate, pageNumber, pageSize);
         }
         return itamGrpByResponse;

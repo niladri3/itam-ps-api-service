@@ -8,8 +8,8 @@ import java.util.Set;
 
 public enum AssetGroupByAttribute {
 
-    ASSET_OPEN_PORT("openPorts.port", "openPort.port", "openPort.port", false),
-    ASSET_OPEN_PROTOCOL("openPorts.protocol", "openPort.protocol", "openPort.protocol", false),
+    ASSET_OPEN_PORT("openPorts.port", "openPorts.port", "openPorts.port", false),
+    ASSET_OPEN_PROTOCOL("openPorts.protocol", "openPorts.protocol", "openPorts.protocol", false),
     ASSET_TOTAL_MEMORY("asset.totalMemory", "asset.totalMemory", "asset.totalMemory", false),
     PROCESSOR_SPEED("processors.speed", "processor.speed", "processor.speed", false),
     ASSET_CPUCOUNT("asset.cpuCount", "asset.cpuCount", "asset.cpuCount", false),
