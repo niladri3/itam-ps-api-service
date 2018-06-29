@@ -25,6 +25,7 @@ public class Constants {
         put("traffic.ingress", "rxBytes");
         put("traffic.egress", "txBytes");
         put("traffic.port", "serverPort");
+        put("traffic.protocol", "protocol");
         put("traffic.service", "detectedService");
         put("traffic.application", "serverApplication");
     }};
