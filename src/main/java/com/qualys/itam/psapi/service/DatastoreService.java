@@ -1450,15 +1450,15 @@ public class DatastoreService {
             , Long.parseLong(endTS));
             List<Map<String, Object>> detailsList = new ArrayList<>();
             if (!CollectionUtils.isNullOrEmpty(trafficList)) {
-                Map<String, Object> details = new HashMap<String, Object>();
                 for (PSTraffic traffic : trafficList) {
+                    Map<String, Object> details = new HashMap<String, Object>();
                     details.put("address", traffic.getIpAddressFrom());
                     details.put("protocol", traffic.getProtocol());
                     details.put("port", traffic.getServerPort());
                     details.put("ingress", traffic.getRxBytes());
                     details.put("egress", traffic.getTxBytes());
+                    detailsList.add(details);
                 }
-                detailsList.add(details);
             }
             entry.setDetailsList(detailsList);
 

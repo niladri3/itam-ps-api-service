@@ -13,6 +13,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -96,6 +100,16 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
 
 
     public List<GenericGroupByIdResponseEntry> trafficTable(String customerUUID, List<String> leAssetIds, String filterQuery, String startTs, String endTs) {
+        /*If both, startTs and endTs are equal, we will generate a timestamp range of (startTs - 7.5min to startTs + 7.5min)
+         This is done to ensure that we find traffic data when user asks for traffic information at a single instance of time.*/
+        if (!StringUtils.isEmpty(startTs) && startTs.equals(endTs)) {
+
+            Instant inputInstant = Instant.ofEpochMilli(Long.parseLong(startTs));
+            Instant newStartInstant = inputInstant.minusSeconds(450);
+            Instant newEndInstant = inputInstant.plusSeconds(450);
+            startTs = String.valueOf(newStartInstant.toEpochMilli());
+            endTs = String.valueOf(newEndInstant.toEpochMilli());
+        }
         // TODO : What if empty?
         List<String> trafficIndices = TrafficESUtils.getIndexNamesForTSRange(startTs, endTs);
         ElasticSearchRequest esRequest = new ElasticSearchRequest();
