@@ -1,11 +1,11 @@
 package com.qualys.itam.psapi.cassandra.service;
 
+import com.qualys.itam.ps.common.schema.dto.PSAssetDetails;
+import com.qualys.itam.ps.common.schema.dto.PSTraffic;
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.exception.ITAMDatabaseException;
 import com.qualys.itam.psapi.repository.PSAssetDetailsRepository;
 import com.qualys.itam.psapi.repository.PSTrafficDetailsRepository;
-import com.qualys.itam.schema.dto.psa.PSAssetDetails;
-import com.qualys.itam.schema.dto.psa.PSTraffic;
 import com.qualys.itam.service.config.ApplicationContextProvider;
 import org.springframework.stereotype.Service;
 

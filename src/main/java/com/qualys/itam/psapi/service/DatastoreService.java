@@ -4,6 +4,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.qualys.elasticsearch.search.GroupByQuery;
 import com.qualys.itam.cache.caches.CatalogArtifactCache;
 import com.qualys.itam.cache.exception.ITAMCacheException;
+import com.qualys.itam.ps.common.schema.dto.PSAssetDetails;
+import com.qualys.itam.ps.common.schema.dto.PSTraffic;
+import com.qualys.itam.ps.common.schema.dto.udt.*;
 import com.qualys.itam.psapi.cassandra.service.ITAMAssetCassandraService;
 import com.qualys.itam.psapi.constants.AssetGroupByAttribute;
 import com.qualys.itam.psapi.elasticsearch.code.QQLValidationError;
@@ -23,8 +26,6 @@ import com.qualys.itam.psapi.service.helper.sort.asset.*;
 import com.qualys.itam.psapi.util.APIUtils;
 import com.qualys.itam.psapi.util.CollectionUtils;
 import com.qualys.itam.schema.dto.catalog.*;
-import com.qualys.itam.schema.dto.psa.*;
-import com.qualys.itam.schema.dto.udt.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -180,7 +181,7 @@ public class DatastoreService {
         itamPsAssetSearchResult.setLeid(psAssetDetailsDTO.getLeId());
 
         // set PSAssetInfo
-        Asset asset = psAssetDetailsDTO.getAsset();
+        PSAsset asset = psAssetDetailsDTO.getAsset();
         // read details from asset
         if (asset != null) {
 
@@ -191,8 +192,8 @@ public class DatastoreService {
 
             if (!CollectionUtils.isNullOrEmpty(psAssetDetailsDTO.getInterfaces())) {
                 ipInterfaces = new ArrayList<>();
-                Set<Interface> interfacesSet = psAssetDetailsDTO.getInterfaces();
-                for (Interface currInterface: interfacesSet) {
+                Set<PSInterface> interfacesSet = psAssetDetailsDTO.getInterfaces();
+                for (PSInterface currInterface: interfacesSet) {
                     if (!(currInterface.getAddress().equals("External"))) {
                         IPInterface ipInterface = new IPInterface();
                         // TODO : Temp change : IPV4Address will always be set with asset.address
@@ -278,7 +279,7 @@ public class DatastoreService {
         }
 
         // set hardware info
-        Hardware hardware = psAssetDetailsDTO.getHardware();
+        PSHardware hardware = psAssetDetailsDTO.getHardware();
         if (hardware != null) {
             HardwareInfo hardwareInfo = new HardwareInfo();
             hardwareInfo.setHwCategory1(APIUtils.checkAndHandleNA(hardware.getCategory1()));
@@ -293,7 +294,7 @@ public class DatastoreService {
 
             if (hardware.getLifecycle() != null) {
                 HardwareInfo.LifeCycle lifeCycle = new HardwareInfo.LifeCycle();
-                lifeCycle.setStage(hardware.getLifecycle().getStatus());
+                lifeCycle.setStage(hardware.getLifecycle().getStage()); // TODO : Rename
                 // The above should be
                 // lifeCycle.setStage(hardware.getLifecycle().getStage());
 
@@ -303,14 +304,14 @@ public class DatastoreService {
             itamPsAssetSearchResult.setHardware(hardwareInfo);
         }
 
-        Activity activity = psAssetDetailsDTO.getActivity();
+        PSActivity activity = psAssetDetailsDTO.getActivity();
         if (activity != null) {
             AssetActivity assetActivity = new AssetActivity();
             assetActivity.setLastScannedDate(APIUtils.getDate(activity.getLastScanDate()));
             assetActivity.setSource(activity.getSource());
             itamPsAssetSearchResult.setActivity(assetActivity);
         }
-        Inventory inventory = psAssetDetailsDTO.getInventory();
+        PSInventory inventory = psAssetDetailsDTO.getInventory();
         if (inventory != null) {
             InventoryInfo inventoryInfo = new InventoryInfo();
             inventoryInfo.setLastUpdated(APIUtils.getDate(inventory.getLastUpdated()));
@@ -1180,7 +1181,7 @@ public class DatastoreService {
         } else {
             // populate the header section of Asset Summary
             AssetSummaryHeaderSection headerSection = new AssetSummaryHeaderSection();
-            Asset psAsset = psAssetDetails.getAsset();
+            PSAsset psAsset = psAssetDetails.getAsset();
             if (psAsset != null) {
                 if (psAsset.getName() != null) {
                     headerSection.setHostName(psAssetDetails.getAsset().getName());
@@ -1198,7 +1199,7 @@ public class DatastoreService {
                 headerSection.setOsVersion(psOperatingSystem.getVersion());
                 headerSection.setOsUpdate(psOperatingSystem.getUpdate());
             }
-            Hardware psHw = psAssetDetails.getHardware();
+            PSHardware psHw = psAssetDetails.getHardware();
             if (psHw != null) {
                 headerSection.setHwFullName(psHw.getFullName());
                 headerSection.setHwProduct(psHw.getProduct());
@@ -1210,8 +1211,8 @@ public class DatastoreService {
             identificationSection.setAssetId(psAssetDetails.getLeAssetId());
 
             if (psAssetDetails.getInterfaces() != null) {
-                Set<Interface> interfacesSet = psAssetDetails.getInterfaces();
-                for (Interface currInterface: interfacesSet) {
+                Set<PSInterface> interfacesSet = psAssetDetails.getInterfaces();
+                for (PSInterface currInterface: interfacesSet) {
                     if (!(currInterface.getAddress().equals("External"))) {
                         String curripAddress = currInterface.getAddress();
                         headerSection.setIpAddress(curripAddress);
@@ -1294,7 +1295,7 @@ public class DatastoreService {
             itampsAssetDetailsSystemInformation.setOsSpecSection(systemInformationOSSpecSection);
 
             SystemInformationHWSpecSection systemInformationHWSpecSection = new SystemInformationHWSpecSection();
-            Hardware psHw = psAssetDetails.getHardware();
+            PSHardware psHw = psAssetDetails.getHardware();
             if (psHw != null) {
                 systemInformationHWSpecSection.setHwCategory(psHw.getCategory());
                 systemInformationHWSpecSection.setHwManufacturer(psHw.getManufacturer());
@@ -1336,8 +1337,8 @@ public class DatastoreService {
 
 
             if (psAssetDetails.getInterfaces() != null) {
-                Set<Interface> interfacesSet = psAssetDetails.getInterfaces();
-                for (Interface currInterface: interfacesSet) {
+                Set<PSInterface> interfacesSet = psAssetDetails.getInterfaces();
+                for (PSInterface currInterface: interfacesSet) {
                     if (!(currInterface.getAddress().equals("External"))) {
                         NetworkInformationInterface networkInformationInterface = new NetworkInformationInterface();
                         String curripAddress = currInterface.getAddress();

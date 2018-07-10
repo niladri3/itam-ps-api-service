@@ -1,6 +1,7 @@
 package com.qualys.itam.psapi.config;
 
 //import com.esotericsoftware.minlog.Log;
+
 import com.qualys.elasticsearch.config.KeyResolvers;
 import com.qualys.elasticsearch.service.ElasticSearchFactory;
 import com.qualys.itam.datastore.elasticsearch.config.ElasticSearchConfiguration;
@@ -35,13 +36,12 @@ import org.springframework.web.client.RestTemplate;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Data
 @Configuration
 @ComponentScan("com.qualys")
-@ConfigurationProperties(prefix = "elasticsearch")
+@ConfigurationProperties
 @EnableConfigurationProperties
 @Slf4j
 public class ElasticSearchConfig extends ElasticSearchConfiguration {
