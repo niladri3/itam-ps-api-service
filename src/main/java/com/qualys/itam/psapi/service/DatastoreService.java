@@ -1409,11 +1409,9 @@ public class DatastoreService {
             for (ElasticInnerHitsResult result : innerHits) {
                 for (ElasticInnerHitsResult innerResult : result.getInnerHits()) {
                     DestinationPort port = objectMapper.convertValue(innerResult.getSource(), DestinationPort.class);
-                                       /*objectMapper.convertValue(esAssetResultMap, com.qualys.itam.api.model.elasticsearch.ITAMAssetSearchResult.class);*/
                     ports.add(port);
                 }
             }
-            System.out.println("ports : " + ports);
             itampsAssetDetailsOpenPorts.setOpenPortList(ports);
         } else {
             log.info("No PS asset details open ports found.");

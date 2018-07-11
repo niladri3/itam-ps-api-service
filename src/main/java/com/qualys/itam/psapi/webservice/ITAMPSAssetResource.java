@@ -5,6 +5,7 @@ import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.exception.PlatformException;
 import com.qualys.itam.psapi.exception.ServiceException;
+import com.qualys.itam.psapi.exception.ValidationException;
 import com.qualys.itam.psapi.model.Cassandra.*;
 import com.qualys.itam.psapi.model.elasticsearch.ITAMPSAssetSearchResult;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
@@ -12,6 +13,7 @@ import com.qualys.itam.psapi.response.ITAMGrpByResponse;
 import com.qualys.itam.psapi.response.ITAMPSAssetSearchResponse;
 import com.qualys.itam.psapi.service.DatastoreService;
 import com.qualys.itam.psapi.util.GenericRESTResponseHandler;
+import com.qualys.itam.psapi.util.SanityValidator;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -523,14 +525,14 @@ public class ITAMPSAssetResource {
     }
 
 
-    @ApiOperation(value = "Get open ports information for a given customer, leId and leAssetId.", produces = "application/json", response = ITAMPSAssetDetailsOpenPorts.class,
+    @ApiOperation(value = "Get open ports information for a given customer and leAssetId.", produces = "application/json", response = ITAMPSAssetDetailsOpenPorts.class,
             notes = "This API operation is used to get open ports for a passive scanned asset. ")
     @ApiImplicitParams({
             @ApiImplicitParam(
                     name = "customerUUID", value = "Customer UUID", required = true,
                     dataType = "String", paramType = "header"),
             @ApiImplicitParam(
-                    name = "leId", value = "The Id of the Lan Enforcer Appliance",
+                    name = "filter", value = "Search filter on open port attributes.",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
                     name = "leAssetId", value = "Passive Scan Asset Id scanned by a specific LE",
@@ -541,14 +543,14 @@ public class ITAMPSAssetResource {
     public ResponseEntity getITAMPSAssetDetailsOpenPorts(
             @RequestHeader(name = "customerUUID") String customerUUID,
             @RequestParam(name = "leAssetId") String leAssetId,
-            @RequestParam(name = "filter") String filter,
+            @RequestParam(name = "filter", required = false) String filter,
             @RequestParam(name = "pageNumber", required = false) Number pageNumber,
             @RequestParam(name = "pageSize", required = false) Number pageSize,
             @RequestParam(name = "sort", required = false) String sort) {
 
 
         try {
-            /*
+
             try {
                 SanityValidator.validateUUIDString(customerUUID);
             } catch (ValidationException e) {
@@ -556,8 +558,16 @@ public class ITAMPSAssetResource {
                 log.error(errorMsg, e);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.BAD_REQUEST);
             }
-            */
+
             try {
+                if (pageNumber == null) {
+                    pageNumber = 0;
+                }
+                pageNumber = pageNumber.intValue();
+
+                if (pageSize == null)
+                    pageSize = 10;
+                pageSize = pageSize.intValue();
 
                 ITAMPSAssetDetailsOpenPorts itampsAssetDetailsOpenPorts = datastoreService.getITAMPSAssetDetailsOpenPorts(customerUUID, filter, leAssetId, sort, pageNumber.intValue(), pageSize.intValue());
 
