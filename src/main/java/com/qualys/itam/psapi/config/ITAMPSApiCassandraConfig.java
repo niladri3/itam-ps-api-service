@@ -6,7 +6,6 @@ import org.springframework.context.annotation.Configuration;
 
 
 @Configuration
-@ConfigurationProperties
 public class ITAMPSApiCassandraConfig extends PSCassandraConfiguration {
 
 }
