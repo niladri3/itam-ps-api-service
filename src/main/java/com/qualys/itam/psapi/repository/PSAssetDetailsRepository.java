@@ -18,6 +18,8 @@ public interface PSAssetDetailsRepository extends CRUDRepository<PSAssetDetails,
 
     List<PSAssetDetails> getByCustLeIdAndLeAssetIds(String customerId, List<String> leAssetIds) throws ITAMDatabaseException;
 
+    List<PSAssetDetails> getByLeAssetIdsWithBatch(String customerId, List<String> leAssetIds, int batchSize) throws ITAMDatabaseException;
+
     PSAssetDetails getPSAssetDetails(String customerId, String leAssetId) throws ITAMDatabaseException;
 
     PSAssetDetails getPSAssetDetailsAssetSummary(String customerId, String leAssetId) throws ITAMDatabaseException;
