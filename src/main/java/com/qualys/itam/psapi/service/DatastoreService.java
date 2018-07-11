@@ -11,8 +11,10 @@ import com.qualys.itam.psapi.cassandra.service.ITAMAssetCassandraService;
 import com.qualys.itam.psapi.constants.AssetGroupByAttribute;
 import com.qualys.itam.psapi.elasticsearch.code.QQLValidationError;
 import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
+import com.qualys.itam.psapi.elasticsearch.response.ElasticInnerHitsResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.response.SubGroupByResponseEntry;
+import com.qualys.itam.psapi.elasticsearch.service.ElasticInnerHitsService;
 import com.qualys.itam.psapi.elasticsearch.util.ElasticSearchUtil;
 import com.qualys.itam.psapi.exception.ITAMDatabaseException;
 import com.qualys.itam.psapi.exception.ServiceException;
@@ -60,6 +62,9 @@ public class DatastoreService {
 
     @Autowired
     private ITAMPSTrafficESService trafficESService;
+
+    @Autowired
+    private ElasticInnerHitsService innerHitsService;
 
     @Autowired
     private ElasticSearchUtil elasticSearchUtil;
@@ -1383,35 +1388,36 @@ public class DatastoreService {
 
 
     // Retrieve asset details open ports from cassandra
-    public ITAMPSAssetDetailsOpenPorts getITAMPSAssetDetailsOpenPorts(String customerUUID, String leId, String leAssetId) throws ITAMDatabaseException {
+    public ITAMPSAssetDetailsOpenPorts getITAMPSAssetDetailsOpenPorts(String customerUUID, String filter, String leAssetId, String sort, int pageNumber, int pageSize) throws ITAMDatabaseException {
 
         ITAMPSAssetDetailsOpenPorts itampsAssetDetailsOpenPorts = new ITAMPSAssetDetailsOpenPorts();
 
 
-        log.info("Fetching asset details open ports from cassandra.");
+        log.info("Fetching asset details open ports from elasticsearch.");
         // TODO: Get customerId from customerUUID
-        //Long customerId = Long.parseLong(customerUUID);
-        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsOpenPorts(customerUUID, leAssetId);
-        if (psAssetDetails == null) {
-            log.info("No PS asset details open ports fetched from cassandra.");
-        } else {
-            List<DestinationPort> destinationPortList = new ArrayList<DestinationPort>();
+        List<String> filterQueryList = new ArrayList<>();
+        filterQueryList.add("customerUUID:`" + customerUUID + "` AND leAssetId :`" + leAssetId + "`");
+        filterQueryList.add(filter);
+        log.debug("Search filter to be sent to QQL : [{}]", filterQueryList);
+        log.debug("Fetching application Ids from elasticsearch.");
 
-            if (psAssetDetails.getOpenPorts() != null && psAssetDetails.getOpenPorts().size() > 0) {
-                for (PSPort thisPort : psAssetDetails.getOpenPorts()) {
-                    DestinationPort destinationPort = new DestinationPort();
-                    destinationPort.setPort(thisPort.getPort());
-                    destinationPort.setProtocol(thisPort.getProtocol());
-                    destinationPort.setService(thisPort.getDetectedService());
-                    destinationPort.setServiceDescription(thisPort.getDescription());
-                    //destinationPort.setDetectedOn(thisPort.getTimestamp());
-                    destinationPortList.add(destinationPort);
+        List<ElasticInnerHitsResult> innerHits = innerHitsService.executeInnerHitsQuery(filterQueryList, "openPorts", sort, pageNumber, pageSize, esIndexType, null, CollectionUtils.getArray(esIndexName));
+        System.out.println("innerHits : " + innerHits);
+
+        if (!CollectionUtils.isNullOrEmpty(innerHits)) {
+            List<DestinationPort> ports = new ArrayList<>();
+            for (ElasticInnerHitsResult result : innerHits) {
+                for (ElasticInnerHitsResult innerResult : result.getInnerHits()) {
+                    DestinationPort port = objectMapper.convertValue(innerResult.getSource(), DestinationPort.class);
+                                       /*objectMapper.convertValue(esAssetResultMap, com.qualys.itam.api.model.elasticsearch.ITAMAssetSearchResult.class);*/
+                    ports.add(port);
                 }
             }
-            itampsAssetDetailsOpenPorts.setOpenPortList(destinationPortList);
+            System.out.println("ports : " + ports);
+            itampsAssetDetailsOpenPorts.setOpenPortList(ports);
+        } else {
+            log.info("No PS asset details open ports found.");
         }
-
-
         return itampsAssetDetailsOpenPorts;
     }
 

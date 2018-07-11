@@ -2,10 +2,12 @@ package com.qualys.itam.psapi.model.Cassandra;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import lombok.Data;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
+@JsonDeserialize(using = DestinationPortDeserializer.class)
 public class DestinationPort {
     @JsonProperty
     private int port;
@@ -21,4 +23,6 @@ public class DestinationPort {
 
     @JsonProperty
     private Long detectedOn;
+
+    private String serviceFamily;
 }

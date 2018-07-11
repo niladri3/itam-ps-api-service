@@ -540,11 +540,12 @@ public class ITAMPSAssetResource {
     @ResponseBody
     public ResponseEntity getITAMPSAssetDetailsOpenPorts(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestParam(name = "leId", required = false) String leId,
-            @RequestParam(name = "leAssetId", required = true) String leAssetId) {
+            @RequestParam(name = "leAssetId") String leAssetId,
+            @RequestParam(name = "filter") String filter,
+            @RequestParam(name = "pageNumber", required = false) Number pageNumber,
+            @RequestParam(name = "pageSize", required = false) Number pageSize,
+            @RequestParam(name = "sort", required = false) String sort) {
 
-        //Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
-        //monitoringConfig.getAssetCountAPIMeter().mark();
 
         try {
             /*
@@ -558,7 +559,7 @@ public class ITAMPSAssetResource {
             */
             try {
 
-                ITAMPSAssetDetailsOpenPorts itampsAssetDetailsOpenPorts = datastoreService.getITAMPSAssetDetailsOpenPorts(customerUUID, leId, leAssetId);
+                ITAMPSAssetDetailsOpenPorts itampsAssetDetailsOpenPorts = datastoreService.getITAMPSAssetDetailsOpenPorts(customerUUID, filter, leAssetId, sort, pageNumber.intValue(), pageSize.intValue());
 
                 return GenericRESTResponseHandler.generateResponseJSON(itampsAssetDetailsOpenPorts, false);
             } catch (ServiceException exception) {
