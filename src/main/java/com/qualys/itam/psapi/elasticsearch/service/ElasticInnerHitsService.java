@@ -82,7 +82,7 @@ public class ElasticInnerHitsService extends AbstractElasticService {
      */
 
     public List<ElasticInnerHitsResult> executeInnerHitsQuery(List<String> filterQueryList, String nestingLevel, String sortParam, int pageNumber, int pageSize, String type, List<String> docValues, String... indices) throws ITAMElasticSearchException {
-        return executeInnerHitsQuery(filterQueryList, nestingLevel, sortParam, true, pageNumber, pageSize, pageSize, type, docValues, indices);
+        return executeInnerHitsQuery(filterQueryList, nestingLevel, sortParam, false, pageNumber, pageSize, pageSize, type, docValues, indices);
     }
 
     /**
