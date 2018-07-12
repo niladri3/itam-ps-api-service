@@ -11,9 +11,13 @@ import com.qualys.itam.psapi.model.Cassandra.DestinationPort;
 import java.io.IOException;
 
 /**
- * Created by shinge on 7/11/2018. TODO : Move
+ * Created by shinge on 7/11/2018.
  */
 public class DestinationPortDeserializer extends StdDeserializer {
+
+    private DestinationPortDeserializer() {
+        this(null);
+    }
 
     protected DestinationPortDeserializer(Class vc) {
         super(vc);
