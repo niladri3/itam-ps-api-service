@@ -50,6 +50,10 @@ public class DestinationPortDeserializer extends StdDeserializer {
             if (null != serviceFamily && !(serviceFamily instanceof NullNode)) {
                 destinationPort.setServiceFamily(serviceFamily.asText());
             }
+            JsonNode detectedOn = node.get("timestamp");
+            if (null != detectedOn && !(detectedOn instanceof NullNode)) {
+                destinationPort.setDetectedOn(detectedOn.asLong());
+            }
         }
         return destinationPort;
     }

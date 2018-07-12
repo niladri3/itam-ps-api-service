@@ -76,9 +76,28 @@ public class AbstractElasticService {
     public String replaceTrafficSummaryTokens(String query) {
         String updatedQuery = query;
 
-        for (Map.Entry<String, String> tokenMapping : Constants.trafficSummaryTokens.entrySet()) {
-            updatedQuery = updatedQuery.replaceAll(tokenMapping.getKey() + "\\s*:(?!\\s*\\()", tokenMapping.getValue() + ":")
-                    .replaceAll(tokenMapping.getKey() + " \\s*is null\\s*", tokenMapping.getValue() + " is null ");
+        if (!StringUtils.isEmpty(updatedQuery)) {
+            for (Map.Entry<String, String> tokenMapping : Constants.trafficSummaryTokens.entrySet()) {
+                updatedQuery = updatedQuery.replaceAll(tokenMapping.getKey() + "\\s*:(?!\\s*\\()", tokenMapping.getValue() + ":")
+                        .replaceAll(tokenMapping.getKey() + " \\s*is null\\s*", tokenMapping.getValue() + " is null ");
+            }
+        }
+        return updatedQuery;
+    }
+
+    /**
+     * Note : It is static
+     * @param query
+     * @return
+     */
+    public static String replaceOpenPortsSummaryTokens(String query) {
+        String updatedQuery = query;
+
+        if (!StringUtils.isEmpty(updatedQuery)) {
+            for (Map.Entry<String, String> tokenMapping : Constants.openPortsSummaryTokens.entrySet()) {
+                updatedQuery = updatedQuery.replaceAll(tokenMapping.getKey() + "\\s*:(?!\\s*\\()", tokenMapping.getValue() + ":")
+                        .replaceAll(tokenMapping.getKey() + " \\s*is null\\s*", tokenMapping.getValue() + " is null ");
+            }
         }
         return updatedQuery;
     }

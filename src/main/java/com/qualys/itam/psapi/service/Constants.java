@@ -28,6 +28,15 @@ public class Constants {
         put("traffic.protocol", "protocol");
         put("traffic.service", "detectedService");
         put("traffic.application", "serverApplication");
+        put("traffic.family", "family");
+    }};
+
+    public static Map<String, String> openPortsSummaryTokens = new HashMap<String, String>(){{
+        put("openPorts.port", "openPorts.port");
+        put("openPorts.protocol", "openPorts.protocol");
+        put("openPorts.detectedService", "openPorts.detectedService");
+        put("openPorts.description", "openPorts.description");
+        put("openPorts.firstFound", "openPorts.timestamp");
     }};
 
     // asset sort tokens

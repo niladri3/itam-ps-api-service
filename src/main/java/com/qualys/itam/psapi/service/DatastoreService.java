@@ -14,6 +14,7 @@ import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticInnerHitsResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.response.SubGroupByResponseEntry;
+import com.qualys.itam.psapi.elasticsearch.service.AbstractElasticService;
 import com.qualys.itam.psapi.elasticsearch.service.ElasticInnerHitsService;
 import com.qualys.itam.psapi.elasticsearch.util.ElasticSearchUtil;
 import com.qualys.itam.psapi.exception.ITAMDatabaseException;
@@ -1397,7 +1398,7 @@ public class DatastoreService {
         // TODO: Get customerId from customerUUID
         List<String> filterQueryList = new ArrayList<>();
         filterQueryList.add("customerUUID:`" + customerUUID + "` AND leAssetId :`" + leAssetId + "`");
-        filterQueryList.add(filter);
+        filterQueryList.add(AbstractElasticService.replaceOpenPortsSummaryTokens(filter));
         log.debug("Search filter to be sent to QQL : [{}]", filterQueryList);
         log.debug("Fetching application Ids from elasticsearch.");
 
