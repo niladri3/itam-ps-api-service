@@ -119,11 +119,11 @@ public class ITAMPSAssetResource {
                 if (totalCount == 0) {
                     return GenericRESTResponseHandler.generateErrorResponseJSON("No matching passive scanned assets found.", HttpStatus.NOT_FOUND);
                 }
-
                 MultiValueMap<String, String> header = new LinkedMultiValueMap<>();
                 List<String> valueList = new ArrayList<>();
                 valueList.add(totalCount + "");
                 header.put(COUNT, valueList);
+
 
                 ResponseEntity responseEntity = GenericRESTResponseHandler.generateResponseJSON(itamPSAssetSearchResults, header, false);
 
@@ -570,6 +570,16 @@ public class ITAMPSAssetResource {
                 pageSize = pageSize.intValue();
 
                 ITAMPSAssetDetailsOpenPorts itampsAssetDetailsOpenPorts = datastoreService.getITAMPSAssetDetailsOpenPorts(customerUUID, filter, leAssetId, sort, pageNumber.intValue(), pageSize.intValue());
+
+                long totalCount = itampsAssetDetailsOpenPorts.getTotalCount();
+
+                if (totalCount == 0) {
+                    return GenericRESTResponseHandler.generateErrorResponseJSON("No matching passive open Ports found.", HttpStatus.NOT_FOUND);
+                }
+                MultiValueMap<String, String> header = new LinkedMultiValueMap<>();
+                List<String> valueList = new ArrayList<>();
+                valueList.add(totalCount + "");
+                header.put(COUNT, valueList);
 
                 return GenericRESTResponseHandler.generateResponseJSON(itampsAssetDetailsOpenPorts, false);
             } catch (ServiceException exception) {

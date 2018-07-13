@@ -1400,10 +1400,8 @@ public class DatastoreService {
         filterQueryList.add("customerUUID:`" + customerUUID + "` AND leAssetId :`" + leAssetId + "`");
         filterQueryList.add(AbstractElasticService.replaceOpenPortsSummaryTokens(filter));
         log.debug("Search filter to be sent to QQL : [{}]", filterQueryList);
-        log.debug("Fetching application Ids from elasticsearch.");
 
         List<ElasticInnerHitsResult> innerHits = innerHitsService.executeInnerHitsQuery(filterQueryList, "openPorts", sort, pageNumber, pageSize, esIndexType, null, CollectionUtils.getArray(esIndexName));
-        System.out.println("innerHits : " + innerHits);
 
         if (!CollectionUtils.isNullOrEmpty(innerHits)) {
             List<DestinationPort> ports = new ArrayList<>();
@@ -1412,6 +1410,11 @@ public class DatastoreService {
                     DestinationPort port = objectMapper.convertValue(innerResult.getSource(), DestinationPort.class);
                     ports.add(port);
                 }
+                /* We read total hist from outer result as this is the one that corresponds to an
+                 an asset and not the inner hits.
+                 In this case, there would be only one outer innerHistResult as there is only one asset in question.
+                 */
+                itampsAssetDetailsOpenPorts.setTotalCount(result.getTotalHits());
             }
             itampsAssetDetailsOpenPorts.setOpenPortList(ports);
         } else {

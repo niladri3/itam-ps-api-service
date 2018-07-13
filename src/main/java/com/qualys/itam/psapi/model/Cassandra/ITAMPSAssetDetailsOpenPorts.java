@@ -11,4 +11,6 @@ import java.util.List;
 public class ITAMPSAssetDetailsOpenPorts {
     @JsonProperty
     private List<DestinationPort> openPortList;
+
+    private long totalCount = 0l;
 }
