@@ -576,12 +576,12 @@ public class ITAMPSAssetResource {
                 if (totalCount == 0) {
                     return GenericRESTResponseHandler.generateErrorResponseJSON("No matching passive open Ports found.", HttpStatus.NOT_FOUND);
                 }
-                MultiValueMap<String, String> header = new LinkedMultiValueMap<>();
+                MultiValueMap<String, String> headers = new LinkedMultiValueMap<>();
                 List<String> valueList = new ArrayList<>();
                 valueList.add(totalCount + "");
-                header.put(COUNT, valueList);
+                headers.put(COUNT, valueList);
 
-                return GenericRESTResponseHandler.generateResponseJSON(itampsAssetDetailsOpenPorts, false);
+                return GenericRESTResponseHandler.generateResponseJSON(itampsAssetDetailsOpenPorts, headers, false);
             } catch (ServiceException exception) {
                 log.error("Error while retrieving open ports information.", exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
