@@ -574,7 +574,7 @@ public class ITAMPSAssetResource {
                 long totalCount = itampsAssetDetailsOpenPorts.getTotalCount();
 
                 if (totalCount == 0) {
-                    return GenericRESTResponseHandler.generateErrorResponseJSON("No matching passive open Ports found.", HttpStatus.NOT_FOUND);
+                    return GenericRESTResponseHandler.generateErrorResponseJSON("No matching open Ports found.", HttpStatus.NOT_FOUND);
                 }
                 MultiValueMap<String, String> headers = new LinkedMultiValueMap<>();
                 List<String> valueList = new ArrayList<>();
