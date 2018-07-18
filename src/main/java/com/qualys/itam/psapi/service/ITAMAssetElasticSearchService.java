@@ -38,11 +38,7 @@ public class ITAMAssetElasticSearchService {
     @Autowired
     ElasticSearchService elasticSearchService;
 
-    private static final String IS_VISIBLE_AND_DELETED_FILTER_FOR_ASSETS = "isVisible:`true` and isDeleted:`false`";
-    /*
-    @Autowired
-    ElasticSearchConfig config;
-    */
+    private static final String IS_VISIBLE_DELETED_INVENTORIED_FILTER_FOR_ASSETS = "isVisible:`true` and isDeleted:`false` and isInventory:`false`";
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -75,7 +71,7 @@ public class ITAMAssetElasticSearchService {
             StringBuilder queryBuilder = new StringBuilder();
 
             // Filter only visible and no-deleted assets
-            queryBuilder.append(IS_VISIBLE_AND_DELETED_FILTER_FOR_ASSETS).append(" AND ");
+            queryBuilder.append(IS_VISIBLE_DELETED_INVENTORIED_FILTER_FOR_ASSETS).append(" AND ");
 
             // TODO : Validate inout dates.
             String scanDateRangeFilter = buildLastUpdatedDateFilter(startDate, endDate);
@@ -163,7 +159,7 @@ public class ITAMAssetElasticSearchService {
 
             StringBuilder queryBuilder = new StringBuilder();
             // Filter only visible and no-deleted assets
-            queryBuilder.append(IS_VISIBLE_AND_DELETED_FILTER_FOR_ASSETS).append(" AND ");
+            queryBuilder.append(IS_VISIBLE_DELETED_INVENTORIED_FILTER_FOR_ASSETS).append(" AND ");
             // TODO : Validate inout dates.
             String lastUpdatedDateFilter = buildLastUpdatedDateFilter(startDate, endDate);
             if (null != filterQuery) {
@@ -280,7 +276,7 @@ public class ITAMAssetElasticSearchService {
             StringBuilder queryBuilder = new StringBuilder();
 
             // Filter only visible and no-deleted assets
-            queryBuilder.append(IS_VISIBLE_AND_DELETED_FILTER_FOR_ASSETS).append(" AND ");
+            queryBuilder.append(IS_VISIBLE_DELETED_INVENTORIED_FILTER_FOR_ASSETS).append(" AND ");
             String lastUpdatedDateFilter = buildLastUpdatedDateFilter(startDate, endDate);
             if (null != filterQuery) {
                 queryBuilder.append("customerUUID: `" + customerId + "` AND (" + filterQuery + ")" + lastUpdatedDateFilter);
@@ -420,7 +416,7 @@ public class ITAMAssetElasticSearchService {
 
         StringBuilder queryBuilder = new StringBuilder();
         // Filter only visible and no-deleted assets
-        queryBuilder.append(IS_VISIBLE_AND_DELETED_FILTER_FOR_ASSETS).append(" AND ");
+        queryBuilder.append(IS_VISIBLE_DELETED_INVENTORIED_FILTER_FOR_ASSETS).append(" AND ");
 
         if (!StringUtils.isEmpty(filter)) {
             queryBuilder.append("customerId: `" + customerUUID + "` AND (" + filter + ")");
