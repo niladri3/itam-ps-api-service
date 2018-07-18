@@ -3,6 +3,7 @@ package com.qualys.itam.psapi.service.util;
 import com.qualys.itam.psapi.service.Constants;
 import com.qualys.itam.psapi.util.APIUtils;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -33,5 +34,39 @@ public class TrafficESUtils {
 
         return indices;
 
+    }
+
+    public static String buildSearchFilter(String customerUUID, List<String> leAssetIds, String filterQuery, String startTs, String endTs) {
+        String timeStampFilter = buildTimestampFilter(startTs, endTs);
+        StringBuilder modifiedQueryBuilder = new StringBuilder(timeStampFilter);
+
+
+        String assetAndCustomerFilter = "customerUUID:`" + customerUUID + "` " + " AND leAssetIdFrom : " + leAssetIds + "";
+        if (!StringUtils.isEmpty(filterQuery)) {
+            modifiedQueryBuilder.append(" AND ").append(filterQuery).append(" AND ").append(assetAndCustomerFilter);
+        } else {
+            modifiedQueryBuilder.append(" AND ").append(assetAndCustomerFilter);
+        }
+        return modifiedQueryBuilder.toString();
+    }
+
+    /**
+     * TODO : Use formatted dates.
+     * @param startTs
+     * @param endTs
+     * @return
+     */
+    private static String buildTimestampFilter(String startTs, String endTs) {
+        String formattedStartDate = "\"" + APIUtils.formatDateFromLong(startTs, Constants.ES_FIELD_DATE_PATTERN) + "\"";
+        String formattedEndDate = "\"" + APIUtils.formatDateFromLong(endTs, Constants.ES_FIELD_DATE_PATTERN) + "\"";
+        String timeStampFilter = "";
+        if (!StringUtils.isEmpty(startTs) && !StringUtils.isEmpty(endTs)) {
+            timeStampFilter = " timestamp: [" + startTs + ".." + endTs + "]";
+        } else if (!StringUtils.isEmpty(startTs) && StringUtils.isEmpty(endTs)) {
+            timeStampFilter = " timestamp >=" + startTs;
+        } else if (StringUtils.isEmpty(startTs) && !StringUtils.isEmpty(endTs)) {
+            timeStampFilter = " timestamp <=" + endTs;
+        }
+        return timeStampFilter;
     }
 }

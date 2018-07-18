@@ -1110,7 +1110,7 @@ public class ElasticSearchService extends AbstractElasticService {
     }
 
     private List<GenericGroupByIdResponseEntry> readTriFieldAggregations(ElasticSearchRequest elasticSearchRequest, Terms outerTermsAgg) {
-        List<String> termsFields = elasticSearchRequest.getGroupByList().subList(0, 3);
+        List<String> termsFields = elasticSearchRequest.getGroupByList().subList(0, 4);
         List<GenericGroupByIdResponseEntry> responseEntries = new ArrayList<>();
         // Get the buckets
         List<? extends Terms.Bucket> buckets = outerTermsAgg.getBuckets();
@@ -1126,10 +1126,10 @@ public class ElasticSearchService extends AbstractElasticService {
             for (int i = 0; i<splitKeys.length; i++) {
                 fieldMap.put(termsFields.get(i), splitKeys[i]);
             }
-            Sum first = (Sum) bucket.getAggregations().get(elasticSearchRequest.getGroupByList().get(3));
-            fieldMap.put(elasticSearchRequest.getGroupByList().get(3), "" + first.getValue());
-            Sum second = (Sum) bucket.getAggregations().get(elasticSearchRequest.getGroupByList().get(4));
-            fieldMap.put(elasticSearchRequest.getGroupByList().get(4), "" + second.getValue());
+            Sum first = (Sum) bucket.getAggregations().get(elasticSearchRequest.getGroupByList().get(4));
+            fieldMap.put(elasticSearchRequest.getGroupByList().get(4), "" + first.getValue());
+            Sum second = (Sum) bucket.getAggregations().get(elasticSearchRequest.getGroupByList().get(5));
+            fieldMap.put(elasticSearchRequest.getGroupByList().get(5), "" + second.getValue());
             fieldMap.put("total", "" + (first.getValue() + second.getValue()));
             outerEntry.setFields(fieldMap);
             responseEntries.add(outerEntry);
@@ -1686,8 +1686,9 @@ public class ElasticSearchService extends AbstractElasticService {
         String firstGrpByField = groupByList.get(0);
         String secondGrpByField = groupByList.get(1);
         String thirdGrpByField = groupByList.get(2);
+        String fourthGrpByField = groupByList.get(3);
 
-        log.info("Building aggregations for : outer - [{}] and inner - [{}]", firstGrpByField, secondGrpByField);
+        log.info("Building aggregations for : [{}]", groupByList.subList(0, 4));
 
 
         // TODO : Checking only for outer field.
@@ -1697,8 +1698,11 @@ public class ElasticSearchService extends AbstractElasticService {
         Field secondGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByList.get(1));
         String secondGroupByTokenType = secondGroupByTokenField.type();
 
-        Field thirdGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByList.get(1));
+        Field thirdGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByList.get(2));
         String thirdGroupByTokenType = thirdGroupByTokenField.type();
+
+        Field fourthGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByList.get(3));
+        String fourthGroupByTokenType = fourthGroupByTokenField.type();
 
         //Determine if the current group by token has a keyword sub field
         if (TEXT_STR.equalsIgnoreCase(firstGroupByTokenType)) {
@@ -1727,6 +1731,15 @@ public class ElasticSearchService extends AbstractElasticService {
                 }
             }
         }
+        //Determine if the current group by token has a keyword sub field
+        if (TEXT_STR.equalsIgnoreCase(fourthGroupByTokenType)) {
+            Field currGroupByTokenKeywordField = elasticSearchFactory.getSchemaMetaDataManager().getType(indexName).fields().get(fourthGroupByTokenField.fullName() + ".keyword");
+            if (currGroupByTokenKeywordField != null) {
+                if (KEYWORD_STRING.equalsIgnoreCase(currGroupByTokenKeywordField.type())) {
+                    fourthGrpByField = groupByList.get(3) + ".keyword";
+                }
+            }
+        }
         List<QueryBuilder> queryBuilders = new ArrayList<>();
         if (StringUtils.isEmpty(filterQuery)) {
             log.debug("No filter provided. Building 'match_all' query.");
@@ -1734,12 +1747,12 @@ public class ElasticSearchService extends AbstractElasticService {
         } else {
             queryBuilders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", indexName))).factory().call();
         }
-        String scriptString = "doc['" + firstGrpByField + "'].value + '#' + doc['" + secondGrpByField + "'].value + '#' + doc['" + thirdGrpByField + "'].value";
+        String scriptString = "doc['" + firstGrpByField + "'].value + '#' + doc['" + secondGrpByField + "'].value + '#' + doc['" + thirdGrpByField + "'].value + '#' + doc['" + fourthGrpByField + "'].value";
         TermsAggregationBuilder termsAggregationBuilder = getMultiFieldTermsAggregationBuilder(MULTIFIELD_TERMS_AGGREGATION_NAME, scriptString);
         if (limit != null)
             termsAggregationBuilder.size(limit.intValue());
-        termsAggregationBuilder.subAggregation(AggregationBuilders.sum(groupByList.get(3)).field(groupByList.get(3)));
         termsAggregationBuilder.subAggregation(AggregationBuilders.sum(groupByList.get(4)).field(groupByList.get(4)));
+        termsAggregationBuilder.subAggregation(AggregationBuilders.sum(groupByList.get(5)).field(groupByList.get(5)));
         aggregationBuilderList.add(termsAggregationBuilder);
         return aggregationBuilderList;
     }

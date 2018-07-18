@@ -1439,13 +1439,6 @@ public class DatastoreService {
 
     public List<GenericGroupByIdResponseEntry> trafficTable(String customerUUID, String leAssetId, String filter, String startTS, String endTS) throws ITAMDatabaseException {
         List<String> leAssetIds = readMergeHistoryForAsset(customerUUID, leAssetId);
-        List<String> groupByTokenList = new ArrayList<String>() {{
-            add("serverPort");
-            add("serverApplication");
-            add("trafficAs");
-            add("txBytes");
-            add("rxBytes");
-        }};
         // Add active leAssetId
         leAssetIds.add(leAssetId);
         /*If both, startTs and endTs are equal, we will generate a timestamp range of (startTs - 7.5min to startTs + 7.5min)
@@ -1464,6 +1457,7 @@ public class DatastoreService {
             LinkedHashMap<String, String> fieldsMap = (LinkedHashMap)entry.getFields();
             // TODO : leAssetId list?
             List<PSTraffic> trafficList = itamPSAssetCassandraService.getTrafficDetailsByAppTrafficAsAndServiceFamilyForTSRange(customerUUID, leAssetIds, fieldsMap.get("serverApplication")
+            , fieldsMap.get("serviceFamily")
             , fieldsMap.get("detectedService")
             , fieldsMap.get("trafficAs")
             , Long.parseLong(startTS)
