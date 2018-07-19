@@ -16,21 +16,21 @@ import java.util.List;
 public interface PSAssetDetailsRepository extends CRUDRepository<PSAssetDetails, CassandraID, ResultSet, ResultSetFuture> {
 
 
-    List<PSAssetDetails> getByCustLeIdAndLeAssetIds(String customerId, List<String> leAssetIds) throws ITAMDatabaseException;
+    List<PSAssetDetails> getByCustLeIdAndLeAssetIds(String customerUUID, List<String> leAssetIds) throws ITAMDatabaseException;
 
-    List<PSAssetDetails> getByLeAssetIdsWithBatch(String customerId, List<String> leAssetIds, int batchSize) throws ITAMDatabaseException;
+    List<PSAssetDetails> getByLeAssetIdsWithBatch(String customerUUID, List<String> leAssetIds, int batchSize) throws ITAMDatabaseException;
 
-    PSAssetDetails getPSAssetDetails(String customerId, String leAssetId) throws ITAMDatabaseException;
+    PSAssetDetails getPSAssetDetails(String customerUUID, String leAssetId) throws ITAMDatabaseException;
 
-    PSAssetDetails getPSAssetDetailsAssetSummary(String customerId, String leAssetId) throws ITAMDatabaseException;
+    PSAssetDetails getPSAssetDetailsAssetSummary(String customerUUID, String leAssetId) throws ITAMDatabaseException;
 
-    PSAssetDetails getPSAssetDetailsSystemInformation(String customerId, String leAssetId) throws ITAMDatabaseException;
+    PSAssetDetails getPSAssetDetailsSystemInformation(String customerUUID, String leAssetId) throws ITAMDatabaseException;
 
-    PSAssetDetails getPSAssetDetailsNetworkInformation(String customerId, String leAssetId) throws ITAMDatabaseException;
+    PSAssetDetails getPSAssetDetailsNetworkInformation(String customerUUID, String leAssetId) throws ITAMDatabaseException;
 
 
-    PSAssetDetails getPSAssetDetailsOpenPorts(String customerId, String leAssetId) throws ITAMDatabaseException;
-    PSAssetDetails getPSAssetMergeHistory(String customerId, String leAssetId) throws ITAMCassandraException;
+    PSAssetDetails getPSAssetDetailsOpenPorts(String customerUUID, String leAssetId) throws ITAMDatabaseException;
+    PSAssetDetails getPSAssetMergeHistory(String customerUUID, String leAssetId) throws ITAMCassandraException;
 
     /*
     List<PSTraffic> getPSAssetDetailsTraffic(long customerId, String leid, String leAssetId) throws ITAMDatabaseException;

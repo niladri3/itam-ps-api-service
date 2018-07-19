@@ -51,7 +51,7 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
 
         try {
             PSAssetDetailsList = this.psAssetDetailsManager.
-                    dsl().select().customerId().leAssetId()
+                    dsl().select().customerUUID().leAssetId()
                     .leId()
                     .lastSeen()
                     .firstSeen()
@@ -105,7 +105,7 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
                     try {
                         // fetching records from Cassandra with default consistency level LOCAL_QUORUM
                         assetDetailsDTOList.addAll(this.psAssetDetailsManager
-                                .dsl().select().customerId().leAssetId()
+                                .dsl().select().customerUUID().leAssetId()
                                 .leId()
                                 .lastSeen()
                                 .firstSeen()
@@ -124,7 +124,7 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
                             log.error("Retrying fetch records with less Consistency level LOCAL_ONE");
                             // in case of error, fetch the records with lower consistency level LOCAL_ONE
                             assetDetailsDTOList.addAll(this.psAssetDetailsManager
-                                    .dsl().select().customerId().leAssetId()
+                                    .dsl().select().customerUUID().leAssetId()
                                     .leId()
                                     .lastSeen()
                                     .firstSeen()
@@ -162,7 +162,7 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
     public PSAssetDetails getPSAssetDetails(String customerUUID, String leAssetId) throws ITAMCassandraException {
         try {
             return this.psAssetDetailsManager.dsl().select()
-                    .customerId()
+                    .customerUUID()
                     //.assetId()
                     .assetUUID()
                     .leId()
@@ -187,7 +187,7 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
     public PSAssetDetails getPSAssetDetailsAssetSummary(String customerUUID, String leAssetId) throws ITAMCassandraException {
         try {
             return this.psAssetDetailsManager.dsl().select()
-                    .customerId()
+                    .customerUUID()
                     //.assetId()
                     .assetUUID()
                     .leId()
