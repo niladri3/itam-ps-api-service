@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 
@@ -214,7 +215,7 @@ public class DownloadPSAssetAPIService {
                 DownloadIPInterface ipInterface = new DownloadIPInterface();
                 ipInterface.setHostname(i.getHostname());
                 ipInterface.setMacAddress(i.getMacAddress());
-                ipInterface.setAddress(i.getAddress());
+                ipInterface.setAddresses(Arrays.asList(i.getAddress()));
                 ipInterfaces.add(ipInterface);
             }
         }

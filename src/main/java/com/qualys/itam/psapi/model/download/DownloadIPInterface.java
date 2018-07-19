@@ -18,8 +18,8 @@ import java.util.List;
 public class DownloadIPInterface extends IPInterface{
 
     @JsonProperty("address")
-    private String address;
-    //private List<String> addresses;
+    //private String address;
+    private List<String> addresses;
 
     private String dnsAddress;
 
