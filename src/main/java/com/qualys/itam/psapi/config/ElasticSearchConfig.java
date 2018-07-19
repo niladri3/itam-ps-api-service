@@ -8,6 +8,7 @@ import com.qualys.itam.datastore.elasticsearch.config.ElasticSearchConfiguration
 import com.qualys.itam.psapi.elasticsearch.code.ElasticSearchErrorCode;
 import com.qualys.itam.psapi.elasticsearch.exception.ElasticsearchConfigurationException;
 import com.qualys.itam.psapi.exception.RetriableException;
+import com.qualys.itam.psapi.service.Constants;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.tuple.Pair;
@@ -162,7 +163,7 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         builder.client(client);
         KeyResolvers keyResolvers = new KeyResolvers();
         keyResolvers.addKeyResolver(esIndexName, Pair.of(esIndexName, esIndexDocumentType));
-        keyResolvers.addKeyResolver("itam-ps-traffic-2018-01-01", Pair.of("itam-ps-traffic-2018-01-01", "pstraffic"));
+        keyResolvers.addKeyResolver(Constants.TRAFFIC_STATIC_INDEX, Pair.of(Constants.TRAFFIC_STATIC_INDEX, Constants.TRAFFIC_ES_TYPE));
         builder.keyResolvers(keyResolvers);
         ElasticSearchFactory esFactory = builder.build();
         return esFactory;

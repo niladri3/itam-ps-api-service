@@ -17,6 +17,9 @@ public class Constants {
 
     public static final String ES_FIELD_DATE_PATTERN = "yyyy-MM-dd HH:mm:ss";
     public static final String ES_TRAFFIC_INDEX_NAME_DATE_PATTERN = "yyyy-MM-dd";
+    public static final String TRAFFIC_STATIC_INDEX = "itam-ps-traffic-2018-01-01";
+    public static final String TRAFFIC_ES_TYPE = "pstraffic";
+    public static final String TRAFFIC_VOLUME_SORT_PARAM = "[{\"timestamp\":\"asc\"}]";
 
 
     public static Map<String, String> trafficSummaryTokens = new HashMap<String, String>(){{

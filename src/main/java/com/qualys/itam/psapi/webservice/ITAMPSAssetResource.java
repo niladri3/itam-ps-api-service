@@ -650,7 +650,7 @@ public class ITAMPSAssetResource {
                 if (StringUtils.isEmpty(dateField)) {
                     dateField = DEFAULT_TRAFFIC_HISTOGRAM_DATE_FIELD;
                 }
-                Map<String, List<List>> trafficVolume = datastoreService.getITAMPSAssetDetailsTrafficSummary(customerUUID, leAssetId, filter, dateField, groupByList, interval, startTS, endTs);
+                Map<String, List<List>> trafficVolume = datastoreService.getITAMPSAssetDetailsTrafficVolume(customerUUID, leAssetId, filter, dateField, groupByList, interval, startTS, endTs);
 
                 return GenericRESTResponseHandler.generateResponseJSON(trafficVolume, false);
             } catch (ServiceException exception) {

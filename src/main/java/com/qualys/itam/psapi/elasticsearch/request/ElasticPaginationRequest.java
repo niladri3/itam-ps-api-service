@@ -9,6 +9,7 @@ public class ElasticPaginationRequest {
     private String sortParam;
     private int pageNumber = 0;
     private int pageSize = 10;
+    private boolean needNestedTotalCount;
 
     public void setFilter(String filter) {
         this.filter = filter;
@@ -40,5 +41,9 @@ public class ElasticPaginationRequest {
 
     public void setPageSize(int pageSize) {
         this.pageSize = pageSize;
+    }
+
+    public void setNeedNestedTotalCount(boolean needNestedTotalCount) {
+        this.needNestedTotalCount = needNestedTotalCount;
     }
 }

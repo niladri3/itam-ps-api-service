@@ -1427,12 +1427,12 @@ public class DatastoreService {
 
 
     // Retrieve asset details traffic summary from cassandra
-    public Map<String, List<List>> getITAMPSAssetDetailsTrafficSummary(String customerUUID, String leAssetId, String filter, String dateField, List<String> groupByList, String interval, String startTS, String endTS) throws ITAMDatabaseException {
+    public Map<String, List<List>> getITAMPSAssetDetailsTrafficVolume(String customerUUID, String leAssetId, String filter, String dateField, List<String> groupByList, String interval, String startTS, String endTS) throws ITAMDatabaseException {
 
         List<String> leAssetIds = readMergeHistoryForAsset(customerUUID, leAssetId);
         // Add active leAssetId
         leAssetIds.add(leAssetId);
-        ElasticResult elasticResult = trafficESService.trafficHistogram(customerUUID, leAssetIds, filter, dateField, groupByList, interval, startTS, endTS);
+        ElasticResult elasticResult = trafficESService.trafficVolume(customerUUID, leAssetIds, filter, dateField, groupByList, interval, startTS, endTS);
         Map<String, List<List>> trafficVolume = parseIngressAndEgress(elasticResult.getData());
         return trafficVolume;
     }

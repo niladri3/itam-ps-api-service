@@ -1,7 +1,6 @@
 package com.qualys.itam.psapi.service;
 
 import com.qualys.elasticsearch.search.GroupByQuery;
-import com.qualys.itam.psapi.elasticsearch.request.DateHistogramESRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticPaginationRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticSearchRequest;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
@@ -24,21 +23,11 @@ import java.util.Map;
 public class ITAMPSTrafficESService extends AbstractElasticService {
 
     @Autowired
-    private ITAMAssetElasticSearchService itamAssetElasticSearchService;
-    @Autowired
     private ElasticSearchService elasticSearchService;
 
-    private static final String TRAFFIC_ES_TYPE = "pstraffic";
+    public ElasticResult trafficVolume(String customerUUID, List<String> leAssetIds, String filterQuery, String dateField, List<String> groupByList, String interval, String startTs, String endTs) {
 
-    private static final String TRAFFIC_STATIC_INDEX = "itam-ps-traffic-2018-01-01";
-
-    public ElasticResult trafficHistogram(String customerUUID, List<String> leAssetIds, String filterQuery, String dateField, List<String> groupByList, String interval, String startTs, String endTs) {
-        /*
-            1. Find the list of doc_ids for given leAssetId.
-            2. Find the list of traffic indices.
-            3. Build ingress and egress histograms at interval of 5 mins? create a config for this interval?
-         */
-
+        // Find the list of traffic indices.
         List<String> trafficIndices = TrafficESUtils.getIndexNamesForTSRange(startTs, endTs);
         ElasticPaginationRequest esRequest = new ElasticPaginationRequest();
 
@@ -46,19 +35,10 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, leAssetIds, filterQuery, startTs, endTs);
         modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
         esRequest.setFilter(modifiedQuery);
-        esRequest.setSortParam("[{\"timestamp\":\"asc\"}]");
-        // set groupBy field list
-        Map<String, GroupBYOperation> groupByTokenMap = new HashMap<String, GroupBYOperation>() {{
-            for (String groupBy : groupByList) {
-                put(groupBy, GroupBYOperation.SUM);
-            }
-        }};
-        /*esRequest.setAggFields(groupByTokenMap);
-        // set date field
-        esRequest.setDateField(dateField);
-        esRequest.setInterval(interval);
-        esRequest.setNeedNestedTotalCount(false);*/
-        ElasticResult elasticResult = elasticSearchService.paginationSearch(esRequest, TRAFFIC_ES_TYPE, TRAFFIC_STATIC_INDEX, trafficIndices.toArray(new String[trafficIndices.size()]));
+        // Set sort param
+        esRequest.setSortParam(Constants.TRAFFIC_VOLUME_SORT_PARAM);
+        esRequest.setNeedNestedTotalCount(false);
+        ElasticResult elasticResult = elasticSearchService.paginationSearch(esRequest, Constants.TRAFFIC_ES_TYPE, Constants.TRAFFIC_STATIC_INDEX, trafficIndices.toArray(new String[trafficIndices.size()]));
         return elasticResult;
     }
 
@@ -71,7 +51,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         esRequest.setFilter(modifiedQuery);
         esRequest.setGroupByQueryList(groupByList);
         esRequest.setNeedNestedTotalCount(false);
-        ElasticResult elasticResult = elasticSearchService.countQueryForDiffAggTypes(esRequest, TRAFFIC_ES_TYPE, trafficIndices.toArray(new String [trafficIndices.size()]));
+        ElasticResult elasticResult = elasticSearchService.countQueryForDiffAggTypes(esRequest, Constants.TRAFFIC_ES_TYPE, trafficIndices.toArray(new String [trafficIndices.size()]));
         return elasticResult;
     }
 
@@ -95,7 +75,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
         esRequest.setFilter(modifiedQuery);
         esRequest.setNeedNestedTotalCount(false);
-        List<GenericGroupByIdResponseEntry> responseEntryList = elasticSearchService.countQueryWithTriFieldSubAggs(esRequest, TRAFFIC_ES_TYPE, trafficIndices.toArray(new String[trafficIndices.size()]));
+        List<GenericGroupByIdResponseEntry> responseEntryList = elasticSearchService.countQueryWithTriFieldSubAggs(esRequest, Constants.TRAFFIC_ES_TYPE, trafficIndices.toArray(new String[trafficIndices.size()]));
         return responseEntryList;
     }
 
