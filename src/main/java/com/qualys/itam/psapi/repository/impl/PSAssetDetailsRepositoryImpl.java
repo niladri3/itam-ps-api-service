@@ -263,6 +263,19 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
         }
     }
 
+    @Override
+    public PSAssetDetails getAssetScannerDetails(String customerUUID, String leAssetId) throws ITAMCassandraException {
+        try {
+            return this.psAssetDetailsManager.dsl().select()
+                    .assetMigrateHistory()
+                    .fromBaseTable().where()
+                    .customerUUID().Eq(customerUUID).leAssetId().Eq(leAssetId).getOne();
+        } catch (Exception e) {
+            //monitoringConfig.getCassandraReadExceptionMeter().mark();
+            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
+        }
+    }
+
     /*
     @Override
     public List<PSTraffic> getPSAssetDetailsTraffic(long customerId, String leid, String leAssetId) throws ITAMCassandraException {

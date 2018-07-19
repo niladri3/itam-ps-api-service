@@ -32,6 +32,8 @@ public interface PSAssetDetailsRepository extends CRUDRepository<PSAssetDetails,
     PSAssetDetails getPSAssetDetailsOpenPorts(String customerUUID, String leAssetId) throws ITAMDatabaseException;
     PSAssetDetails getPSAssetMergeHistory(String customerUUID, String leAssetId) throws ITAMCassandraException;
 
+    PSAssetDetails getAssetScannerDetails(String customerUUID, String leAssetId) throws ITAMCassandraException;
+
     /*
     List<PSTraffic> getPSAssetDetailsTraffic(long customerId, String leid, String leAssetId) throws ITAMDatabaseException;
 

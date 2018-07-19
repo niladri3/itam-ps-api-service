@@ -7,6 +7,7 @@ import com.qualys.itam.cache.exception.ITAMCacheException;
 import com.qualys.itam.ps.common.schema.dto.PSAssetDetails;
 import com.qualys.itam.ps.common.schema.dto.PSTraffic;
 import com.qualys.itam.ps.common.schema.dto.udt.*;
+import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.cassandra.service.ITAMAssetCassandraService;
 import com.qualys.itam.psapi.constants.AssetGroupByAttribute;
 import com.qualys.itam.psapi.elasticsearch.code.QQLValidationError;
@@ -1580,4 +1581,28 @@ public class DatastoreService {
         }
         return trafficESService.countQueryForDiffAggTypes(customerId, leAssetIds, filterQuery, grpQueryList, startTs, endTs);
     }
+
+    /**
+     * TODO : Set vs list, order, total no. of scanners
+     * @param customerUUID
+     * @param leAssetId
+     * @return
+     */
+    public Set<ScannerInfo> getAssetScannerDetails(String customerUUID, String leAssetId) throws ITAMDatabaseException {
+        Set<ScannerInfo> scanners = new HashSet<>();
+        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getAssetScannerDetails(customerUUID, leAssetId);
+        if (!CollectionUtils.isNullOrEmpty(psAssetDetails.getAssetMigrateHistory())) {
+            for (AssetMigrate assetMigrate : psAssetDetails.getAssetMigrateHistory()) {
+                ScannerInfo scannerInfo = new ScannerInfo();
+                scannerInfo.setId(assetMigrate.getLeId());
+                scannerInfo.setName(assetMigrate.getScannerName());
+                scannerInfo.setLocation(assetMigrate.getLocation());
+                scannerInfo.setFirstSeen(assetMigrate.getFirstSeen());
+                scannerInfo.setLastSeen(assetMigrate.getLastSeen());
+                scanners.add(scannerInfo);
+            }
+        }
+        return scanners;
+    }
+
 }

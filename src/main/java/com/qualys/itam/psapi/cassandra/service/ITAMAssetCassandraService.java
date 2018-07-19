@@ -83,4 +83,8 @@ public class ITAMAssetCassandraService {
                 .readByAppAsServerAndServiceFamilyForTSRange(customerId, leAssetIds, application, serviceFamily, detectedService, trafficAs, startTs, endTs);
     }
 
+    public PSAssetDetails getAssetScannerDetails(String customerUUID, String leAssetId) throws ITAMDatabaseException {
+        return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
+                .getAssetScannerDetails(customerUUID, leAssetId);
+    }
 }

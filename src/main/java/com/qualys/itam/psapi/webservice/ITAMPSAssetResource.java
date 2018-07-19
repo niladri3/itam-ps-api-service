@@ -1,13 +1,13 @@
 package com.qualys.itam.psapi.webservice;
 
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
-//import com.qualys.itam.psapi.config.ITAMApiMonitoringConfig;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.exception.PlatformException;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.exception.ValidationException;
 import com.qualys.itam.psapi.model.Cassandra.*;
 import com.qualys.itam.psapi.model.elasticsearch.ITAMPSAssetSearchResult;
+import com.qualys.itam.psapi.model.elasticsearch.ScannerInfo;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
 import com.qualys.itam.psapi.response.ITAMGrpByResponse;
 import com.qualys.itam.psapi.response.ITAMPSAssetSearchResponse;
@@ -30,6 +30,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
+//import com.qualys.itam.psapi.config.ITAMApiMonitoringConfig;
 
 
 @RestController
@@ -815,6 +818,59 @@ public class ITAMPSAssetResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             } catch (Exception exception) {
                 log.error("Error while retrieving destination port services traffic information.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        } finally {
+            //context.stop();
+        }
+    }
+
+    @ApiOperation(value = "Get passive scanner information for a given customer and leAssetId.", produces = "application/json", response = Set.class,
+            notes = "This API operation is used to get passive scanner the asset. ")
+    @ApiImplicitParams({
+            @ApiImplicitParam(
+                    name = "customerUUID", value = "Customer UUID", required = true,
+                    dataType = "String", paramType = "header"),
+            @ApiImplicitParam(
+                    name = "leAssetId", value = "Passive Scan Asset Id scanned by a specific LE", required = true,
+                    dataType = "String", paramType = "query")
+    })
+    @RequestMapping(value = "/itampsassetdetails/passivescanners", method = RequestMethod.GET)
+    @ResponseBody
+    public ResponseEntity getAssetScannerSummary(
+            @RequestHeader(name = "customerUUID") String customerUUID,
+            @RequestParam(name = "leAssetId") String leAssetId,
+            @RequestParam(name = "sort", required = false) String sort) {
+
+
+        try {
+
+            try {
+                SanityValidator.validateUUIDString(customerUUID);
+            } catch (ValidationException e) {
+                String errorMsg = "Failed to validate customerUUID. " + e.getMessage();
+                log.error(errorMsg, e);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.BAD_REQUEST);
+            }
+            try {
+                SanityValidator.validateUUIDString(leAssetId);
+            } catch (ValidationException e) {
+                String errorMsg = "Failed to validate leAssetId. " + e.getMessage();
+                log.error(errorMsg, e);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.BAD_REQUEST);
+            }
+
+            try {
+                Set<ScannerInfo> scanners = datastoreService.getAssetScannerDetails(customerUUID, leAssetId);
+                return GenericRESTResponseHandler.generateResponseJSON(scanners, false);
+            } catch (ServiceException exception) {
+                log.error("Error while retrieving passive scanner information.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            } catch (PlatformException exception) {
+                log.error("Error while retrieving passive scanner information.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            } catch (Exception exception) {
+                log.error("Error while retrieving passive scanner information.", exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         } finally {
