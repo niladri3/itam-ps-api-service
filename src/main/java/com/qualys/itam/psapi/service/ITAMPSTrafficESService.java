@@ -2,6 +2,7 @@ package com.qualys.itam.psapi.service;
 
 import com.qualys.elasticsearch.search.GroupByQuery;
 import com.qualys.itam.psapi.elasticsearch.request.DateHistogramESRequest;
+import com.qualys.itam.psapi.elasticsearch.request.ElasticPaginationRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticSearchRequest;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.service.AbstractElasticService;
@@ -29,6 +30,8 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
 
     private static final String TRAFFIC_ES_TYPE = "pstraffic";
 
+    private static final String TRAFFIC_STATIC_INDEX = "itam-ps-traffic-2018-01-01";
+
     public ElasticResult trafficHistogram(String customerUUID, List<String> leAssetIds, String filterQuery, String dateField, List<String> groupByList, String interval, String startTs, String endTs) {
         /*
             1. Find the list of doc_ids for given leAssetId.
@@ -37,25 +40,25 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
          */
 
         List<String> trafficIndices = TrafficESUtils.getIndexNamesForTSRange(startTs, endTs);
-        DateHistogramESRequest esRequest = new DateHistogramESRequest();
+        ElasticPaginationRequest esRequest = new ElasticPaginationRequest();
 
         // build and set filter
         String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, leAssetIds, filterQuery, startTs, endTs);
         modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
         esRequest.setFilter(modifiedQuery);
-
+        esRequest.setSortParam("[{\"timestamp\":\"asc\"}]");
         // set groupBy field list
         Map<String, GroupBYOperation> groupByTokenMap = new HashMap<String, GroupBYOperation>() {{
             for (String groupBy : groupByList) {
                 put(groupBy, GroupBYOperation.SUM);
             }
         }};
-        esRequest.setAggFields(groupByTokenMap);
+        /*esRequest.setAggFields(groupByTokenMap);
         // set date field
         esRequest.setDateField(dateField);
         esRequest.setInterval(interval);
-        esRequest.setNeedNestedTotalCount(false);
-        ElasticResult elasticResult = elasticSearchService.countQueryDateHistogram(esRequest, TRAFFIC_ES_TYPE, trafficIndices.toArray(new String[trafficIndices.size()]));
+        esRequest.setNeedNestedTotalCount(false);*/
+        ElasticResult elasticResult = elasticSearchService.paginationSearch(esRequest, TRAFFIC_ES_TYPE, TRAFFIC_STATIC_INDEX, trafficIndices.toArray(new String[trafficIndices.size()]));
         return elasticResult;
     }
 

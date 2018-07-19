@@ -650,9 +650,9 @@ public class ITAMPSAssetResource {
                 if (StringUtils.isEmpty(dateField)) {
                     dateField = DEFAULT_TRAFFIC_HISTOGRAM_DATE_FIELD;
                 }
-                ElasticResult elasticResult = datastoreService.getITAMPSAssetDetailsTrafficSummary(customerUUID, leAssetId, filter, dateField, groupByList, interval, startTS, endTs);
+                Map<String, List<List>> trafficVolume = datastoreService.getITAMPSAssetDetailsTrafficSummary(customerUUID, leAssetId, filter, dateField, groupByList, interval, startTS, endTs);
 
-                return GenericRESTResponseHandler.generateResponseJSON(elasticResult.getHistogramESResults(), false);
+                return GenericRESTResponseHandler.generateResponseJSON(trafficVolume, false);
             } catch (ServiceException exception) {
                 log.error("Error while retrieving traffic summary information.", exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);

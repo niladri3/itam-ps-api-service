@@ -1427,13 +1427,46 @@ public class DatastoreService {
 
 
     // Retrieve asset details traffic summary from cassandra
-    public ElasticResult getITAMPSAssetDetailsTrafficSummary(String customerUUID, String leAssetId, String filter, String dateField, List<String> groupByList, String interval, String startTS, String endTS) throws ITAMDatabaseException {
+    public Map<String, List<List>> getITAMPSAssetDetailsTrafficSummary(String customerUUID, String leAssetId, String filter, String dateField, List<String> groupByList, String interval, String startTS, String endTS) throws ITAMDatabaseException {
 
         List<String> leAssetIds = readMergeHistoryForAsset(customerUUID, leAssetId);
         // Add active leAssetId
         leAssetIds.add(leAssetId);
-        return trafficESService.trafficHistogram(customerUUID, leAssetIds, filter, dateField, groupByList, interval, startTS, endTS);
+        ElasticResult elasticResult = trafficESService.trafficHistogram(customerUUID, leAssetIds, filter, dateField, groupByList, interval, startTS, endTS);
+        Map<String, List<List>> trafficVolume = parseIngressAndEgress(elasticResult.getData());
+        return trafficVolume;
+    }
 
+    private Map<String,List<List>> parseIngressAndEgress(LinkedList<Map<String, Object>> data) {
+        Map<String,List<List>> trafficVolumeLists = new HashMap<>();
+        List<TrafficVolume> parsedTrafficVolumeList = new ArrayList<>();
+        if (!CollectionUtils.isNullOrEmpty(data)) {
+            for (Map<String, Object> doc : data) {
+                TrafficVolume trafficVolume = objectMapper.convertValue(doc, TrafficVolume.class);
+                parsedTrafficVolumeList.add(trafficVolume);
+            }
+        }
+
+        List<List> ingressList = new ArrayList<>();
+        List<List> egressList = new ArrayList<>();
+
+        for (TrafficVolume trafficVolume : parsedTrafficVolumeList) {
+
+            ingressList.add(new ArrayList(){{
+                add(trafficVolume.getTimestamp());
+                add(trafficVolume.getRxBytes());
+            }});
+
+            egressList.add(new ArrayList(){{
+                add(trafficVolume.getTimestamp());
+                add(trafficVolume.getTxBytes());
+            }});
+        }
+
+        trafficVolumeLists.put("rxBytes", ingressList);
+        trafficVolumeLists.put("txBytes", egressList);
+
+        return trafficVolumeLists;
     }
 
 

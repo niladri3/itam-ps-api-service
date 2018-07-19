@@ -99,15 +99,16 @@ public class ElasticSearchService extends AbstractElasticService {
      *
      * @param elasticSearchRequest Search request
      * @param type                 Index type
+     * @param schemaIndex          Index name to read schema (mapping) from
      * @param indexName            Index name
      * @return ElasticResult containing count map and data list
      * @throws ITAMElasticSearchException
      */
-    public ElasticResult search(ElasticSearchRequest elasticSearchRequest, String type, String... indexName) throws ITAMElasticSearchException {
+    public ElasticResult search(ElasticSearchRequest elasticSearchRequest, String type, String schemaIndex, String... indexName) throws ITAMElasticSearchException {
 
         try {
             //return paginationSearch(elasticSearchRequest.getFilter(), 0, 10, null, type, indexName);
-            return executeSearchRequest(elasticSearchRequest.getFilter(), 0, 10, -1, null, type, indexName);
+            return executeSearchRequest(elasticSearchRequest.getFilter(), 0, 10, -1, null, type, schemaIndex, indexName);
         } catch (ITAMElasticSearchException e) {
             throw e;
         }
@@ -123,10 +124,10 @@ public class ElasticSearchService extends AbstractElasticService {
      * @return ElasticResult count and elastic documents
      * @throws ITAMElasticSearchException
      */
-    public ElasticResult paginationSearch(ElasticPaginationRequest request, String type, String... indices) throws ITAMElasticSearchException {
+    public ElasticResult paginationSearch(ElasticPaginationRequest request, String type, String schemaIndex, String... indices) throws ITAMElasticSearchException {
         try {
             //return paginationSearch(request.getFilter(), request.getPageNumber(), request.getPageSize(), request.getSortParam(), type, indices);
-            return executeSearchRequest(request.getFilter(), request.getPageNumber(), request.getPageSize(), -1, request.getSortParam(), type, indices);
+            return executeSearchRequest(request.getFilter(), request.getPageNumber(), request.getPageSize(), -1, request.getSortParam(), type, schemaIndex, indices);
         } catch (ITAMElasticSearchException e) {
             throw e;
         }
@@ -145,7 +146,7 @@ public class ElasticSearchService extends AbstractElasticService {
      * @return ElasticResult containing count map and data list
      * @throws ITAMElasticSearchException
      */
-    private ElasticResult executeSearchRequest(String filterQuery, int pageNumber, int pageSize, long keepAlive, String sortParam, String type, String... indices) throws ITAMElasticSearchException {
+    private ElasticResult executeSearchRequest(String filterQuery, int pageNumber, int pageSize, long keepAlive, String sortParam, String type, String schemaIndex, String... indices) throws ITAMElasticSearchException {
 
         log.debug("Preparing SearchRequestBuilder for indices : [{}]", indices);
         SearchRequestBuilder searchRequestBuilder = client.prepareSearch(indices).
@@ -163,7 +164,7 @@ public class ElasticSearchService extends AbstractElasticService {
             List<QueryBuilder> builders;
             try {
 
-                builders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", indices[0]))).factory().call();
+                builders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", schemaIndex))).factory().call();
 
                 if (builders != null)
                     builders.forEach(searchRequestBuilder::setQuery);
@@ -191,9 +192,9 @@ public class ElasticSearchService extends AbstractElasticService {
             while (iterator.hasNext()) {
                 String key = iterator.next();
                 if (ASC.equalsIgnoreCase(sortParamMap.get(key)))
-                    searchRequestBuilder.addSort(prePareSortField(key), SortOrder.ASC);
+                    searchRequestBuilder.addSort(prePareSortField(key, schemaIndex), SortOrder.ASC);
                 else if (DESC.equalsIgnoreCase(sortParamMap.get(key)))
-                    searchRequestBuilder.addSort(prePareSortField(key), SortOrder.DESC);
+                    searchRequestBuilder.addSort(prePareSortField(key, schemaIndex), SortOrder.DESC);
                 else
                     throw new ITAMElasticSearchException(String.format("Invalid sort parameter %s in %s Valid parameters are asc, desc, count_asc, count_desc", sortParamMap.get(key), key));
             }
@@ -1522,8 +1523,7 @@ public class ElasticSearchService extends AbstractElasticService {
      * @param sortField
      * @return
      */
-    private String prePareSortField(String sortField) {
-        String indexName = esConfig.getEsIndexName();
+    private String prePareSortField(String sortField, String indexName) {
         Field esSortField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, sortField);
         String esSortFieldType = esSortField.type();
 
@@ -1762,13 +1762,14 @@ public class ElasticSearchService extends AbstractElasticService {
      *
      * @param elasticScrollRequest Scroll request consisting of Filter, Sort, Size and KeepAlive information
      * @param type                 Index type
+     * @param schemaIndex          Name of the index to read schema (mapping) from
      * @param indices              Indices to be scrolled
      * @return ElasticResult consisting of count map, data list and scroll id for subsequent scroll search.
      * @throws ITAMElasticSearchException
      */
-    public ElasticResult scrollSearch(ElasticScrollRequest elasticScrollRequest, String type, String... indices) {
+    public ElasticResult scrollSearch(ElasticScrollRequest elasticScrollRequest, String type, String schemaIndex, String... indices) {
         try {
-            return executeSearchRequest(elasticScrollRequest.getFilter(), 0, elasticScrollRequest.getSize(), elasticScrollRequest.getKeepAlive(), elasticScrollRequest.getSortParam(), type, indices);
+            return executeSearchRequest(elasticScrollRequest.getFilter(), 0, elasticScrollRequest.getSize(), elasticScrollRequest.getKeepAlive(), elasticScrollRequest.getSortParam(), type, schemaIndex, indices);
         } catch (ITAMElasticSearchException e) {
             throw e;
         }
@@ -1873,6 +1874,7 @@ public class ElasticSearchService extends AbstractElasticService {
             searchRequestBuilder.setTypes(type);
         }
 
+        String indexName = indices[0]; // TODO : esConfig.getEsIndexName();?
         if (filterQuery == null || filterQuery.isEmpty()) {
             log.debug("No filter provided. Building 'match_all' query.");
             searchRequestBuilder.setQuery(QueryBuilders.matchAllQuery());
@@ -1881,7 +1883,6 @@ public class ElasticSearchService extends AbstractElasticService {
             List<QueryBuilder> builders;
             try {
 
-                String indexName = indices[0]; // TODO : esConfig.getEsIndexName();?
 
                 //builders = (List)((ParsedQuery)qqlInterpreter.parse(filterQuery)).factory().call();
                 builders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", indexName))).factory().call();
@@ -1917,9 +1918,9 @@ public class ElasticSearchService extends AbstractElasticService {
             while (iterator.hasNext()) {
                 String key = iterator.next();
                 if (ASC.equalsIgnoreCase(sortParamMap.get(key)))
-                    searchRequestBuilder.addSort(prePareSortField(key), SortOrder.ASC);
+                    searchRequestBuilder.addSort(prePareSortField(key, indexName), SortOrder.ASC);
                 else if (DESC.equalsIgnoreCase(sortParamMap.get(key)))
-                    searchRequestBuilder.addSort(prePareSortField(key), SortOrder.DESC);
+                    searchRequestBuilder.addSort(prePareSortField(key, indexName), SortOrder.DESC);
                 else
                     throw new ITAMElasticSearchException(QQLValidationError.QQL_INVALID_SORT_PARAM_EXCEPTION, String.format("Invalid sort parameter %s in %s Valid parameters are asc, desc, count_asc, count_desc", sortParamMap.get(key), key));
             }

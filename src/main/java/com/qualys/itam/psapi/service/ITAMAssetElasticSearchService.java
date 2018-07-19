@@ -140,7 +140,7 @@ public class ITAMAssetElasticSearchService {
             elasticPaginationRequest.setPageSize(pageSize);
             elasticPaginationRequest.setSortParam(sort);
 
-            return elasticSearchService.paginationSearch(elasticPaginationRequest, esIndexType, CollectionUtils.getArray(esIndexName));
+            return elasticSearchService.paginationSearch(elasticPaginationRequest, esIndexType, esIndexName, CollectionUtils.getArray(esIndexName));
         } /*catch (ElasticIndexException ie) {
             throw new ElasticsearchException(ElasticsearchErrorCode.ELASTIC_NODE_NOT_AVAILABLE_EXCEPTION, ie);
         } */ catch (Exception ex) {
