@@ -1,5 +1,6 @@
 package com.qualys.itam.psapi.service;
 
+import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.qualys.elasticsearch.search.GroupByQuery;
 import com.qualys.itam.cache.caches.CatalogArtifactCache;
@@ -40,6 +41,7 @@ import java.io.IOException;
 import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.time.Instant;
 import java.util.*;
 
@@ -195,49 +197,23 @@ public class DatastoreService {
             PSAssetInfo assetInfo = new PSAssetInfo();
             assetInfo.setName(asset.getName());
 
-            List<IPInterface> ipInterfaces = null;
-
-            if (!CollectionUtils.isNullOrEmpty(psAssetDetailsDTO.getInterfaces())) {
-                ipInterfaces = new ArrayList<>();
-                Set<PSInterface> interfacesSet = psAssetDetailsDTO.getInterfaces();
-                for (PSInterface currInterface: interfacesSet) {
-                    if (!(currInterface.getAddress().equals("External"))) {
-                        IPInterface ipInterface = new IPInterface();
-                        // TODO : Temp change : IPV4Address will always be set with asset.address
-                        String curripAddress = asset.getAddress();
-                        ipInterface.setAddressIpV4(curripAddress);
-                        /*// Determine if the address if ipv4 or ipv6
-                        try {
-                            if (curripAddress != null) {
-                                InetAddress addressTmp = InetAddress.getByName(curripAddress);
-                                if (addressTmp instanceof Inet4Address) {
-                                    ipInterface.setAddressIpV4(curripAddress);
-                                } else if (addressTmp instanceof Inet6Address) {
-                                    ipInterface.setAddressIpV6(curripAddress);
-                                }
-                            }
-                        } catch (Exception e) {
-
-                        }*/
-                        String currHostName = currInterface.getHostname();
-                        ipInterface.setHostname(currHostName);
-
-                        String currMacAddress = currInterface.getMacAddress();
-                        ipInterface.setMacAddress(currMacAddress);
-
-                        ipInterfaces.add(ipInterface);
-                    }
-                }
-
-            } // TODO : Temp change : IPV4Address will always be set with asset.address
-            else {
-                ipInterfaces = new ArrayList<IPInterface>() {{
+            List<IPInterface> ipInterfaces = new ArrayList<IPInterface>() {{
                     IPInterface ipInterface = new IPInterface();
-                    ipInterface.setAddressIpV4(asset.getAddress());
+                    String address = asset.getAddress();
+                    try {
+                        if (isIpv4(address)) {
+                            ipInterface.setAddressIpV4(address);
+                        } else {
+                            ipInterface.setAddressIpV6(address);
+                        }
+                    } catch (UnknownHostException | SecurityException e) {
+                        Log.error("Error while determining type of IP address : [{}]", address);
+                    }
+                    ipInterface.setHostname(asset.getHostName());
+                    ipInterface.setMacAddress(asset.getMacAddress());
+
                     add(ipInterface);
                 }};
-
-            }
 
             assetInfo.setIpInterfaces(ipInterfaces);
             itamPsAssetSearchResult.setAsset(assetInfo);
@@ -1217,41 +1193,26 @@ public class DatastoreService {
             AssetSummaryIdentificationSection identificationSection = new AssetSummaryIdentificationSection();
             identificationSection.setAssetId(psAssetDetails.getLeAssetId());
 
-            if (psAssetDetails.getInterfaces() != null) {
-                Set<PSInterface> interfacesSet = psAssetDetails.getInterfaces();
-                for (PSInterface currInterface: interfacesSet) {
-                    if (!(currInterface.getAddress().equals("External"))) {
-                        String curripAddress = currInterface.getAddress();
-                        headerSection.setIpAddress(curripAddress);
-                        // Determine if the address if ipv4 or ipv6
-                        try {
-                            if (curripAddress != null) {
-                                InetAddress addressTmp = InetAddress.getByName(curripAddress);
-                                if (addressTmp instanceof Inet4Address) {
-                                    identificationSection.setIpv4Address(curripAddress);
-                                } else if (addressTmp instanceof Inet6Address) {
-                                    identificationSection.setIpv6Address(curripAddress);
-                                }
-                            }
-                        } catch (Exception e) {
-
-                        }
-                        String currHostName = currInterface.getHostname();
-                        identificationSection.setHostName(currHostName);
-                        identificationSection.setFqdn(currHostName);
-
-                        String currMacAddress = currInterface.getMacAddress();
-                        identificationSection.setMacAddress(currMacAddress);
-
-                        if (psAsset != null) {
-                            identificationSection.setNetbiosName(psAsset.getNetbiosName());
-                        }
-                        identificationSection.setAssetId(psAssetDetails.getLeAssetId());
-                        break;
+            if (psAsset != null) {
+                String address = psAsset.getAddress();
+                headerSection.setIpAddress(address);
+                // Determine if the address if ipv4 or ipv6
+                try {
+                    if (isIpv4(address)) {
+                        identificationSection.setIpv4Address(address);
+                    } else {
+                        identificationSection.setIpv6Address(address);
                     }
+                } catch (UnknownHostException | SecurityException e) {
+                    Log.error("Error while determining type of IP address : [{}]", address);
                 }
-            }
-
+                String hostName = psAsset.getHostName();
+                identificationSection.setHostName(hostName);
+                identificationSection.setFqdn(hostName);
+                identificationSection.setMacAddress(psAsset.getMacAddress());
+                identificationSection.setNetbiosName(psAsset.getNetbiosName());
+                identificationSection.setAssetId(psAssetDetails.getLeAssetId());
+                }
 
             AssetSummaryActivitySection assetSummaryActivitySection = new AssetSummaryActivitySection();
             assetSummaryActivitySection.setCreatedOn(psAssetDetails.getFirstSeen());
@@ -1267,6 +1228,24 @@ public class DatastoreService {
         }
 
         return itampsAssetDetailAssetSummary;
+    }
+
+    /**
+     * Determine if the address is ipv4 or ipv6
+     * @param address
+     * @return
+     * @throws UnknownHostException
+     */
+    private boolean isIpv4(String address) throws UnknownHostException {
+        if (address != null) {
+            InetAddress addressTmp = InetAddress.getByName(address);
+            if (addressTmp instanceof Inet4Address) {
+                return true;
+            } else if (addressTmp instanceof Inet6Address) {
+                return false;
+            }
+        }
+        return false;
     }
 
 
@@ -1334,14 +1313,11 @@ public class DatastoreService {
         ITAMPSAssetDetailsNetworkInformation itampsAssetDetailsNetworkInformation = new ITAMPSAssetDetailsNetworkInformation();
 
         log.info("Fetching asset details network information from cassandra.");
-        // TODO: Get customerId from customerUUID
-        //Long customerId = Long.parseLong(customerUUID);
         PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsNetworkInformation(customerUUID, leAssetId);
         if (psAssetDetails == null) {
             log.info("No PS asset details network information fetched from cassandra.");
         } else {
             List<NetworkInformationInterface> networkInformationInterfaceList = new ArrayList<NetworkInformationInterface>();
-
 
             if (psAssetDetails.getInterfaces() != null) {
                 Set<PSInterface> interfacesSet = psAssetDetails.getInterfaces();
@@ -1351,16 +1327,14 @@ public class DatastoreService {
                         String curripAddress = currInterface.getAddress();
                         // Determine if the address if ipv4 or ipv6
                         try {
-                            if (curripAddress != null) {
-                                InetAddress addressTmp = InetAddress.getByName(curripAddress);
-                                if (addressTmp instanceof Inet4Address) {
-                                    networkInformationInterface.setIpv4Address(curripAddress);
-                                } else if (addressTmp instanceof Inet6Address) {
-                                    networkInformationInterface.setIpv6Address(curripAddress);
-                                }
+                            if (isIpv4(curripAddress)) {
+                                networkInformationInterface.setIpv4Address(curripAddress);
+                            } else {
+                                networkInformationInterface.setIpv6Address(curripAddress);
                             }
-                        } catch (Exception e) {
 
+                        } catch (UnknownHostException | SecurityException e) {
+                            Log.error("Error while determining type of IP address : [{}]", curripAddress);
                         }
                         String currInterfaceName = currInterface.getInterfaceName();
                         networkInformationInterface.setInterfaceName(currInterfaceName);
