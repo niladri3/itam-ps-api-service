@@ -207,7 +207,7 @@ public class DatastoreService {
                             ipInterface.setAddressIpV6(address);
                         }
                     } catch (UnknownHostException | SecurityException e) {
-                        Log.error("Error while determining type of IP address : [{}]", address);
+                        Log.error("Error while determining type of IP address : [{}]", address, e);
                     }
                     ipInterface.setHostname(asset.getHostName());
                     ipInterface.setMacAddress(asset.getMacAddress());
@@ -1204,7 +1204,7 @@ public class DatastoreService {
                         identificationSection.setIpv6Address(address);
                     }
                 } catch (UnknownHostException | SecurityException e) {
-                    Log.error("Error while determining type of IP address : [{}]", address);
+                    Log.error("Error while determining type of IP address : [{}]", address, e);
                 }
                 String hostName = psAsset.getHostName();
                 identificationSection.setHostName(hostName);
@@ -1334,7 +1334,7 @@ public class DatastoreService {
                             }
 
                         } catch (UnknownHostException | SecurityException e) {
-                            Log.error("Error while determining type of IP address : [{}]", curripAddress);
+                            Log.error("Error while determining type of IP address : [{}]", curripAddress, e);
                         }
                         String currInterfaceName = currInterface.getInterfaceName();
                         networkInformationInterface.setInterfaceName(currInterfaceName);
