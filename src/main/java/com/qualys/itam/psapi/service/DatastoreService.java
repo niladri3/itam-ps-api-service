@@ -1449,16 +1449,7 @@ public class DatastoreService {
         List<String> leAssetIds = readMergeHistoryForAsset(customerUUID, leAssetId);
         // Add active leAssetId
         leAssetIds.add(leAssetId);
-        /*If both, startTs and endTs are equal, we will generate a timestamp range of (startTs - 7.5min to startTs + 7.5min)
-         This is done to ensure that we find traffic data when user asks for traffic information at a single instance of time.*/
-        if (!StringUtils.isEmpty(startTS) && startTS.equals(endTS)) {
 
-            Instant inputInstant = Instant.ofEpochMilli(Long.parseLong(startTS));
-            Instant newStartInstant = inputInstant.minusSeconds(450);
-            Instant newEndInstant = inputInstant.plusSeconds(450);
-            startTS = String.valueOf(newStartInstant.toEpochMilli());
-            endTS = String.valueOf(newEndInstant.toEpochMilli());
-        }
         List<GenericGroupByIdResponseEntry> responseEntries = trafficESService.trafficTable(customerUUID, leAssetIds, filter, startTS, endTS);
 
         for (GenericGroupByIdResponseEntry entry : responseEntries) {
