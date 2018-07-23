@@ -32,6 +32,7 @@ public class Constants {
         put("traffic.service", "detectedService");
         put("traffic.application", "serverApplication");
         put("traffic.family", "serviceFamily");
+        put("traffic.type", "trafficAs");
     }};
 
     public static Map<String, String> openPortsSummaryTokens = new HashMap<String, String>(){{
