@@ -37,7 +37,7 @@ public enum AssetGroupByAttribute {
     OS_VERSION("operatingSystem.version", "operatingSystem.versionId", "operatingSystem.version", true),
     OS_UPDATE("operatingSystem.update", "operatingSystem.updateId", "operatingSystem.update", true),
     OS_PRODUCT_ID("operatingSystem.name", "operatingSystem.productId", "operatingSystem.name", true),
-    ACCOUNT_NAME("accounts.username", "asset.accounts.name", "asset.accounts.name", true),
+    ACCOUNT_NAME("accounts.username", "users.value", "users.value", false),
     OS_LIFECYCLE_STATE("operatingSystem.lifecycle.stage", "operatingSystem.lifecycle.stage", "operatingSystem.lifecycle.stage", false);
 
     // This is attribute value allowed for the clients.
