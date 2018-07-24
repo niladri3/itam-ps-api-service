@@ -12,4 +12,5 @@ public class ScannerInfo {
     private String location;
     private Long firstSeen;
     private Long lastSeen;
+    private String status;
 }
