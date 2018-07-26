@@ -14,7 +14,7 @@ import java.util.List;
  */
 public class TrafficESUtils {
 
-    @Value("${elasticsearch.traffic.index.name.prefix:itam-ps-traffic}")
+    @Value("${elasticsearch.traffic.index.prefix:itam-ps-traffic}")
     private static String esTrafficIndexNamePrefix = "itam-ps-traffic";
 
     public static List<String> getIndexNamesForTSRange(String startTs, String endTs) {
