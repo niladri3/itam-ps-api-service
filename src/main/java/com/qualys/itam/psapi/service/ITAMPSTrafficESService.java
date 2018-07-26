@@ -9,6 +9,7 @@ import com.qualys.itam.psapi.elasticsearch.service.ElasticSearchService;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
 import com.qualys.itam.psapi.service.util.TrafficESUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -25,6 +26,9 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
     @Autowired
     private ElasticSearchService elasticSearchService;
 
+    @Value("${elasticsearch.traffic.static.index.name:itam-traffic-idx1-v1}")
+    private String esTrafficIndexName;
+
     public ElasticResult trafficVolume(String customerUUID, List<String> leAssetIds, String filterQuery, String dateField, List<String> groupByList, String interval, String startTs, String endTs) {
 
         // Find the list of traffic indices.
@@ -38,7 +42,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         // Set sort param
         esRequest.setSortParam(Constants.TRAFFIC_VOLUME_SORT_PARAM);
         esRequest.setNeedNestedTotalCount(false);
-        ElasticResult elasticResult = elasticSearchService.paginationSearch(esRequest, Constants.TRAFFIC_ES_TYPE, Constants.TRAFFIC_STATIC_INDEX, trafficIndices.toArray(new String[trafficIndices.size()]));
+        ElasticResult elasticResult = elasticSearchService.paginationSearch(esRequest, Constants.TRAFFIC_ES_TYPE, esTrafficIndexName, trafficIndices.toArray(new String[trafficIndices.size()]));
         return elasticResult;
     }
 

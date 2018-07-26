@@ -80,8 +80,11 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     @Value("${elasticsearch.index.type}")
     private String esIndexDocumentType;
 
-    @Value("${elasticsearch.traffic.index.name.prefix:itam-ps-traffic}")
+    @Value("${elasticsearch.traffic.index.prefix:itam-ps-traffic}")
     private String esTrafficIndexNamePrefix;
+
+    @Value("${elasticsearch.traffic.static.index.name}")
+    private String esTrafficIndexName;
 
     @Bean
     @Primary
@@ -163,7 +166,7 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         builder.client(client);
         KeyResolvers keyResolvers = new KeyResolvers();
         keyResolvers.addKeyResolver(esIndexName, Pair.of(esIndexName, esIndexDocumentType));
-        keyResolvers.addKeyResolver(Constants.TRAFFIC_STATIC_INDEX, Pair.of(Constants.TRAFFIC_STATIC_INDEX, Constants.TRAFFIC_ES_TYPE));
+        keyResolvers.addKeyResolver(esTrafficIndexName, Pair.of(esTrafficIndexName, Constants.TRAFFIC_ES_TYPE));
         builder.keyResolvers(keyResolvers);
         ElasticSearchFactory esFactory = builder.build();
         return esFactory;

@@ -55,6 +55,7 @@ import org.elasticsearch.search.aggregations.metrics.sum.SumAggregationBuilder;
 import org.elasticsearch.search.sort.SortOrder;
 import org.joda.time.DateTime;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
@@ -90,6 +91,9 @@ public class ElasticSearchService extends AbstractElasticService {
 
     @Autowired
     private ElasticSearchUtil elasticSearchUtil;
+
+    @Value("${elasticsearch.traffic.static.index.name:itam-traffic-idx1-v1}")
+    private String esTrafficIndexName;
 
     //@Autowired
     //private ITAMApiMonitoringConfig monitoringConfig;
@@ -383,7 +387,7 @@ public class ElasticSearchService extends AbstractElasticService {
 
             if (elasticSearchRequest.getFilter() != null) {
 
-                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", "itam-ps-traffic-2018-01-01"))).factory().call();
+                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", esTrafficIndexName))).factory().call();
 
                 if (builders != null)
                     builders.forEach(searchRequestBuilder::setQuery);
@@ -393,7 +397,7 @@ public class ElasticSearchService extends AbstractElasticService {
                 //Map<String, Object> fieldMap = getFieldMapping(indices);
 
                 List<AbstractAggregationBuilder> aggregationBuilderList = prepareDiffAggTypes(elasticSearchRequest.getGroupByQueryList()
-                , "itam-ps-traffic-2018-01-01");
+                , esTrafficIndexName);
 
                 aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
 
@@ -465,7 +469,7 @@ public class ElasticSearchService extends AbstractElasticService {
 
             if (dateHistogramESRequest.getFilter() != null) {
 
-                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(dateHistogramESRequest.getFilter(), ImmutableMap.of("platform.entityClass", "itam-ps-traffic-2018-01-01"))).factory().call();
+                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(dateHistogramESRequest.getFilter(), ImmutableMap.of("platform.entityClass", esTrafficIndexName))).factory().call();
 
                 if (builders != null)
                     builders.forEach(searchRequestBuilder::setQuery);
@@ -475,7 +479,7 @@ public class ElasticSearchService extends AbstractElasticService {
                 //Map<String, Object> fieldMap = getFieldMapping(indices);
 
                 List<AbstractAggregationBuilder> aggregationBuilderList = prepareDateHistogramGroupBy(dateHistogramESRequest.getDateField(), dateHistogramESRequest.getAggFields(),
-                        dateHistogramESRequest.isNeedNestedTotalCount(), dateHistogramESRequest.getLimit(), dateHistogramESRequest.getSort(), dateHistogramESRequest.getInterval(), "itam-ps-traffic-2018-01-01");
+                        dateHistogramESRequest.isNeedNestedTotalCount(), dateHistogramESRequest.getLimit(), dateHistogramESRequest.getSort(), dateHistogramESRequest.getInterval(), esTrafficIndexName);
 
                 aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
 
@@ -1055,13 +1059,13 @@ public class ElasticSearchService extends AbstractElasticService {
             }
             String indexName = indices[0];
             if (elasticSearchRequest.getFilter() != null) {
-                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", "itam-ps-traffic-2018-01-01"))).factory().call();
+                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", esTrafficIndexName))).factory().call();
                 if (builders != null)
                     builders.forEach(searchRequestBuilder::setQuery);
             }
 
             List<AbstractAggregationBuilder> aggregationBuilderList = prepareTriFieldSubAggregations(elasticSearchRequest.getFilter(), elasticSearchRequest.getGroupByList(),
-                    elasticSearchRequest.isNeedNestedTotalCount(), elasticSearchRequest.getLimit(), elasticSearchRequest.getSort(), elasticSearchRequest.getInterval(), "itam-ps-traffic-2018-01-01");
+                    elasticSearchRequest.isNeedNestedTotalCount(), elasticSearchRequest.getLimit(), elasticSearchRequest.getSort(), elasticSearchRequest.getInterval(), esTrafficIndexName);
 
             aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
 
