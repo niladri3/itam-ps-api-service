@@ -42,7 +42,6 @@ import java.util.Map;
 @Data
 @Configuration
 @ComponentScan("com.qualys")
-@ConfigurationProperties
 @EnableConfigurationProperties
 @Slf4j
 public class ElasticSearchConfig extends ElasticSearchConfiguration {
