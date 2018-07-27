@@ -31,4 +31,12 @@ JAVAOPTS="-Djava.security.egd=file:/dev/./urandom \
 	-Dlogging.path=$FILE_PATH \
 	-Ddomain_name=$(echo "$CONSUL_HOST" | cut -d "." -f2-20) "
 
-exec /usr/bin/java $JAVAOPTS -jar $TARGET_DIR/$TARGET_JAR_NAME
+SERVICE_RUN_CMD="/usr/bin/java $JAVAOPTS"
+JAR_CMD="-jar $TARGET_DIR/$TARGET_JAR_NAME"
+
+SERVICE_RUN_CMD="$SERVICE_RUN_CMD $JAR_CMD"
+
+echo "Running command : [$SERVICE_RUN_CMD]"
+
+#Starting service
+exec $SERVICE_RUN_CMD 2>&1 | tee -a $LOG_DIR/stdout.log
