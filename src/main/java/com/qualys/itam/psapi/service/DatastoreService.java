@@ -8,8 +8,8 @@ import com.qualys.itam.cache.exception.ITAMCacheException;
 import com.qualys.itam.ps.common.schema.dto.PSAssetDetails;
 import com.qualys.itam.ps.common.schema.dto.PSTraffic;
 import com.qualys.itam.ps.common.schema.dto.udt.*;
-import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.cassandra.service.ITAMAssetCassandraService;
+import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.constants.AssetGroupByAttribute;
 import com.qualys.itam.psapi.elasticsearch.code.QQLValidationError;
 import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
@@ -42,11 +42,8 @@ import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
-import java.time.Instant;
 import java.util.*;
 
-//import com.qualys.itam.psapi.config.ITAMApiMonitoringConfig;
-//import com.qualys.itam.schema.dto.psa.PSTraffic;
 
 @Service
 @Slf4j
@@ -72,6 +69,9 @@ public class DatastoreService {
 
     @Autowired
     private ElasticSearchUtil elasticSearchUtil;
+
+    @Autowired
+    private ITAMPSApiMonitoringConfig monitoringConfig;
 
     @Value("${elasticsearch.index.name}")
     private String esIndexName;
@@ -499,7 +499,7 @@ public class DatastoreService {
                 try {
                     osProductResult = (SWProduct) catalogArtifactCache.get(entry.getKey(), SWProduct.class);
                 } catch (ITAMCacheException e) {
-                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    monitoringConfig.getCacheReadExceptionMeter().mark();
                     log.error("Error while reading OS product details from catalog cache.");
                     throw e;
                 }
@@ -586,7 +586,7 @@ public class DatastoreService {
 
                     osMarketVerionResult = (SWMktVersion) catalogArtifactCache.get(entry.getKey(), SWMktVersion.class);
                 } catch (ITAMCacheException e) {
-                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    monitoringConfig.getCacheReadExceptionMeter().mark();
                     log.error("Error while reading OS market version details from catalog cache.");
                     throw e;
                 }
@@ -655,7 +655,7 @@ public class DatastoreService {
                 try {
                     osVersionResult = (SWVersion) catalogArtifactCache.get(entry.getKey(), SWVersion.class);
                 } catch (ITAMCacheException e) {
-                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    monitoringConfig.getCacheReadExceptionMeter().mark();
                     log.error("Error while reading OS version details from catalog cache.");
                     throw e;
                 }
@@ -729,7 +729,7 @@ public class DatastoreService {
                     osEditionResult = (SWEdition) catalogArtifactCache.get(entry.getKey(), SWEdition.class);
                 } catch (ITAMCacheException e) {
                     log.error(" Error while reading OS edition details from catalog cache.");
-                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    monitoringConfig.getCacheReadExceptionMeter().mark();
                     throw e;
                 }
                 if (osEditionResult != null) {
@@ -795,7 +795,7 @@ public class DatastoreService {
                     taxonomy = (Taxonomy) catalogArtifactCache.get(entry.getKey(), Taxonomy.class);
                 } catch (ITAMCacheException e) {
                     log.error(" Error while reading OS taxonomy details from catalog cache.");
-                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    monitoringConfig.getCacheReadExceptionMeter().mark();
                     throw e;
                 }
                 if (taxonomy != null) {
@@ -848,7 +848,7 @@ public class DatastoreService {
                     publisher = (Manufacturer) catalogArtifactCache.get(entry.getKey(), Manufacturer.class);
                 } catch (ITAMCacheException e) {
                     log.error(" Error while reading OS publisher details from catalog cache.");
-                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    monitoringConfig.getCacheReadExceptionMeter().mark();
                     throw e;
                 }
                 if (publisher != null) {
@@ -897,7 +897,7 @@ public class DatastoreService {
                     publisher = (Manufacturer) catalogArtifactCache.get(entry.getKey(), Manufacturer.class);
                 } catch (ITAMCacheException e) {
                     log.error(" Error while reading HW Manufacturer details from catalog cache.");
-                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    monitoringConfig.getCacheReadExceptionMeter().mark();
                     throw e;
                 }
                 if (publisher != null) {
@@ -947,7 +947,7 @@ public class DatastoreService {
                     taxonomy = (Taxonomy) catalogArtifactCache.get(entry.getKey(), Taxonomy.class);
                 } catch (ITAMCacheException e) {
                     log.error(" Error while reading OS taxonomy details from catalog cache.");
-                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    monitoringConfig.getCacheReadExceptionMeter().mark();
                     throw e;
                 }
                 if (taxonomy != null) {
@@ -1005,7 +1005,7 @@ public class DatastoreService {
                     hwProductResult = (HWProduct) catalogArtifactCache.get(entry.getKey(), HWProduct.class);
                 } catch (ITAMCacheException e) {
                     log.error(" Error while reading hardware product details from catalog cache.");
-                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    monitoringConfig.getCacheReadExceptionMeter().mark();
                     throw e;
                 }
                 if (hwProductResult != null) {
@@ -1080,7 +1080,7 @@ public class DatastoreService {
                     hwModelResult = (HWModel) catalogArtifactCache.get(entry.getKey(), HWModel.class);
                 } catch (ITAMCacheException e) {
                     log.error(" Error while reading hardware model details from catalog cache.");
-                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    monitoringConfig.getCacheReadExceptionMeter().mark();
                     throw e;
                 }
                 if (hwModelResult != null) {

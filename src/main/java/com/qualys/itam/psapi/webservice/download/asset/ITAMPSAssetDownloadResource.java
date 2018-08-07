@@ -3,6 +3,7 @@ package com.qualys.itam.psapi.webservice.download.asset;
 
 import com.codahale.metrics.Timer;
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
+import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.exception.PlatformException;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.exception.ValidationException;
@@ -39,6 +40,9 @@ public class ITAMPSAssetDownloadResource {
 
     @Autowired
     private DatastoreService datastoreService;
+
+    @Autowired
+    private ITAMPSApiMonitoringConfig monitoringConfig;
 
     private static final String COUNT = "count";
     private static final String BUCKET_COUNT = "bucket-count";
@@ -91,8 +95,8 @@ public class ITAMPSAssetDownloadResource {
         if(pageSize==null)
             pageSize=DEFAULT_PAGE_SIZE;
 
-        //Timer.Context context = monitoringConfig.getAssetGroupByTimer().time();
-        //monitoringConfig.getAssetGroupByMeter().mark();
+        Timer.Context context = monitoringConfig.getAssetGroupByDownloadTimer().time();
+        monitoringConfig.getAssetGroupByDownloadMeter().mark();
         try {
             ITAMGrpByResponse itamGrpByResponse = datastoreService.groupByAssetInfo(customerUUID, groupByToken, filter, limit, sort, startDate, endDate, pageNumber.longValue(), pageSize.longValue());
             List<GenericGroupByIdResponseEntry> groupByIdResponseList = itamGrpByResponse.getGenericGroupByIdResponseEntries();
@@ -124,7 +128,7 @@ public class ITAMPSAssetDownloadResource {
             log.error("while performing aggregation on operating system name", exception);
             return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
-            //context.stop();
+            context.stop();
         }
     }
 
@@ -166,8 +170,8 @@ public class ITAMPSAssetDownloadResource {
             @RequestParam(name = "startDate", required = false) String startDate,
             @RequestParam(name = "endDate", required = false) String endDate) {
 
-        //Timer.Context context = monitoringConfig.getAssetDataTimer().time();
-        //monitoringConfig.getAssetDataMeter().mark();
+        Timer.Context context = monitoringConfig.getAssetDataTimer().time();
+        monitoringConfig.getAssetDataMeter().mark();
         try {
             // TODO : Validations?
             try {
@@ -221,7 +225,7 @@ public class ITAMPSAssetDownloadResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         } finally {
-            //context.stop();
+            context.stop();
         }
     }
 

@@ -1,6 +1,8 @@
 package com.qualys.itam.psapi.webservice;
 
+import com.codahale.metrics.Timer;
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
+import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.exception.PlatformException;
 import com.qualys.itam.psapi.exception.ServiceException;
@@ -32,7 +34,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-//import com.qualys.itam.psapi.config.ITAMApiMonitoringConfig;
+
 
 
 @RestController
@@ -45,6 +47,9 @@ public class ITAMPSAssetResource {
     private static final String DEFAULT_TRAFFIC_HISTOGRAM_DATE_FIELD = "timestamp";
     @Autowired
     private DatastoreService datastoreService;
+
+    @Autowired
+    private ITAMPSApiMonitoringConfig monitoringConfig;
 
     private static final String COUNT = "count";
     private static final String BUCKET_COUNT = "bucket-count";
@@ -91,17 +96,20 @@ public class ITAMPSAssetResource {
             @RequestParam(name = "startDate", required = false) String startDate,
             @RequestParam(name = "endDate", required = false) String endDate) {
 
+        Timer.Context context = null;
         try {
-            // TODO : Validations?
-            /*
+            context = monitoringConfig.getAssetDataTimer().time();
+            monitoringConfig.getAssetDataMeter().mark();
+            /*// TODO : Validations?
+
             try {
                 SanityValidator.validateUUIDString(customerUUID);
             } catch (ValidationException e) {
                 String errorMsg = "Failed to validate customerUUID. " + e.getMessage();
                 log.error(errorMsg, e);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(errorMsg, HttpStatus.BAD_REQUEST);
-            }
-            */
+            }*/
+
             try {
 
                 int startPage = 0;
@@ -149,7 +157,7 @@ public class ITAMPSAssetResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         } finally {
-            //context.stop();
+            context.stop();
         }
     }
 
@@ -203,8 +211,8 @@ public class ITAMPSAssetResource {
         if(pageSize==null)
             pageSize=DEFAULT_PAGE_SIZE;
 
-        //Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
-        //monitoringConfig.getAssetCountAPIMeter().mark();
+        Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
+        monitoringConfig.getAssetCountAPIMeter().mark();
         try {
             /*
             try {
@@ -244,7 +252,7 @@ public class ITAMPSAssetResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         } finally {
-            //context.stop();
+            context.stop();
         }
     }
 
@@ -294,8 +302,8 @@ public class ITAMPSAssetResource {
         if(pageSize==null)
             pageSize=DEFAULT_PAGE_SIZE;
 
-        //Timer.Context context = monitoringConfig.getAssetGroupByTimer().time();
-        //monitoringConfig.getAssetGroupByMeter().mark();
+        Timer.Context context = monitoringConfig.getAssetGroupByTimer().time();
+        monitoringConfig.getAssetGroupByMeter().mark();
         try {
             ITAMGrpByResponse itamGrpByResponse = datastoreService.groupByAssetInfo(customerUUID, groupByToken, filter, limit, sort, startDate, endDate, pageNumber.longValue(), pageSize.longValue());
             List<GenericGroupByIdResponseEntry> groupByIdResponseList = itamGrpByResponse.getGenericGroupByIdResponseEntries();
@@ -327,7 +335,7 @@ public class ITAMPSAssetResource {
             log.error("while performing aggregation on operating system name", exception);
             return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
-            //context.stop();
+            context.stop();
         }
     }
 
@@ -386,8 +394,8 @@ public class ITAMPSAssetResource {
             @RequestParam(name = "leId", required = true) String leId,
             @RequestParam(name = "leAssetId", required = true) String leAssetId) {
 
-        //Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
-        //monitoringConfig.getAssetCountAPIMeter().mark();
+        Timer.Context context = monitoringConfig.getAssetSummaryAPITimer().time();
+        monitoringConfig.getAssetSummaryAPIMeter().mark();
 
         try {
             /*
@@ -415,7 +423,7 @@ public class ITAMPSAssetResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         } finally {
-            //context.stop();
+            context.stop();
         }
     }
 
@@ -440,8 +448,8 @@ public class ITAMPSAssetResource {
             @RequestParam(name = "leId", required = true) String leId,
             @RequestParam(name = "leAssetId", required = true) String leAssetId) {
 
-        //Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
-        //monitoringConfig.getAssetCountAPIMeter().mark();
+        Timer.Context context = monitoringConfig.getAssetSystemInfoTimer().time();
+        monitoringConfig.getAssetSystemInfoAPIMeter().mark();
 
         try {
             /*
@@ -469,7 +477,7 @@ public class ITAMPSAssetResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         } finally {
-            //context.stop();
+            context.stop();
         }
     }
 
@@ -494,8 +502,8 @@ public class ITAMPSAssetResource {
             @RequestParam(name = "leId", required = true) String leId,
             @RequestParam(name = "leAssetId", required = true) String leAssetId) {
 
-        //Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
-        //monitoringConfig.getAssetCountAPIMeter().mark();
+        Timer.Context context = monitoringConfig.getAssetNetworkInfoTimer().time();
+        monitoringConfig.getAssetNetworkInfoAPIMeter().mark();
 
         try {
             /*
@@ -523,7 +531,7 @@ public class ITAMPSAssetResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         } finally {
-            //context.stop();
+            context.stop();
         }
     }
 
@@ -551,6 +559,8 @@ public class ITAMPSAssetResource {
             @RequestParam(name = "pageSize", required = false) Number pageSize,
             @RequestParam(name = "sort", required = false) String sort) {
 
+        Timer.Context context = monitoringConfig.getAssetOpenPortsAPITimer().time();
+        monitoringConfig.getAssetOpenPortsAPIMeter().mark();
 
         try {
 
@@ -596,7 +606,7 @@ public class ITAMPSAssetResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         } finally {
-            //context.stop();
+            context.stop();
         }
     }
 
@@ -643,6 +653,9 @@ public class ITAMPSAssetResource {
             @RequestParam(name = "startTS") String startTS,
             @RequestParam(name = "endTS") String endTs) {
 
+        Timer.Context context = monitoringConfig.getAssetTrafficVolumeAPITimer().time();
+        monitoringConfig.getAssetTrafficVolumeAPIMeter().mark();
+
         try {
 
             try {
@@ -667,7 +680,7 @@ public class ITAMPSAssetResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         } finally {
-            //context.stop();
+            context.stop();
         }
     }
 
@@ -700,6 +713,9 @@ public class ITAMPSAssetResource {
             @RequestParam(name = "startTS", required = false) String startTS,
             @RequestParam(name = "endTS", required = false) String endTs) {
 
+        Timer.Context context = monitoringConfig.getAssetTrafficTableAPITimer().time();
+        monitoringConfig.getAssetTrafficTableAPIMeter().mark();
+
         try {
 
             try {
@@ -718,7 +734,7 @@ public class ITAMPSAssetResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         } finally {
-            //context.stop();
+            context.stop();
         }
     }
 
@@ -842,6 +858,8 @@ public class ITAMPSAssetResource {
             @RequestParam(name = "leAssetId") String leAssetId,
             @RequestParam(name = "sort", required = false) String sort) {
 
+        Timer.Context context = monitoringConfig.getAssetScannerInfoAPITimer().time();
+        monitoringConfig.getAssetScannerInfoAPIMeter().mark();
 
         try {
 
@@ -874,7 +892,7 @@ public class ITAMPSAssetResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         } finally {
-            //context.stop();
+            context.stop();
         }
     }
 

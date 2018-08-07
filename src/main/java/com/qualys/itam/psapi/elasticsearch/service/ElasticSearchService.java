@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.qualys.elasticsearch.ParsedQuery;
 import com.qualys.elasticsearch.schema.Field;
 import com.qualys.elasticsearch.search.GroupByQuery;
+import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.elasticsearch.code.ElasticSearchErrorCode;
 import com.qualys.itam.psapi.elasticsearch.code.QQLValidationError;
 import com.qualys.itam.psapi.elasticsearch.exception.ITAMElasticSearchException;
@@ -11,7 +12,6 @@ import com.qualys.itam.psapi.elasticsearch.request.DateHistogramESRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticPaginationRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticScrollRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticSearchRequest;
-import com.qualys.itam.psapi.elasticsearch.response.DateHistogramResult;
 import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.response.SubGroupByResponseEntry;
@@ -62,8 +62,6 @@ import org.springframework.util.StringUtils;
 
 import java.util.*;
 
-//import com.qualys.itam.psapi.config.ITAMApiMonitoringConfig;
-
 @Slf4j
 @Service
 public class ElasticSearchService extends AbstractElasticService {
@@ -95,8 +93,8 @@ public class ElasticSearchService extends AbstractElasticService {
     @Value("${elasticsearch.traffic.static.index.name:itam-traffic-idx1-v1}")
     private String esTrafficIndexName;
 
-    //@Autowired
-    //private ITAMApiMonitoringConfig monitoringConfig;
+    @Autowired
+    private ITAMPSApiMonitoringConfig monitoringConfig;
 
     /**
      * Get documents after applying filter.
@@ -210,7 +208,7 @@ public class ElasticSearchService extends AbstractElasticService {
             searchResponse = searchRequestBuilder.execute().get();
             log.debug("ES query returned response : {}", searchResponse); // TODO : check readable?
         } catch (Exception e) {
-            //monitoringConfig.getEsReadExceptionMeter().mark();
+            monitoringConfig.getEsReadExceptionMeter().mark();
             throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
         }
 
@@ -290,7 +288,7 @@ public class ElasticSearchService extends AbstractElasticService {
                     response = searchRequestBuilder.execute().actionGet();
                     log.debug("ES query returned response : {}", response); // TODO : check readable?
                 } catch (Exception e) {
-                    //monitoringConfig.getEsReadExceptionMeter().mark();
+                    monitoringConfig.getEsReadExceptionMeter().mark();
                     throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
                 }
                 if (!elasticSearchRequest.isNeedNestedTotalCount()) {
@@ -410,7 +408,7 @@ public class ElasticSearchService extends AbstractElasticService {
                     response = searchRequestBuilder.execute().actionGet();
                     log.debug("ES query returned response : {}", response); // TODO : check readable?
                 } catch (Exception e) {
-                    //monitoringConfig.getEsReadExceptionMeter().mark();
+                    monitoringConfig.getEsReadExceptionMeter().mark();
                     throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
                 }
                 if (!elasticSearchRequest.isNeedNestedTotalCount()) {
@@ -492,7 +490,7 @@ public class ElasticSearchService extends AbstractElasticService {
                     response = searchRequestBuilder.execute().actionGet();
                     log.debug("ES query returned response : {}", response); // TODO : check readable?
                 } catch (Exception e) {
-                    //monitoringConfig.getEsReadExceptionMeter().mark();
+                    monitoringConfig.getEsReadExceptionMeter().mark();
                     throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
                 }
                 if (!dateHistogramESRequest.isNeedNestedTotalCount()) {
@@ -596,7 +594,7 @@ public class ElasticSearchService extends AbstractElasticService {
                     response = searchRequestBuilder.execute().actionGet();
                     log.debug("ES query returned response : {}", response); // TODO : check readable?
                 } catch (Exception e) {
-                    //monitoringConfig.getEsReadExceptionMeter().mark();
+                    monitoringConfig.getEsReadExceptionMeter().mark();
                     throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
                 }
                 if (!elasticSearchRequest.isNeedNestedTotalCount()) {
@@ -762,7 +760,7 @@ public class ElasticSearchService extends AbstractElasticService {
                     response = searchRequestBuilder.execute().actionGet();
                     log.debug("ES query returned response : {}", response); // TODO : check readable?
                 } catch (Exception e) {
-                    //monitoringConfig.getEsReadExceptionMeter().mark();
+                    monitoringConfig.getEsReadExceptionMeter().mark();
                     throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
                 }
                 if (!elasticSearchRequest.isNeedNestedTotalCount()) {
@@ -908,7 +906,7 @@ public class ElasticSearchService extends AbstractElasticService {
                 response = searchRequestBuilder.execute().actionGet();
                 log.debug("ES query returned response : {}", response); // TODO : check readable?
             } catch (Exception e) {
-                //monitoringConfig.getEsReadExceptionMeter().mark();
+                monitoringConfig.getEsReadExceptionMeter().mark();
                 throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
             }
 
@@ -1935,7 +1933,7 @@ public class ElasticSearchService extends AbstractElasticService {
         try {
             searchResponse = searchRequestBuilder.execute().get();
         } catch (Exception e) {
-            //monitoringConfig.getEsReadExceptionMeter().mark();
+            monitoringConfig.getEsReadExceptionMeter().mark();
             throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
         }
 
@@ -2010,7 +2008,7 @@ public class ElasticSearchService extends AbstractElasticService {
             searchResponse = searchRequestBuilder.execute().get();
             log.debug("ES query returned response : {}", searchResponse); // TODO : check readable?
         } catch (Exception e) {
-            //monitoringConfig.getEsReadExceptionMeter().mark();
+            monitoringConfig.getEsReadExceptionMeter().mark();
             throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
         }
 
