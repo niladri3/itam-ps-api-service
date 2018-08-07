@@ -8,7 +8,6 @@ import com.qualys.itam.service.monitoring.MonitoringConstants;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Configuration;
-
 import javax.annotation.PostConstruct;
 import java.util.SortedMap;
 
@@ -25,140 +24,140 @@ public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "data.meter")
     @Getter
-    private Meter assetDataMeter;
+    public Meter assetDataMeter;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "data.timer")
     @Getter
-    private Timer assetDataTimer;
+    public Timer assetDataTimer;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "count.meter")
     @Getter
-    private Meter assetCountAPIMeter;
+    public Meter assetCountAPIMeter;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "count.timer")
     @Getter
-    private Timer assetCountAPITimer;
+    public Timer assetCountAPITimer;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "groupby.meter")
     @Getter
-    private Meter assetGroupByMeter;
+    public Meter assetGroupByMeter;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "groupby.timer")
     @Getter
-    private Timer assetGroupByTimer;
+    public Timer assetGroupByTimer;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "data.download.meter")
     @Getter
-    private Meter assetDataDownloadMeter;
+    public Meter assetDataDownloadMeter;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "data.download.timer")
     @Getter
-    private Timer assetDataDownloadTimer;
+    public Timer assetDataDownloadTimer;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "groupby.download.meter")
     @Getter
-    private Meter assetGroupByDownloadMeter;
+    public Meter assetGroupByDownloadMeter;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "groupby.download.timer")
     @Getter
-    private Timer assetGroupByDownloadTimer;
+    public Timer assetGroupByDownloadTimer;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "summary.meter")
     @Getter
-    private Meter assetSummaryAPIMeter;
+    public Meter assetSummaryAPIMeter;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "summary.timer")
     @Getter
-    private Timer assetSummaryAPITimer;
+    public Timer assetSummaryAPITimer;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "systeminfo.meter")
     @Getter
-    private Meter assetSystemInfoAPIMeter;
+    public Meter assetSystemInfoAPIMeter;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "systeminfo.timer")
     @Getter
-    private Timer assetSystemInfoTimer;
+    public Timer assetSystemInfoTimer;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "networkinfo.meter")
     @Getter
-    private Meter assetNetworkInfoAPIMeter;
+    public Meter assetNetworkInfoAPIMeter;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "networkinfo.timer")
     @Getter
-    private Timer assetNetworkInfoTimer;
+    public Timer assetNetworkInfoTimer;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "openports.meter")
     @Getter
-    private Meter assetOpenPortsAPIMeter;
+    public Meter assetOpenPortsAPIMeter;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "openports.timer")
     @Getter
-    private Timer assetOpenPortsAPITimer;
+    public Timer assetOpenPortsAPITimer;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "trafficvolume.meter")
     @Getter
-    private Meter assetTrafficVolumeAPIMeter;
+    public Meter assetTrafficVolumeAPIMeter;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "trafficvolume.timer")
     @Getter
-    private Timer assetTrafficVolumeAPITimer;
+    public Timer assetTrafficVolumeAPITimer;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "traffictable.meter")
     @Getter
-    private Meter assetTrafficTableAPIMeter;
+    public Meter assetTrafficTableAPIMeter;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "traffictable.timer")
     @Getter
-    private Timer assetTrafficTableAPITimer;
+    public Timer assetTrafficTableAPITimer;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "scannerinfo.meter")
     @Getter
-    private Meter assetScannerInfoAPIMeter;
+    public Meter assetScannerInfoAPIMeter;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "scannerinfo.timer")
     @Getter
-    private Timer assetScannerInfoAPITimer;
+    public Timer assetScannerInfoAPITimer;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + "cassandra" + MonitoringConstants.NAME_SEPARATOR
             + MonitoringConstants.EXCEPTION_READ + MonitoringConstants.NAME_SEPARATOR + "meter")
     @Getter
-    private Meter cassandraReadExceptionMeter;
+    public Meter cassandraReadExceptionMeter;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + "elasticSearch" + MonitoringConstants.NAME_SEPARATOR
             + MonitoringConstants.EXCEPTION_READ + MonitoringConstants.NAME_SEPARATOR + "meter")
     @Getter
-    private Meter esReadExceptionMeter;
+    public Meter esReadExceptionMeter;
 
     @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
             + "cache" + MonitoringConstants.NAME_SEPARATOR
             + MonitoringConstants.EXCEPTION_READ + MonitoringConstants.NAME_SEPARATOR + "meter")
     @Getter
-    private Meter cacheReadExceptionMeter;
+    public Meter cacheReadExceptionMeter;
 
     public ITAMPSApiMonitoringConfig() {
     }
@@ -167,7 +166,7 @@ public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
 
     @PostConstruct
     private void initServiceMetrics() {
-        this.initialize(this.getClass().getDeclaredFields());
+        this.initialize(this.getClass().getFields());
 
     }
 
