@@ -170,8 +170,8 @@ public class ITAMPSAssetDownloadResource {
             @RequestParam(name = "startDate", required = false) String startDate,
             @RequestParam(name = "endDate", required = false) String endDate) {
 
-        Timer.Context context = monitoringConfig.getAssetDataTimer().time();
-        monitoringConfig.getAssetDataMeter().mark();
+        Timer.Context context = monitoringConfig.getAssetDataDownloadTimer().time();
+        monitoringConfig.getAssetDataDownloadMeter().mark();
         try {
             // TODO : Validations?
             try {
