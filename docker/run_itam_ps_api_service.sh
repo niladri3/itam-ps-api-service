@@ -39,4 +39,4 @@ SERVICE_RUN_CMD="$SERVICE_RUN_CMD $JAR_CMD"
 echo "Running command : [$SERVICE_RUN_CMD]"
 
 #Starting service
-exec $SERVICE_RUN_CMD 2>&1 | tee -a $LOG_DIR/stdout.log
+exec $SERVICE_RUN_CMD 2>&1
