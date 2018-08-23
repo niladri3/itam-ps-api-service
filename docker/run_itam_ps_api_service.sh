@@ -14,6 +14,12 @@
 : ${HEAP_DUMP_PATH:="/tmp"}
 : ${APP_VERSION:=""}
 : ${SPRING_ACTIVE_PROFILE:="override"}
+: ${VAULT_HOST:=""}
+: ${VAULT_PORT:=80}
+: ${VAULT_SCHEME:="http"}
+: ${VAULT_AUTHENTICATION:="TOKEN"}
+: ${VAULT_TOKEN_FILE:=""}
+: ${VAULT_APP_NAME:="itamps"}
 
 JAVAOPTS="-Djava.security.egd=file:/dev/./urandom \
     -Xmx$XMX_VALUE \
@@ -25,6 +31,12 @@ JAVAOPTS="-Djava.security.egd=file:/dev/./urandom \
 	-Dspring.cloud.consul.host=$CONSUL_HOST \
 	-Dspring.cloud.consul.port=$CONSUL_PORT \
 	-Dspring.cloud.consul.config.prefix=$CONSUL_PREFIX \
+    -Dspring.cloud.vault.host=$VAULT_HOST \
+    -Dspring.cloud.vault.port=$VAULT_PORT \
+    -Dspring.cloud.vault.scheme=$VAULT_SCHEME \
+    -Dspring.cloud.vault.authentication=$VAULT_AUTHENTICATION \
+    -Dspring.cloud.vault.token=$(head -1 $VAULT_TOKEN_FILE) \
+    -Dspring.cloud.vault.generic.application-name=$VAULT_APP_NAME \
     -Dlogging.destination=$LOGSTASH_SERVER \
 	-Dlogging.ringbuffersize=$RING_BUFFER \
 	-Dlogging.file=$FILE_NAME \

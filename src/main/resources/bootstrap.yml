@@ -17,6 +17,17 @@ spring:
         fail-fast: true
         default-context: master/itam-ps-api-service-application
         prefix: itamps-api-service
+    vault:
+      host: swarmw01
+      port: 50673
+      scheme: http
+      authentication: TOKEN
+      token: e1192958-d139-e794-2c0a-c85476cdb7e1
+      generic:
+        enabled: true
+        backend: secret
+        profile-separator: '/'
+        application-name: itamps/cassdb
 
 logging:
   destination: 10.44.26.52:54001
