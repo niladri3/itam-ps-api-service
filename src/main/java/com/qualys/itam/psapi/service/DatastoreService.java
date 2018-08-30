@@ -1324,18 +1324,9 @@ public class DatastoreService {
                 for (PSInterface currInterface: interfacesSet) {
                     if (!(currInterface.getAddress().equals("External"))) {
                         NetworkInformationInterface networkInformationInterface = new NetworkInformationInterface();
-                        String curripAddress = currInterface.getAddress();
-                        // Determine if the address if ipv4 or ipv6
-                        try {
-                            if (isIpv4(curripAddress)) {
-                                networkInformationInterface.setIpv4Address(curripAddress);
-                            } else {
-                                networkInformationInterface.setIpv6Address(curripAddress);
-                            }
+                        networkInformationInterface.setIpv4Address(currInterface.getAddressIpV4());
+                        networkInformationInterface.setIpv6Address(currInterface.getAddressIpV6());
 
-                        } catch (UnknownHostException | SecurityException e) {
-                            Log.error("Error while determining type of IP address : [{}]", curripAddress, e);
-                        }
                         String currInterfaceName = currInterface.getInterfaceName();
                         networkInformationInterface.setInterfaceName(currInterfaceName);
 
