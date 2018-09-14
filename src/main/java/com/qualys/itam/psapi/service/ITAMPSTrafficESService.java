@@ -39,6 +39,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, leAssetIds, filterQuery, startTs, endTs);
         modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
         esRequest.setFilter(modifiedQuery);
+        esRequest.setPageSize(Constants.ES_MAX_SEARCH_RECORDS_SIZE);
         // Set sort param
         esRequest.setSortParam(Constants.TRAFFIC_VOLUME_SORT_PARAM);
         esRequest.setNeedNestedTotalCount(false);

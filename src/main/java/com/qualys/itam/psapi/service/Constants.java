@@ -20,6 +20,7 @@ public class Constants {
     public static final String TRAFFIC_STATIC_INDEX = "itam-ps-traffic-2018-01-01";
     public static final String TRAFFIC_ES_TYPE = "pstraffic";
     public static final String TRAFFIC_VOLUME_SORT_PARAM = "[{\"timestamp\":\"asc\"}]";
+    public static final int ES_MAX_SEARCH_RECORDS_SIZE = 10000;
 
 
     public static Map<String, String> trafficSummaryTokens = new HashMap<String, String>(){{
