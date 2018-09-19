@@ -38,7 +38,8 @@ public enum AssetGroupByAttribute {
     OS_UPDATE("operatingSystem.update", "operatingSystem.updateId", "operatingSystem.update", true),
     OS_PRODUCT_ID("operatingSystem.name", "operatingSystem.productId", "operatingSystem.name", true),
     ACCOUNT_NAME("accounts.username", "users.value", "users.value", false),
-    OS_LIFECYCLE_STATE("operatingSystem.lifecycle.stage", "operatingSystem.lifecycle.stage", "operatingSystem.lifecycle.stage", false);
+    OS_LIFECYCLE_STATE("operatingSystem.lifecycle.stage", "operatingSystem.lifecycle.stage", "operatingSystem.lifecycle.stage", false),
+    INVENTORY_SCANNER_LOCATION("inventory.scannerLocation", "inventory.lastLocation", "inventory.lastLocation", false);
 
     // This is attribute value allowed for the clients.
     private String attributeValue;
