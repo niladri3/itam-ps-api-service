@@ -60,6 +60,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 
 @Slf4j
@@ -202,10 +204,14 @@ public class ElasticSearchService extends AbstractElasticService {
             }
         }
 
-        log.debug("Firing query : " + searchRequestBuilder);
+        log.info("Firing query : " + searchRequestBuilder);
         SearchResponse searchResponse;
         try {
-            searchResponse = searchRequestBuilder.execute().get();
+            Instant startESTime = Instant.now();
+            searchResponse = searchRequestBuilder.execute().actionGet();
+            Instant finishESTime = Instant.now();
+            long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
+            log.info("ES paginationSearch took: " + timeElapsed + "ms.");
             log.debug("ES query returned response : {}", searchResponse); // TODO : check readable?
         } catch (Exception e) {
             monitoringConfig.getEsReadExceptionMeter().mark();
@@ -281,11 +287,15 @@ public class ElasticSearchService extends AbstractElasticService {
 
                 searchRequestBuilder.setFetchSource(false);
 
-                log.debug("Firing query : " + searchRequestBuilder);
+                log.info("Firing query : " + searchRequestBuilder);
 
                 SearchResponse response = null;
                 try {
+                    Instant startESTime = Instant.now();
                     response = searchRequestBuilder.execute().actionGet();
+                    Instant finishESTime = Instant.now();
+                    long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
+                    log.info("ES countQuery took: " + timeElapsed + " ms.");
                     log.debug("ES query returned response : {}", response); // TODO : check readable?
                 } catch (Exception e) {
                     monitoringConfig.getEsReadExceptionMeter().mark();
@@ -401,11 +411,15 @@ public class ElasticSearchService extends AbstractElasticService {
 
                 searchRequestBuilder.setFetchSource(false);
 
-                log.debug("Firing query : " + searchRequestBuilder);
+                log.info("Firing query : " + searchRequestBuilder);
 
                 SearchResponse response = null;
                 try {
+                    Instant startESTime = Instant.now();
                     response = searchRequestBuilder.execute().actionGet();
+                    Instant finishESTime = Instant.now();
+                    long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
+                    log.info("ES countQueryForDiffAggTypes took: " + timeElapsed + " ms.");
                     log.debug("ES query returned response : {}", response); // TODO : check readable?
                 } catch (Exception e) {
                     monitoringConfig.getEsReadExceptionMeter().mark();
@@ -753,11 +767,15 @@ public class ElasticSearchService extends AbstractElasticService {
 
                 aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
 
-                log.debug("Firing query : " + searchRequestBuilder);
+                log.info("Firing query : " + searchRequestBuilder);
 
                 SearchResponse response = null;
                 try {
-                    response = searchRequestBuilder.execute().actionGet();
+                    Instant startESTime = Instant.now();
+                    response = searchRequestBuilder.execute().get();
+                    Instant finishESTime = Instant.now();
+                    long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
+                    log.info("ES countQuerySoftware took: " + timeElapsed + " ms.");
                     log.debug("ES query returned response : {}", response); // TODO : check readable?
                 } catch (Exception e) {
                     monitoringConfig.getEsReadExceptionMeter().mark();
@@ -900,10 +918,14 @@ public class ElasticSearchService extends AbstractElasticService {
 
             aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
 
-            log.debug("Firing query : {} " + searchRequestBuilder);
+            log.info("Firing query : {} " + searchRequestBuilder);
             SearchResponse response = null;
             try {
-                response = searchRequestBuilder.execute().actionGet();
+                Instant startESTime = Instant.now();
+                response = searchRequestBuilder.execute().get();
+                Instant finishESTime = Instant.now();
+                long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
+                log.info("ES countQueryWithBiFieldAggs took: " + timeElapsed + " ms.");
                 log.debug("ES query returned response : {}", response); // TODO : check readable?
             } catch (Exception e) {
                 monitoringConfig.getEsReadExceptionMeter().mark();
@@ -1067,10 +1089,14 @@ public class ElasticSearchService extends AbstractElasticService {
 
             aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
 
-            log.debug("Firing query : {} " + searchRequestBuilder);
+            log.info("Firing query : {} " + searchRequestBuilder);
             SearchResponse response = null;
             try {
-                response = searchRequestBuilder.execute().actionGet();
+                Instant startESTime = Instant.now();
+                response = searchRequestBuilder.execute().get();
+                Instant finishESTime = Instant.now();
+                long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
+                log.info("ES countQueryWithTriFieldSubAggs took: " + timeElapsed + " ms.");
                 log.debug("ES query returned response : {}", response);
             } catch (Exception e) {
 
@@ -1929,9 +1955,13 @@ public class ElasticSearchService extends AbstractElasticService {
         }
 
         SearchResponse searchResponse;
-        log.debug("Firing query : {} " + searchRequestBuilder);
+        log.info("Firing query : {} " + searchRequestBuilder);
         try {
+            Instant startESTime = Instant.now();
             searchResponse = searchRequestBuilder.execute().get();
+            Instant finishESTime = Instant.now();
+            long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
+            log.info("ES paginationSearchForIds query took: " + timeElapsed + " ms.");
         } catch (Exception e) {
             monitoringConfig.getEsReadExceptionMeter().mark();
             throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
@@ -2003,10 +2033,14 @@ public class ElasticSearchService extends AbstractElasticService {
         }
 
         SearchResponse searchResponse;
-        log.debug("Firing query : " + searchRequestBuilder);
+        log.info("Firing query : " + searchRequestBuilder);
         try {
+            Instant startESTime = Instant.now();
             searchResponse = searchRequestBuilder.execute().get();
-            log.debug("ES query returned response : {}", searchResponse); // TODO : check readable?
+            Instant finishESTime = Instant.now();
+            long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
+            log.info("ES readCustomerUUIDForCustId took: " + timeElapsed + " ms.");
+            log.debug("ES query returned response : {}", searchResponse);
         } catch (Exception e) {
             monitoringConfig.getEsReadExceptionMeter().mark();
             throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);

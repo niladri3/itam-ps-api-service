@@ -20,6 +20,11 @@ public class ITAMAssetCassandraService {
                 .getByCustLeIdAndLeAssetIds(customerId, leAssetIds);
     }
 
+    public PSAssetDetails getByCustUUIDAndLeAssetId(String customerId, String leAssetId) throws ITAMDatabaseException {
+        return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
+                .getByCustUUIDAndLeAssetId(customerId, leAssetId);
+    }
+
     public List<PSAssetDetails> getByLeAssetIdsWithBatch(String customerId, List<String> leAssetIds, int batchSize) throws ITAMDatabaseException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
                 .getByLeAssetIdsWithBatch(customerId, leAssetIds, batchSize);
