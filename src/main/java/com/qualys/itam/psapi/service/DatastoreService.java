@@ -11,7 +11,6 @@ import com.qualys.itam.ps.common.schema.dto.udt.*;
 import com.qualys.itam.psapi.cassandra.service.ITAMAssetCassandraService;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.constants.AssetGroupByAttribute;
-import com.qualys.itam.psapi.elasticsearch.code.QQLValidationError;
 import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticInnerHitsResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
@@ -35,13 +34,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 
 import java.io.IOException;
 import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 
 
@@ -120,34 +120,32 @@ public class DatastoreService {
         log.info("Total no. of matching assets found in ES : {}", elasticResult.getTotalCount());
 
         log.info("Fetching asset details from cassandra.");
-        List<PSAssetDetails> psAssetDetailsDTOList = itamPSAssetCassandraService.getByCustLeIdAndLeAssetIds(elasticResult.getCustomerId(), elasticResult.getIds());
+        List<PSAssetDetails> psAssetDetailsDTOList = new ArrayList<>();
 
-        log.info("Read asset details from cassandra.");
+        Instant outerStartCassTime = Instant.now();
+        for (String leAssetId : elasticResult.getIds()) {
+            log.info("Fetching asset details from cassandra for customer id: " + elasticResult.getCustomerId() + " and leAssetId: "+ leAssetId);
+            Instant startCassTime = Instant.now();
+            psAssetDetailsDTOList.add(itamPSAssetCassandraService.getByCustUUIDAndLeAssetId(elasticResult.getCustomerId(), leAssetId));
+            Instant finishCassTime = Instant.now();
+            long timeElapsed = Duration.between(startCassTime, finishCassTime).toMillis();
+            log.info("Fetching asset details from Cassandra for leAssetId: " + leAssetId + " took " + timeElapsed + "ms.");
+        }
+
+        Instant outerFinishCassTime = Instant.now();
+        long totalCassTimeElapsed = Duration.between(outerStartCassTime, outerFinishCassTime).toMillis();
+        log.info("Total time taken to fetch " + elasticResult.getTotalCount() + " assets from Cassandra took " + totalCassTimeElapsed + " ms.");
+
         List<ITAMPSAssetSearchResult> itamPsAssetSearchResults = null;
         if (!CollectionUtils.isNullOrEmpty(psAssetDetailsDTOList)) {
             itamPsAssetSearchResults = new ArrayList<>();
             for (PSAssetDetails psAssetDetailsDTO : psAssetDetailsDTOList) {
                 itamPsAssetSearchResults.add(buildITAMAssetSearchResult(psAssetDetailsDTO));
             }
-            // Sort now
-            if (!StringUtils.isEmpty(sort)) {
-                LinkedHashMap<String, String> sortParamMap = elasticSearchUtil.convertMultiJsonToMap(sort);
-                log.debug("sort parameter map : {}", sortParamMap);
 
-                Iterator<String> iterator = sortParamMap.keySet().iterator();
-                while (iterator.hasNext()) {
-                    String key = iterator.next();
-                    if (Constants.ASC.equalsIgnoreCase(sortParamMap.get(key)))
-                        itamPsAssetSearchResults = sortAssetsList(itamPsAssetSearchResults, key, Constants.ASC);
-                    else if (Constants.DESC.equalsIgnoreCase(sortParamMap.get(key)))
-                        itamPsAssetSearchResults = sortAssetsList(itamPsAssetSearchResults, key, Constants.DESC);
-                    else
-                        throw new ServiceException(QQLValidationError.QQL_INVALID_SORT_PARAM_EXCEPTION, String.format("Invalid sort parameter %s in %s Valid parameters are asc, desc, count_asc, count_desc", sortParamMap.get(key), key));
-                }
-            }
             itamPsAssetSearchResponse.setItamPSAssetSearchResults(itamPsAssetSearchResults);
         } else {
-            log.debug("No matching assets found in cassandra.");
+            log.info("No matching assets found in cassandra.");
             itamPsAssetSearchResponse.setItamPSAssetSearchResults(new ArrayList<>());
         }
 

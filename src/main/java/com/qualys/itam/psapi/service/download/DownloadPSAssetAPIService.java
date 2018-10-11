@@ -14,12 +14,13 @@ import com.qualys.itam.psapi.service.Constants;
 import com.qualys.itam.psapi.service.ITAMAssetElasticSearchService;
 import com.qualys.itam.psapi.util.APIUtils;
 import com.qualys.itam.psapi.util.CollectionUtils;
-
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import lombok.extern.slf4j.Slf4j;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -51,8 +52,15 @@ public class DownloadPSAssetAPIService {
         itamAssetSearchResponse.setTotalCount(elasticResult.getTotalCount());
         log.info("Total no. of matching assets found in ES : {}", elasticResult.getTotalCount());
 
-        log.info("Fetching asset details for download from Cassandra with batch size 50");
-        List<PSAssetDetails> assetDetailsDTOs = itamAssetCassandraService.getByLeAssetIdsWithBatch(customerUUID, elasticResult.getIds(), 50);
+        log.info("Fetching asset details for download from Cassandra.");
+        Instant outerStartCassTime = Instant.now();
+        List<PSAssetDetails> assetDetailsDTOs = new ArrayList<>();
+        for (String leAssetId : elasticResult.getIds()) {
+            assetDetailsDTOs.add(itamAssetCassandraService.getByCustUUIDAndLeAssetId(customerUUID, leAssetId));
+        }
+        Instant outerFinishCassTime = Instant.now();
+        long totalCassTimeElapsed = Duration.between(outerStartCassTime, outerFinishCassTime).toMillis();
+        log.info("Total time taken to fetch assets for download from Cassandra took " + totalCassTimeElapsed + " ms.");
         log.info("Total no. of matching assets found in Cassandra : {}" + assetDetailsDTOs.size());
 
         List<DownloadAssetResponse> allAssetInfoList = null;
@@ -63,7 +71,7 @@ public class DownloadPSAssetAPIService {
             }
             itamAssetSearchResponse.setAllAssetInfoList(allAssetInfoList);
         } else {
-            log.debug("No matching assets found in cassandra.");
+            log.info("No matching assets found in cassandra.");
             itamAssetSearchResponse.setAllAssetInfoList(new ArrayList<>());
         }
 

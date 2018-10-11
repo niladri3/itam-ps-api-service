@@ -60,6 +60,30 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
         return PSAssetDetailsList;
     }
 
+    @Override
+    public PSAssetDetails getByCustUUIDAndLeAssetId(String customerUUID, String leAssetId) throws ITAMCassandraException {
+        try {
+            return this.psAssetDetailsManager.
+                    dsl().select().customerUUID().leAssetId()
+                    .leId()
+                    .lastSeen()
+                    .firstSeen()
+                    .lastModifiedDate()
+                    .users()
+                    .interfaces()
+                    .activity().allColumns()
+                    .inventory().allColumns()
+                    .asset().allColumns()
+                    .hardware().allColumns()
+                    .operatingSystem().allColumns()
+                    .fromBaseTable().where().customerUUID().Eq(customerUUID).leAssetId().Eq(leAssetId).getOne();
+        } catch (Exception e) {
+            monitoringConfig.getCassandraReadExceptionMeter().mark();
+            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
+        }
+
+    }
+
 
     /**
      * Method to get assetIds data in batch with Threads
