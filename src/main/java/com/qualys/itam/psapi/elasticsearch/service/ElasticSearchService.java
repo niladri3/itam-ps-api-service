@@ -766,6 +766,7 @@ public class ElasticSearchService extends AbstractElasticService {
                         elasticSearchRequest.isNeedNestedTotalCount(), elasticSearchRequest.getLimit(), elasticSearchRequest.getSort(), elasticSearchRequest.getInterval());
 
                 aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
+                searchRequestBuilder.setFetchSource(false);
 
                 log.info("Firing query : " + searchRequestBuilder);
 
@@ -917,6 +918,7 @@ public class ElasticSearchService extends AbstractElasticService {
                     elasticSearchRequest.isNeedNestedTotalCount(), elasticSearchRequest.getLimit(), elasticSearchRequest.getSort(), elasticSearchRequest.getInterval());
 
             aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
+            searchRequestBuilder.setFetchSource(false);
 
             log.info("Firing query : {} " + searchRequestBuilder);
             SearchResponse response = null;
@@ -1088,6 +1090,7 @@ public class ElasticSearchService extends AbstractElasticService {
                     elasticSearchRequest.isNeedNestedTotalCount(), elasticSearchRequest.getLimit(), elasticSearchRequest.getSort(), elasticSearchRequest.getInterval(), esTrafficIndexName);
 
             aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
+            searchRequestBuilder.setFetchSource(false);
 
             log.info("Firing query : {} " + searchRequestBuilder);
             SearchResponse response = null;
