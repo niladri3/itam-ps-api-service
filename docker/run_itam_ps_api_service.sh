@@ -8,7 +8,7 @@
 : ${LOGSTASH_SERVER:=""}
 : ${RING_BUFFER:="16384"}
 : ${FILE_NAME:="application.json"}
-: ${FILE_PATH:="/tmp"}
+: ${FILE_PATH:="/var/log"}
 : ${XMX_VALUE:=""}
 : ${MAX_METASPACE_SIZE:=""}
 : ${HEAP_DUMP_PATH:="/tmp"}
