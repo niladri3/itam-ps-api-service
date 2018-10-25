@@ -15,50 +15,50 @@ import java.util.List;
 @Service
 public class ITAMAssetCassandraService {
 
-    public List<PSAssetDetails> getByCustLeIdAndLeAssetIds(String customerId, List<String> leAssetIds) throws ITAMDatabaseException {
+    public List<PSAssetDetails> getByCustLeIdAndLeAssetIds(String customerId, List<String> assetUUIDs) throws ITAMDatabaseException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
-                .getByCustLeIdAndLeAssetIds(customerId, leAssetIds);
+                .getByCustLeIdAndAssetUUIDs(customerId, assetUUIDs);
     }
 
-    public PSAssetDetails getByCustUUIDAndLeAssetId(String customerId, String leAssetId) throws ITAMDatabaseException {
+    public PSAssetDetails getByCustUUIDAndAssetUUID(String customerId, String assetUUID) throws ITAMDatabaseException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
-                .getByCustUUIDAndLeAssetId(customerId, leAssetId);
+                .getByCustUUIDAndAssetUUID(customerId, assetUUID);
     }
 
-    public List<PSAssetDetails> getByLeAssetIdsWithBatch(String customerId, List<String> leAssetIds, int batchSize) throws ITAMDatabaseException {
+    public List<PSAssetDetails> getByLeAssetIdsWithBatch(String customerId, List<String> assetUUIDs, int batchSize) throws ITAMDatabaseException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
-                .getByLeAssetIdsWithBatch(customerId, leAssetIds, batchSize);
+                .getByLeAssetIdsWithBatch(customerId, assetUUIDs, batchSize);
     }
 
-    public PSAssetDetails getPSAssetDetails(String customerId, String leAssetId) throws ITAMDatabaseException {
+    public PSAssetDetails getPSAssetDetails(String customerId, String assetUUID) throws ITAMDatabaseException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
-                .getPSAssetDetails(customerId, leAssetId);
+                .getPSAssetDetails(customerId, assetUUID);
     }
 
-    public PSAssetDetails getPSAssetDetailsAssetSummary(String customerId, String leAssetId) throws ITAMDatabaseException {
+    public PSAssetDetails getPSAssetDetailsAssetSummary(String customerId, String assetUUID) throws ITAMDatabaseException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
-                .getPSAssetDetailsAssetSummary(customerId, leAssetId);
+                .getPSAssetDetailsAssetSummary(customerId, assetUUID);
     }
 
-    public PSAssetDetails getPSAssetDetailsSystemInformation(String customerId, String leAssetId) throws ITAMDatabaseException {
+    public PSAssetDetails getPSAssetDetailsSystemInformation(String customerId, String assetUUID) throws ITAMDatabaseException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
-                .getPSAssetDetailsSystemInformation(customerId, leAssetId);
+                .getPSAssetDetailsSystemInformation(customerId, assetUUID);
     }
 
-    public PSAssetDetails getPSAssetDetailsNetworkInformation(String customerId, String leAssetId) throws ITAMDatabaseException {
+    public PSAssetDetails getPSAssetDetailsNetworkInformation(String customerId, String assetUUID) throws ITAMDatabaseException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
-                .getPSAssetDetailsNetworkInformation(customerId, leAssetId);
+                .getPSAssetDetailsNetworkInformation(customerId, assetUUID);
     }
 
-    public PSAssetDetails getPSAssetMergeHistory(String customerId, String leAssetId) throws ITAMDatabaseException {
+    public PSAssetDetails getPSAssetMergeHistory(String customerId, String assetUUID) throws ITAMDatabaseException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
-                .getPSAssetMergeHistory(customerId, leAssetId);
+                .getPSAssetMergeHistory(customerId, assetUUID);
     }
 
 
-    public PSAssetDetails getPSAssetDetailsOpenPorts(String customerId, String leAssetId) throws ITAMDatabaseException {
+    public PSAssetDetails getPSAssetDetailsOpenPorts(String customerId, String assetUUID) throws ITAMDatabaseException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
-                .getPSAssetDetailsOpenPorts(customerId, leAssetId);
+                .getPSAssetDetailsOpenPorts(customerId, assetUUID);
     }
 
 
@@ -83,13 +83,13 @@ public class ITAMAssetCassandraService {
     }
     */
 
-    public List<PSTraffic> getTrafficDetailsByAppTrafficAsAndServiceFamilyForTSRange(String customerId, List<String> leAssetIds, String application, String serviceFamily, String detectedService, String trafficAs, Long startTs, Long endTs) throws ITAMCassandraException {
+    public List<PSTraffic> getTrafficDetailsByAppTrafficAsAndServiceFamilyForTSRange(String customerId, List<String> assetUUIDs, String application, String serviceFamily, String detectedService, String trafficAs, Long startTs, Long endTs) throws ITAMCassandraException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSTrafficDetailsRepository.class)
-                .readByAppAsServerAndServiceFamilyForTSRange(customerId, leAssetIds, application, serviceFamily, detectedService, trafficAs, startTs, endTs);
+                .readByAppAsServerAndServiceFamilyForTSRange(customerId, assetUUIDs, application, serviceFamily, detectedService, trafficAs, startTs, endTs);
     }
 
-    public PSAssetDetails getAssetScannerDetails(String customerUUID, String leAssetId) throws ITAMDatabaseException {
+    public PSAssetDetails getAssetScannerDetails(String customerUUID, String assetUUID) throws ITAMDatabaseException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
-                .getAssetScannerDetails(customerUUID, leAssetId);
+                .getAssetScannerDetails(customerUUID, assetUUID);
     }
 }

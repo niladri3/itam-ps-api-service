@@ -40,7 +40,7 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
         String lastLogon = null;
         ArrayList<IPInterface> ipInterfaces = new ArrayList<IPInterface>();
         ArrayList<TagInfo> tags = new ArrayList<TagInfo>();
-        String leAssetId = null;
+        String assetUUID = null;
         String leId = null;
 
 
@@ -370,10 +370,10 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
             }
         }
 
-        if ( (node.get("leAssetId") != null) && (!(node.get("leAssetId").getNodeType().equals(JsonNodeType.NULL))) ) {
-            TextNode leAssetIdNode = (TextNode) node.get("leAssetId");
-            if (leAssetIdNode != null) {
-                leAssetId = node.get("leAssetId").asText();
+        if ( (node.get("assetUUID") != null) && (!(node.get("assetUUID").getNodeType().equals(JsonNodeType.NULL))) ) {
+            TextNode assetUUIDNode = (TextNode) node.get("assetUUID");
+            if (assetUUIDNode != null) {
+                assetUUID = node.get("assetUUID").asText();
             }
         }
 
@@ -384,7 +384,7 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
             }
         }
 
-        itamAssetSearchResult.setId(leAssetId);
+        itamAssetSearchResult.setAssetUUID(assetUUID);
         itamAssetSearchResult.setLeid(leId);
         itamAssetSearchResult.setAsset(assetInfo);
         itamAssetSearchResult.setOperatingSystem(osInfo);

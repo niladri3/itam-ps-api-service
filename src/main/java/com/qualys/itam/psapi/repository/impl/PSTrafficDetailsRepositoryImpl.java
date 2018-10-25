@@ -21,7 +21,7 @@ public class PSTrafficDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<
     private PSTraffic_Manager psTrafficManager;
 
     @Override
-    public List<PSTraffic> readByAppAsServerAndServiceFamilyForTSRange(String customerUUID, List<String> leAssetIds, String application, String serviceFamily, String detectedService, String trafficAs, Long startTs, Long endTs) throws ITAMCassandraException {
+    public List<PSTraffic> readByAppAsServerAndServiceFamilyForTSRange(String customerUUID, List<String> assetUUIDs, String application, String serviceFamily, String detectedService, String trafficAs, Long startTs, Long endTs) throws ITAMCassandraException {
         List<PSTraffic> psTrafficList = null;
         try {
             psTrafficList = psTrafficManager.dsl().select()
@@ -30,7 +30,7 @@ public class PSTrafficDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<
                     .protocol()
                     .txBytes()
                     .rxBytes()
-                    .fromBaseTable().where().customerUUID().Eq(customerUUID).leAssetIdFrom().IN(leAssetIds.toArray(new String[leAssetIds.size()]))
+                    .fromBaseTable().where().customerUUID().Eq(customerUUID).assetUUIDFrom().IN(assetUUIDs.toArray(new String[assetUUIDs.size()]))
                     .serverApplication().Eq(application)
                     .serviceFamily().Eq(serviceFamily)
                     .detectedService().Eq(detectedService)

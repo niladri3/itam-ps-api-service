@@ -55,8 +55,8 @@ public class DownloadPSAssetAPIService {
         log.info("Fetching asset details for download from Cassandra.");
         Instant outerStartCassTime = Instant.now();
         List<PSAssetDetails> assetDetailsDTOs = new ArrayList<>();
-        for (String leAssetId : elasticResult.getIds()) {
-            assetDetailsDTOs.add(itamAssetCassandraService.getByCustUUIDAndLeAssetId(customerUUID, leAssetId));
+        for (String assetUUID : elasticResult.getIds()) {
+            assetDetailsDTOs.add(itamAssetCassandraService.getByCustUUIDAndAssetUUID(customerUUID, assetUUID));
         }
         Instant outerFinishCassTime = Instant.now();
         long totalCassTimeElapsed = Duration.between(outerStartCassTime, outerFinishCassTime).toMillis();
@@ -95,7 +95,7 @@ public class DownloadPSAssetAPIService {
         PSAsset asset = assetDetailsDTO.getAsset();
         // read details from asset
         if (asset != null) {
-            assetInfo.setId(asset.getLeAssetId());
+            assetInfo.setId(asset.getAssetUUID());
             assetInfo.setName(asset.getName());
             assetInfo.setNetbiosName(asset.getNetbiosName());
             assetInfo.setIpInterfaces(buildIpInterfaces(assetDetailsDTO));
@@ -111,9 +111,6 @@ public class DownloadPSAssetAPIService {
         // set hardware info
         downloadAssetResponse.setHardware(buildHardwareInfo(assetDetailsDTO));
 
-        // set activity info.
-        downloadAssetResponse.setActivity(buildActivityInfo(assetDetailsDTO));
-
         // set inventory info.
         downloadAssetResponse.setInventory(buildInventoryInfo(assetDetailsDTO));
 
@@ -125,16 +122,6 @@ public class DownloadPSAssetAPIService {
         return downloadAssetResponse;
     }
 
-    private AssetActivity buildActivityInfo(PSAssetDetails assetDetailsDTO) {
-        AssetActivity assetActivity = null;
-        PSActivity activity = assetDetailsDTO.getActivity();
-        if (activity != null) {
-            assetActivity = new AssetActivity();
-            assetActivity.setLastScannedDate(APIUtils.getDate(activity.getLastScanDate()));
-            assetActivity.setSource(activity.getSource());
-        }
-        return assetActivity;
-    }
 
 
     private InventoryInfo buildInventoryInfo(PSAssetDetails assetDetailsAllDTO) {

@@ -36,12 +36,12 @@ public class TrafficESUtils {
 
     }
 
-    public static String buildSearchFilter(String customerUUID, List<String> leAssetIds, String filterQuery, String startTs, String endTs) {
+    public static String buildSearchFilter(String customerUUID, List<String> assetUUIDs, String filterQuery, String startTs, String endTs) {
         String timeStampFilter = buildTimestampFilter(startTs, endTs);
         StringBuilder modifiedQueryBuilder = new StringBuilder(timeStampFilter);
 
 
-        String assetAndCustomerFilter = "customerUUID:`" + customerUUID + "` " + " AND leAssetIdFrom : " + leAssetIds + "";
+        String assetAndCustomerFilter = "customerUUID:`" + customerUUID + "` " + " AND assetUUIDFrom : " + assetUUIDs + "";
         if (!StringUtils.isEmpty(filterQuery)) {
             modifiedQueryBuilder.append(" AND ").append(filterQuery).append(" AND ").append(assetAndCustomerFilter);
         } else {

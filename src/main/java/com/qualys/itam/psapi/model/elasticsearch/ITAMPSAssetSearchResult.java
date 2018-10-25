@@ -20,7 +20,7 @@ import java.util.List;
 public class ITAMPSAssetSearchResult implements Serializable {
 
     @JsonProperty
-    private String id;
+    private String assetUUID;
 
     @JsonProperty
     private String leid;
