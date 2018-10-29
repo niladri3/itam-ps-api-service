@@ -29,14 +29,14 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
     @Value("${elasticsearch.traffic.static.index.name:itam-traffic-idx1-v1}")
     private String esTrafficIndexName;
 
-    public ElasticResult trafficVolume(String customerUUID, List<String> leAssetIds, String filterQuery, String dateField, List<String> groupByList, String interval, String startTs, String endTs) {
+    public ElasticResult trafficVolume(String customerUUID, List<String> assetUUIDs, String filterQuery, String dateField, List<String> groupByList, String interval, String startTs, String endTs) {
 
         // Find the list of traffic indices.
         List<String> trafficIndices = TrafficESUtils.getIndexNamesForTSRange(startTs, endTs);
         ElasticPaginationRequest esRequest = new ElasticPaginationRequest();
 
         // build and set filter
-        String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, leAssetIds, filterQuery, startTs, endTs);
+        String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, assetUUIDs, filterQuery, startTs, endTs);
         modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
         esRequest.setFilter(modifiedQuery);
         esRequest.setPageSize(Constants.ES_MAX_SEARCH_RECORDS_SIZE);
@@ -47,11 +47,11 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         return elasticResult;
     }
 
-    public ElasticResult countQueryForDiffAggTypes(String customerUUID, List<String> leAssetIds, String filterQuery, List<GroupByQuery> groupByList, String startTs, String endTs) {
+    public ElasticResult countQueryForDiffAggTypes(String customerUUID, List<String> assetUUIDs, String filterQuery, List<GroupByQuery> groupByList, String startTs, String endTs) {
         List<String> trafficIndices = TrafficESUtils.getIndexNamesForTSRange(startTs, endTs);
         ElasticSearchRequest esRequest = new ElasticSearchRequest();
 
-        String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, leAssetIds, filterQuery, startTs, endTs);
+        String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, assetUUIDs, filterQuery, startTs, endTs);
         modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
         esRequest.setFilter(modifiedQuery);
         esRequest.setGroupByQueryList(groupByList);
@@ -61,7 +61,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
     }
 
 
-    public List<GenericGroupByIdResponseEntry> trafficTable(String customerUUID, List<String> leAssetIds, String filterQuery, String startTs, String endTs) {
+    public List<GenericGroupByIdResponseEntry> trafficTable(String customerUUID, List<String> assetUUIDs, String filterQuery, String startTs, String endTs) {
 
         // TODO : What if empty?
         List<String> trafficIndices = TrafficESUtils.getIndexNamesForTSRange(startTs, endTs);
@@ -76,7 +76,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         }};
         esRequest.setGroupByList(groupByTokenList);
 
-        String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, leAssetIds, filterQuery, startTs, endTs);
+        String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, assetUUIDs, filterQuery, startTs, endTs);
         modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
         esRequest.setFilter(modifiedQuery);
         esRequest.setNeedNestedTotalCount(false);

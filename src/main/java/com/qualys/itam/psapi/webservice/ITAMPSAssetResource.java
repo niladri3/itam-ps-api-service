@@ -384,7 +384,7 @@ public class ITAMPSAssetResource {
                     name = "leId", value = "The Id of the Lan Enforcer Appliance",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
-                    name = "leAssetId", value = "Passive Scan Asset Id scanned by a specific LE",
+                    name = "assetUUID", value = "Passive Scan assetUUID scanned by a specific LE",
                     dataType = "String", paramType = "query")
     })
     @RequestMapping(value = "/itampsassetdetails/assetsummary", method = RequestMethod.GET)
@@ -392,7 +392,7 @@ public class ITAMPSAssetResource {
     public ResponseEntity getITAMPSAssetDetailsAssetSummary(
             @RequestHeader(name = "customerUUID") String customerUUID,
             @RequestParam(name = "leId", required = true) String leId,
-            @RequestParam(name = "leAssetId", required = true) String leAssetId) {
+            @RequestParam(name = "assetUUID", required = true) String assetUUID) {
 
         Timer.Context context = monitoringConfig.getAssetSummaryAPITimer().time();
         monitoringConfig.getAssetSummaryAPIMeter().mark();
@@ -409,7 +409,7 @@ public class ITAMPSAssetResource {
             */
             try {
 
-                ITAMPSAssetDetailsAssetSummary itampsAssetDetailsAssetSummary = datastoreService.getITAMPSAssetDetailsAssetSummary(customerUUID, leId, leAssetId);
+                ITAMPSAssetDetailsAssetSummary itampsAssetDetailsAssetSummary = datastoreService.getITAMPSAssetDetailsAssetSummary(customerUUID, leId, assetUUID);
 
                 return GenericRESTResponseHandler.generateResponseJSON(itampsAssetDetailsAssetSummary, false);
             } catch (ServiceException exception) {
@@ -438,7 +438,7 @@ public class ITAMPSAssetResource {
                     name = "leId", value = "The Id of the Lan Enforcer Appliance",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
-                    name = "leAssetId", value = "Passive Scan Asset Id scanned by a specific LE",
+                    name = "assetUUID", value = "Passive Scan assetUUID scanned by a specific LE",
                     dataType = "String", paramType = "query")
     })
     @RequestMapping(value = "/itampsassetdetails/systeminformation", method = RequestMethod.GET)
@@ -446,7 +446,7 @@ public class ITAMPSAssetResource {
     public ResponseEntity getITAMPSAssetDetailsSystemInformation(
             @RequestHeader(name = "customerUUID") String customerUUID,
             @RequestParam(name = "leId", required = true) String leId,
-            @RequestParam(name = "leAssetId", required = true) String leAssetId) {
+            @RequestParam(name = "assetUUID", required = true) String assetUUID) {
 
         Timer.Context context = monitoringConfig.getAssetSystemInfoTimer().time();
         monitoringConfig.getAssetSystemInfoAPIMeter().mark();
@@ -463,7 +463,7 @@ public class ITAMPSAssetResource {
             */
             try {
 
-                ITAMPSAssetDetailsSystemInformation itampsAssetDetailsSystemInformation = datastoreService.getITAMPSAssetDetailsSystemInformation(customerUUID, leId, leAssetId);
+                ITAMPSAssetDetailsSystemInformation itampsAssetDetailsSystemInformation = datastoreService.getITAMPSAssetDetailsSystemInformation(customerUUID, leId, assetUUID);
 
                 return GenericRESTResponseHandler.generateResponseJSON(itampsAssetDetailsSystemInformation, false);
             } catch (ServiceException exception) {
@@ -492,7 +492,7 @@ public class ITAMPSAssetResource {
                     name = "leId", value = "The Id of the Lan Enforcer Appliance",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
-                    name = "leAssetId", value = "Passive Scan Asset Id scanned by a specific LE",
+                    name = "assetUUID", value = "Passive Scan assetUUID scanned by a specific LE",
                     dataType = "String", paramType = "query")
     })
     @RequestMapping(value = "/itampsassetdetails/networkinformation", method = RequestMethod.GET)
@@ -500,7 +500,7 @@ public class ITAMPSAssetResource {
     public ResponseEntity getITAMPSAssetDetailsNetworkInformation(
             @RequestHeader(name = "customerUUID") String customerUUID,
             @RequestParam(name = "leId", required = true) String leId,
-            @RequestParam(name = "leAssetId", required = true) String leAssetId) {
+            @RequestParam(name = "assetUUID", required = true) String assetUUID) {
 
         Timer.Context context = monitoringConfig.getAssetNetworkInfoTimer().time();
         monitoringConfig.getAssetNetworkInfoAPIMeter().mark();
@@ -517,7 +517,7 @@ public class ITAMPSAssetResource {
             */
             try {
 
-                ITAMPSAssetDetailsNetworkInformation itampsAssetDetailsNetworkInformation = datastoreService.getITAMPSAssetDetailsNetworkInformation(customerUUID, leId, leAssetId);
+                ITAMPSAssetDetailsNetworkInformation itampsAssetDetailsNetworkInformation = datastoreService.getITAMPSAssetDetailsNetworkInformation(customerUUID, leId, assetUUID);
 
                 return GenericRESTResponseHandler.generateResponseJSON(itampsAssetDetailsNetworkInformation, false);
             } catch (ServiceException exception) {
@@ -546,14 +546,14 @@ public class ITAMPSAssetResource {
                     name = "filter", value = "Search filter on open port attributes.",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
-                    name = "leAssetId", value = "Passive Scan Asset Id scanned by a specific LE",
+                    name = "assetUUID", value = "Passive Scan assetUUID scanned by a specific LE",
                     dataType = "String", paramType = "query")
     })
     @RequestMapping(value = "/itampsassetdetails/openports", method = RequestMethod.GET)
     @ResponseBody
     public ResponseEntity getITAMPSAssetDetailsOpenPorts(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestParam(name = "leAssetId") String leAssetId,
+            @RequestParam(name = "assetUUID") String assetUUID,
             @RequestParam(name = "filter", required = false) String filter,
             @RequestParam(name = "pageNumber", required = false) Number pageNumber,
             @RequestParam(name = "pageSize", required = false) Number pageSize,
@@ -582,7 +582,7 @@ public class ITAMPSAssetResource {
                     pageSize = 10;
                 pageSize = pageSize.intValue();
 
-                ITAMPSAssetDetailsOpenPorts itampsAssetDetailsOpenPorts = datastoreService.getITAMPSAssetDetailsOpenPorts(customerUUID, filter, leAssetId, sort, pageNumber.intValue(), pageSize.intValue());
+                ITAMPSAssetDetailsOpenPorts itampsAssetDetailsOpenPorts = datastoreService.getITAMPSAssetDetailsOpenPorts(customerUUID, filter, assetUUID, sort, pageNumber.intValue(), pageSize.intValue());
 
                 long totalCount = itampsAssetDetailsOpenPorts.getTotalCount();
 
@@ -620,7 +620,7 @@ public class ITAMPSAssetResource {
                     dataType = "String", paramType = "header"),
 
             @ApiImplicitParam(
-                    name = "leAssetId", value = "Passive Scan Asset Id scanned by a specific LE", required = true,
+                    name = "assetUUID", value = "Passive Scan assetUUID scanned by a specific LE", required = true,
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
                     name = "filter", value = "Search filter on traffic attributes.",
@@ -645,7 +645,7 @@ public class ITAMPSAssetResource {
     @ResponseBody
     public ResponseEntity getITAMPSAssetDetailsTrafficSummary(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestParam(name = "leAssetId") String leAssetId,
+            @RequestParam(name = "assetUUID") String assetUUID,
             @RequestParam(name = "filter", required = false) String filter,
             @RequestParam(name = "dateField", required = false) String dateField,
             @RequestParam(name = "groupBy") List<String> groupByList,
@@ -666,7 +666,7 @@ public class ITAMPSAssetResource {
                 if (StringUtils.isEmpty(dateField)) {
                     dateField = DEFAULT_TRAFFIC_HISTOGRAM_DATE_FIELD;
                 }
-                Map<String, List<List>> trafficVolume = datastoreService.getITAMPSAssetDetailsTrafficVolume(customerUUID, leAssetId, filter, dateField, groupByList, interval, startTS, endTs);
+                Map<String, List<List>> trafficVolume = datastoreService.getITAMPSAssetDetailsTrafficVolume(customerUUID, assetUUID, filter, dateField, groupByList, interval, startTS, endTs);
 
                 return GenericRESTResponseHandler.generateResponseJSON(trafficVolume, false);
             } catch (ServiceException exception) {
@@ -692,7 +692,7 @@ public class ITAMPSAssetResource {
                     name = "customerUUID", value = "Customer UUID", required = true,
                     dataType = "String", paramType = "header"),
             @ApiImplicitParam(
-                    name = "leAssetId", value = "Passive Scan Asset Id scanned by a specific LE", required = true,
+                    name = "assetUUID", value = "Passive Scan AassetUUID scanned by a specific LE", required = true,
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
                     name = "filter", value = "Search filter on traffic attributes.",
@@ -708,7 +708,7 @@ public class ITAMPSAssetResource {
     @ResponseBody
     public ResponseEntity getITAMPSAssetDetailsTrafficTable(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestParam(name = "leAssetId") String leAssetId,
+            @RequestParam(name = "assetUUID") String assetUUID,
             @RequestParam(name = "filter", required = false) String filter,
             @RequestParam(name = "startTS", required = false) String startTS,
             @RequestParam(name = "endTS", required = false) String endTs) {
@@ -720,7 +720,7 @@ public class ITAMPSAssetResource {
 
             try {
 
-                List<GenericGroupByIdResponseEntry> groupByIdResponseEntries = datastoreService.trafficTable(customerUUID, leAssetId, filter, startTS, endTs);
+                List<GenericGroupByIdResponseEntry> groupByIdResponseEntries = datastoreService.trafficTable(customerUUID, assetUUID, filter, startTS, endTs);
 
                 return GenericRESTResponseHandler.generateResponseJSON(groupByIdResponseEntries, false);
             } catch (ServiceException exception) {
@@ -745,7 +745,7 @@ public class ITAMPSAssetResource {
                     name = "customerUUID", value = "Customer UUID", required = true,
                     dataType = "String", paramType = "header"),
             @ApiImplicitParam(
-                    name = "leAssetId", value = "Passive Scan Asset Id scanned by a specific LE",
+                    name = "assetUUID", value = "Passive Scan assetUUID scanned by a specific LE",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
                     name = "filter", value = "Search filter on traffic attributes.",
@@ -765,7 +765,7 @@ public class ITAMPSAssetResource {
     @ResponseBody
     public ResponseEntity getITAMPSAssetAggregatedValues(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestParam(name = "leAssetId") String leAssetId,
+            @RequestParam(name = "assetUUID") String assetUUID,
             @RequestParam(name = "filter", required = false) String filter,
             @RequestParam(name = "groupBy", required = false) List<String> groupBy,
             @RequestParam(name = "startTS", required = false) String startTS,
@@ -775,7 +775,7 @@ public class ITAMPSAssetResource {
 
             try {
 
-                ElasticResult elasticResult = datastoreService.countQueryForDiffAggTypes(customerUUID, leAssetId, filter, groupBy, startTS, endTs);
+                ElasticResult elasticResult = datastoreService.countQueryForDiffAggTypes(customerUUID, assetUUID, filter, groupBy, startTS, endTs);
 
                 return GenericRESTResponseHandler.generateResponseJSON(elasticResult.getGenericCount(), false);
             } catch (ServiceException exception) {
@@ -804,7 +804,7 @@ public class ITAMPSAssetResource {
                     name = "leId", value = "The Id of the Lan Enforcer Appliance",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
-                    name = "leAssetId", value = "Passive Scan Asset Id scanned by a specific LE",
+                    name = "assetUUID", value = "Passive Scan assetUUID scanned by a specific LE",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
                     name = "timestamp", value = "timestamp",
@@ -815,7 +815,7 @@ public class ITAMPSAssetResource {
     public ResponseEntity getITAMPSAssetDetailsDestPortServicesTrafficInfo(
             @RequestHeader(name = "customerUUID") String customerUUID,
             @RequestParam(name = "leId", required = true) String leId,
-            @RequestParam(name = "leAssetId", required = true) String leAssetId,
+            @RequestParam(name = "assetUUID", required = true) String assetUUID,
             @RequestParam(name = "timestamp", required = true) Long timestamp) {
 
 
@@ -823,7 +823,7 @@ public class ITAMPSAssetResource {
 
             try {
 
-                TrafficSummaryDestPortServicesInfo trafficSummaryDestPortServicesInfo = datastoreService.getITAMPSAssetDetailsDestPortServicesTrafficInfo(customerUUID, leId, leAssetId, timestamp);
+                TrafficSummaryDestPortServicesInfo trafficSummaryDestPortServicesInfo = datastoreService.getITAMPSAssetDetailsDestPortServicesTrafficInfo(customerUUID, leId, assetUUID, timestamp);
 
                 return GenericRESTResponseHandler.generateResponseJSON(trafficSummaryDestPortServicesInfo, false);
             } catch (ServiceException exception) {
@@ -848,14 +848,14 @@ public class ITAMPSAssetResource {
                     name = "customerUUID", value = "Customer UUID", required = true,
                     dataType = "String", paramType = "header"),
             @ApiImplicitParam(
-                    name = "leAssetId", value = "Passive Scan Asset Id scanned by a specific LE", required = true,
+                    name = "assetUUID", value = "Passive Scan Asset Id scanned by a specific LE", required = true,
                     dataType = "String", paramType = "query")
     })
     @RequestMapping(value = "/itampsassetdetails/passivescanners", method = RequestMethod.GET)
     @ResponseBody
     public ResponseEntity getAssetScannerSummary(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestParam(name = "leAssetId") String leAssetId,
+            @RequestParam(name = "assetUUID") String assetUUID,
             @RequestParam(name = "sort", required = false) String sort) {
 
         Timer.Context context = monitoringConfig.getAssetScannerInfoAPITimer().time();
@@ -871,7 +871,7 @@ public class ITAMPSAssetResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.BAD_REQUEST);
             }
             try {
-                SanityValidator.validateUUIDString(leAssetId);
+                SanityValidator.validateUUIDString(assetUUID);
             } catch (ValidationException e) {
                 String errorMsg = "Failed to validate leAssetId. " + e.getMessage();
                 log.error(errorMsg, e);
@@ -879,7 +879,7 @@ public class ITAMPSAssetResource {
             }
 
             try {
-                Set<ScannerInfo> scanners = datastoreService.getAssetScannerDetails(customerUUID, leAssetId);
+                Set<ScannerInfo> scanners = datastoreService.getAssetScannerDetails(customerUUID, assetUUID);
                 return GenericRESTResponseHandler.generateResponseJSON(scanners, false);
             } catch (ServiceException exception) {
                 log.error("Error while retrieving passive scanner information.", exception);

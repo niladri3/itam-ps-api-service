@@ -30,29 +30,28 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
     private ITAMPSApiMonitoringConfig monitoringConfig;
 
     @Override
-    public List<PSAssetDetails> getByCustLeIdAndLeAssetIds(String customerUUID, List<String> leAssetIds) throws ITAMCassandraException {
+    public List<PSAssetDetails> getByCustLeIdAndAssetUUIDs(String customerUUID, List<String> assetUUIDs) throws ITAMCassandraException {
 
         List<PSAssetDetails> PSAssetDetailsList = new ArrayList<>();
 
-        if (CollectionUtils.isNullOrEmpty(leAssetIds)) {
+        if (CollectionUtils.isNullOrEmpty(assetUUIDs)) {
             return PSAssetDetailsList;
         }
 
         try {
             PSAssetDetailsList = this.psAssetDetailsManager.
-                    dsl().select().customerUUID().leAssetId()
+                    dsl().select().customerUUID().assetUUID()
                     .leId()
                     .lastSeen()
                     .firstSeen()
                     .lastModifiedDate()
                     .users()
                     .interfaces()
-                    .activity().allColumns()
                     .inventory().allColumns()
                     .asset().allColumns()
                     .hardware().allColumns()
                     .operatingSystem().allColumns()
-                    .fromBaseTable().where().customerUUID().Eq(customerUUID).leAssetId().IN(leAssetIds.toArray(new String[leAssetIds.size()])).getList();
+                    .fromBaseTable().where().customerUUID().Eq(customerUUID).assetUUID().IN(assetUUIDs.toArray(new String[assetUUIDs.size()])).getList();
         } catch (Exception e) {
             monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
@@ -61,22 +60,21 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
     }
 
     @Override
-    public PSAssetDetails getByCustUUIDAndLeAssetId(String customerUUID, String leAssetId) throws ITAMCassandraException {
+    public PSAssetDetails getByCustUUIDAndAssetUUID(String customerUUID, String assetUUID) throws ITAMCassandraException {
         try {
             return this.psAssetDetailsManager.
-                    dsl().select().customerUUID().leAssetId()
+                    dsl().select().customerUUID().assetUUID()
                     .leId()
                     .lastSeen()
                     .firstSeen()
                     .lastModifiedDate()
                     .users()
                     .interfaces()
-                    .activity().allColumns()
                     .inventory().allColumns()
                     .asset().allColumns()
                     .hardware().allColumns()
                     .operatingSystem().allColumns()
-                    .fromBaseTable().where().customerUUID().Eq(customerUUID).leAssetId().Eq(leAssetId).getOne();
+                    .fromBaseTable().where().customerUUID().Eq(customerUUID).assetUUID().Eq(assetUUID).getOne();
         } catch (Exception e) {
             monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
@@ -89,28 +87,28 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
      * Method to get assetIds data in batch with Threads
      *
      * @param customerUUID
-     * @param leAssetIds
+     * @param assetUUIDs
      * @param batchSize
      * @return
      * @throws ITAMCassandraException
      */
     @Override
-    public List<PSAssetDetails> getByLeAssetIdsWithBatch(String customerUUID, List<String> leAssetIds, int batchSize) throws ITAMCassandraException {
+    public List<PSAssetDetails> getByLeAssetIdsWithBatch(String customerUUID, List<String> assetUUIDs, int batchSize) throws ITAMCassandraException {
         List<PSAssetDetails> assetDetailsDTOList = new ArrayList<>();
-        if (CollectionUtils.isNullOrEmpty(leAssetIds)) {
+        if (CollectionUtils.isNullOrEmpty(assetUUIDs)) {
             return assetDetailsDTOList;
         }
         try {
             ExecutorService executorService = Executors.newFixedThreadPool(30);
             int start = 0;
-            int end = batchSize >= leAssetIds.size() ? leAssetIds.size() : batchSize;
+            int end = batchSize >= assetUUIDs.size() ? assetUUIDs.size() : batchSize;
             List<Callable<List<String>>> callables = new ArrayList<>();
             List<List<String>> assetIdsSubListHolder = new ArrayList<>();
             while (start < end) {
                 // create sublists and add into assetIdsSubListHolder
-                assetIdsSubListHolder.add(new ArrayList<>(leAssetIds.subList(start, end)));
+                assetIdsSubListHolder.add(new ArrayList<>(assetUUIDs.subList(start, end)));
                 start = end;
-                end = end + batchSize >= leAssetIds.size() ? leAssetIds.size() : end + batchSize;
+                end = end + batchSize >= assetUUIDs.size() ? assetUUIDs.size() : end + batchSize;
             }
             // add each sublist into callable
             for (List<String> subList : assetIdsSubListHolder) {
@@ -118,38 +116,36 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
                     try {
                         // fetching records from Cassandra with default consistency level LOCAL_QUORUM
                         assetDetailsDTOList.addAll(this.psAssetDetailsManager
-                                .dsl().select().customerUUID().leAssetId()
+                                .dsl().select().customerUUID().assetUUID()
                                 .leId()
                                 .lastSeen()
                                 .firstSeen()
                                 .lastModifiedDate()
                                 .users()
                                 .interfaces()
-                                .activity().allColumns()
                                 .inventory().allColumns()
                                 .asset().allColumns()
                                 .hardware().allColumns()
                                 .operatingSystem().allColumns()
-                                .fromBaseTable().where().customerUUID().Eq(customerUUID).leAssetId().IN(subList.toArray(new String[subList.size()])).getList());
+                                .fromBaseTable().where().customerUUID().Eq(customerUUID).assetUUID().IN(subList.toArray(new String[subList.size()])).getList());
                     } catch (Exception e) {
                         try {
                             log.error("Error in fetching data from Cassandra '{}'", e.getMessage());
                             log.error("Retrying fetch records with less Consistency level LOCAL_ONE");
                             // in case of error, fetch the records with lower consistency level LOCAL_ONE
                             assetDetailsDTOList.addAll(this.psAssetDetailsManager
-                                    .dsl().select().customerUUID().leAssetId()
+                                    .dsl().select().customerUUID().assetUUID()
                                     .leId()
                                     .lastSeen()
                                     .firstSeen()
                                     .lastModifiedDate()
                                     .users()
                                     .interfaces()
-                                    .activity().allColumns()
                                     .inventory().allColumns()
                                     .asset().allColumns()
                                     .hardware().allColumns()
                                     .operatingSystem().allColumns()
-                                    .fromBaseTable().where().customerUUID().Eq(customerUUID).leAssetId().IN(subList.toArray(new String[subList.size()]))
+                                    .fromBaseTable().where().customerUUID().Eq(customerUUID).assetUUID().IN(subList.toArray(new String[subList.size()]))
                                     .withConsistencyLevel(ConsistencyLevel.LOCAL_ONE).getList());
                         } catch (Exception e1) {
                             log.error("Error in fetching data from Cassandra with consistency level LOCAL_ONE also", e1);
@@ -172,14 +168,14 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
 
 
     @Override
-    public PSAssetDetails getPSAssetDetails(String customerUUID, String leAssetId) throws ITAMCassandraException {
+    public PSAssetDetails getPSAssetDetails(String customerUUID, String assetUUID) throws ITAMCassandraException {
         try {
             return this.psAssetDetailsManager.dsl().select()
                     .customerUUID()
                     //.assetId()
                     .assetUUID()
                     .leId()
-                    .leAssetId()
+                    .assetUUID()
                     .firstSeen()
                     .lastSeen()
                     .operatingSystem().allColumns()
@@ -189,7 +185,7 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
                     .interfaces()
                     //.sourcePorts()
                     .fromBaseTable().where()
-                    .customerUUID().Eq(customerUUID).leAssetId().Eq(leAssetId).getOne();
+                    .customerUUID().Eq(customerUUID).assetUUID().Eq(assetUUID).getOne();
         } catch (Exception e) {
             monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
@@ -197,14 +193,14 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
     }
 
     @Override
-    public PSAssetDetails getPSAssetDetailsAssetSummary(String customerUUID, String leAssetId) throws ITAMCassandraException {
+    public PSAssetDetails getPSAssetDetailsAssetSummary(String customerUUID, String assetUUID) throws ITAMCassandraException {
         try {
             return this.psAssetDetailsManager.dsl().select()
                     .customerUUID()
                     //.assetId()
                     .assetUUID()
                     .leId()
-                    .leAssetId()
+                    .assetUUID()
                     .firstSeen()
                     .lastSeen()
                     .operatingSystem().allColumns()
@@ -212,7 +208,7 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
                     .asset().allColumns()
                     .interfaces()
                     .fromBaseTable().where()
-                    .customerUUID().Eq(customerUUID).leAssetId().Eq(leAssetId).getOne();
+                    .customerUUID().Eq(customerUUID).assetUUID().Eq(assetUUID).getOne();
         } catch (Exception e) {
             monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
@@ -221,14 +217,14 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
 
 
     @Override
-    public PSAssetDetails getPSAssetDetailsSystemInformation(String customerUUID, String leAssetId) throws ITAMCassandraException {
+    public PSAssetDetails getPSAssetDetailsSystemInformation(String customerUUID, String assetUUId) throws ITAMCassandraException {
         try {
             return this.psAssetDetailsManager.dsl().select()
                     .operatingSystem().allColumns()
                     .hardware().allColumns()
                     .users()
                     .fromBaseTable().where()
-                    .customerUUID().Eq(customerUUID).leAssetId().Eq(leAssetId).getOne();
+                    .customerUUID().Eq(customerUUID).assetUUID().Eq(assetUUId).getOne();
         } catch (Exception e) {
             monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
@@ -237,12 +233,12 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
 
 
     @Override
-    public PSAssetDetails getPSAssetDetailsNetworkInformation(String customerUUID, String leAssetId) throws ITAMCassandraException {
+    public PSAssetDetails getPSAssetDetailsNetworkInformation(String customerUUID, String assetUUID) throws ITAMCassandraException {
         try {
             return this.psAssetDetailsManager.dsl().select()
                     .interfaces()
                     .fromBaseTable().where()
-                    .customerUUID().Eq(customerUUID).leAssetId().Eq(leAssetId).getOne();
+                    .customerUUID().Eq(customerUUID).assetUUID().Eq(assetUUID).getOne();
         } catch (Exception e) {
             monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
@@ -252,11 +248,11 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
 
 
     @Override
-    public PSAssetDetails getPSAssetDetailsOpenPorts(String customerUUID, String leAssetId) throws ITAMCassandraException {
+    public PSAssetDetails getPSAssetDetailsOpenPorts(String customerUUID, String assetUUID) throws ITAMCassandraException {
         try {
             return this.psAssetDetailsManager.dsl().select().openPorts()
                     .fromBaseTable().where()
-                    .customerUUID().Eq(customerUUID).leAssetId().Eq(leAssetId).getOne();
+                    .customerUUID().Eq(customerUUID).assetUUID().Eq(assetUUID).getOne();
         } catch (Exception e) {
             monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
@@ -264,12 +260,12 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
     }
 
     @Override
-    public PSAssetDetails getPSAssetMergeHistory(String customerUUID, String leAssetId) throws ITAMCassandraException {
+    public PSAssetDetails getPSAssetMergeHistory(String customerUUID, String assetUUID) throws ITAMCassandraException {
         try {
             return this.psAssetDetailsManager.dsl().select()
                     .assetMergeHistory()
                     .fromBaseTable().where()
-                    .customerUUID().Eq(customerUUID).leAssetId().Eq(leAssetId).getOne();
+                    .customerUUID().Eq(customerUUID).assetUUID().Eq(assetUUID).getOne();
         } catch (Exception e) {
             monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
@@ -277,12 +273,12 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
     }
 
     @Override
-    public PSAssetDetails getAssetScannerDetails(String customerUUID, String leAssetId) throws ITAMCassandraException {
+    public PSAssetDetails getAssetScannerDetails(String customerUUID, String assetUUID) throws ITAMCassandraException {
         try {
             return this.psAssetDetailsManager.dsl().select()
                     .assetMigrateHistory()
                     .fromBaseTable().where()
-                    .customerUUID().Eq(customerUUID).leAssetId().Eq(leAssetId).getOne();
+                    .customerUUID().Eq(customerUUID).assetUUID().Eq(assetUUID).getOne();
         } catch (Exception e) {
             monitoringConfig.getCassandraReadExceptionMeter().mark();
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);

@@ -81,6 +81,7 @@ public class ElasticSearchService extends AbstractElasticService {
     private static final String KEYWORD_STRING = "keyword";
     private static final String ES_CUSTOMERID_PROPERTY_NAME = "customerId";
     private static final String ES_LEASSETID_PROPERTY_NAME = "leAssetId";
+    private static final String ES_ASSETUUID_PROPERTY_NAME = "assetUUID";
 
     private static final String ITAM_FILTERED_AGGREGATION_NAME = "filtered";
     private static final String TOTAL_COUNT_AGGREGATION_SUFFIX = ".terms";
@@ -1940,7 +1941,7 @@ public class ElasticSearchService extends AbstractElasticService {
 
         //searchRequestBuilder.setFetchSource(false);
         //searchRequestBuilder.setFetchSource(new String[]{"leAssetId"}, null);
-        searchRequestBuilder.setFetchSource("leAssetId", null);
+        searchRequestBuilder.setFetchSource(ES_ASSETUUID_PROPERTY_NAME, null);
         // TODO : Refactor
         if (sortParam != null) {
             LinkedHashMap<String, String> sortParamMap = elasticSearchUtil.convertMultiJsonToMap(sortParam);
@@ -1988,8 +1989,8 @@ public class ElasticSearchService extends AbstractElasticService {
                 for (SearchHit searchHit : searchHitArray) {
                     Map<String, Object> sourceMap = searchHit.getSource();
                     // TODO : Revisit
-                    String leAssetId = sourceMap.get(ES_LEASSETID_PROPERTY_NAME).toString();
-                    elasticIdsResult.getIds().add(leAssetId);
+                    String assetUUID = sourceMap.get(ES_ASSETUUID_PROPERTY_NAME).toString();
+                    elasticIdsResult.getIds().add(assetUUID);
                 }
             }
         }
