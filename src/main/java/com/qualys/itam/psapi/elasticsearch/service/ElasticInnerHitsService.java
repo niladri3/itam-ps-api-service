@@ -289,7 +289,7 @@ public class ElasticInnerHitsService extends AbstractElasticService {
     }
 
     private BoolQueryBuilder getBuilderFromQQL(QqlInterpreter queryInterpreter, List<String> filterQueryList, int level) {
-        String indexName = esConfig.getEsIndexName();
+        String indexName = esConfig.getEsPSAssetStaticIndexName();
         try {
             List<BoolQueryBuilder> builders = (List) ((ParsedQuery) queryInterpreter.parse(filterQueryList.get(level), ImmutableMap.of("platform.entityClass", indexName))).factory().call();
             if (!(builders.get(0) instanceof BoolQueryBuilder)) {

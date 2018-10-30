@@ -9,6 +9,7 @@ import com.qualys.itam.ps.common.schema.dto.PSAssetDetails;
 import com.qualys.itam.ps.common.schema.dto.PSTraffic;
 import com.qualys.itam.ps.common.schema.dto.udt.*;
 import com.qualys.itam.psapi.cassandra.service.ITAMAssetCassandraService;
+import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.constants.AssetGroupByAttribute;
 import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
@@ -27,6 +28,7 @@ import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
 import com.qualys.itam.psapi.response.ITAMGrpByResponse;
 import com.qualys.itam.psapi.response.ITAMPSAssetSearchResponse;
 import com.qualys.itam.psapi.service.helper.sort.asset.*;
+import com.qualys.itam.psapi.service.util.AssetESUtils;
 import com.qualys.itam.psapi.util.APIUtils;
 import com.qualys.itam.psapi.util.CollectionUtils;
 import com.qualys.itam.schema.dto.catalog.*;
@@ -68,16 +70,13 @@ public class DatastoreService {
     private ElasticInnerHitsService innerHitsService;
 
     @Autowired
-    private ElasticSearchUtil elasticSearchUtil;
-
-    @Autowired
     private ITAMPSApiMonitoringConfig monitoringConfig;
 
-    @Value("${elasticsearch.index.name}")
-    private String esIndexName;
+    @Autowired
+    private ElasticSearchConfig esConfig;
 
-    @Value("${elasticsearch.index.type}")
-    private String esIndexType;
+    @Autowired
+    private AssetESUtils assetESUtils;
 
     /*
     // Get list of aset ids and total count from elastic search
@@ -1358,7 +1357,8 @@ public class DatastoreService {
         filterQueryList.add(AbstractElasticService.replaceOpenPortsSummaryTokens(filter));
         log.debug("Search filter to be sent to QQL : [{}]", filterQueryList);
 
-        List<ElasticInnerHitsResult> innerHits = innerHitsService.executeInnerHitsQuery(filterQueryList, "openPorts", sort, pageNumber, pageSize, esIndexType, null, CollectionUtils.getArray(esIndexName));
+        String indexName = assetESUtils.getIndexNameForCustomer(customerUUID);
+        List<ElasticInnerHitsResult> innerHits = innerHitsService.executeInnerHitsQuery(filterQueryList, "openPorts", sort, pageNumber, pageSize, esConfig.getEsPSAssetDocumentType(), null, CollectionUtils.getArray(indexName));
 
         if (!CollectionUtils.isNullOrEmpty(innerHits)) {
             List<DestinationPort> ports = new ArrayList<>();

@@ -13,9 +13,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Created by shinge on 6/13/2018.
@@ -27,7 +25,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
     private ElasticSearchService elasticSearchService;
 
     @Value("${elasticsearch.traffic.static.index.name:itam-traffic-idx1-v1}")
-    private String esTrafficIndexName;
+    private String esTrafficStaticIndexName;
 
     public ElasticResult trafficVolume(String customerUUID, List<String> assetUUIDs, String filterQuery, String dateField, List<String> groupByList, String interval, String startTs, String endTs) {
 
@@ -43,7 +41,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         // Set sort param
         esRequest.setSortParam(Constants.TRAFFIC_VOLUME_SORT_PARAM);
         esRequest.setNeedNestedTotalCount(false);
-        ElasticResult elasticResult = elasticSearchService.paginationSearch(esRequest, Constants.TRAFFIC_ES_TYPE, esTrafficIndexName, trafficIndices.toArray(new String[trafficIndices.size()]));
+        ElasticResult elasticResult = elasticSearchService.paginationSearch(esRequest, Constants.TRAFFIC_ES_TYPE, esTrafficStaticIndexName, trafficIndices.toArray(new String[trafficIndices.size()]));
         return elasticResult;
     }
 
