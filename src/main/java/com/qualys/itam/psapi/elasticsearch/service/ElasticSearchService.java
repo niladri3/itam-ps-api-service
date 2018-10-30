@@ -258,7 +258,7 @@ public class ElasticSearchService extends AbstractElasticService {
      * @return ElasticResult containing count map and data list
      * @throws ITAMElasticSearchException
      */
-    public ElasticResult countQuery(ElasticSearchRequest elasticSearchRequest, String type, String... indices) throws ITAMElasticSearchException {
+    public ElasticResult countQuery(ElasticSearchRequest elasticSearchRequest, String type, String staticIndex, String... indices) throws ITAMElasticSearchException {
         ElasticResult elasticResult = new ElasticResult();
         try {
             log.debug("Preparing SearchRequestBuilder");
@@ -268,11 +268,10 @@ public class ElasticSearchService extends AbstractElasticService {
             if (type != null) {
                 searchRequestBuilder.setTypes(type);
             }
-            String indexName = indices[0]; // TODO : esConfig.getEsIndexName();?
 
             if (elasticSearchRequest.getFilter() != null) {
 
-                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", indexName))).factory().call();
+                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", staticIndex))).factory().call();
 
                 if (builders != null)
                     builders.forEach(searchRequestBuilder::setQuery);
@@ -902,7 +901,7 @@ public class ElasticSearchService extends AbstractElasticService {
             if (type != null) {
                 searchRequestBuilder.setTypes(type);
             }
-            String indexName = esConfig.getEsIndexName();
+            String indexName = esConfig.getEsPSAssetStaticIndexName();
             if (elasticSearchRequest.getFilter() != null) {
                 List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", indexName))).factory().call();
                 if (builders != null)
@@ -1192,7 +1191,7 @@ public class ElasticSearchService extends AbstractElasticService {
             //String type = (String) getGroupByType(groupByStr, fieldTypeMap);
 
             // TODO : Parameter
-            String indexName = esConfig.getEsIndexName();
+            String indexName = esConfig.getEsPSAssetStaticIndexName();
             Field currGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByStr);
             String currGroupByTokenFieldType = currGroupByTokenField.type();
 
@@ -1376,7 +1375,7 @@ public class ElasticSearchService extends AbstractElasticService {
             //String type = (String) getGroupByType(groupByStr, fieldTypeMap);
 
             // TODO : Parameter
-            String indexName = esConfig.getEsIndexName();
+            String indexName = esConfig.getEsPSAssetStaticIndexName();
             Field currGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByStr);
             String currGroupByTokenFieldType = currGroupByTokenField.type();
 
@@ -1451,7 +1450,7 @@ public class ElasticSearchService extends AbstractElasticService {
         }
 
 
-        String indexName = esConfig.getEsIndexName(); // TODO : Parameterize
+        String indexName = esConfig.getEsPSAssetStaticIndexName(); // TODO : Parameterize
         // Sowmya
         /*
         List<QueryBuilder> queryBuilders = new ArrayList<>();
@@ -1632,7 +1631,7 @@ public class ElasticSearchService extends AbstractElasticService {
 
         log.info("Building aggregations for : outer - [{}] and inner - [{}]", outerGrpByField, innerGrpByField);
 
-        String indexName = esConfig.getEsIndexName(); // TODO : Parameterize
+        String indexName = esConfig.getEsPSAssetStaticIndexName(); // TODO : Parameterize
         // TODO : Checking only for outer field.
         Field outerGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByList.get(0));
         boolean isNested = outerGroupByTokenField.isNested();
@@ -1877,9 +1876,9 @@ public class ElasticSearchService extends AbstractElasticService {
      * @return ElasticResult count and elastic documents
      * @throws ITAMElasticSearchException
      */
-    public ESAssetIdsSearchResult paginationSearchForIds(ElasticPaginationRequest request, String type, String... indices) throws ITAMElasticSearchException {
+    public ESAssetIdsSearchResult paginationSearchForIds(ElasticPaginationRequest request, String type, String staticIndex, String... indices) throws ITAMElasticSearchException {
         try {
-            return paginationSearchForIds(request.getFilter(), request.getPageNumber(), request.getPageSize(), -1, request.getSortParam(), type, indices);
+            return paginationSearchForIds(request.getFilter(), request.getPageNumber(), request.getPageSize(), -1, request.getSortParam(), type, staticIndex, indices);
         } catch (ITAMElasticSearchException e) {
             throw e;
         }
@@ -1893,11 +1892,11 @@ public class ElasticSearchService extends AbstractElasticService {
      * @param pageSize
      * @param sortParam
      * @param type
-     * @param indices
-     * @return
+     * @param staticIndex
+     *@param indices  @return
              * @throws ITAMElasticSearchException
      */
-    private ESAssetIdsSearchResult paginationSearchForIds(String filterQuery, int pageNumber, int pageSize, long keepAlive, String sortParam, String type, String... indices) throws ITAMElasticSearchException {
+    private ESAssetIdsSearchResult paginationSearchForIds(String filterQuery, int pageNumber, int pageSize, long keepAlive, String sortParam, String type, String staticIndex, String... indices) throws ITAMElasticSearchException {
 
 
         log.debug("Preparing SearchRequestBuilder");
@@ -1906,7 +1905,6 @@ public class ElasticSearchService extends AbstractElasticService {
             searchRequestBuilder.setTypes(type);
         }
 
-        String indexName = indices[0]; // TODO : esConfig.getEsIndexName();?
         if (filterQuery == null || filterQuery.isEmpty()) {
             log.debug("No filter provided. Building 'match_all' query.");
             searchRequestBuilder.setQuery(QueryBuilders.matchAllQuery());
@@ -1917,7 +1915,7 @@ public class ElasticSearchService extends AbstractElasticService {
 
 
                 //builders = (List)((ParsedQuery)qqlInterpreter.parse(filterQuery)).factory().call();
-                builders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", indexName))).factory().call();
+                builders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", staticIndex))).factory().call();
 
                 if (builders != null)
                     builders.forEach(searchRequestBuilder::setQuery);
@@ -1950,9 +1948,9 @@ public class ElasticSearchService extends AbstractElasticService {
             while (iterator.hasNext()) {
                 String key = iterator.next();
                 if (ASC.equalsIgnoreCase(sortParamMap.get(key)))
-                    searchRequestBuilder.addSort(prePareSortField(key, indexName), SortOrder.ASC);
+                    searchRequestBuilder.addSort(prePareSortField(key, staticIndex), SortOrder.ASC);
                 else if (DESC.equalsIgnoreCase(sortParamMap.get(key)))
-                    searchRequestBuilder.addSort(prePareSortField(key, indexName), SortOrder.DESC);
+                    searchRequestBuilder.addSort(prePareSortField(key, staticIndex), SortOrder.DESC);
                 else
                     throw new ITAMElasticSearchException(QQLValidationError.QQL_INVALID_SORT_PARAM_EXCEPTION, String.format("Invalid sort parameter %s in %s Valid parameters are asc, desc, count_asc, count_desc", sortParamMap.get(key), key));
             }
@@ -2015,7 +2013,7 @@ public class ElasticSearchService extends AbstractElasticService {
             List<QueryBuilder> builders;
             try {
 
-                String indexName = esConfig.getEsIndexName();
+                String indexName = esConfig.getEsPSAssetStaticIndexName();
 
                 //builders = (List)((ParsedQuery)qqlInterpreter.parse(filterQuery)).factory().call();
                 builders = (List) ((ParsedQuery) qqlInterpreter.parse(request.getFilter(), ImmutableMap.of("platform.entityClass", indexName))).factory().call();

@@ -22,9 +22,6 @@ public class ElasticSearchUtil {
     @Autowired
     private Client client;
 
-    @Value("${elasticsearch.index.name}")
-    private String esIndexName;
-
     @Autowired
     private ObjectMapper objectMapper;
 

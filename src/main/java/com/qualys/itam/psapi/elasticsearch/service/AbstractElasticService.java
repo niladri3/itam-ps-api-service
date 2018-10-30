@@ -54,7 +54,7 @@ public class AbstractElasticService {
 
             // TODO : This works only for asset index.
             // Obtain the index name
-            String indexName = esConfig.getEsIndexName();
+            String indexName = esConfig.getEsPSAssetStaticIndexName();
             qqlInterpreter.parse(filter, ImmutableMap.of("platform.entityClass", indexName));
             return true;
         } catch (Exception e) {

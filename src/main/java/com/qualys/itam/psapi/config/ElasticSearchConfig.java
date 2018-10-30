@@ -19,8 +19,6 @@ import org.elasticsearch.common.settings.Settings;
 import org.elasticsearch.common.transport.InetSocketTransportAddress;
 import org.elasticsearch.transport.client.PreBuiltTransportClient;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -72,17 +70,20 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     @Value("${spring-retry.backoffMaxInterval}")
     private int backoffMaxInterval;
 
-    @Value("${elasticsearch.index.name}")
-    private String esIndexName;
-
-    @Value("${elasticsearch.index.type}")
-    private String esIndexDocumentType;
-
     @Value("${elasticsearch.traffic.index.prefix:itam-ps-traffic}")
     private String esTrafficIndexNamePrefix;
 
     @Value("${elasticsearch.traffic.static.index.name}")
-    private String esTrafficIndexName;
+    private String esTrafficStaticIndexName;
+
+    @Value("${elasticsearch.asset.index.prefix}")
+    private String esPSAssetIndexNamePrefix;
+
+    @Value("${elasticsearch.asset.static.index.name}")
+    private String esPSAssetStaticIndexName;
+
+    @Value("${elasticsearch.asset.type}")
+    private String esPSAssetDocumentType;
 
     @Bean
     @Primary
@@ -163,8 +164,8 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         ElasticSearchFactory.ElasticSearchFactoryBuilder builder = ElasticSearchFactory.builder();
         builder.client(client);
         KeyResolvers keyResolvers = new KeyResolvers();
-        keyResolvers.addKeyResolver(esIndexName, Pair.of(esIndexName, esIndexDocumentType));
-        keyResolvers.addKeyResolver(esTrafficIndexName, Pair.of(esTrafficIndexName, Constants.TRAFFIC_ES_TYPE));
+        keyResolvers.addKeyResolver(esPSAssetStaticIndexName, Pair.of(esPSAssetStaticIndexName, esPSAssetDocumentType));
+        keyResolvers.addKeyResolver(esTrafficStaticIndexName, Pair.of(esPSAssetStaticIndexName, Constants.TRAFFIC_ES_TYPE));
         builder.keyResolvers(keyResolvers);
         ElasticSearchFactory esFactory = builder.build();
         return esFactory;

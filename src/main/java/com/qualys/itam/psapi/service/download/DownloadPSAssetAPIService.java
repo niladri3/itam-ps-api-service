@@ -36,11 +36,6 @@ public class DownloadPSAssetAPIService {
     @Autowired
     private ITAMAssetCassandraService itamAssetCassandraService;
 
-    @Value("${elasticsearch.index.name}")
-    private String esIndexName;
-
-    @Value("${elasticsearch.index.type}")
-    private String esIndexType;
 
     // Get list of aset ids and total count from elastic search
     // Retrieve asset details and other details from cassandra
