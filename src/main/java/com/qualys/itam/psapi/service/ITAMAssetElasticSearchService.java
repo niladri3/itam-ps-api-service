@@ -413,34 +413,4 @@ public class ITAMAssetElasticSearchService {
     }
 
 
-    public List<SubGroupByResponseEntry> subGrpBy(String customerUUID, String filter, List<String> groupByList, boolean needNested, Number limit) {
-        ElasticSearchRequest elasticSearchRequest = new ElasticSearchRequest();
-
-        StringBuilder queryBuilder = new StringBuilder();
-        // Filter only visible and no-deleted assets
-        queryBuilder.append(IS_VISIBLE_DELETED_INVENTORIED_FILTER_FOR_ASSETS).append(" AND ");
-
-        if (!StringUtils.isEmpty(filter)) {
-            queryBuilder.append("customerId: `" + customerUUID + "` AND (" + filter + ")");
-        } else {
-            queryBuilder.append("customerId: `" + customerUUID + "`");
-        }
-        String modifiedFilterQuery = queryBuilder.toString();
-        modifiedFilterQuery = elasticSearchService.replaceUserTokens(modifiedFilterQuery);
-        log.debug("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
-        if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery)) {
-            elasticSearchRequest.setFilter(modifiedFilterQuery);
-        }
-
-        elasticSearchRequest.setGroupByList(groupByList);
-        elasticSearchRequest.setNeedNestedTotalCount(needNested);
-        elasticSearchRequest.setLimit(limit);
-
-        log.debug("ElasticSearchRequest - {}", elasticSearchRequest);
-
-        log.info("Grouping assets in ES on type [{}] and index [{}]", esConfig.getEsPSAssetDocumentType(), CollectionUtils.getArray(esConfig.getEsPSAssetStaticIndexName()));
-        return elasticSearchService.countQueryWithBiFieldSubAggs(elasticSearchRequest, filter, esConfig.getEsPSAssetDocumentType(), CollectionUtils.getArray(esConfig.getEsPSAssetStaticIndexName()));
-    }
-
-
 }
