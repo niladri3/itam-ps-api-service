@@ -1122,23 +1122,6 @@ public class DatastoreService {
     }
 
 
-    /**
-     * TODO : Handled Undefined, Unknown and NA
-     * @param customerUUID
-     * @param filter
-     * @param groupByTokens
-     * @param needNested
-     * @param limit
-     * @returnß
-     */
-    public List<SubGroupByResponseEntry> subGrpBy(String customerUUID, String filter, List<String> groupByTokens, boolean needNested, Number limit) {
-        List<SubGroupByResponseEntry> subGroupByResults = itamAssetElasticSearchService.subGrpBy(customerUUID, filter, groupByTokens, needNested, limit);
-        log.debug("subGroupByResults - {}", subGroupByResults);
-        return subGroupByResults;
-    }
-
-
-
     // Retrieve asset details summary from cassandra
     public ITAMPSAssetDetailsAssetSummary getITAMPSAssetDetailsAssetSummary(String customerUUID, String leId, String assetUUID) throws ITAMDatabaseException {
 

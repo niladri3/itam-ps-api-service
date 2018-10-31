@@ -340,40 +340,6 @@ public class ITAMPSAssetResource {
     }
 
 
-    @ApiOperation(value = "API to allow aggregating assets on two levels for a given customer and search criteria ", produces = "application/json", response = ITAMPSAssetSearchResult.class,
-            notes = "This API operation is used to aggregate asset data by two attributes for given customer after applying given filter. " +
-                    "User can specify starting page number and page size. Response data will be sorted on sort field.")
-    @ApiImplicitParams({
-            @ApiImplicitParam(
-                    name = "customerUUID", value = "Customer UUID", required = true,
-                    dataType = "String", paramType = "header"),
-            @ApiImplicitParam(
-                    name = "filter", value = "Filter criteria to aggregate assets or softwares e.g. netbiosName: 'acme' AND name: 'acme.qualys.com'",
-                    dataType = "String", paramType = "query"),
-            @ApiImplicitParam(
-                    name = "groupByToken", value = "An ordered list of group by tokens.",
-                    dataType = "List", paramType = "query"),
-
-            @ApiImplicitParam(
-                    name = "limit", value = "No. of results to be returned.",
-                    dataType = "Number", paramType = "query"),
-
-    })
-    @RequestMapping(value = "/itampsassets/multiLevelGrpBy", method = RequestMethod.GET)
-    public ResponseEntity subGrpBy(@RequestHeader(name = "customerUUID") String customerUUID,
-                                   @RequestParam(name = "filter", required = false) String filter,
-                                   @RequestParam(name = "groupByToken", required = true) List<String> groupByToken,
-                                   @RequestParam(name = "needNestedCounts") boolean needNested,
-                                   @RequestParam(name = "limit", required = false) Number limit) {
-
-        if (limit == null) {
-            log.debug("Limit param not provided. Using default limit value : [{}]", 5);
-            limit = 5;
-        }
-        return GenericRESTResponseHandler.generateResponseJSON(datastoreService.subGrpBy(customerUUID, filter, groupByToken, needNested, limit), false);
-    }
-
-
     @ApiOperation(value = "Get asset summary for a given customer, leId and leAssetId.", produces = "application/json", response = ITAMPSAssetDetailsAssetSummary.class,
             notes = "This API operation is used to get asset summary for a passive scanned asset. ")
     @ApiImplicitParams({
