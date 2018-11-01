@@ -30,7 +30,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
     public ElasticResult trafficVolume(String customerUUID, List<String> assetUUIDs, String filterQuery, String dateField, List<String> groupByList, String interval, String startTs, String endTs) {
 
         // Find the list of traffic indices.
-        List<String> trafficIndices = TrafficESUtils.getIndexNamesForTSRange(startTs, endTs);
+        List<String> trafficIndices = TrafficESUtils.getIndexNamesForTSRange(customerUUID,startTs, endTs);
         ElasticPaginationRequest esRequest = new ElasticPaginationRequest();
 
         // build and set filter
@@ -46,7 +46,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
     }
 
     public ElasticResult countQueryForDiffAggTypes(String customerUUID, List<String> assetUUIDs, String filterQuery, List<GroupByQuery> groupByList, String startTs, String endTs) {
-        List<String> trafficIndices = TrafficESUtils.getIndexNamesForTSRange(startTs, endTs);
+        List<String> trafficIndices = TrafficESUtils.getIndexNamesForTSRange(customerUUID,startTs, endTs);
         ElasticSearchRequest esRequest = new ElasticSearchRequest();
 
         String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, assetUUIDs, filterQuery, startTs, endTs);
@@ -62,7 +62,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
     public List<GenericGroupByIdResponseEntry> trafficTable(String customerUUID, List<String> assetUUIDs, String filterQuery, String startTs, String endTs) {
 
         // TODO : What if empty?
-        List<String> trafficIndices = TrafficESUtils.getIndexNamesForTSRange(startTs, endTs);
+        List<String> trafficIndices = TrafficESUtils.getIndexNamesForTSRange(customerUUID,startTs, endTs);
         ElasticSearchRequest esRequest = new ElasticSearchRequest();
         List<String> groupByTokenList = new ArrayList<String>() {{
             add("serviceFamily");

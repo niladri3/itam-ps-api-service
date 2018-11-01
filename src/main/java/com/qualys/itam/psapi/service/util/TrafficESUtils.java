@@ -17,10 +17,10 @@ public class TrafficESUtils {
     @Value("${elasticsearch.traffic.index.prefix:itam-ps-traffic}")
     private static String esTrafficIndexNamePrefix = "itam-ps-traffic";
 
-    public static List<String> getIndexNamesForTSRange(String startTs, String endTs) {
+    public static List<String> getIndexNamesForTSRange(String customerUUID, String startTs, String endTs) {
         String startDateString = APIUtils.formatDateFromLong(startTs, Constants.ES_TRAFFIC_INDEX_NAME_DATE_PATTERN);
         String endDateString = APIUtils.formatDateFromLong(endTs, Constants.ES_TRAFFIC_INDEX_NAME_DATE_PATTERN);
-        String trafficNamePrefix = esTrafficIndexNamePrefix + Constants.HYPHEN;
+        String trafficNamePrefix = esTrafficIndexNamePrefix + Constants.HYPHEN + customerUUID;
 
         List<String> indices = new ArrayList<>();
         LocalDate startDate = LocalDate.parse(startDateString);
