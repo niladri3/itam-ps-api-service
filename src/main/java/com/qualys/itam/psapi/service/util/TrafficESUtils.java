@@ -20,7 +20,7 @@ public class TrafficESUtils {
     public static List<String> getIndexNamesForTSRange(String customerUUID, String startTs, String endTs) {
         String startDateString = APIUtils.formatDateFromLong(startTs, Constants.ES_TRAFFIC_INDEX_NAME_DATE_PATTERN);
         String endDateString = APIUtils.formatDateFromLong(endTs, Constants.ES_TRAFFIC_INDEX_NAME_DATE_PATTERN);
-        String trafficNamePrefix = esTrafficIndexNamePrefix + Constants.HYPHEN + customerUUID;
+        String trafficNamePrefix = esTrafficIndexNamePrefix + Constants.HYPHEN + customerUUID + Constants.HYPHEN;
 
         List<String> indices = new ArrayList<>();
         LocalDate startDate = LocalDate.parse(startDateString);
