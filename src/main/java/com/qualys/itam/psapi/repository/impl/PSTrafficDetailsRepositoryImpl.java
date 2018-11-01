@@ -26,8 +26,10 @@ public class PSTrafficDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<
         try {
             psTrafficList = psTrafficManager.dsl().select()
                     .ipAddressFrom()
+                    .ipAddressTo()
                     .serverPort()
                     .protocol()
+                    .timestamp()
                     .txBytes()
                     .rxBytes()
                     .fromBaseTable().where().customerUUID().Eq(customerUUID).assetUUIDFrom().IN(assetUUIDs.toArray(new String[assetUUIDs.size()]))

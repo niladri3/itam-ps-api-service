@@ -1430,9 +1430,11 @@ public class DatastoreService {
             if (!CollectionUtils.isNullOrEmpty(trafficList)) {
                 for (PSTraffic traffic : trafficList) {
                     Map<String, Object> details = new HashMap<String, Object>();
-                    details.put("address", traffic.getIpAddressFrom());
+                    details.put("sourceAddress", traffic.getIpAddressFrom());
+                    details.put("destAddress", traffic.getIpAddressFrom());
                     details.put("protocol", traffic.getProtocol());
                     details.put("port", traffic.getServerPort());
+                    details.put("timestamp", traffic.getTimestamp());
                     details.put("ingress", traffic.getRxBytes());
                     details.put("egress", traffic.getTxBytes());
                     detailsList.add(details);

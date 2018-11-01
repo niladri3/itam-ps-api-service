@@ -165,7 +165,7 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         builder.client(client);
         KeyResolvers keyResolvers = new KeyResolvers();
         keyResolvers.addKeyResolver(esPSAssetStaticIndexName, Pair.of(esPSAssetStaticIndexName, esPSAssetDocumentType));
-        keyResolvers.addKeyResolver(esTrafficStaticIndexName, Pair.of(esPSAssetStaticIndexName, Constants.TRAFFIC_ES_TYPE));
+        keyResolvers.addKeyResolver(esTrafficStaticIndexName, Pair.of(esTrafficStaticIndexName, Constants.TRAFFIC_ES_TYPE));
         builder.keyResolvers(keyResolvers);
         ElasticSearchFactory esFactory = builder.build();
         return esFactory;
