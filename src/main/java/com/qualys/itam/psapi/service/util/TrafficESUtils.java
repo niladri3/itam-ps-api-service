@@ -17,7 +17,7 @@ public class TrafficESUtils {
     @Value("${elasticsearch.traffic.index.prefix:itam-ps-traffic}")
     private static String esTrafficIndexNamePrefix = "itam-ps-traffic";
 
-    public static List<String> getIndexNamesForTSRange(String startTs, String endTs) {
+    public static List<String> getIndexNamesForTSRange( String startTs, String endTs) {
         String startDateString = APIUtils.formatDateFromLong(startTs, Constants.ES_TRAFFIC_INDEX_NAME_DATE_PATTERN);
         String endDateString = APIUtils.formatDateFromLong(endTs, Constants.ES_TRAFFIC_INDEX_NAME_DATE_PATTERN);
         String trafficNamePrefix = esTrafficIndexNamePrefix + Constants.HYPHEN;
@@ -60,12 +60,12 @@ public class TrafficESUtils {
         String formattedStartDate = "\"" + APIUtils.formatDateFromLong(startTs, Constants.ES_FIELD_DATE_PATTERN) + "\"";
         String formattedEndDate = "\"" + APIUtils.formatDateFromLong(endTs, Constants.ES_FIELD_DATE_PATTERN) + "\"";
         String timeStampFilter = "";
-        if (!StringUtils.isEmpty(startTs) && !StringUtils.isEmpty(endTs)) {
-            timeStampFilter = " timestamp: [" + startTs + ".." + endTs + "]";
-        } else if (!StringUtils.isEmpty(startTs) && StringUtils.isEmpty(endTs)) {
-            timeStampFilter = " timestamp >=" + startTs;
-        } else if (StringUtils.isEmpty(startTs) && !StringUtils.isEmpty(endTs)) {
-            timeStampFilter = " timestamp <=" + endTs;
+        if (!StringUtils.isEmpty(formattedStartDate) && !StringUtils.isEmpty(formattedEndDate)) {
+            timeStampFilter = " timestamp: [" + formattedStartDate + ".." + formattedEndDate + "]";
+        } else if (!StringUtils.isEmpty(formattedStartDate) && StringUtils.isEmpty(formattedEndDate)) {
+            timeStampFilter = " timestamp >=" + formattedStartDate;
+        } else if (StringUtils.isEmpty(formattedStartDate) && !StringUtils.isEmpty(formattedEndDate)) {
+            timeStampFilter = " timestamp <=" + formattedEndDate;
         }
         return timeStampFilter;
     }
