@@ -1544,7 +1544,7 @@ public class DatastoreService {
      * @param leAssetId
      * @return
      */
-    public Set<ScannerInfo> getAssetScannerDetails(String customerUUID, String leAssetId) throws ITAMDatabaseException {
+    public Map<ScannerInfo, List<ScannerInfo>> getAssetScannerDetails(String customerUUID, String leAssetId) throws ITAMDatabaseException {
         Set<ScannerInfo> scanners = new HashSet<>();
         PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getAssetScannerDetails(customerUUID, leAssetId);
         if (!CollectionUtils.isNullOrEmpty(psAssetDetails.getAssetMigrateHistory())) {
@@ -1558,7 +1558,30 @@ public class DatastoreService {
                 scanners.add(scannerInfo);
             }
         }
-        return scanners;
+
+
+        Map<ScannerInfo, List<ScannerInfo>> scannerMap = new LinkedHashMap<>();
+
+        // Get the list of distict scanners. Scanner is identified by its id.
+        Set<ScannerInfo> distinctScanners = new HashSet<>();
+        for (ScannerInfo scannerInfo : scanners) {
+            distinctScanners.add(scannerInfo);
+        }
+
+        for (ScannerInfo scanner : distinctScanners) {
+            List<ScannerInfo> listForAScanner = new ArrayList<>();
+            for (ScannerInfo scannerInfo : scanners) {
+                if (scannerInfo.equals(scanner)) {
+                    listForAScanner.add(scannerInfo);
+                }
+            }
+
+            scannerMap.put(scanner, listForAScanner.stream().sorted(new ScannerInfo.ScannerLastSeenComparator()).collect(Collectors.toList()));
+        }
+
+        scannerMap.keySet().stream().sorted(new ScannerInfo.ScannerLastSeenComparator()).collect(Collectors.toSet());
+        List<ScannerInfo> sortedScanners = scanners.stream().sorted(new ScannerInfo.ScannerLastSeenComparator()).collect(Collectors.toList());
+        return scannerMap;
     }
 
 }

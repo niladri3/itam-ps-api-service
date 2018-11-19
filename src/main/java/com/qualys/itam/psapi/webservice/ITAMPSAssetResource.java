@@ -879,7 +879,7 @@ public class ITAMPSAssetResource {
             }
 
             try {
-                Set<ScannerInfo> scanners = datastoreService.getAssetScannerDetails(customerUUID, leAssetId);
+                Map<ScannerInfo, List<ScannerInfo>> scanners = datastoreService.getAssetScannerDetails(customerUUID, leAssetId);
                 return GenericRESTResponseHandler.generateResponseJSON(scanners, false);
             } catch (ServiceException exception) {
                 log.error("Error while retrieving passive scanner information.", exception);
