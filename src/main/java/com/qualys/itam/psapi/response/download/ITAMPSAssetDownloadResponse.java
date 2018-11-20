@@ -9,4 +9,5 @@ import java.util.List;
 public class ITAMPSAssetDownloadResponse {
     private long totalCount;
     private List<DownloadAssetResponse> allAssetInfoList;
+    private List<ITAMPSAssetDownloadResponse> itamAssetDownloadResponse;
 }
