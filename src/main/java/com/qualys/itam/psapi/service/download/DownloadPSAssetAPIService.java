@@ -46,18 +46,37 @@ public class DownloadPSAssetAPIService {
         ITAMPSAssetDownloadResponse itamAssetSearchResponse = new ITAMPSAssetDownloadResponse();
         itamAssetSearchResponse.setTotalCount(elasticResult.getTotalCount());
         log.info("Total no. of matching assets found in ES : {}", elasticResult.getTotalCount());
+        if (elasticResult.getTotalCount() == 0 || CollectionUtils.isNullOrEmpty(elasticResult.getIds())) {
+            log.info("No matching assets found in ES. Returning.");
+            itamAssetSearchResponse.setItamAssetDownloadResponse(new ArrayList<>());
+            return itamAssetSearchResponse;
+        }
 
+        int numberOfAssetsMissingInCassandra = 0;
         log.info("Fetching asset details for download from Cassandra.");
         Instant outerStartCassTime = Instant.now();
         List<PSAssetDetails> assetDetailsDTOs = new ArrayList<>();
         for (String assetUUID : elasticResult.getIds()) {
-            assetDetailsDTOs.add(itamAssetCassandraService.getByCustUUIDAndAssetUUID(customerUUID, assetUUID));
+            PSAssetDetails assetDetailsDTO = itamAssetCassandraService.getByCustUUIDAndAssetUUID(customerUUID, assetUUID);
+            if (assetDetailsDTO != null) {
+                assetDetailsDTOs.add(assetDetailsDTO);
+            } else {
+                numberOfAssetsMissingInCassandra += 1;
+                log.info("Asset with Id [{}] for customer Id [{}] was not found in cassandra.", assetUUID, elasticResult.getCustomerId());
+            }
         }
         Instant outerFinishCassTime = Instant.now();
         long totalCassTimeElapsed = Duration.between(outerStartCassTime, outerFinishCassTime).toMillis();
         log.info("Total time taken to fetch assets for download from Cassandra took " + totalCassTimeElapsed + " ms.");
         log.info("Total no. of matching assets found in Cassandra : {}" + assetDetailsDTOs.size());
 
+        if (numberOfAssetsMissingInCassandra > 0 ) {
+            long totalCount = elasticResult.getTotalCount() - numberOfAssetsMissingInCassandra;
+            log.info("[{}] out of [{}] assets were not found in cassandra. Updating total count to [{}]", numberOfAssetsMissingInCassandra, elasticResult.getIds().size(), totalCount);
+            // Note that numberOfAssetsMissingInCassandra indicates only the assets missing from cassandra the current pagination request. There could be even more such assets
+            // note continued : in the next pages.
+            itamAssetSearchResponse.setTotalCount(totalCount);
+        }
         List<DownloadAssetResponse> allAssetInfoList = null;
         if (!CollectionUtils.isNullOrEmpty(assetDetailsDTOs)) {
             allAssetInfoList = new ArrayList<>();
