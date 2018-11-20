@@ -12,4 +12,5 @@ public class InventoryInfo {
     private String source;
     private Long created;
     private Long lastUpdated;
+    private String scannerLastLocation;
 }

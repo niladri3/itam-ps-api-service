@@ -127,6 +127,7 @@ public class DownloadPSAssetAPIService {
             inventoryInfo.setLastUpdated(APIUtils.getDate(inventory.getLastUpdated()));
             inventoryInfo.setCreated(APIUtils.getDate(inventory.getCreated()));
             inventoryInfo.setSource(inventory.getSource());
+            inventoryInfo.setScannerLastLocation(inventory.getLastLocation());
         }
         return inventoryInfo;
     }

@@ -1241,7 +1241,7 @@ public class DatastoreService {
             if (psOperatingSystem != null) {
                 systemInformationOSSpecSection.setOsCategory(psOperatingSystem.getCategory());
                 systemInformationOSSpecSection.setOsPublisher(psOperatingSystem.getPublisher());
-                systemInformationOSSpecSection.setOsName(psOperatingSystem.getFullName());
+                systemInformationOSSpecSection.setOsName(psOperatingSystem.getToken1());
                 systemInformationOSSpecSection.setOsUpdate(psOperatingSystem.getUpdate());
                 Confidence osConfidence = psOperatingSystem.getConfidence();
                 if (osConfidence != null) {
