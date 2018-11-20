@@ -60,12 +60,12 @@ public class TrafficESUtils {
         String formattedStartDate = "\"" + APIUtils.formatDateFromLong(startTs, Constants.ES_FIELD_DATE_PATTERN) + "\"";
         String formattedEndDate = "\"" + APIUtils.formatDateFromLong(endTs, Constants.ES_FIELD_DATE_PATTERN) + "\"";
         String timeStampFilter = "";
-        if (!StringUtils.isEmpty(startTs) && !StringUtils.isEmpty(endTs)) {
-            timeStampFilter = " timestamp: [" + startTs + ".." + endTs + "]";
-        } else if (!StringUtils.isEmpty(startTs) && StringUtils.isEmpty(endTs)) {
-            timeStampFilter = " timestamp >=" + startTs;
-        } else if (StringUtils.isEmpty(startTs) && !StringUtils.isEmpty(endTs)) {
-            timeStampFilter = " timestamp <=" + endTs;
+        if (!StringUtils.isEmpty(formattedStartDate) && !StringUtils.isEmpty(formattedEndDate)) {
+            timeStampFilter = " timestamp: [" + formattedStartDate + ".." + formattedEndDate + "]";
+        } else if (!StringUtils.isEmpty(formattedStartDate) && StringUtils.isEmpty(formattedEndDate)) {
+            timeStampFilter = " timestamp >=" + formattedStartDate;
+        } else if (StringUtils.isEmpty(formattedStartDate) && !StringUtils.isEmpty(formattedEndDate)) {
+            timeStampFilter = " timestamp <=" + formattedEndDate;
         }
         return timeStampFilter;
     }
