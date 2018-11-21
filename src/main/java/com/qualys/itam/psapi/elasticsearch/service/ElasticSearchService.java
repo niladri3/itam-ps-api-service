@@ -300,7 +300,10 @@ public class ElasticSearchService extends AbstractElasticService {
                     elasticResult.setTotalCount(response.getHits().getTotalHits());
                 }
 
-                Map<String, Aggregation> aggregationMap = response.getAggregations().getAsMap();
+                Map<String, Aggregation> aggregationMap = new HashMap<String, Aggregation>();
+                if(response.getHits().getTotalHits() != 0) {
+                    aggregationMap = response.getAggregations().getAsMap();
+                }
                 Iterator<String> keyIterator = aggregationMap.keySet().iterator();
                 while (keyIterator.hasNext()) {
                     String key = keyIterator.next();
@@ -424,7 +427,10 @@ public class ElasticSearchService extends AbstractElasticService {
                     elasticResult.setTotalCount(response.getHits().getTotalHits());
                 }
 
-                Map<String, Aggregation> aggregationMap = response.getAggregations().getAsMap();
+                Map<String, Aggregation> aggregationMap = new HashMap<String, Aggregation>();
+                if(response.getHits().getTotalHits() != 0) {
+                    aggregationMap = response.getAggregations().getAsMap();
+                }
                 Iterator<String> keyIterator = aggregationMap.keySet().iterator();
                 while (keyIterator.hasNext()) {
                     String key = keyIterator.next();
@@ -506,7 +512,10 @@ public class ElasticSearchService extends AbstractElasticService {
                     elasticResult.setTotalCount(response.getHits().getTotalHits());
                 }
 
-                Map<String, Aggregation> aggregationMap = response.getAggregations().getAsMap();
+                Map<String, Aggregation> aggregationMap = new HashMap<String, Aggregation>();
+                if(response.getHits().getTotalHits() != 0) {
+                    aggregationMap = response.getAggregations().getAsMap();
+                }
                 Iterator<String> keyIterator = aggregationMap.keySet().iterator();
                 while (keyIterator.hasNext()) {
                     String key = keyIterator.next();
@@ -610,7 +619,10 @@ public class ElasticSearchService extends AbstractElasticService {
                     elasticResult.setTotalCount(response.getHits().totalHits());
                 }
 
-                Map<String, Aggregation> aggregationMap = response.getAggregations().getAsMap();
+                Map<String, Aggregation> aggregationMap = new HashMap<String, Aggregation>();
+                if(response.getHits().getTotalHits() != 0) {
+                    aggregationMap = response.getAggregations().getAsMap();
+                }
                 Iterator<String> keyIterator = aggregationMap.keySet().iterator();
                 while (keyIterator.hasNext()) {
                     String key = keyIterator.next();
@@ -704,7 +716,10 @@ public class ElasticSearchService extends AbstractElasticService {
                 throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
             }
 
-            Map<String, Aggregation> aggregationMap = response.getAggregations().getAsMap();
+            Map<String, Aggregation> aggregationMap = new HashMap<String, Aggregation>();
+            if(response.getHits().getTotalHits() != 0) {
+                aggregationMap = response.getAggregations().getAsMap();
+            }
             Iterator<String> keyIterator = aggregationMap.keySet().iterator();
             while (keyIterator.hasNext()) {
                 log.info("ES query returned successfully. Reading aggregation results.");
