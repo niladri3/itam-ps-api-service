@@ -12,6 +12,7 @@ import com.qualys.itam.psapi.cassandra.service.ITAMAssetCassandraService;
 import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.constants.AssetGroupByAttribute;
+import com.qualys.itam.psapi.elasticsearch.code.QQLValidationError;
 import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticInnerHitsResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
@@ -45,6 +46,7 @@ import java.net.UnknownHostException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -441,9 +443,83 @@ public class DatastoreService {
             groupBy.add(groupByToken);
             itamGrpByResponse = formattedCountQuery(customerUUID, groupBy, filterQuery, limit, sort, startDate, endDate, pageNumber, pageSize);
         }
+
+     // Apply sort here:
+
+        if (sort != null && !sort.isEmpty()) {
+            LinkedHashMap<String, String> sortParamMap = elasticSearchUtil.convertMultiJsonToMap(sort);
+            log.debug("sort parameter map : {}", sortParamMap);
+
+            if (!(sortParamMap.containsKey(Constants.COUNT)) && ((groupBy.size() > 0) && !(sortParamMap.containsKey(groupBy.get(0)))) && !(sortParamMap.containsKey("accounts.username"))) {
+                // Perform sorting and pagination.
+                // If (sortParamMap.containsKey(Constants.COUNT)) || (sortParamMap.containsKey(groupByToken)), then we would have handled sorting at the ES aggregation level itself as
+                // well as handled pagination right after the ES aggregation itself
+                Iterator<String> iterator = sortParamMap.keySet().iterator();
+                while (iterator.hasNext()) {
+                    String key = iterator.next();
+                    if (Constants.ASC.equalsIgnoreCase(sortParamMap.get(key)))
+                        itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByResultSort(itamGrpByResponse.getGenericGroupByIdResponseEntries(), key, Constants.ASC));
+                    else if (Constants.DESC.equalsIgnoreCase(sortParamMap.get(key)))
+                        itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByResultSort(itamGrpByResponse.getGenericGroupByIdResponseEntries(), key, Constants.DESC));
+                    else
+                        throw new ServiceException(QQLValidationError.QQL_INVALID_SORT_PARAM_EXCEPTION, String.format("Invalid sort parameter %s in %s Valid parameters are asc, desc, count_asc, count_desc", sortParamMap.get(key), key));
+                }
+
+                // perform pagination now
+                if (pageSize > 0 && pageSize.longValue() < itamGrpByResponse.getBucketCount()) {
+                    itamGrpByResponse = getPaginatedResultAfterSorting(pageNumber, pageSize, itamGrpByResponse);
+                }
+
+            }
+        }
+
+
         return itamGrpByResponse;
     }
 
+    public ITAMGrpByResponse getPaginatedResultAfterSorting(Long pageNumber, Long pageSize, ITAMGrpByResponse itamGrpByResponse) {
+        if (pageNumber.longValue() < 0)
+            return itamGrpByResponse;
+
+        //Filtering bucket keys based on the pagination parameters
+        List<GenericGroupByIdResponseEntry> genericGroupByIdResponseEntriesPaged = new ArrayList<>(itamGrpByResponse.getGenericGroupByIdResponseEntries().stream().skip(pageNumber * pageSize).limit((pageSize)).collect(Collectors.toList()));
+
+        return ITAMGrpByResponse.builder()
+                .totalCount(itamGrpByResponse.getTotalCount())
+                .bucketCount(itamGrpByResponse.getBucketCount())
+                .genericGroupByIdResponseEntries(genericGroupByIdResponseEntriesPaged)
+                .build();
+    }
+
+    private List<GenericGroupByIdResponseEntry> groupByResultSort(List groupByIdResponseList, String sortField, String sortOrder) {
+
+        if ("count".equalsIgnoreCase(sortField)) {
+            Collections.sort(groupByIdResponseList, new Comparator<GenericGroupByIdResponseEntry>() {
+                @Override
+                public int compare(GenericGroupByIdResponseEntry o1, GenericGroupByIdResponseEntry o2) {
+                    if (Constants.ASC.equalsIgnoreCase(sortOrder)) {
+                        return ((Long)o1.getCount()).compareTo((Long) o2.getCount());
+                    } else {
+                        return ((Long)o2.getCount()).compareTo((Long) o1.getCount());
+                    }
+                }
+            });
+        } else {
+            Collections.sort(groupByIdResponseList, new Comparator<GenericGroupByIdResponseEntry>() {
+                @Override
+                public int compare(GenericGroupByIdResponseEntry o1, GenericGroupByIdResponseEntry o2) {
+                    if (Constants.ASC.equalsIgnoreCase(sortOrder)) {
+                        return ((LinkedHashMap<String, String>) (o1.getFields())).get(sortField).compareTo(((LinkedHashMap<String, String>) (o2.getFields())).get(sortField));
+                    } else {
+
+                       return ((LinkedHashMap<String, String>) (o2.getFields())).get(sortField).compareTo(((LinkedHashMap<String, String>) (o1.getFields())).get(sortField));
+                    }
+
+                }
+            });
+        }
+        return groupByIdResponseList;
+    }
 
     private LinkedHashMap<String, String> buildUnknownFields(String... fieldNames) {
 
