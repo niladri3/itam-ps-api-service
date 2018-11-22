@@ -75,6 +75,9 @@ public class DatastoreService {
     private ITAMPSApiMonitoringConfig monitoringConfig;
 
     @Autowired
+    private ElasticSearchUtil elasticSearchUtil;
+
+    @Autowired
     private ElasticSearchConfig esConfig;
 
     @Autowired
