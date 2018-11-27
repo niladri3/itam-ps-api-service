@@ -225,7 +225,7 @@ public class DownloadPSAssetAPIService {
                 DownloadIPInterface ipInterface = new DownloadIPInterface();
                 ipInterface.setHostname(i.getHostname());
                 ipInterface.setMacAddress(i.getMacAddress());
-                ipInterface.setAddresses(Arrays.asList(i.getAddress()));
+                ipInterface.setAddresses(i.getAddress());
                 ipInterfaces.add(ipInterface);
             }
         }

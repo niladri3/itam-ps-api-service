@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.List;
+import java.util.Set;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Getter
@@ -19,7 +20,7 @@ public class DownloadIPInterface extends IPInterface{
 
     @JsonProperty("address")
     //private String address;
-    private List<String> addresses;
+    private Set<String> addresses;
 
     private String dnsAddress;
 
