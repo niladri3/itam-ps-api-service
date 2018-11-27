@@ -760,53 +760,6 @@ public class ITAMPSAssetResource {
     }
 
 
-    @ApiOperation(value = "Get destination ports services information for a given customer, leId, leAssetId and timestamp.", produces = "application/json", response = TrafficSummaryDestPortServicesInfo.class,
-            notes = "This API operation is used to get destination ports services information at a specific timestamp for a passive scanned asset. ")
-    @ApiImplicitParams({
-            @ApiImplicitParam(
-                    name = "customerUUID", value = "Customer UUID", required = true,
-                    dataType = "String", paramType = "header"),
-            @ApiImplicitParam(
-                    name = "leId", value = "The Id of the Lan Enforcer Appliance",
-                    dataType = "String", paramType = "query"),
-            @ApiImplicitParam(
-                    name = "assetUUID", value = "Passive Scan assetUUID scanned by a specific LE",
-                    dataType = "String", paramType = "query"),
-            @ApiImplicitParam(
-                    name = "timestamp", value = "timestamp",
-                    dataType = "Long", paramType = "query")
-    })
-    @RequestMapping(value = "/itampsassetdetails/destportservicestrafficinfo", method = RequestMethod.GET)
-    @ResponseBody
-    public ResponseEntity getITAMPSAssetDetailsDestPortServicesTrafficInfo(
-            @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestParam(name = "leId", required = true) String leId,
-            @RequestParam(name = "assetUUID", required = true) String assetUUID,
-            @RequestParam(name = "timestamp", required = true) Long timestamp) {
-
-
-        try {
-
-            try {
-
-                TrafficSummaryDestPortServicesInfo trafficSummaryDestPortServicesInfo = datastoreService.getITAMPSAssetDetailsDestPortServicesTrafficInfo(customerUUID, leId, assetUUID, timestamp);
-
-                return GenericRESTResponseHandler.generateResponseJSON(trafficSummaryDestPortServicesInfo, false);
-            } catch (ServiceException exception) {
-                log.error("Error while retrieving destination port services traffic information.", exception);
-                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
-            } catch (PlatformException exception) {
-                log.error("Error while retrieving destination port services traffic information.", exception);
-                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
-            } catch (Exception exception) {
-                log.error("Error while retrieving destination port services traffic information.", exception);
-                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
-            }
-        } finally {
-            //context.stop();
-        }
-    }
-
     @ApiOperation(value = "Get passive scanner information for a given customer and leAssetId.", produces = "application/json", response = Set.class,
             notes = "This API operation is used to get passive scanner the asset. ")
     @ApiImplicitParams({

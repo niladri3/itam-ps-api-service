@@ -1537,47 +1537,6 @@ public class DatastoreService {
     }
 
 
-    // Retrieve asset details traffic summary from cassandra
-    public TrafficSummaryDestPortServicesInfo getITAMPSAssetDetailsDestPortServicesTrafficInfo(String customerUUID, String leId, String assetUUID, Long timestamp) throws ITAMDatabaseException {
-
-        TrafficSummaryDestPortServicesInfo trafficSummaryDestPortServicesInfo = new TrafficSummaryDestPortServicesInfo();
-
-        /*
-        log.info("Fetching asset details destination port services traffic information from cassandra.");
-        // TODO: Get customerId from customerUUID
-        Long customerId = Long.parseLong(customerUUID);
-        PSTraffic psTraffic = itamPSAssetCassandraService.getPSAssetDetailsDestPortServicesTrafficForTimeStamp(customerId, leId, leAssetId, timestamp);
-
-        if (psTraffic == null) {
-            log.info("No PS asset details destination port services traffic information fetched from cassandra.");
-        } else {
-            // Populate the ingress, egress and the destination port services traffic list for the timestamp
-            if (psTraffic.getRxBytes() != null) {
-                trafficSummaryDestPortServicesInfo.setIngressBytes(psTraffic.getRxBytes());
-            }
-            if (psTraffic.getTxBytes() != null) {
-                trafficSummaryDestPortServicesInfo.setEgressBytes(psTraffic.getTxBytes());
-            }
-
-            List<TrafficSummaryDestPortServiceEntry> trafficSummaryDestPortServiceEntryList = new ArrayList<TrafficSummaryDestPortServiceEntry>();
-            if (psTraffic.getDestPorts() != null && psTraffic.getDestPorts().size() > 0) {
-                for (PSPort thisPort : psTraffic.getDestPorts()) {
-                    TrafficSummaryDestPortServiceEntry trafficSummaryDestPortServiceEntry = new TrafficSummaryDestPortServiceEntry();
-                    trafficSummaryDestPortServiceEntry.setPort(thisPort.getPort());
-                    trafficSummaryDestPortServiceEntry.setProtocol(thisPort.getProtocol());
-                    trafficSummaryDestPortServiceEntry.setService(thisPort.getDetectedService());
-                    trafficSummaryDestPortServiceEntry.setServiceDescritpion(thisPort.getDescription());
-                    trafficSummaryDestPortServiceEntry.setIngressBytes(thisPort.getRxBytes());
-                    trafficSummaryDestPortServiceEntry.setEgressBytes(thisPort.getTxBytes());
-                    trafficSummaryDestPortServiceEntryList.add(trafficSummaryDestPortServiceEntry);
-                }
-            }
-            trafficSummaryDestPortServicesInfo.setTrafficSummaryDestPortServiceList(trafficSummaryDestPortServiceEntryList);
-        }
-        */
-        return trafficSummaryDestPortServicesInfo;
-    }
-
     public ElasticResult countQueryForDiffAggTypes(String customerId, String assetUUID, String filterQuery, List<String> groupByList, String startTs, String endTs) throws ITAMDatabaseException {
         List<String> assetUUIDs = readMergeHistoryForAsset(customerId, assetUUID);
         assetUUIDs.add(assetUUID);
