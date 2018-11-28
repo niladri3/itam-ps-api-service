@@ -299,8 +299,10 @@ public class ElasticSearchService extends AbstractElasticService {
                 if (!elasticSearchRequest.isNeedNestedTotalCount()) {
                     elasticResult.setTotalCount(response.getHits().getTotalHits());
                 }
-
-                Map<String, Aggregation> aggregationMap = response.getAggregations().getAsMap();
+                Map<String, Aggregation> aggregationMap = new HashMap<String, Aggregation>();
+                if(response.getHits().getTotalHits() != 0) {
+                     aggregationMap = response.getAggregations().getAsMap();
+                }
                 Iterator<String> keyIterator = aggregationMap.keySet().iterator();
                 while (keyIterator.hasNext()) {
                     String key = keyIterator.next();

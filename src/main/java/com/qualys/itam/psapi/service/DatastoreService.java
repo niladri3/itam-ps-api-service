@@ -1123,7 +1123,7 @@ public class DatastoreService {
 
 
     // Retrieve asset details summary from cassandra
-    public ITAMPSAssetDetailsAssetSummary getITAMPSAssetDetailsAssetSummary(String customerUUID, String leId, String assetUUID) throws ITAMDatabaseException {
+    public ITAMPSAssetDetailsAssetSummary getITAMPSAssetDetailsAssetSummary(String customerUUID, String assetUUID) throws ITAMDatabaseException {
 
         ITAMPSAssetDetailsAssetSummary itampsAssetDetailAssetSummary = new ITAMPSAssetDetailsAssetSummary();
 
@@ -1223,7 +1223,7 @@ public class DatastoreService {
 
 
     // Retrieve asset details system information from cassandra
-    public ITAMPSAssetDetailsSystemInformation getITAMPSAssetDetailsSystemInformation(String customerUUID, String leId, String assetUUID) throws ITAMDatabaseException {
+    public ITAMPSAssetDetailsSystemInformation getITAMPSAssetDetailsSystemInformation(String customerUUID, String assetUUID) throws ITAMDatabaseException {
 
         ITAMPSAssetDetailsSystemInformation itampsAssetDetailsSystemInformation = new ITAMPSAssetDetailsSystemInformation();
 
@@ -1281,7 +1281,7 @@ public class DatastoreService {
 
 
     // Retrieve asset details network information from cassandra
-    public ITAMPSAssetDetailsNetworkInformation getITAMPSAssetDetailsNetworkInformation(String customerUUID, String leId, String assetUUID) throws ITAMDatabaseException {
+    public ITAMPSAssetDetailsNetworkInformation getITAMPSAssetDetailsNetworkInformation(String customerUUID, String assetUUID) throws ITAMDatabaseException {
 
         ITAMPSAssetDetailsNetworkInformation itampsAssetDetailsNetworkInformation = new ITAMPSAssetDetailsNetworkInformation();
 
@@ -1459,7 +1459,7 @@ public class DatastoreService {
 
 
     // Retrieve asset details traffic summary from cassandra
-    public TrafficSummaryDestPortServicesInfo getITAMPSAssetDetailsDestPortServicesTrafficInfo(String customerUUID, String leId, String assetUUID, Long timestamp) throws ITAMDatabaseException {
+    public TrafficSummaryDestPortServicesInfo getITAMPSAssetDetailsDestPortServicesTrafficInfo(String customerUUID, String assetUUID, Long timestamp) throws ITAMDatabaseException {
 
         TrafficSummaryDestPortServicesInfo trafficSummaryDestPortServicesInfo = new TrafficSummaryDestPortServicesInfo();
 

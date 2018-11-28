@@ -79,10 +79,10 @@ public class ITAMPSAssetResource {
                     name = "sort", value = "Sorting fields in JSON format e.g. [{\"operatingSystem.category\":\"asc\"}]",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
-                    name = "startDate", value = "Start Date",
+                    name = "startDate", value = "Starting timestamp in the range over which all asset details will be retrieved",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
-                    name = "endDate", value = "End Date",
+                    name = "endDate", value = "Ending timestamp in the range over which all asset details will be retrieved",
                     dataType = "String", paramType = "query")
     })
     @RequestMapping(value = "/itampsassets", method = RequestMethod.GET)
@@ -186,6 +186,12 @@ public class ITAMPSAssetResource {
                     name = "interval", value = "GroupBy interval for date fields. Valid values are y(year), q(quarter), M(month), w(week), d(day), h(hour), m(minute), s(second) e.g. 1d",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
+                    name = "startDate", value = "Starting timestamp in the range over which counts will be calculated",
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "endDate", value = "Ending timestamp in the range over which counts will be calculated",
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
                     name = "pageNumber", value = "Page Number, start from zero e.g. 2",
                     dataType = "Number", paramType = "query"),
             @ApiImplicitParam(
@@ -278,6 +284,12 @@ public class ITAMPSAssetResource {
                     name = "sort", value = "Sorting fields in JSON format e.g. [{\"dateTime\":\"asc\"}]",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
+                    name = "startDate", value = "Starting timestamp in the range over which groupby will be happen",
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "endDate", value = "Ending timestamp in the range over which groupby will be happen",
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
                     name = "pageNumber", value = "Page Number, start from zero e.g. 2",
                     dataType = "Number", paramType = "query"),
             @ApiImplicitParam(
@@ -340,24 +352,20 @@ public class ITAMPSAssetResource {
     }
 
 
-    @ApiOperation(value = "Get asset summary for a given customer, leId and leAssetId.", produces = "application/json", response = ITAMPSAssetDetailsAssetSummary.class,
+    @ApiOperation(value = "Get asset summary for a given customer and assetUUID.", produces = "application/json", response = ITAMPSAssetDetailsAssetSummary.class,
             notes = "This API operation is used to get asset summary for a passive scanned asset. ")
     @ApiImplicitParams({
             @ApiImplicitParam(
                     name = "customerUUID", value = "Customer UUID", required = true,
                     dataType = "String", paramType = "header"),
             @ApiImplicitParam(
-                    name = "leId", value = "The Id of the Lan Enforcer Appliance",
-                    dataType = "String", paramType = "query"),
-            @ApiImplicitParam(
-                    name = "assetUUID", value = "Passive Scan assetUUID scanned by a specific LE",
+                    name = "assetUUID", value = "Passive Scan assetUUID scanned ",  required = true,
                     dataType = "String", paramType = "query")
     })
     @RequestMapping(value = "/itampsassetdetails/assetsummary", method = RequestMethod.GET)
     @ResponseBody
     public ResponseEntity getITAMPSAssetDetailsAssetSummary(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestParam(name = "leId", required = true) String leId,
             @RequestParam(name = "assetUUID", required = true) String assetUUID) {
 
         Timer.Context context = monitoringConfig.getAssetSummaryAPITimer().time();
@@ -375,7 +383,7 @@ public class ITAMPSAssetResource {
             */
             try {
 
-                ITAMPSAssetDetailsAssetSummary itampsAssetDetailsAssetSummary = datastoreService.getITAMPSAssetDetailsAssetSummary(customerUUID, leId, assetUUID);
+                ITAMPSAssetDetailsAssetSummary itampsAssetDetailsAssetSummary = datastoreService.getITAMPSAssetDetailsAssetSummary(customerUUID, assetUUID);
 
                 return GenericRESTResponseHandler.generateResponseJSON(itampsAssetDetailsAssetSummary, false);
             } catch (ServiceException exception) {
@@ -394,24 +402,20 @@ public class ITAMPSAssetResource {
     }
 
 
-    @ApiOperation(value = "Get system information for a given customer, leId and leAssetId.", produces = "application/json", response = ITAMPSAssetDetailsSystemInformation.class,
+    @ApiOperation(value = "Get system information for a given customer and assetUUID.", produces = "application/json", response = ITAMPSAssetDetailsSystemInformation.class,
             notes = "This API operation is used to get system information for a passive scanned asset. ")
     @ApiImplicitParams({
             @ApiImplicitParam(
                     name = "customerUUID", value = "Customer UUID", required = true,
                     dataType = "String", paramType = "header"),
             @ApiImplicitParam(
-                    name = "leId", value = "The Id of the Lan Enforcer Appliance",
-                    dataType = "String", paramType = "query"),
-            @ApiImplicitParam(
-                    name = "assetUUID", value = "Passive Scan assetUUID scanned by a specific LE",
+                    name = "assetUUID", value = "Passive Scan assetUUID scanned ", required = true,
                     dataType = "String", paramType = "query")
     })
     @RequestMapping(value = "/itampsassetdetails/systeminformation", method = RequestMethod.GET)
     @ResponseBody
     public ResponseEntity getITAMPSAssetDetailsSystemInformation(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestParam(name = "leId", required = true) String leId,
             @RequestParam(name = "assetUUID", required = true) String assetUUID) {
 
         Timer.Context context = monitoringConfig.getAssetSystemInfoTimer().time();
@@ -429,7 +433,7 @@ public class ITAMPSAssetResource {
             */
             try {
 
-                ITAMPSAssetDetailsSystemInformation itampsAssetDetailsSystemInformation = datastoreService.getITAMPSAssetDetailsSystemInformation(customerUUID, leId, assetUUID);
+                ITAMPSAssetDetailsSystemInformation itampsAssetDetailsSystemInformation = datastoreService.getITAMPSAssetDetailsSystemInformation(customerUUID, assetUUID);
 
                 return GenericRESTResponseHandler.generateResponseJSON(itampsAssetDetailsSystemInformation, false);
             } catch (ServiceException exception) {
@@ -448,24 +452,20 @@ public class ITAMPSAssetResource {
     }
 
 
-    @ApiOperation(value = "Get network information for a given customer, leId and leAssetId.", produces = "application/json", response = ITAMPSAssetDetailsNetworkInformation.class,
+    @ApiOperation(value = "Get network information for a given customer, assetUUID.", produces = "application/json", response = ITAMPSAssetDetailsNetworkInformation.class,
             notes = "This API operation is used to get network information for a passive scanned asset. ")
     @ApiImplicitParams({
             @ApiImplicitParam(
                     name = "customerUUID", value = "Customer UUID", required = true,
                     dataType = "String", paramType = "header"),
             @ApiImplicitParam(
-                    name = "leId", value = "The Id of the Lan Enforcer Appliance",
-                    dataType = "String", paramType = "query"),
-            @ApiImplicitParam(
-                    name = "assetUUID", value = "Passive Scan assetUUID scanned by a specific LE",
+                    name = "assetUUID", value = "Passive Scan assetUUID scanned ", required = true,
                     dataType = "String", paramType = "query")
     })
     @RequestMapping(value = "/itampsassetdetails/networkinformation", method = RequestMethod.GET)
     @ResponseBody
     public ResponseEntity getITAMPSAssetDetailsNetworkInformation(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestParam(name = "leId", required = true) String leId,
             @RequestParam(name = "assetUUID", required = true) String assetUUID) {
 
         Timer.Context context = monitoringConfig.getAssetNetworkInfoTimer().time();
@@ -483,7 +483,7 @@ public class ITAMPSAssetResource {
             */
             try {
 
-                ITAMPSAssetDetailsNetworkInformation itampsAssetDetailsNetworkInformation = datastoreService.getITAMPSAssetDetailsNetworkInformation(customerUUID, leId, assetUUID);
+                ITAMPSAssetDetailsNetworkInformation itampsAssetDetailsNetworkInformation = datastoreService.getITAMPSAssetDetailsNetworkInformation(customerUUID, assetUUID);
 
                 return GenericRESTResponseHandler.generateResponseJSON(itampsAssetDetailsNetworkInformation, false);
             } catch (ServiceException exception) {
@@ -502,7 +502,7 @@ public class ITAMPSAssetResource {
     }
 
 
-    @ApiOperation(value = "Get open ports information for a given customer and leAssetId.", produces = "application/json", response = ITAMPSAssetDetailsOpenPorts.class,
+    @ApiOperation(value = "Get open ports information for a given customer and assetUUID.", produces = "application/json", response = ITAMPSAssetDetailsOpenPorts.class,
             notes = "This API operation is used to get open ports for a passive scanned asset. ")
     @ApiImplicitParams({
             @ApiImplicitParam(
@@ -512,8 +512,18 @@ public class ITAMPSAssetResource {
                     name = "filter", value = "Search filter on open port attributes.",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
-                    name = "assetUUID", value = "Passive Scan assetUUID scanned by a specific LE",
+                    name = "assetUUID", value = "Passive Scan assetUUID scanned ", required = true,
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "pageNumber", value = "Page Number, start from zero e.g. 2",
+                    dataType = "Number", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "pageSize", value = "Limit number of rows to be returned per page, default is -1  e.g. 50",
+                    dataType = "Number", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "sort", value = "Sorting fields in JSON format e.g. [{\"openPorts.port\":\"asc\"}]",
                     dataType = "String", paramType = "query")
+
     })
     @RequestMapping(value = "/itampsassetdetails/openports", method = RequestMethod.GET)
     @ResponseBody
@@ -578,7 +588,7 @@ public class ITAMPSAssetResource {
 
 
 
-    @ApiOperation(value = "Get traffic information for a given customer, leId and leAssetId.", produces = "application/json", response = ITAMPSAssetDetailsTrafficSummary.class,
+    @ApiOperation(value = "Get traffic information for a given customer and assetUUID.", produces = "application/json", response = ITAMPSAssetDetailsTrafficSummary.class,
             notes = "This API operation is used to get traffic information for a passive scanned asset. ")
     @ApiImplicitParams({
             @ApiImplicitParam(
@@ -586,7 +596,7 @@ public class ITAMPSAssetResource {
                     dataType = "String", paramType = "header"),
 
             @ApiImplicitParam(
-                    name = "assetUUID", value = "Passive Scan assetUUID scanned by a specific LE", required = true,
+                    name = "assetUUID", value = "Passive Scan assetUUID scanned ", required = true,
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
                     name = "filter", value = "Search filter on traffic attributes.",
@@ -601,10 +611,10 @@ public class ITAMPSAssetResource {
                     name = "interval", value = "Traffic data distribution interval ",
                     dataType = "String", paramType = "query", defaultValue = DEFAULT_TRAFFIC_HISTOGRAM_INTERVAL),
             @ApiImplicitParam(
-                    name = "startTS", value = "Starting timestamp in the range over which traffic distribution will be calculated.",
+                    name = "startDate", value = "Starting timestamp in the range over which traffic distribution will be calculated.",
                     required = true, dataType = "String", paramType = "query"),
             @ApiImplicitParam(
-                    name = "endTS", value = "Ending timestamp in the range over which traffic distribution will be calculated. ",
+                    name = "endDate", value = "Ending timestamp in the range over which traffic distribution will be calculated. ",
                     required = true, dataType = "String", paramType = "query")
     })
     @RequestMapping(value = "/itampsassetdetails/trafficvolume", method = RequestMethod.GET)
@@ -616,8 +626,8 @@ public class ITAMPSAssetResource {
             @RequestParam(name = "dateField", required = false) String dateField,
             @RequestParam(name = "groupBy") List<String> groupByList,
             @RequestParam(name = "interval", required = false) String interval,
-            @RequestParam(name = "startTS") String startTS,
-            @RequestParam(name = "endTS") String endTs) {
+            @RequestParam(name = "startDate") String startTS,
+            @RequestParam(name = "endDate") String endTs) {
 
         Timer.Context context = monitoringConfig.getAssetTrafficVolumeAPITimer().time();
         monitoringConfig.getAssetTrafficVolumeAPIMeter().mark();
@@ -651,23 +661,23 @@ public class ITAMPSAssetResource {
     }
 
 
-    @ApiOperation(value = "Get traffic information for a given customer, leId and leAssetId.", produces = "application/json", response = ITAMPSAssetDetailsTrafficSummary.class,
+    @ApiOperation(value = "Get traffic information for a given customer and assetUUID.", produces = "application/json", response = ITAMPSAssetDetailsTrafficSummary.class,
             notes = "This API operation is used to get traffic information for a passive scanned asset. ")
     @ApiImplicitParams({
             @ApiImplicitParam(
                     name = "customerUUID", value = "Customer UUID", required = true,
                     dataType = "String", paramType = "header"),
             @ApiImplicitParam(
-                    name = "assetUUID", value = "Passive Scan AassetUUID scanned by a specific LE", required = true,
+                    name = "assetUUID", value = "Passive Scan assetUUID scanned ", required = true,
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
                     name = "filter", value = "Search filter on traffic attributes.",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
-                    name = "startTS", value = "Starting timestamp in the range over which traffic distribution will be calculated.",
+                    name = "startDate", value = "Starting timestamp in the range over which traffic distribution will be calculated.",
                     required = true, dataType = "String", paramType = "query"),
             @ApiImplicitParam(
-                    name = "endTS", value = "Ending timestamp in the range over which traffic distribution will be calculated. ",
+                    name = "endDate", value = "Ending timestamp in the range over which traffic distribution will be calculated. ",
                     required = true, dataType = "String", paramType = "query")
     })
     @RequestMapping(value = "/itampsassetdetails/traffictable", method = RequestMethod.GET)
@@ -676,8 +686,8 @@ public class ITAMPSAssetResource {
             @RequestHeader(name = "customerUUID") String customerUUID,
             @RequestParam(name = "assetUUID") String assetUUID,
             @RequestParam(name = "filter", required = false) String filter,
-            @RequestParam(name = "startTS", required = false) String startTS,
-            @RequestParam(name = "endTS", required = false) String endTs) {
+            @RequestParam(name = "startDate", required = false) String startTS,
+            @RequestParam(name = "endDate", required = false) String endTs) {
 
         Timer.Context context = monitoringConfig.getAssetTrafficTableAPITimer().time();
         monitoringConfig.getAssetTrafficTableAPIMeter().mark();
@@ -704,38 +714,38 @@ public class ITAMPSAssetResource {
         }
     }
 
-    @ApiOperation(value = "Get traffic information for a given customer, leId and leAssetId.", produces = "application/json", response = ITAMPSAssetDetailsTrafficSummary.class,
+    @ApiOperation(value = "Get traffic information for a given customer and assetUUID.", produces = "application/json", response = ITAMPSAssetDetailsTrafficSummary.class,
             notes = "This API operation is used to get traffic information for a passive scanned asset. ")
     @ApiImplicitParams({
             @ApiImplicitParam(
                     name = "customerUUID", value = "Customer UUID", required = true,
                     dataType = "String", paramType = "header"),
             @ApiImplicitParam(
-                    name = "assetUUID", value = "Passive Scan assetUUID scanned by a specific LE",
+                    name = "assetUUID", value = "Passive Scan assetUUID scanned ",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
                     name = "filter", value = "Search filter on traffic attributes.",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
-                    name = "groupBy", value = "Traffic data distribution attributes ", required = true,
+                    name = "groupBy", value = "Traffic data distribution attributes, we can do group by upon rxBytes and txBytes both or either of one for ex: rxBytes,txBytes or rxBytes or txBytes", required = true,
                     dataType = "List<String>", paramType = "query"),
             @ApiImplicitParam(
-                    name = "startTS", value = "Starting timestamp in the range over which traffic distribution will be calculated.",
+                    name = "startDate", value = "Starting timestamp in the range over which traffic distribution will be calculated.",
                     required = true, dataType = "String", paramType = "query"),
             @ApiImplicitParam(
-                    name = "endTS", value = "Ending timestamp in the range over which traffic distribution will be calculated. ",
+                    name = "endDate", value = "Ending timestamp in the range over which traffic distribution will be calculated. ",
                     required = true, dataType = "String", paramType = "query")
 
     })
-    @RequestMapping(value = "/itampsassetdetails/aggs", method = RequestMethod.GET)
+    @RequestMapping(value = "/itampsassetdetails/totaltraffic", method = RequestMethod.GET)
     @ResponseBody
     public ResponseEntity getITAMPSAssetAggregatedValues(
             @RequestHeader(name = "customerUUID") String customerUUID,
             @RequestParam(name = "assetUUID") String assetUUID,
             @RequestParam(name = "filter", required = false) String filter,
             @RequestParam(name = "groupBy", required = false) List<String> groupBy,
-            @RequestParam(name = "startTS", required = false) String startTS,
-            @RequestParam(name = "endTS", required = false) String endTs) {
+            @RequestParam(name = "startDate", required = false) String startTS,
+            @RequestParam(name = "endDate", required = false) String endTs) {
 
         try {
 
@@ -760,27 +770,23 @@ public class ITAMPSAssetResource {
     }
 
 
-    @ApiOperation(value = "Get destination ports services information for a given customer, leId, leAssetId and timestamp.", produces = "application/json", response = TrafficSummaryDestPortServicesInfo.class,
+    @ApiOperation(value = "Get destination ports services information for a given customer and assetUUID and timestamp.", produces = "application/json", response = TrafficSummaryDestPortServicesInfo.class,
             notes = "This API operation is used to get destination ports services information at a specific timestamp for a passive scanned asset. ")
     @ApiImplicitParams({
             @ApiImplicitParam(
                     name = "customerUUID", value = "Customer UUID", required = true,
                     dataType = "String", paramType = "header"),
             @ApiImplicitParam(
-                    name = "leId", value = "The Id of the Lan Enforcer Appliance",
+                    name = "assetUUID", value = "Passive Scan assetUUID scanned ", required = true,
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
-                    name = "assetUUID", value = "Passive Scan assetUUID scanned by a specific LE",
-                    dataType = "String", paramType = "query"),
-            @ApiImplicitParam(
-                    name = "timestamp", value = "timestamp",
+                    name = "timestamp", value = "timestamp", required = true,
                     dataType = "Long", paramType = "query")
     })
     @RequestMapping(value = "/itampsassetdetails/destportservicestrafficinfo", method = RequestMethod.GET)
     @ResponseBody
     public ResponseEntity getITAMPSAssetDetailsDestPortServicesTrafficInfo(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestParam(name = "leId", required = true) String leId,
             @RequestParam(name = "assetUUID", required = true) String assetUUID,
             @RequestParam(name = "timestamp", required = true) Long timestamp) {
 
@@ -789,7 +795,7 @@ public class ITAMPSAssetResource {
 
             try {
 
-                TrafficSummaryDestPortServicesInfo trafficSummaryDestPortServicesInfo = datastoreService.getITAMPSAssetDetailsDestPortServicesTrafficInfo(customerUUID, leId, assetUUID, timestamp);
+                TrafficSummaryDestPortServicesInfo trafficSummaryDestPortServicesInfo = datastoreService.getITAMPSAssetDetailsDestPortServicesTrafficInfo(customerUUID, assetUUID, timestamp);
 
                 return GenericRESTResponseHandler.generateResponseJSON(trafficSummaryDestPortServicesInfo, false);
             } catch (ServiceException exception) {
@@ -807,22 +813,21 @@ public class ITAMPSAssetResource {
         }
     }
 
-    @ApiOperation(value = "Get passive scanner information for a given customer and leAssetId.", produces = "application/json", response = Set.class,
+    @ApiOperation(value = "Get passive scanner information for a given customer and assetUUID.", produces = "application/json", response = Set.class,
             notes = "This API operation is used to get passive scanner the asset. ")
     @ApiImplicitParams({
             @ApiImplicitParam(
                     name = "customerUUID", value = "Customer UUID", required = true,
                     dataType = "String", paramType = "header"),
             @ApiImplicitParam(
-                    name = "assetUUID", value = "Passive Scan Asset Id scanned by a specific LE", required = true,
+                    name = "assetUUID", value = "Passive Scan Asset Id scanned ", required = true,
                     dataType = "String", paramType = "query")
     })
     @RequestMapping(value = "/itampsassetdetails/passivescanners", method = RequestMethod.GET)
     @ResponseBody
     public ResponseEntity getAssetScannerSummary(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestParam(name = "assetUUID") String assetUUID,
-            @RequestParam(name = "sort", required = false) String sort) {
+            @RequestParam(name = "assetUUID") String assetUUID) {
 
         Timer.Context context = monitoringConfig.getAssetScannerInfoAPITimer().time();
         monitoringConfig.getAssetScannerInfoAPIMeter().mark();

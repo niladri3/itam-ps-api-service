@@ -71,6 +71,12 @@ public class ITAMPSAssetDownloadResource {
                     name = "sort", value = "Sorting fields in JSON format e.g. [{\"dateTime\":\"asc\"}]",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
+                    name = "startDate", value = "Starting timestamp in the range over which groupby will be happen",
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
+                    name = "endDate", value = "Ending timestamp in the range over which groupby will be happen",
+                    dataType = "String", paramType = "query"),
+            @ApiImplicitParam(
                     name = "pageNumber", value = "Page Number, start from zero e.g. 2",
                     dataType = "Number", paramType = "query"),
             @ApiImplicitParam(
@@ -153,11 +159,11 @@ public class ITAMPSAssetDownloadResource {
                     name = "sort", value = "Sorting fields in JSON format e.g. [{\"operatingSystem.category\":\"asc\"}]",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
-                    name = "startDate", value = "Start Date",
+                    name = "startDate", value = "Starting timestamp in the range over which asset details will be fetched",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
-                    name = "endDate", value = "End Date",
-                    dataType = "String", paramType = "query")
+                    name = "endDate", value = "Ending timestamp in the range over which asset details will be fetched",
+                    dataType = "String", paramType = "query"),
     })
     @RequestMapping(value = "/itamassets", method = RequestMethod.GET)
     @ResponseBody
