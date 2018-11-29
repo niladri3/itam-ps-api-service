@@ -37,7 +37,7 @@ public class ITAMAssetElasticSearchService {
     @Autowired
     ElasticSearchService elasticSearchService;
 
-    private static final String IS_VISIBLE_DELETED_INVENTORIED_FILTER_FOR_ASSETS = "isVisible:`true` and isDeleted:`false` and isInventory:`false`";
+    private static final String IS_VISIBLE_DELETED_INVENTORIED_FILTER_FOR_ASSETS = "(isVisible:`true` or isVisible is null) and (isDeleted:`false` or isDeleted is null) and (isInventory:`false` or isInventory is null)";
 
     @Autowired
     private ObjectMapper objectMapper;
