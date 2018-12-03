@@ -27,6 +27,8 @@ public enum AssetGroupByAttribute {
     HW_PRODUCT_ID("hardware.product", "hardware.productId", "hardware.product", true),
     HW_MODEL_ID("hardware.model", "hardware.modelId", "hardware.model", true),
     INVENTORY_SOURCE("inventory.source", "inventory.source", "inventory.source", false),
+    INVENTORY_SCANNERID("inventory.scannerID", "inventory.scannerId", "inventory.scannerId", false),
+    INVENTORY_SCANNER_LOCATION("inventory.scannerLocation", "inventory.lastLocation", "inventory.lastLocation", false),
     OS_ARCHITECTURE("operatingSystem.architecture", "operatingSystem.architecture", "operatingSystem.architecture", false),
     // TODO : Revisit for the boolean
     OS_CATEGORY("operatingSystem.category", "operatingSystem.categoryId", "operatingSystem.category", true),
@@ -39,7 +41,8 @@ public enum AssetGroupByAttribute {
     OS_PRODUCT_ID("operatingSystem.name", "operatingSystem.productId", "operatingSystem.name", true),
     ACCOUNT_NAME("accounts.username", "users.value", "users.value", false),
     OS_LIFECYCLE_STATE("operatingSystem.lifecycle.stage", "operatingSystem.lifecycle.stage", "operatingSystem.lifecycle.stage", false),
-    INVENTORY_SCANNER_LOCATION("inventory.scannerLocation", "inventory.lastLocation", "inventory.lastLocation", false);
+    HW_CONFIDENCE_LEVEL("hardware.typingConfidence", "hardware.confidence.level", "hardware.confidence.level", false),
+    OS_CONFIDENCE_LEVEL("operatingSystem.typingConfidence", "operatingSystem.confidence.level", "operatingSystem.confidence.level", false);
 
     // This is attribute value allowed for the clients.
     private String attributeValue;
