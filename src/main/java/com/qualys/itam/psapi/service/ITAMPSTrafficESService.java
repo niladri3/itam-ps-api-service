@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -90,7 +91,9 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         // build and set filter
         String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, new ArrayList<String>(){{add(assetUUID);}}, filterQuery, startTs, endTs);
 
-        modifiedQuery = modifiedQuery + " and serverPort :`" + port.getPort() + "`";
+        modifiedQuery = modifiedQuery + " and serverPort :`" + port.getPort() + "`"
+                        + " and protocol:`" + port.getProtocol() + "`"
+                        + (!StringUtils.isEmpty(port.getService())? " and detectedService : `" + port.getService() + "`" : " and detectedService is null");
         modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
         List<GroupByQuery> grpQueryList = new ArrayList<>();
         GroupByQuery query = new GroupByQuery();
