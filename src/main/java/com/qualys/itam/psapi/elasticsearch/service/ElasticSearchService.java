@@ -444,7 +444,11 @@ public class ElasticSearchService extends AbstractElasticService {
 
                 }
             } else {
+                Instant startESTime = Instant.now();
                 SearchResponse response = searchRequestBuilder.execute().actionGet();
+                Instant finishESTime = Instant.now();
+                long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
+                log.info("ES countQueryForDiffAggTypes query took: " + timeElapsed + "ms.");
                 // TODO : if(elasticSearchRequest.isNestedTotalCount())
                 elasticResult.getCount().put(ElasticResult.COUNT, response.getHits().totalHits());
                 // Set total count
