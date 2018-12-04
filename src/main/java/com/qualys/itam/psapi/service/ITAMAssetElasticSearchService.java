@@ -268,7 +268,7 @@ public class ITAMAssetElasticSearchService {
     }
 
 
-    public ElasticResult countQuery(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String interval, String startDate, String endDate, boolean needNestedTotalCount, Long pageNumber, Long pageSize) throws ServiceException {
+    public ElasticResult countQuery(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String interval, String startDate, String endDate, boolean needNestedTotalCount, boolean needBucketCount, Long pageNumber, Long pageSize) throws ServiceException {
         ElasticResult elasticResult;
         try {
             String[] indices = CollectionUtils.getArray(assetESUtils.getIndexNameForCustomer(customerUUID));
@@ -340,6 +340,7 @@ public class ITAMAssetElasticSearchService {
             elasticSearchRequest.setSort(sort);
             elasticSearchRequest.setInterval(interval);
             elasticSearchRequest.setNeedNestedTotalCount(needNestedTotalCount);
+            elasticSearchRequest.setBucketCountRequired(needBucketCount);
 
             log.debug("ElasticSearchRequest - {}", elasticSearchRequest);
 

@@ -85,6 +85,18 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     @Value("${elasticsearch.asset.type}")
     private String esPSAssetDocumentType;
 
+    @Value("${elasticsearch.aggregation.termsMaxSize.groupByListPage:50000}")
+    private Integer groupByListPageTermsMaxSize;
+
+    @Value("${elasticsearch.aggregation.termsMaxSize.assetLeftFilter:1000}")
+    private Integer assetLeftFilterTermsMaxSize;
+
+    @Value("${elasticsearch.aggregation.termsMaxSize.topGraph:1000}")
+    private Integer topGraphTermsMaxSize;
+
+    @Value("${elasticsearch.aggregation.termsMaxSize.default:10000}")
+    private Integer defaultTermsMaxSize;
+
     @Bean
     @Primary
     @Singleton

@@ -318,7 +318,7 @@ public class DatastoreService {
             }
         }
 
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, esGroupByList, limit, sort, interval, startDate, endDate, false, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, esGroupByList, limit, sort, interval, startDate, endDate, false, false, pageNumber, pageSize);
 
         LinkedHashMap<String, Long> buckets = (LinkedHashMap<String, Long>) elasticResult.getCount();
 
@@ -371,7 +371,7 @@ public class DatastoreService {
         }
 
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, esGroupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, esGroupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         long totalCount = elasticResult.getTotalCount();
@@ -538,7 +538,7 @@ public class DatastoreService {
     }
 
     public ITAMGrpByResponse groupByOsName(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         //String customerId = itamAssetElasticSearchService.readCustomerUUIDForId(customerUUID);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
         long totalCount = elasticResult.getTotalCount();
@@ -617,7 +617,7 @@ public class DatastoreService {
 
 
     public ITAMGrpByResponse groupByOsMarketVersion(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false,true, pageNumber, pageSize);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         long totalCount = elasticResult.getTotalCount();
@@ -694,7 +694,7 @@ public class DatastoreService {
 
 
     public ITAMGrpByResponse groupByOsVersion(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         long totalCount = elasticResult.getTotalCount();
@@ -769,7 +769,7 @@ public class DatastoreService {
 
 
     public ITAMGrpByResponse groupByOsEdition(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
@@ -836,7 +836,7 @@ public class DatastoreService {
 
 
     public ITAMGrpByResponse groupByOsCategory(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
@@ -891,7 +891,7 @@ public class DatastoreService {
     }
 
     public ITAMGrpByResponse groupByOsPublisher(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
@@ -940,7 +940,7 @@ public class DatastoreService {
 
 
     public ITAMGrpByResponse groupByHwPublisher(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, null, null, startDate, endDate, false, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, null, null, startDate, endDate, false, true, pageNumber, pageSize);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
@@ -988,7 +988,7 @@ public class DatastoreService {
     }
 
     public ITAMGrpByResponse groupByHwCategory(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
@@ -1043,7 +1043,7 @@ public class DatastoreService {
     }
 
     public ITAMGrpByResponse groupByHwProduct(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         long totalCount = elasticResult.getTotalCount();
@@ -1116,7 +1116,7 @@ public class DatastoreService {
 
 
     public ITAMGrpByResponse groupByHwModel(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         long totalCount = elasticResult.getTotalCount();

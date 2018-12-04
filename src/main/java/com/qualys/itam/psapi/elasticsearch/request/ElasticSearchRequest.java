@@ -1,6 +1,7 @@
 package com.qualys.itam.psapi.elasticsearch.request;
 
 import com.qualys.elasticsearch.search.GroupByQuery;
+import com.qualys.itam.psapi.elasticsearch.ElasticConstants;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -13,9 +14,15 @@ public class ElasticSearchRequest {
     @Setter
     private List<GroupByQuery> groupByQueryList;
     private String sort;
-    private Number limit;
+    /**
+     * Field is used to hold the number of groupby buckets required.
+     */
+    private Number limit = ElasticConstants.DEFAULT_LIMIT;
     private String interval;
     private boolean needNestedTotalCount;
+    @Setter
+    @Getter
+    private boolean bucketCountRequired;
 
     public String getFilter() {
         return filter;

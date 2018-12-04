@@ -5,6 +5,7 @@ import com.qualys.elasticsearch.ParsedQuery;
 import com.qualys.elasticsearch.schema.Field;
 import com.qualys.elasticsearch.search.GroupByQuery;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
+import com.qualys.itam.psapi.elasticsearch.ElasticConstants;
 import com.qualys.itam.psapi.elasticsearch.code.ElasticSearchErrorCode;
 import com.qualys.itam.psapi.elasticsearch.code.QQLValidationError;
 import com.qualys.itam.psapi.elasticsearch.exception.ITAMElasticSearchException;
@@ -63,27 +64,7 @@ import java.util.*;
 @Service
 public class ElasticSearchService extends AbstractElasticService {
 
-    private static final String type = "type";
-    private static final String ASC = "asc";
-    private static final String DESC = "desc";
-    private static final String COUNT_ASC = "count_asc";
-    private static final String COUNT_DESC = "count_desc";
-    private static final String PROPERTIES = "properties";
-    private static final String DATE_STR = "date";
-    private static final String ID = "id";
-    private static final String NESTED_STR = "nested";
-    private static final String TEXT_STR = "text";
-    private static final String KEYWORD_STRING = "keyword";
-    private static final String ES_CUSTOMERID_PROPERTY_NAME = "customerId";
-    private static final String ES_LEASSETID_PROPERTY_NAME = "leAssetId";
-    private static final String ES_ASSETUUID_PROPERTY_NAME = "assetUUID";
 
-    private static final String ITAM_FILTERED_AGGREGATION_NAME = "filtered";
-    private static final String TOTAL_COUNT_AGGREGATION_SUFFIX = ".terms";
-    private static final String MULTIFIELD_TERMS_AGGREGATION_NAME = "multifield.terms";
-
-    private static final long CARDINALITY_PRECISION_THRESHOLD = 40000;
-    private static final int TERMS_AGGREGATION_SIZE_FIELD_MAX_VALUE = 100000;
 
     @Autowired
     private ElasticSearchUtil elasticSearchUtil;
@@ -191,9 +172,9 @@ public class ElasticSearchService extends AbstractElasticService {
             Iterator<String> iterator = sortParamMap.keySet().iterator();
             while (iterator.hasNext()) {
                 String key = iterator.next();
-                if (ASC.equalsIgnoreCase(sortParamMap.get(key)))
+                if (ElasticConstants.ASC.equalsIgnoreCase(sortParamMap.get(key)))
                     searchRequestBuilder.addSort(prePareSortField(key, schemaIndex), SortOrder.ASC);
-                else if (DESC.equalsIgnoreCase(sortParamMap.get(key)))
+                else if (ElasticConstants.DESC.equalsIgnoreCase(sortParamMap.get(key)))
                     searchRequestBuilder.addSort(prePareSortField(key, schemaIndex), SortOrder.DESC);
                 else
                     throw new ITAMElasticSearchException(String.format("Invalid sort parameter %s in %s Valid parameters are asc, desc, count_asc, count_desc", sortParamMap.get(key), key));
@@ -230,7 +211,7 @@ public class ElasticSearchService extends AbstractElasticService {
                 LinkedList<Map<String, Object>> dataList = new LinkedList<>();
                 for (SearchHit searchHit : searchHitArray) {
                     Map<String, Object> sourceMap = searchHit.getSource();
-                    sourceMap.put(ID, searchHit.getId());
+                    sourceMap.put(ElasticConstants.ID, searchHit.getId());
                     dataList.add(sourceMap);
                 }
                 elasticResult.setData(dataList);
@@ -276,7 +257,7 @@ public class ElasticSearchService extends AbstractElasticService {
                 //Map<String, Object> fieldMap = getFieldMapping(indices);
 
                 List<AbstractAggregationBuilder> aggregationBuilderList = prepareGroupBy(elasticSearchRequest.getGroupByList(),
-                        elasticSearchRequest.isNeedNestedTotalCount(), elasticSearchRequest.getLimit(), elasticSearchRequest.getSort(), elasticSearchRequest.getInterval(), staticIndex);
+                        elasticSearchRequest.isNeedNestedTotalCount(),elasticSearchRequest.isBucketCountRequired(), elasticSearchRequest.getLimit(), elasticSearchRequest.getSort(), elasticSearchRequest.getInterval(), staticIndex);
 
                 aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
 
@@ -331,7 +312,7 @@ public class ElasticSearchService extends AbstractElasticService {
                                     elasticResult.getCount().put(bucket.getKeyAsString(), bucket.getDocCount());
                                 }
                             } else {
-                                if (internalAggregations.get(nestedSubAggrKey) instanceof Cardinality) {
+                                if (elasticSearchRequest.isBucketCountRequired() && internalAggregations.get(nestedSubAggrKey) instanceof Cardinality) {
                                     Cardinality cardinality = internalAggregations.get(nestedSubAggrKey);
                                     // Set bucket count
                                     elasticResult.setBucketCount(cardinality.getValue());
@@ -345,7 +326,7 @@ public class ElasticSearchService extends AbstractElasticService {
                             for (MultiBucketsAggregation.Bucket bucket : multiBucketsAggregation.getBuckets())
                                 elasticResult.getCount().put(bucket.getKeyAsString(), bucket.getDocCount());
                         } else {
-                            if (aggregation instanceof Cardinality) {
+                            if (elasticSearchRequest.isBucketCountRequired() && aggregation instanceof Cardinality) {
                                 Cardinality cardinality = (Cardinality) aggregation;
                                 // Set bucket count
                                 elasticResult.setBucketCount(cardinality.getValue());
@@ -581,7 +562,7 @@ public class ElasticSearchService extends AbstractElasticService {
      * @return ElasticResult containing count map and data list
      * @throws ITAMElasticSearchException
      */
-    public ElasticResult countQueryOld(ElasticSearchRequest elasticSearchRequest, String type, String staticIndex, String... indices) throws ITAMElasticSearchException {
+   /* public ElasticResult countQueryOld(ElasticSearchRequest elasticSearchRequest, String type, String staticIndex, String... indices) throws ITAMElasticSearchException {
         ElasticResult elasticResult = new ElasticResult();
         try {
             log.info("Preparing SearchRequestBuilder");
@@ -682,7 +663,7 @@ public class ElasticSearchService extends AbstractElasticService {
         }
 
         return elasticResult;
-    }
+    }*/
 
 
     public List<GenericGroupByIdResponseEntry> countQueryWithTriFieldSubAggs(ElasticSearchRequest elasticSearchRequest, String type, String... indices) throws ITAMElasticSearchException {
@@ -795,9 +776,11 @@ public class ElasticSearchService extends AbstractElasticService {
         return null;
     }
 
-    private List<AbstractAggregationBuilder> prepareGroupBy(List<String> groupByList, boolean needNestedAgg, Number limit, String sortField, String interval, String staticIndexName) throws ITAMElasticSearchException {
+    private List<AbstractAggregationBuilder> prepareGroupBy(List<String> groupByList, boolean needNestedAgg, boolean needBucketCount, Number limit, String sortField, String interval, String staticIndexName) throws ITAMElasticSearchException {
 
         List<AbstractAggregationBuilder> aggregationBuilderList = new ArrayList<>(1);
+        // If limit value is the default (i.e. not explicitely set), set termsSize to TERMS_AGGREGATION_SIZE_FIELD_MAX_VALUE
+        // int termsSize = ElasticConstants.DEFAULT_LIMIT.equals(limit) ? ElasticConstants.TERMS_AGGREGATION_SIZE_FIELD_MAX_VALUE : limit.intValue();
 
         LinkedHashMap<String, String> sortMap = null;
         if (sortField != null) {
@@ -811,11 +794,11 @@ public class ElasticSearchService extends AbstractElasticService {
             String currGroupByTokenFieldType = currGroupByTokenField.type();
 
             //Determine if the current group by token has a keyword sub field
-            if (TEXT_STR.equalsIgnoreCase(currGroupByTokenFieldType)) {
+            if (ElasticConstants.TEXT_STR.equalsIgnoreCase(currGroupByTokenFieldType)) {
                 Field currGroupByTokenKeywordField = elasticSearchFactory.getSchemaMetaDataManager().getType(staticIndexName).fields().get(currGroupByTokenField.fullName() + ".keyword");
                 if (currGroupByTokenKeywordField != null) {
                     String keywordFieldType = currGroupByTokenKeywordField.type();
-                    if (KEYWORD_STRING.equalsIgnoreCase(currGroupByTokenKeywordField.type())) {
+                    if (ElasticConstants.KEYWORD_STRING.equalsIgnoreCase(currGroupByTokenKeywordField.type())) {
                         groupByStr = groupByStr + ".keyword";
                     }
                 }
@@ -831,7 +814,7 @@ public class ElasticSearchService extends AbstractElasticService {
             if (type == null)
                 throw new ITAMElasticSearchException("Invalid groupBy field " + groupByStr);
 
-            if (DATE_STR.equalsIgnoreCase(type)) {
+            if (ElasticConstants.DATE_STR.equalsIgnoreCase(type)) {
                 DateHistogramAggregationBuilder aggBuilder = AggregationBuilders.dateHistogram(groupByStr).field(groupByStr);
 
                 if (interval != null)
@@ -851,17 +834,28 @@ public class ElasticSearchService extends AbstractElasticService {
                 NestedAggregationBuilder nestedAggrBuilder = AggregationBuilders.nested("aggs", nestedPath);
                 TermsAggregationBuilder termsAggBuilder = AggregationBuilders.terms(groupByStr).field(groupByStr);
 
-                termsAggBuilder.size(TERMS_AGGREGATION_SIZE_FIELD_MAX_VALUE);
+                // TODO : Revisit for nested aggs? Should we recalculate termsSize?
+
+                if (needBucketCount) {
+                    termsAggBuilder.size(esConfig.getGroupByListPageTermsMaxSize());
+                } else {
+                    termsAggBuilder.size(esConfig.getAssetLeftFilterTermsMaxSize());
+                }
                 nestedAggrBuilder.subAggregation(termsAggBuilder);
-                nestedAggrBuilder.subAggregation(getCardinalityAggregationBuilder(groupByStr + TOTAL_COUNT_AGGREGATION_SUFFIX, groupByStr));
+                if(needBucketCount) {
+                    nestedAggrBuilder.subAggregation(getCardinalityAggregationBuilder(groupByStr + ElasticConstants.TOTAL_COUNT_AGGREGATION_SUFFIX, groupByStr));
+                }
                 aggregationBuilderList.add(nestedAggrBuilder);
             } else {
                 TermsAggregationBuilder aggBuilder = AggregationBuilders.terms(groupByStr).field(groupByStr);
                 addTermSort(sortMap, aggBuilder, groupByStr);
 
-                aggBuilder.size(TERMS_AGGREGATION_SIZE_FIELD_MAX_VALUE);
-
-                aggregationBuilderList.add(getCardinalityAggregationBuilder(groupByStr + TOTAL_COUNT_AGGREGATION_SUFFIX, groupByStr));
+                if (needBucketCount) {
+                    aggBuilder.size(esConfig.getGroupByListPageTermsMaxSize());
+                    aggregationBuilderList.add(getCardinalityAggregationBuilder(groupByStr + ElasticConstants.TOTAL_COUNT_AGGREGATION_SUFFIX, groupByStr));
+                } else {
+                    aggBuilder.size(esConfig.getAssetLeftFilterTermsMaxSize());
+                }
                 aggregationBuilderList.add(aggBuilder);
             }
         }
@@ -881,11 +875,11 @@ public class ElasticSearchService extends AbstractElasticService {
 
 
             //Determine if the current group by token has a keyword sub field
-            if (TEXT_STR.equalsIgnoreCase(currGroupByTokenFieldType)) {
+            if (ElasticConstants.TEXT_STR.equalsIgnoreCase(currGroupByTokenFieldType)) {
                 Field currGroupByTokenKeywordField = elasticSearchFactory.getSchemaMetaDataManager().getType(indexName).fields().get(currGroupByTokenField.fullName() + ".keyword");
                 if (currGroupByTokenKeywordField != null) {
                     String keywordFieldType = currGroupByTokenKeywordField.type();
-                    if (KEYWORD_STRING.equalsIgnoreCase(currGroupByTokenKeywordField.type())) {
+                    if (ElasticConstants.KEYWORD_STRING.equalsIgnoreCase(currGroupByTokenKeywordField.type())) {
                         groupBy = groupBy + ".keyword";
                     }
                 }
@@ -954,14 +948,14 @@ public class ElasticSearchService extends AbstractElasticService {
         CardinalityAggregationBuilder cardinality = AggregationBuilders
                 .cardinality(aggName);
         cardinality.field(groupByField);
-        cardinality.precisionThreshold(CARDINALITY_PRECISION_THRESHOLD);
+        cardinality.precisionThreshold(ElasticConstants.CARDINALITY_PRECISION_THRESHOLD);
         return cardinality;
     }
 
     private CardinalityAggregationBuilder getMultiFieldCardinalityAggregationBuilder(String aggName, String scriptString) {
         CardinalityAggregationBuilder cardinality = AggregationBuilders
                 .cardinality(aggName);
-        cardinality.precisionThreshold(CARDINALITY_PRECISION_THRESHOLD);
+        cardinality.precisionThreshold(ElasticConstants.CARDINALITY_PRECISION_THRESHOLD);
         Script script = new Script(scriptString);
         cardinality.script(script);
         return cardinality;
@@ -975,7 +969,7 @@ public class ElasticSearchService extends AbstractElasticService {
         return terms;
     }
 
-    private List<AbstractAggregationBuilder> prepareGroupByOld(List<String> groupByList, boolean needNestedAgg, Number limit, String sortField, String interval) throws ITAMElasticSearchException {
+    /*private List<AbstractAggregationBuilder> prepareGroupByOld(List<String> groupByList, boolean needNestedAgg, Number limit, String sortField, String interval) throws ITAMElasticSearchException {
 
         List<AbstractAggregationBuilder> aggregationBuilderList = new ArrayList<>(1);
 
@@ -1050,7 +1044,7 @@ public class ElasticSearchService extends AbstractElasticService {
             }
         }
         return aggregationBuilderList;
-    }
+    }*/
 
 
     /**
@@ -1063,11 +1057,11 @@ public class ElasticSearchService extends AbstractElasticService {
         Field esSortField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, sortField);
         String esSortFieldType = esSortField.type();
 
-        if (TEXT_STR.equalsIgnoreCase(esSortFieldType)) {
+        if (ElasticConstants.TEXT_STR.equalsIgnoreCase(esSortFieldType)) {
             Field esSortFieldKeywordField = elasticSearchFactory.getSchemaMetaDataManager().getType(indexName).fields().get(esSortField.fullName() + ".keyword");
             if (esSortFieldKeywordField != null) {
                 String keywordFieldType = esSortFieldKeywordField.type();
-                if (KEYWORD_STRING.equalsIgnoreCase(esSortFieldKeywordField.type())) {
+                if (ElasticConstants.KEYWORD_STRING.equalsIgnoreCase(esSortFieldKeywordField.type())) {
                     return sortField + ".keyword";
                 }
             }
@@ -1081,13 +1075,13 @@ public class ElasticSearchService extends AbstractElasticService {
             String order = sortMap.get(groupByStr);
 
             if (order != null) {
-                if (ASC.equalsIgnoreCase(order))
+                if (ElasticConstants.ASC.equalsIgnoreCase(order))
                     aggBuilder.order(Terms.Order.term(true));
-                else if (DESC.equalsIgnoreCase(order))
+                else if (ElasticConstants.DESC.equalsIgnoreCase(order))
                     aggBuilder.order(Terms.Order.term(false));
-                else if (COUNT_ASC.equalsIgnoreCase(order))
+                else if (ElasticConstants.COUNT_ASC.equalsIgnoreCase(order))
                     aggBuilder.order(Terms.Order.count(true));
-                else if (COUNT_DESC.equalsIgnoreCase(order))
+                else if (ElasticConstants.COUNT_DESC.equalsIgnoreCase(order))
                     aggBuilder.order(Terms.Order.count(false));
                 else
                     throw new ITAMElasticSearchException(String.format("Invalid sort parameter %s in %s Valid parameters are asc, desc, count_asc, count_desc", order, groupByStr));
@@ -1102,13 +1096,13 @@ public class ElasticSearchService extends AbstractElasticService {
             String order = sortMap.get(groupByStr);
 
             if (order != null) {
-                if (ASC.equalsIgnoreCase(order))
+                if (ElasticConstants.ASC.equalsIgnoreCase(order))
                     aggBuilder.order(Histogram.Order.KEY_ASC);
-                else if (DESC.equalsIgnoreCase(order))
+                else if (ElasticConstants.DESC.equalsIgnoreCase(order))
                     aggBuilder.order(Histogram.Order.KEY_DESC);
-                else if (COUNT_ASC.equalsIgnoreCase(order))
+                else if (ElasticConstants.COUNT_ASC.equalsIgnoreCase(order))
                     aggBuilder.order(Histogram.Order.COUNT_ASC);
-                else if (COUNT_DESC.equalsIgnoreCase(order))
+                else if (ElasticConstants.COUNT_DESC.equalsIgnoreCase(order))
                     aggBuilder.order(Histogram.Order.COUNT_DESC);
                 else
                     throw new ITAMElasticSearchException(String.format("Invalid sort parameter %s in %s Valid parameters are asc, desc, count_asc, count_desc", order, groupByStr));
@@ -1153,37 +1147,37 @@ public class ElasticSearchService extends AbstractElasticService {
         String fourthGroupByTokenType = fourthGroupByTokenField.type();
 
         //Determine if the current group by token has a keyword sub field
-        if (TEXT_STR.equalsIgnoreCase(firstGroupByTokenType)) {
+        if (ElasticConstants.TEXT_STR.equalsIgnoreCase(firstGroupByTokenType)) {
             Field currGroupByTokenKeywordField = elasticSearchFactory.getSchemaMetaDataManager().getType(indexName).fields().get(firstGroupByTokenField.fullName() + ".keyword");
             if (currGroupByTokenKeywordField != null) {
-                if (KEYWORD_STRING.equalsIgnoreCase(currGroupByTokenKeywordField.type())) {
+                if (ElasticConstants.KEYWORD_STRING.equalsIgnoreCase(currGroupByTokenKeywordField.type())) {
                     firstGrpByField = groupByList.get(0) + ".keyword";
                 }
             }
         }
         //Determine if the current group by token has a keyword sub field
-        if (TEXT_STR.equalsIgnoreCase(secondGroupByTokenType)) {
+        if (ElasticConstants.TEXT_STR.equalsIgnoreCase(secondGroupByTokenType)) {
             Field currGroupByTokenKeywordField = elasticSearchFactory.getSchemaMetaDataManager().getType(indexName).fields().get(secondGroupByTokenField.fullName() + ".keyword");
             if (currGroupByTokenKeywordField != null) {
-                if (KEYWORD_STRING.equalsIgnoreCase(currGroupByTokenKeywordField.type())) {
+                if (ElasticConstants.KEYWORD_STRING.equalsIgnoreCase(currGroupByTokenKeywordField.type())) {
                     secondGrpByField = groupByList.get(1) + ".keyword";
                 }
             }
         }
         //Determine if the current group by token has a keyword sub field
-        if (TEXT_STR.equalsIgnoreCase(thirdGroupByTokenType)) {
+        if (ElasticConstants.TEXT_STR.equalsIgnoreCase(thirdGroupByTokenType)) {
             Field currGroupByTokenKeywordField = elasticSearchFactory.getSchemaMetaDataManager().getType(indexName).fields().get(thirdGroupByTokenField.fullName() + ".keyword");
             if (currGroupByTokenKeywordField != null) {
-                if (KEYWORD_STRING.equalsIgnoreCase(currGroupByTokenKeywordField.type())) {
+                if (ElasticConstants.KEYWORD_STRING.equalsIgnoreCase(currGroupByTokenKeywordField.type())) {
                     thirdGrpByField = groupByList.get(2) + ".keyword";
                 }
             }
         }
         //Determine if the current group by token has a keyword sub field
-        if (TEXT_STR.equalsIgnoreCase(fourthGroupByTokenType)) {
+        if (ElasticConstants.TEXT_STR.equalsIgnoreCase(fourthGroupByTokenType)) {
             Field currGroupByTokenKeywordField = elasticSearchFactory.getSchemaMetaDataManager().getType(indexName).fields().get(fourthGroupByTokenField.fullName() + ".keyword");
             if (currGroupByTokenKeywordField != null) {
-                if (KEYWORD_STRING.equalsIgnoreCase(currGroupByTokenKeywordField.type())) {
+                if (ElasticConstants.KEYWORD_STRING.equalsIgnoreCase(currGroupByTokenKeywordField.type())) {
                     fourthGrpByField = groupByList.get(3) + ".keyword";
                 }
             }
@@ -1196,9 +1190,9 @@ public class ElasticSearchService extends AbstractElasticService {
             queryBuilders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", indexName))).factory().call();
         }
         String scriptString = "doc['" + firstGrpByField + "'].value + '#' + doc['" + secondGrpByField + "'].value + '#' + doc['" + thirdGrpByField + "'].value + '#' + doc['" + fourthGrpByField + "'].value";
-        TermsAggregationBuilder termsAggregationBuilder = getMultiFieldTermsAggregationBuilder(MULTIFIELD_TERMS_AGGREGATION_NAME, scriptString);
-        if (limit != null)
-            termsAggregationBuilder.size(limit.intValue());
+        TermsAggregationBuilder termsAggregationBuilder = getMultiFieldTermsAggregationBuilder(ElasticConstants.MULTIFIELD_TERMS_AGGREGATION_NAME, scriptString);
+        // TODO : Revisit
+        termsAggregationBuilder.size(esConfig.getGroupByListPageTermsMaxSize());
         termsAggregationBuilder.subAggregation(AggregationBuilders.sum(groupByList.get(4)).field(groupByList.get(4)));
         termsAggregationBuilder.subAggregation(AggregationBuilders.sum(groupByList.get(5)).field(groupByList.get(5)));
         aggregationBuilderList.add(termsAggregationBuilder);
@@ -1253,7 +1247,7 @@ public class ElasticSearchService extends AbstractElasticService {
                     LinkedList<Map<String, Object>> dataList = new LinkedList<>();
                     for (SearchHit searchHit : searchHitArray) {
                         Map<String, Object> sourceMap = searchHit.getSource();
-                        sourceMap.put(ID, searchHit.getId());
+                        sourceMap.put(ElasticConstants.ID, searchHit.getId());
                         dataList.add(sourceMap);
                     }
                     elasticResult.setData(dataList);
@@ -1356,7 +1350,7 @@ public class ElasticSearchService extends AbstractElasticService {
 
         //searchRequestBuilder.setFetchSource(false);
         //searchRequestBuilder.setFetchSource(new String[]{"leAssetId"}, null);
-        searchRequestBuilder.setFetchSource(ES_ASSETUUID_PROPERTY_NAME, null);
+        searchRequestBuilder.setFetchSource(ElasticConstants.ES_ASSETUUID_PROPERTY_NAME, null);
         // TODO : Refactor
         if (sortParam != null) {
             LinkedHashMap<String, String> sortParamMap = elasticSearchUtil.convertMultiJsonToMap(sortParam);
@@ -1364,9 +1358,9 @@ public class ElasticSearchService extends AbstractElasticService {
             Iterator<String> iterator = sortParamMap.keySet().iterator();
             while (iterator.hasNext()) {
                 String key = iterator.next();
-                if (ASC.equalsIgnoreCase(sortParamMap.get(key)))
+                if (ElasticConstants.ASC.equalsIgnoreCase(sortParamMap.get(key)))
                     searchRequestBuilder.addSort(prePareSortField(key, staticIndex), SortOrder.ASC);
-                else if (DESC.equalsIgnoreCase(sortParamMap.get(key)))
+                else if (ElasticConstants.DESC.equalsIgnoreCase(sortParamMap.get(key)))
                     searchRequestBuilder.addSort(prePareSortField(key, staticIndex), SortOrder.DESC);
                 else
                     throw new ITAMElasticSearchException(QQLValidationError.QQL_INVALID_SORT_PARAM_EXCEPTION, String.format("Invalid sort parameter %s in %s Valid parameters are asc, desc, count_asc, count_desc", sortParamMap.get(key), key));
@@ -1404,7 +1398,7 @@ public class ElasticSearchService extends AbstractElasticService {
                 for (SearchHit searchHit : searchHitArray) {
                     Map<String, Object> sourceMap = searchHit.getSource();
                     // TODO : Revisit
-                    String assetUUID = sourceMap.get(ES_ASSETUUID_PROPERTY_NAME).toString();
+                    String assetUUID = sourceMap.get(ElasticConstants.ES_ASSETUUID_PROPERTY_NAME).toString();
                     elasticIdsResult.getIds().add(assetUUID);
                 }
             }
@@ -1418,8 +1412,8 @@ public class ElasticSearchService extends AbstractElasticService {
 
     public String readCustomerUUIDForCustId(ElasticPaginationRequest request) {
         SearchRequestBuilder searchRequestBuilder = client.prepareSearch(request.getFilter()).setIndicesOptions(IndicesOptions.fromOptions(true, true, true, true));
-        if (type != null) {
-            searchRequestBuilder.setTypes(type);
+        if (ElasticConstants.type != null) {
+            searchRequestBuilder.setTypes(ElasticConstants.type);
         }
 
         if (request.getFilter() == null || request.getFilter().isEmpty()) {
@@ -1478,7 +1472,7 @@ public class ElasticSearchService extends AbstractElasticService {
             if (searchHitArray != null) {
                 for (SearchHit searchHit : searchHitArray) {
                     Map<String, Object> sourceMap = searchHit.getSource();
-                    return (String) sourceMap.get(ES_CUSTOMERID_PROPERTY_NAME);
+                    return (String) sourceMap.get(ElasticConstants.ES_CUSTOMERID_PROPERTY_NAME);
 
                 }
 
