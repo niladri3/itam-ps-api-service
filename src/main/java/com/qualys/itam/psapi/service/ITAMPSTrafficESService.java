@@ -1,6 +1,9 @@
 package com.qualys.itam.psapi.service;
 
+import com.codahale.metrics.Timer;
+import com.esotericsoftware.minlog.Log;
 import com.qualys.elasticsearch.search.GroupByQuery;
+import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticPaginationRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticSearchRequest;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
@@ -12,6 +15,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,6 +28,9 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
 
     @Autowired
     private ElasticSearchService elasticSearchService;
+
+    @Autowired
+    private ITAMPSApiMonitoringConfig monitoringConfig;
 
     @Value("${elasticsearch.traffic.static.index.name:itam-traffic-idx1-v1}")
     private String esTrafficStaticIndexName;
@@ -54,7 +62,14 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         esRequest.setFilter(modifiedQuery);
         esRequest.setGroupByQueryList(groupByList);
         esRequest.setNeedNestedTotalCount(false);
+
+        Instant esStartTime = Instant.now();
+        Timer.Context esContext = monitoringConfig.getEsTotalTrafficTimer().time();
         ElasticResult elasticResult = elasticSearchService.countQueryForDiffAggTypes(esRequest, Constants.TRAFFIC_ES_TYPE, trafficIndices.toArray(new String [trafficIndices.size()]));
+        esContext.stop();
+        Instant esEndTime = Instant.now();
+        long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
+        Log.info("Time taken to fetch total traffic from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
         return elasticResult;
     }
 

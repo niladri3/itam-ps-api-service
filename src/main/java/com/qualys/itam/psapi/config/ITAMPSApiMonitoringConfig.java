@@ -159,6 +159,56 @@ public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
     @Getter
     public Meter cacheReadExceptionMeter;
 
+    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
+            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "ESItamPSAsset.timer")
+    @Getter
+    public Timer esItamPSAssetTimer;
+
+    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
+            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "CassItamPSAsset.timer")
+    @Getter
+    public Timer cassItamPSAssetTimer;
+
+    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
+            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "ESCount.timer")
+    @Getter
+    public Timer esItamPSAssetCountTimer;
+
+    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
+            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "ESGroupByPSAssetInfo.timer")
+    @Getter
+    public Timer esGroupByPSAssetInfoTimer;
+
+    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
+            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "CatalogCacheGroupByPSAssetInfo.timer")
+    @Getter
+    public Timer catalogCacheGroupByPSAssetInfoTimer;
+
+    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
+            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "ESInnerHitsOpenPorts.timer")
+    @Getter
+    public Timer esInnerHitsOpenPostsTimer;
+
+    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
+            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "ESTrafficVolume.timer")
+    @Getter
+    public Timer esTrafficVolumeTimer;
+
+    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
+            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "ESTrafficTable.timer")
+    @Getter
+    public Timer esTrafficTableTimer;
+
+    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
+            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "CassTrafficTable.timer")
+    @Getter
+    public Timer cassTrafficTableTimer;
+
+    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
+            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "ESToalTraffic.timer")
+    @Getter
+    public Timer esTotalTrafficTimer;
+
     public ITAMPSApiMonitoringConfig() {
     }
     private SortedMap<String, HealthCheck.Result> results;
