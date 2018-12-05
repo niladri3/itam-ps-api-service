@@ -81,8 +81,8 @@ public class ElasticInnerHitsService extends AbstractElasticService {
      * @throws ITAMElasticSearchException
      */
 
-    public List<ElasticInnerHitsResult> executeInnerHitsQuery(List<String> filterQueryList, String nestingLevel, String sortParam, int pageNumber, int pageSize, String type, List<String> docValues, String... indices) throws ITAMElasticSearchException {
-        return executeInnerHitsQuery(filterQueryList, nestingLevel, sortParam, false, pageNumber, pageSize, pageSize, type, docValues, indices);
+    public List<ElasticInnerHitsResult> executeInnerHitsQuery(List<String> filterQueryList, String nestingLevel, String sortParam, int pageNumber, int pageSize, String type, List<String> docValues, String mappingIndex, String... indices) throws ITAMElasticSearchException {
+        return executeInnerHitsQuery(filterQueryList, nestingLevel, sortParam, false, pageNumber, pageSize, pageSize, type, docValues, mappingIndex, indices);
     }
 
     /**
@@ -129,7 +129,7 @@ public class ElasticInnerHitsService extends AbstractElasticService {
      * @throws ITAMElasticSearchException
      */
 
-    private List<ElasticInnerHitsResult> executeInnerHitsQuery(List<String> filterQueryList, String nestingLevel, String sortParam, boolean sourceFetchFlag, int pageNumber, int pageSize, int innerHitSize, String type, List<String> docValues, String... indices) throws ITAMElasticSearchException {
+    private List<ElasticInnerHitsResult> executeInnerHitsQuery(List<String> filterQueryList, String nestingLevel, String sortParam, boolean sourceFetchFlag, int pageNumber, int pageSize, int innerHitSize, String type, List<String> docValues, String mappingIndex, String... indices) throws ITAMElasticSearchException {
         List<ElasticInnerHitsResult> elasticInnerHitsResultsList = null;
         try {
             if (StringUtils.isEmpty(nestingLevel))
@@ -141,7 +141,7 @@ public class ElasticInnerHitsService extends AbstractElasticService {
 
 
                 String[] path = generatePathFromNestingLevel(nestingLevel);
-                QueryBuilder innerHitQueryBuilder = generateBuilders(filterQueryList, qqlInterpreter, 0, path, sortBuilderMap, pageNumber*pageSize, innerHitSize, docValues);
+                QueryBuilder innerHitQueryBuilder = generateBuilders(mappingIndex, filterQueryList, qqlInterpreter, 0, path, sortBuilderMap, pageNumber*pageSize, innerHitSize, docValues);
 
                 searchRequestBuilder = client.prepareSearch(indices).setIndicesOptions(IndicesOptions.fromOptions(true, true, true, true));
                 searchRequestBuilder.setFetchSource(sourceFetchFlag);
@@ -211,30 +211,30 @@ public class ElasticInnerHitsService extends AbstractElasticService {
         return path;
     }
 
-    private QueryBuilder generateBuilders(List<String> filterQueryList, QqlInterpreter queryInterpreter, int level, String[] path, Map<String, SortBuilder> sortBuilders, int offset, int innerHitSize, List<String> docValues) {
+    private QueryBuilder generateBuilders(String indexName, List<String> filterQueryList, QqlInterpreter queryInterpreter, int level, String[] path, Map<String, SortBuilder> sortBuilders, int offset, int innerHitSize, List<String> docValues) {
         try {
             if (level == 0) {
                 if (filterQueryList == null || filterQueryList.size() < level || StringUtils.isEmpty(filterQueryList.get(level)))
-                    return QueryBuilders.boolQuery().should(QueryBuilders.matchAllQuery()).should(generateBuilders(filterQueryList, queryInterpreter, ++level, path, sortBuilders, offset, innerHitSize, docValues)).minimumShouldMatch("2");
+                    return QueryBuilders.boolQuery().should(QueryBuilders.matchAllQuery()).should(generateBuilders(indexName, filterQueryList, queryInterpreter, ++level, path, sortBuilders, offset, innerHitSize, docValues)).minimumShouldMatch("2");
                 else {
-                    BoolQueryBuilder builder = getBuilderFromQQL(queryInterpreter, filterQueryList, level);
+                    BoolQueryBuilder builder = getBuilderFromQQL(indexName, queryInterpreter, filterQueryList, level);
                     int minimum_match = Integer.parseInt(builder.minimumShouldMatch() != null ? builder.minimumShouldMatch() : "1");
-                    return builder.should(generateBuilders(filterQueryList, queryInterpreter, ++level, path, sortBuilders, offset, innerHitSize, docValues)).minimumShouldMatch(String.valueOf(++minimum_match));
+                    return builder.should(generateBuilders(indexName, filterQueryList, queryInterpreter, ++level, path, sortBuilders, offset, innerHitSize, docValues)).minimumShouldMatch(String.valueOf(++minimum_match));
                 }
             } else if (level == path.length) {
                 if (filterQueryList == null || filterQueryList.size() < level || StringUtils.isEmpty(filterQueryList.get(level))) {
                     return QueryBuilders.nestedQuery(path[level - 1], QueryBuilders.boolQuery().should(QueryBuilders.matchAllQuery()), ScoreMode.Avg).innerHit(getInnerHitBuilder(sortBuilders, path, level - 1, offset, innerHitSize, docValues));
                 } else {
-                    BoolQueryBuilder builder = getBuilderFromQQL(queryInterpreter, filterQueryList, level);
+                    BoolQueryBuilder builder = getBuilderFromQQL(indexName, queryInterpreter, filterQueryList, level);
                     return QueryBuilders.nestedQuery(path[level - 1], builder, ScoreMode.Avg).innerHit(getInnerHitBuilder(sortBuilders, path, level - 1, offset, innerHitSize, docValues));
                 }
             } else {
                 if (filterQueryList == null || filterQueryList.size() < level || StringUtils.isEmpty(filterQueryList.get(level)))
-                    return QueryBuilders.nestedQuery(path[level - 1], QueryBuilders.boolQuery().should(QueryBuilders.matchAllQuery()).should(generateBuilders(filterQueryList, queryInterpreter, level + 1, path, sortBuilders, offset, innerHitSize, docValues)).minimumShouldMatch("2"), ScoreMode.Avg).innerHit(getInnerHitBuilder(sortBuilders, path, level - 1, offset, innerHitSize, docValues));
+                    return QueryBuilders.nestedQuery(path[level - 1], QueryBuilders.boolQuery().should(QueryBuilders.matchAllQuery()).should(generateBuilders(indexName, filterQueryList, queryInterpreter, level + 1, path, sortBuilders, offset, innerHitSize, docValues)).minimumShouldMatch("2"), ScoreMode.Avg).innerHit(getInnerHitBuilder(sortBuilders, path, level - 1, offset, innerHitSize, docValues));
                 else {
-                    BoolQueryBuilder builder = getBuilderFromQQL(queryInterpreter, filterQueryList, level);
+                    BoolQueryBuilder builder = getBuilderFromQQL(indexName, queryInterpreter, filterQueryList, level);
                     int minimum_match = Integer.parseInt(builder.minimumShouldMatch() != null ? builder.minimumShouldMatch() : "1");
-                    return QueryBuilders.nestedQuery(path[level - 1], builder.should(generateBuilders(filterQueryList, queryInterpreter, level + 1, path, sortBuilders, offset, innerHitSize, docValues)).minimumShouldMatch(String.valueOf(++minimum_match)), ScoreMode.Avg).innerHit(getInnerHitBuilder(sortBuilders, path, level - 1, offset, innerHitSize, docValues));
+                    return QueryBuilders.nestedQuery(path[level - 1], builder.should(generateBuilders(indexName, filterQueryList, queryInterpreter, level + 1, path, sortBuilders, offset, innerHitSize, docValues)).minimumShouldMatch(String.valueOf(++minimum_match)), ScoreMode.Avg).innerHit(getInnerHitBuilder(sortBuilders, path, level - 1, offset, innerHitSize, docValues));
                 }
             }
         } catch (Exception e) {
@@ -288,10 +288,9 @@ public class ElasticInnerHitsService extends AbstractElasticService {
         }
     }
 
-    private BoolQueryBuilder getBuilderFromQQL(QqlInterpreter queryInterpreter, List<String> filterQueryList, int level) {
-        String indexName = esConfig.getEsPSAssetStaticIndexName();
+    private BoolQueryBuilder getBuilderFromQQL(String mappingIndex, QqlInterpreter queryInterpreter, List<String> filterQueryList, int level) {
         try {
-            List<BoolQueryBuilder> builders = (List) ((ParsedQuery) queryInterpreter.parse(filterQueryList.get(level), ImmutableMap.of("platform.entityClass", indexName))).factory().call();
+            List<BoolQueryBuilder> builders = (List) ((ParsedQuery) queryInterpreter.parse(filterQueryList.get(level), ImmutableMap.of("platform.entityClass", mappingIndex))).factory().call();
             if (!(builders.get(0) instanceof BoolQueryBuilder)) {
                 return QueryBuilders.boolQuery().should(builders.get(0));
             }

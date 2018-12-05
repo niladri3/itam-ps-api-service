@@ -343,8 +343,7 @@ public class ITAMAssetElasticSearchService {
 
             log.debug("ElasticSearchRequest - {}", elasticSearchRequest);
 
-            String indexName = assetESUtils.getIndexNameForCustomer(customerUUID);
-            log.info("Counting matching artifacts in elasticsearch on type :[{}] and index :[{}]", indexName, CollectionUtils.getArray(indexName));
+            log.info("Counting matching artifacts in elasticsearch on type :[{}] and index :[{}]", esConfig.getEsPSAssetDocumentType(), indices);
             elasticResult = elasticSearchService.countQuery(elasticSearchRequest, esConfig.getEsPSAssetDocumentType(), esConfig.getEsPSAssetStaticIndexName(), indices);
 
             // if sorting on "count" or the "group by token", do pagination here, else defer pagination to much later
