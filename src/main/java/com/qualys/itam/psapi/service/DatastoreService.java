@@ -1419,8 +1419,8 @@ public class DatastoreService {
         filterQueryList.add(AbstractElasticService.replaceOpenPortsSummaryTokens(filter));
         log.debug("Search filter to be sent to QQL : [{}]", filterQueryList);
 
-        String indexName = assetESUtils.getIndexNameForCustomer(customerUUID);
-        List<ElasticInnerHitsResult> innerHits = innerHitsService.executeInnerHitsQuery(filterQueryList, "openPorts", sort, pageNumber, pageSize, esConfig.getEsPSAssetDocumentType(), null, CollectionUtils.getArray(indexName));
+        String searchIndexName = assetESUtils.getIndexNameForCustomer(customerUUID);
+        List<ElasticInnerHitsResult> innerHits = innerHitsService.executeInnerHitsQuery(filterQueryList, "openPorts", sort, pageNumber, pageSize, esConfig.getEsPSAssetDocumentType(), null, esConfig.getEsPSAssetStaticIndexName(), CollectionUtils.getArray(searchIndexName));
 
         if (!CollectionUtils.isNullOrEmpty(innerHits)) {
             List<DestinationPort> ports = new ArrayList<>();
