@@ -151,15 +151,36 @@
                     <groupId>log4j</groupId>
                     <artifactId>log4j</artifactId>
                 </exclusion>
-                <exclusion>
-                    <groupId>com.qualys.itam.common</groupId>
-                    <artifactId>itam-ua-parser</artifactId>
-                </exclusion>
             </exclusions>
         </dependency>
         <dependency>
             <groupId>com.qualys.itam.ps-common</groupId>
             <artifactId>itam-ps-cache</artifactId>
+            <version>${itam.pscommon.version}</version>
+            <exclusions>
+                <!--
+                <exclusion>
+                    <groupId>ch.qos.logback</groupId>
+                    <artifactId>logback-classic</artifactId>
+                </exclusion>
+                -->
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-log4j12</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-api</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>log4j</groupId>
+                    <artifactId>log4j</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.qualys.itam.ps-common</groupId>
+            <artifactId>itam-ps-datastore</artifactId>
             <version>${itam.pscommon.version}</version>
             <exclusions>
                 <!--
