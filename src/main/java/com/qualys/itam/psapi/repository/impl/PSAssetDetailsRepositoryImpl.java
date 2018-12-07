@@ -29,35 +29,6 @@ public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PS
     @Autowired
     private ITAMPSApiMonitoringConfig monitoringConfig;
 
-    @Override
-    public List<PSAssetDetails> getByCustLeIdAndAssetUUIDs(String customerUUID, List<String> assetUUIDs) throws ITAMCassandraException {
-
-        List<PSAssetDetails> PSAssetDetailsList = new ArrayList<>();
-
-        if (CollectionUtils.isNullOrEmpty(assetUUIDs)) {
-            return PSAssetDetailsList;
-        }
-
-        try {
-            PSAssetDetailsList = this.psAssetDetailsManager.
-                    dsl().select().customerUUID().assetUUID()
-                    .leId()
-                    .lastSeen()
-                    .firstSeen()
-                    .lastModifiedDate()
-                    .users()
-                    .interfaces()
-                    .inventory().allColumns()
-                    .asset().allColumns()
-                    .hardware().allColumns()
-                    .operatingSystem().allColumns()
-                    .fromBaseTable().where().customerUUID().Eq(customerUUID).assetUUID().IN(assetUUIDs.toArray(new String[assetUUIDs.size()])).getList();
-        } catch (Exception e) {
-            monitoringConfig.getCassandraReadExceptionMeter().mark();
-            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
-        }
-        return PSAssetDetailsList;
-    }
 
     @Override
     public PSAssetDetails getByCustUUIDAndAssetUUID(String customerUUID, String assetUUID) throws ITAMCassandraException {

@@ -15,11 +15,6 @@ import java.util.List;
 @Service
 public class ITAMAssetCassandraService {
 
-    public List<PSAssetDetails> getByCustLeIdAndLeAssetIds(String customerId, List<String> assetUUIDs) throws ITAMDatabaseException {
-        return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
-                .getByCustLeIdAndAssetUUIDs(customerId, assetUUIDs);
-    }
-
     public PSAssetDetails getByCustUUIDAndAssetUUID(String customerId, String assetUUID) throws ITAMDatabaseException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
                 .getByCustUUIDAndAssetUUID(customerId, assetUUID);

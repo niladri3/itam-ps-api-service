@@ -15,9 +15,6 @@ import java.util.List;
 
 public interface PSAssetDetailsRepository extends CRUDRepository<PSAssetDetails, CassandraID, ResultSet, ResultSetFuture> {
 
-
-    List<PSAssetDetails> getByCustLeIdAndAssetUUIDs(String customerUUID, List<String> assetUUIDs) throws ITAMDatabaseException;
-
     PSAssetDetails getByCustUUIDAndAssetUUID(String customerUUID, String assetUUID) throws ITAMCassandraException;
 
     List<PSAssetDetails> getByLeAssetIdsWithBatch(String customerUUID, List<String> assetUUIDs, int batchSize) throws ITAMDatabaseException;

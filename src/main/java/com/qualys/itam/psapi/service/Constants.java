@@ -50,4 +50,10 @@ public class Constants {
     public static final String ORDERBYASSET_HW_FULLNAME = "product";
     public static final String ORDERBYASSET_OS_FULLNAME = "operatingSystem";
     public static final String ORDERBYASSET_LAST_LOGIN_USER = "lastLoginInUser";
+
+    /**
+     * THis limit is used to decide the terms aggregation 'size' value which affects the number of terms/buckets returned by ES query.
+     * Used for assets.
+     */
+    public static final Number ASSET_BUCKETS_DEFAULT_LIMIT = 100;
 }
