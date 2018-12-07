@@ -31,6 +31,7 @@
         <libraries-es.version>1.0-SNAPSHOT</libraries-es.version>
 
         <itam.pscommon.version>1.0.0.0-SNAPSHOT</itam.pscommon.version>
+        <itam.common.version>1.0.1.0</itam.common.version>
 
 
         <!-- Other Required Properties-->
@@ -206,7 +207,7 @@
         <dependency>
             <groupId>com.qualys.itam.common</groupId>
             <artifactId>common-all</artifactId>
-            <version>${itam.pscommon.version}</version>
+            <version>${itam.common.version}</version>
         </dependency>
         <dependency>
             <groupId>com.qualys.platform</groupId>
