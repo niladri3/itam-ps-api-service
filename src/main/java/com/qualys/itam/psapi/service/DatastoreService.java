@@ -135,25 +135,37 @@ public class DatastoreService {
 
         Instant outerStartCassTime = Instant.now();
         Timer.Context contextCass = monitoringConfig.getCassItamPSAssetTimer().time();
+        int cassandraMissCount = 0;
         for (String assetUUID : elasticResult.getIds()) {
             log.info("Fetching asset details from cassandra for customer UUID: " + customerUUID + " and assetUUID: "+ assetUUID);
             Instant startCassTime = Instant.now();
-            psAssetDetailsDTOList.add(itamPSAssetCassandraService.getByCustUUIDAndAssetUUID(elasticResult.getCustomerId(), assetUUID));
+            PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getByCustUUIDAndAssetUUID(elasticResult.getCustomerId(), assetUUID);
+            if (psAssetDetails != null) {
+                psAssetDetailsDTOList.add(psAssetDetails);
+            } else {
+                cassandraMissCount += 1;
+                log.error("Asset with UUID [{}] for customer UUID: [{}] could not be found in cassandra.", assetUUID, customerUUID);
+            }
             Instant finishCassTime = Instant.now();
             long timeElapsed = Duration.between(startCassTime, finishCassTime).toMillis();
             log.info("Fetching asset details from Cassandra for assetUUID: " + assetUUID + " took " + timeElapsed + "ms.");
         }
 
+        if (cassandraMissCount > 0) {
+            log.error("[{}] assets could not be found in cassandra. Updating total count.", cassandraMissCount);
+            itamPsAssetSearchResponse.setTotalCount(elasticResult.getTotalCount() - cassandraMissCount);
+        }
         contextCass.stop();
         Instant outerFinishCassTime = Instant.now();
         long totalCassTimeElapsed = Duration.between(outerStartCassTime, outerFinishCassTime).toMillis();
-        log.info("Total time taken to fetch " + elasticResult.getTotalCount() + " assets from Cassandra took " + totalCassTimeElapsed + " ms.");
+        log.info("Total time taken to fetch " + elasticResult.getIds().size() + " assets from Cassandra took " + totalCassTimeElapsed + " ms.");
 
         List<ITAMPSAssetSearchResult> itamPsAssetSearchResults = null;
         if (!CollectionUtils.isNullOrEmpty(psAssetDetailsDTOList)) {
             itamPsAssetSearchResults = new ArrayList<>();
             for (PSAssetDetails psAssetDetailsDTO : psAssetDetailsDTOList) {
-                itamPsAssetSearchResults.add(buildITAMAssetSearchResult(psAssetDetailsDTO));
+                ITAMPSAssetSearchResult itampsAssetSearchResult = buildITAMAssetSearchResult(psAssetDetailsDTO);
+                itamPsAssetSearchResults.add(itampsAssetSearchResult);
             }
 
             itamPsAssetSearchResponse.setItamPSAssetSearchResults(itamPsAssetSearchResults);
