@@ -152,8 +152,7 @@ public class DatastoreService {
         }
 
         if (cassandraMissCount > 0) {
-            log.error("[{}] assets could not be found in cassandra. Updating total count.", cassandraMissCount);
-            itamPsAssetSearchResponse.setTotalCount(elasticResult.getTotalCount() - cassandraMissCount);
+            log.error("[{}] assets could not be found in cassandra.", cassandraMissCount);
         }
         contextCass.stop();
         Instant outerFinishCassTime = Instant.now();
