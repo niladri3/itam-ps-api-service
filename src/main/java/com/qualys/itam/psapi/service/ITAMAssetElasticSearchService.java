@@ -1,10 +1,13 @@
 package com.qualys.itam.psapi.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.qualys.itam.datastore.cassandra.provider.CustomerIndexProvider;
+import com.qualys.itam.ps.datastore.provider.PSCustomerIndexProvider;
 import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticPaginationRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticSearchRequest;
 import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
+import com.qualys.itam.psapi.elasticsearch.response.ElasticBiFieldGroupByResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.response.SubGroupByResponseEntry;
 import com.qualys.itam.psapi.elasticsearch.service.ElasticSearchService;
@@ -31,6 +34,9 @@ public class ITAMAssetElasticSearchService {
     @Value("${elasticsearch.page.offset.multiplier:100}")
     private Integer pageOffsetMultiplier;
 
+    @Value("${elasticsearch.index.type}")
+    private String esIndexType;
+
     @Autowired
     private ElasticSearchConfig esConfig;
 
@@ -47,6 +53,9 @@ public class ITAMAssetElasticSearchService {
 
     @Autowired
     private AssetESUtils assetESUtils;
+
+    @Autowired
+    private PSCustomerIndexProvider psCustomerIndexProvider;
 
 
     private static final Map<String, String> sortTokenMapForAsset =new HashMap<String, String>();
@@ -411,6 +420,81 @@ public class ITAMAssetElasticSearchService {
             throw se;
         }
     }
+
+    public ElasticBiFieldGroupByResult subGrpByForOpenPorts(String customerUUID, String filter, List<String> groupByList, String sort, String startDate, String endDate, boolean needNested, String outerType, String innerType, Number limit, Long pageNumber, Long pageSize) throws ServiceException, ValidationException {
+        ElasticSearchRequest elasticSearchRequest = new ElasticSearchRequest();
+
+        String esIndexName = psCustomerIndexProvider.getCustomerIndexName(customerUUID);
+        // Add customerId filter
+        StringBuilder queryBuilder = new StringBuilder();
+        // TODO : Validate inout dates.
+
+        String lastUpdatedDateFilter = buildLastUpdatedDateFilter(startDate, endDate);
+        if (null != filter) {
+            queryBuilder.append("customerUUID: `" + customerUUID + "` AND (" + filter + ")" + lastUpdatedDateFilter);
+        } else {
+            queryBuilder.append("customerUUID: `" + customerUUID + "`" + lastUpdatedDateFilter);
+        }
+
+        String modifiedFilterQuery = queryBuilder.toString();
+        modifiedFilterQuery = elasticSearchService.replaceUserTokens(modifiedFilterQuery);
+        log.debug("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
+        if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery)) {
+            elasticSearchRequest.setFilter(modifiedFilterQuery);
+        }
+
+        // TODO : Validate sort param?
+        if (sort == null || sort.isEmpty()) {
+            // Note : Default sorting for group by is on count
+            sort = "[{\"count\":\"desc\"}]";
+            log.debug("Using default sorting scheme : {}", sort);
+        } else {
+            // Parse the sort param string and substitute the sort token sent from UI to those in the ES
+            ArrayList<Map<String, String>> translatedSortMapList = new ArrayList<Map<String, String>>();
+            try {
+                LinkedList<Map> list = objectMapper.readValue(sort, LinkedList.class);
+                if (list != null) {
+                    for (Map sortMapTemp : list) {
+                        LinkedHashMap<String, String> translatedSortMap = new LinkedHashMap<String, String>();
+                        Iterator<Map.Entry> entryIterator = sortMapTemp.entrySet().iterator();
+                        while (entryIterator.hasNext()) {
+                            Map.Entry entry = entryIterator.next();
+                            String key = entry.getKey().toString();
+                            Object value = entry.getValue();
+
+                            String translatedSortKey = key;
+                            if (sortTokenMapForAssetGroupBy.get(key) != null) {
+                                translatedSortKey = sortTokenMapForAssetGroupBy.get(key);
+                            }
+
+                            if (value instanceof String) {
+                                translatedSortMap.put(translatedSortKey, (String) value);
+                            } else {
+                                throw new Exception("This is an array of comma separated key:value JSON");
+                            }
+                        }
+                        translatedSortMapList.add(translatedSortMap);
+                    }
+                    // Convert the sort map back to a string to pass to elasticPaginationRequest
+                    String translatedSortString = objectMapper.writeValueAsString(translatedSortMapList);
+                    sort = translatedSortString;
+                }
+            } catch (Exception e) {
+                throw new org.elasticsearch.ElasticsearchException("Invalid Json string for sort" + e.getMessage());
+            }
+        }
+
+        elasticSearchRequest.setGroupByList(groupByList);
+        elasticSearchRequest.setSort(sort);
+        elasticSearchRequest.setNeedNestedTotalCount(needNested);
+        elasticSearchRequest.setLimit(pageSize <= 0 ? 100000 : pageSize * esConfig.getPageOffsetMultiplier());
+
+        log.debug("ElasticSearchRequest - {}", elasticSearchRequest);
+
+        log.info("Grouping assets in ES on type [{}] and index [{}]", esIndexType, CollectionUtils.getArray(esIndexName));
+        return elasticSearchService.countQueryWithSubAggsOpenPorts(elasticSearchRequest, filter, outerType, innerType, esIndexType, CollectionUtils.getArray(esIndexName));
+    }
+
 
 
 }
