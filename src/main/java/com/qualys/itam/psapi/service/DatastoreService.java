@@ -401,9 +401,13 @@ public class DatastoreService {
         groupByList.add("openPorts.protocol");
 
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
-
+        Instant esStartTime = Instant.now();
+        Timer.Context esContext = monitoringConfig.getEsAssetGroupByOpenPortsAPITimer().time();
         ElasticBiFieldGroupByResult result = itamAssetElasticSearchService.subGrpByForOpenPorts(customerUUID, filterQuery, groupByList, sort, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
-
+        esContext.stop();
+        Instant esEndTime = Instant.now();
+        long esTimeElapsed = Duration.between(esStartTime,esEndTime).toMillis();
+        Log.info("Fetching details for groupByOpenPortsAndProtocol from ES for customerUUID: " + customerUUID + " took " + esTimeElapsed + "ms.");
         List<SubGroupByResponseEntry> subGroupByResults = result.getCount();
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
