@@ -19,6 +19,7 @@ import java.util.List;
 public class SubGroupByResponseEntry {
     private long count;
     private String fieldName;
+    private Object fields;
     private List<SubGroupByResponseEntry> subFields;
 }
 

@@ -1,5 +1,6 @@
 package com.qualys.itam.psapi.service;
 
+import com.codahale.metrics.Timer;
 import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.qualys.elasticsearch.search.GroupByQuery;
@@ -12,11 +13,9 @@ import com.qualys.itam.psapi.cassandra.service.ITAMAssetCassandraService;
 import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.constants.AssetGroupByAttribute;
+import com.qualys.itam.psapi.elasticsearch.GroupByType;
 import com.qualys.itam.psapi.elasticsearch.code.QQLValidationError;
-import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
-import com.qualys.itam.psapi.elasticsearch.response.ElasticInnerHitsResult;
-import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
-import com.qualys.itam.psapi.elasticsearch.response.SubGroupByResponseEntry;
+import com.qualys.itam.psapi.elasticsearch.response.*;
 import com.qualys.itam.psapi.elasticsearch.service.AbstractElasticService;
 import com.qualys.itam.psapi.elasticsearch.service.ElasticInnerHitsService;
 import com.qualys.itam.psapi.elasticsearch.util.ElasticSearchUtil;
@@ -416,9 +415,88 @@ public class DatastoreService {
         return itamGrpByResponse;
     }
 
+    private ITAMGrpByResponse formattedCountQueryOpenPort(String customerUUID, String groupByToken, String filterQuery, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ValidationException {
+        List<String> groupByList = new ArrayList<>();
+        groupByList.add("openPorts.port");
+        groupByList.add("openPorts.protocol");
+
+        List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
+        Instant esStartTime = Instant.now();
+        Timer.Context esContext = monitoringConfig.getEsAssetGroupByOpenPortsAPITimer().time();
+        ElasticBiFieldGroupByResult result = itamAssetElasticSearchService.subGrpByForOpenPorts(customerUUID, filterQuery, groupByList, sort, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
+        esContext.stop();
+        Instant esEndTime = Instant.now();
+        long esTimeElapsed = Duration.between(esStartTime,esEndTime).toMillis();
+        Log.info("Fetching details for groupByOpenPortsAndProtocol from ES for customerUUID: " + customerUUID + " took " + esTimeElapsed + "ms.");
+        List<SubGroupByResponseEntry> subGroupByResults = result.getCount();
+        ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
+
+        itamGrpByResponse.setTotalCount(result.getTotalCount());
+        itamGrpByResponse.setBucketCount(result.getBucketCount());
+
+        /*
+        // Commenting out the below code to remove Constants.EMPTY_ARTIFACT_VALUE from the group by buckets.
+        // We will not remove Constants.EMPTY_ARTIFACT_VALUE from the result for group by on non-catalog tokens.
+        if (subGroupByResults != null) {
+            subGroupByResults.remove(Constants.EMPTY_ARTIFACT_VALUE);
+        }
+        */
+        for (SubGroupByResponseEntry entry : subGroupByResults) {
+            if (!CollectionUtils.isNullOrEmpty(entry.getSubFields())) {
+
+                for (SubGroupByResponseEntry subEntry : entry.getSubFields()) {
+                    GenericGroupByIdResponseEntry e = new GenericGroupByIdResponseEntry();
+                    LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
+                    currGroupByEntryFields.put(groupByToken, APIUtils.checkAndHandleNA(entry.getFields() != null ? (String) entry.getFields() : null));
+                    currGroupByEntryFields.put("openPort.protocol", (String) subEntry.getFields());
+                    e.setFields(currGroupByEntryFields);
+                    e.setCount(subEntry.getCount());
+                    groupByIdResponseList.add(e);
+                }
+            }
+        }
+
+        if (sort != null && !sort.isEmpty()) {
+            LinkedHashMap<String, String> sortParamMap = elasticSearchUtil.convertMultiJsonToMap(sort);
+            log.debug("sort parameter map : {}", sortParamMap);
+            if (sortParamMap.containsKey("openPort.protocol")) {
+                Collections.sort(groupByIdResponseList, new Comparator<GenericGroupByIdResponseEntry>() {
+                    @Override
+                    public int compare(GenericGroupByIdResponseEntry o1, GenericGroupByIdResponseEntry o2) {
+                        if (Constants.ASC.equalsIgnoreCase(sortParamMap.get("openPort.protocol"))) {
+                            return ((LinkedHashMap<String, String>) (o1.getFields())).get("openPort.protocol").compareTo(((LinkedHashMap<String, String>) (o2.getFields())).get("openPort.protocol"));
+                        } else {
+                            return ((LinkedHashMap<String, String>) (o2.getFields())).get("openPort.protocol").compareTo(((LinkedHashMap<String, String>) (o1.getFields())).get("openPort.protocol"));
+                        }
+                    }
+                });
+            }
+        }
+
+        itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
+
+        if (pageSize > 0 && pageSize.longValue() < itamGrpByResponse.getBucketCount()) {
+            itamGrpByResponse = getPaginatedResultForOpenPorts(pageNumber, pageSize, itamGrpByResponse);
+        }
 
 
-    public ITAMGrpByResponse groupByAssetInfo(String customerUUID, String groupByToken, String filterQuery, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+        return itamGrpByResponse;
+    }
+
+    private ITAMGrpByResponse getPaginatedResultForOpenPorts(Long pageNumber, Long pageSize, ITAMGrpByResponse itamGrpByResponse) {
+
+        if (pageNumber.longValue() < 0)
+            return itamGrpByResponse;
+        List<GenericGroupByIdResponseEntry> filteredList = new ArrayList<>(itamGrpByResponse.getGenericGroupByIdResponseEntries().stream().skip(pageNumber * pageSize).limit((pageSize)).collect(Collectors.toList()));
+
+        return ITAMGrpByResponse.builder()
+                .genericGroupByIdResponseEntries(filteredList)
+                .bucketCount(itamGrpByResponse.getBucketCount())
+                .totalCount(itamGrpByResponse.getTotalCount())
+                .build();
+    }
+
+    public ITAMGrpByResponse groupByAssetInfo(String customerUUID, String groupByToken, String filterQuery, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException,ValidationException, IOException {
         /*
         operatingSystem.name => groupByOSName
         operatingSystem.edition => groupByOSEdition
@@ -462,6 +540,10 @@ public class DatastoreService {
         } else if (groupByToken.equals("hardware.manufacturer")) {
             groupBy.add("hardware.manufacturerId");
             itamGrpByResponse = groupByHwPublisher(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+        } else if (groupByToken.equals("openPorts.port")) {
+            //groupBy.add("openPort.port");
+                itamGrpByResponse = formattedCountQueryOpenPort(customerUUID, groupByToken, filterQuery, limit, sort, startDate, endDate, pageNumber, pageSize);
+
         } else {
             groupBy.add(groupByToken);
             itamGrpByResponse = formattedCountQuery(customerUUID, groupBy, filterQuery, limit, sort, startDate, endDate, pageNumber, pageSize);

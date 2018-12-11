@@ -6,6 +6,7 @@ import com.qualys.elasticsearch.schema.Field;
 import com.qualys.elasticsearch.search.GroupByQuery;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.elasticsearch.ElasticConstants;
+import com.qualys.itam.psapi.elasticsearch.GroupByType;
 import com.qualys.itam.psapi.elasticsearch.code.ElasticSearchErrorCode;
 import com.qualys.itam.psapi.elasticsearch.code.QQLValidationError;
 import com.qualys.itam.psapi.elasticsearch.exception.ITAMElasticSearchException;
@@ -14,7 +15,9 @@ import com.qualys.itam.psapi.elasticsearch.request.ElasticPaginationRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticScrollRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticSearchRequest;
 import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
+import com.qualys.itam.psapi.elasticsearch.response.ElasticBiFieldGroupByResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
+import com.qualys.itam.psapi.elasticsearch.response.SubGroupByResponseEntry;
 import com.qualys.itam.psapi.elasticsearch.util.ElasticSearchUtil;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
 import com.qualys.itam.psapi.service.GroupBYOperation;
@@ -24,6 +27,8 @@ import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.action.support.IndicesOptions;
 import org.elasticsearch.common.Strings;
 import org.elasticsearch.common.unit.TimeValue;
+import org.elasticsearch.index.query.BoolQueryBuilder;
+import org.elasticsearch.index.query.NestedQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.script.Script;
@@ -35,6 +40,7 @@ import org.elasticsearch.search.aggregations.Aggregation;
 import org.elasticsearch.search.aggregations.AggregationBuilders;
 import org.elasticsearch.search.aggregations.InternalAggregations;
 import org.elasticsearch.search.aggregations.bucket.MultiBucketsAggregation;
+import org.elasticsearch.search.aggregations.bucket.filter.Filter;
 import org.elasticsearch.search.aggregations.bucket.histogram.DateHistogramAggregationBuilder;
 import org.elasticsearch.search.aggregations.bucket.histogram.DateHistogramInterval;
 import org.elasticsearch.search.aggregations.bucket.histogram.Histogram;
@@ -1481,4 +1487,352 @@ public class ElasticSearchService extends AbstractElasticService {
 
         return "-1";
     }
+
+    private void readBiFieldAggregations(ElasticSearchRequest elasticSearchRequest, Terms outerTermsAgg, String innerAggType, ElasticBiFieldGroupByResult result) {
+        int bucketCount = 0;
+        List<SubGroupByResponseEntry> responseEntries = new ArrayList<>();
+        // Get the buckets
+        List<? extends Terms.Bucket> buckets = outerTermsAgg.getBuckets();
+        if (CollectionUtils.isEmpty(buckets)) {
+            result.setCount(responseEntries);
+            result.setBucketCount(bucketCount);
+            return;
+        }
+
+        for (Terms.Bucket bucket : buckets) {
+            SubGroupByResponseEntry outerEntry = new SubGroupByResponseEntry();
+            outerEntry.setFields(bucket.getKeyAsString());
+            outerEntry.setCount(bucket.getDocCount());
+
+            List<SubGroupByResponseEntry> innerList = new ArrayList<>();
+            if (GroupByType.forType(innerAggType).equals(GroupByType.COUNT)) {
+                Terms innerTerms = bucket.getAggregations().get(elasticSearchRequest.getGroupByList().get(1));
+
+                List<? extends Terms.Bucket> innerBuckets = innerTerms.getBuckets();
+
+                if (CollectionUtils.isEmpty(innerBuckets)) {
+                    bucketCount += 1;
+                } else {
+                    bucketCount += innerBuckets.size();
+                    for (Terms.Bucket innerBucket : innerBuckets) {
+                        SubGroupByResponseEntry innerEntry = new SubGroupByResponseEntry();
+                        innerEntry.setFields(innerBucket.getKeyAsString());
+                        innerEntry.setCount(innerBucket.getDocCount());
+                        innerList.add(innerEntry);
+                    }
+                }
+            } else if (GroupByType.forType(innerAggType).equals(GroupByType.DISTINCT)) {
+                bucketCount += 1;
+                Cardinality cardinality = bucket.getAggregations().get(elasticSearchRequest.getGroupByList().get(1));
+                SubGroupByResponseEntry innerEntry = new SubGroupByResponseEntry();
+                innerEntry.setFields(elasticSearchRequest.getGroupByList().get(1));
+                innerEntry.setCount(cardinality.getValue());
+                innerList.add(innerEntry);
+            }
+
+            outerEntry.setSubFields(innerList);
+            responseEntries.add(outerEntry);
+        }
+        result.setCount(responseEntries);
+        result.setBucketCount(bucketCount);
+        log.debug("bucketCount : {}", bucketCount);
+    }
+
+    public ElasticBiFieldGroupByResult countQueryWithSubAggsOpenPorts(ElasticSearchRequest elasticSearchRequest, String filter, String outerAggType, String innerAggType, String type, String... indices) throws ITAMElasticSearchException {
+        ElasticBiFieldGroupByResult result = new ElasticBiFieldGroupByResult();
+        try {
+            log.debug("Preparing SearchRequestBuilder");
+            SearchRequestBuilder searchRequestBuilder = client.prepareSearch(indices).setIndicesOptions(IndicesOptions.fromOptions(true, true, true, true));
+            if (type != null) {
+                searchRequestBuilder.setTypes(type);
+            }
+            String indexName = esConfig.getEsIndexName();
+            if (elasticSearchRequest.getFilter() != null) {
+                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", indexName))).factory().call();
+                if (builders != null)
+                    builders.forEach(searchRequestBuilder::setQuery);
+            }
+
+            List<AbstractAggregationBuilder> aggregationBuilderList = prepareBiFieldSubAggregationsOpenPorts(elasticSearchRequest.getFilter(), elasticSearchRequest.getGroupByList(),
+                    elasticSearchRequest.isNeedNestedTotalCount(), elasticSearchRequest.getLimit(), outerAggType, innerAggType, elasticSearchRequest.getSort(), elasticSearchRequest.getInterval());
+
+            aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
+            searchRequestBuilder.setFetchSource(false);
+
+            log.info("Firing query : {} " + searchRequestBuilder);
+            SearchResponse response = null;
+            try {
+                Instant startESTime = Instant.now();
+                response = searchRequestBuilder.execute().actionGet();
+                Instant finishESTime = Instant.now();
+                long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
+                log.info("ES countQueryWithSubAggsOpenPorts took: " + timeElapsed + "ms.");
+                log.debug("ES query returned response : {}", response);
+            } catch (Exception e) {
+                monitoringConfig.getEsReadExceptionMeter().mark();
+                throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
+            }
+
+            result.setTotalCount(response.getHits().getTotalHits());
+            Map<String, Aggregation> aggregationMap = response.getAggregations().getAsMap();
+            Iterator<String> keyIterator = aggregationMap.keySet().iterator();
+            while (keyIterator.hasNext()) {
+                log.info("ES query returned successfully. Reading aggregation results.");
+                String key = keyIterator.next();
+                Aggregation aggregation = aggregationMap.get(key);
+
+                if (!elasticSearchRequest.isNeedNestedTotalCount() || !(aggregation instanceof InternalNested)) {
+                    Terms outerTermsAgg = null;
+
+                    Filter filterAgg = (Filter) aggregation;
+                    outerTermsAgg = filterAgg.getAggregations().get(elasticSearchRequest.getGroupByList().get(0));
+                    readBiFieldAggregations(elasticSearchRequest, outerTermsAgg, innerAggType, result);
+                } else {
+                    if (aggregation instanceof InternalNested) {
+                        Nested nestedAggr = (Nested) aggregation;
+                        result.setTotalCount(nestedAggr.getDocCount());
+                        // Get the sub-aggregation
+                        InternalAggregations internalAggregations = (InternalAggregations) nestedAggr.getAggregations();
+                        Terms outerTermsAgg = null;
+                        Filter filterAgg = (Filter) internalAggregations.get(ElasticConstants.ITAM_FILTERED_AGGREGATION_NAME);
+                        outerTermsAgg = (Terms) filterAgg.getAggregations().get(elasticSearchRequest.getGroupByList().get(0));
+                        readBiFieldAggregations(elasticSearchRequest, outerTermsAgg, innerAggType, result);
+
+                    }
+                }
+            }
+            return result;
+
+        } catch (ITAMElasticSearchException e) {
+            throw e;
+        } catch (Exception e) {
+            e.printStackTrace();
+            StringBuilder errorMessageBldr = new StringBuilder(e.getMessage());
+            Throwable cause = e.getCause();
+
+            while (cause != null) {
+                errorMessageBldr.append(" ");
+                errorMessageBldr.append(cause.getMessage());
+                cause = cause.getCause();
+            }
+            throw new ITAMElasticSearchException("ElasticSearch Query execution failed due to:" + errorMessageBldr.toString(), e);
+        }
+    }
+
+    /**
+     * Note : 1. Currently supports terms aggregations for first group by field and terms or cardinality aggregation for the
+     *        second group-by field.
+     * Note : 2. Nested type is checked only for the first group-by field. If first one is a sub-field of a nested type and nested counts are
+     *        required, second field is assumed to be another field of the same nested type.
+     *
+     * @param filterQuery Filter to be applied in aggregation.
+     * @param groupByList An Ordered list of aggregation fields. Currently, two are a must.
+     * @param needNestedAgg Boolean indicating if nested aggregation is to be built if the first
+     *                      group-by field is of nested type. See notes.
+     * @param limit No. of buckets to be returned in terms aggregations.
+     * @param outerAggType
+     * @param innerAggType
+     * @param sortField
+     * @param interval
+     * @return
+     * @throws Exception
+     */
+    private List<AbstractAggregationBuilder> prepareBiFieldSubAggregationsOpenPorts(String filterQuery, List<String> groupByList, boolean needNestedAgg, Number limit, String outerAggType, String innerAggType, String sortField, String interval) throws Exception {
+        List<AbstractAggregationBuilder> aggregationBuilderList = new ArrayList<>(1);
+
+        LinkedHashMap<String, String> sortMap = null;
+        if (sortField != null) {
+            sortMap = elasticSearchUtil.convertMultiJsonToMap(sortField);
+        }
+
+        String outerGrpByField = groupByList.get(0);
+        String innerGrpByField = groupByList.get(1);
+
+        int performOuterSort = 0;
+
+        if (sortMap.containsKey(outerGrpByField)) {
+            performOuterSort = 1;
+        }
+
+        log.info("Building aggregations for : outer - [{}] and inner - [{}]", outerGrpByField, innerGrpByField);
+
+        String indexName = esConfig.getEsIndexName(); // TODO : Parameterize
+        // NOTE : Checking only for outer field.
+        Field outerGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByList.get(0));
+        if (outerGroupByTokenField == null) {
+            throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "Group-by token [" + groupByList.get(0) + "] does not exist in ES index.");
+        }
+        boolean isNested = outerGroupByTokenField.isNested();
+
+        Field innerGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName,
+                groupByList.get(1));
+        if (innerGroupByTokenField == null) {
+            throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION,
+                    "Group-by token [" + groupByList.get(1) + "] does not exist in ES index.");
+        }
+
+
+        //Determine if the current group by token has a keyword sub field
+        outerGrpByField = transformForKeyword(groupByList.get(0), outerGroupByTokenField, indexName);
+
+        //Determine if the current group by token has a keyword sub field
+        innerGrpByField = transformForKeyword(groupByList.get(1), innerGroupByTokenField, indexName);
+
+        // build filter
+        List<QueryBuilder> queryBuilders = new ArrayList<>();
+        if (StringUtils.isEmpty(filterQuery)) {
+            log.debug("No filter provided. Building 'match_all' query.");
+            queryBuilders.add(QueryBuilders.matchAllQuery());
+        } else {
+            queryBuilders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", indexName))).factory().call();
+        }
+
+        if (isNested && needNestedAgg) {
+            log.debug("Building nested aggregation.");
+            String nestedPath = outerGroupByTokenField.nestPath();
+
+            NestedAggregationBuilder nestedAggrBuilder = AggregationBuilders.nested("aggs", nestedPath);
+
+            // TODO : Revisit this for nested path being sent as second param.
+            List<QueryBuilder> grpByFilters = getNestedTypeQueryBuilders(queryBuilders, nestedPath);
+            QueryBuilder aggFilter = buildGrpByFilter(grpByFilters);
+            if (aggFilter == null) {
+                aggFilter = QueryBuilders.matchAllQuery();
+            }
+            AbstractAggregationBuilder filterAgg = AggregationBuilders.filter(ElasticConstants.ITAM_FILTERED_AGGREGATION_NAME, aggFilter);
+            TermsAggregationBuilder outerTermsAggBuilder = AggregationBuilders.terms(groupByList.get(0))
+                    .field(outerGrpByField);
+
+            outerTermsAggBuilder.size(ElasticConstants.TERMS_AGGREGATION_SIZE_FIELD_MAX_VALUE);
+            if (performOuterSort == 1) {
+                addTermSort(sortMap, outerTermsAggBuilder, groupByList.get(0));
+            }
+            if (GroupByType.forType(innerAggType).equals(GroupByType.COUNT)) {
+                TermsAggregationBuilder innerTermsAggBuilder = AggregationBuilders.terms(groupByList.get(1))
+                        .field(innerGrpByField);
+                innerTermsAggBuilder.size(ElasticConstants.TERMS_AGGREGATION_SIZE_FIELD_MAX_VALUE);
+                outerTermsAggBuilder.subAggregation(innerTermsAggBuilder);
+            } else if (GroupByType.forType(innerAggType).equals(GroupByType.DISTINCT)) {
+                CardinalityAggregationBuilder cardinality = getCardinalityAggregationBuilder(groupByList.get(1), innerGrpByField);
+                outerTermsAggBuilder.subAggregation(cardinality);
+            }
+            filterAgg.subAggregation(outerTermsAggBuilder);
+            nestedAggrBuilder.subAggregation(filterAgg);
+            aggregationBuilderList.add(nestedAggrBuilder);
+        } else {
+            /*AggregationBuilder filter = null;
+            if (!StringUtils.isEmpty(filterAttr)) {
+                filter = AggregationBuilders.filter("filterQ", QueryBuilders.termQuery(filterAttr,filterVal));
+            }*/
+            AbstractAggregationBuilder filterAgg = AggregationBuilders.filter("outer", queryBuilders.get(0));
+
+            TermsAggregationBuilder outerTermsAggBuilder = AggregationBuilders.terms(groupByList.get(0))
+                    .field(outerGrpByField);
+            outerTermsAggBuilder.size(ElasticConstants.TERMS_AGGREGATION_SIZE_FIELD_MAX_VALUE);
+            if (performOuterSort == 1) {
+                addTermSort(sortMap, outerTermsAggBuilder, groupByList.get(0));
+            }
+            if (GroupByType.forType(innerAggType).equals(GroupByType.COUNT)) {
+                TermsAggregationBuilder innerTermsAggBuilder = AggregationBuilders.terms(groupByList.get(1))
+                        .field(innerGrpByField);
+                innerTermsAggBuilder.size(ElasticConstants.TERMS_AGGREGATION_SIZE_FIELD_MAX_VALUE);
+                outerTermsAggBuilder.subAggregation(innerTermsAggBuilder);
+            } else if (GroupByType.forType(innerAggType).equals(GroupByType.DISTINCT)) {
+                CardinalityAggregationBuilder cardinality = getCardinalityAggregationBuilder(groupByList.get(1), innerGrpByField);
+                outerTermsAggBuilder.subAggregation(cardinality);
+            }
+
+            filterAgg.subAggregation(outerTermsAggBuilder);
+            aggregationBuilderList.add(filterAgg);
+        }
+        return aggregationBuilderList;
+    }
+
+    private List<QueryBuilder> getNestedTypeQueryBuilders(List<QueryBuilder> builders, String nestedType) {
+        List<QueryBuilder> filterQueriesForGroupBy = new ArrayList<QueryBuilder>();
+        if (builders != null) {
+            QueryBuilder qb = builders.get(0);
+            if (qb instanceof BoolQueryBuilder) {
+                List<QueryBuilder> boolQBList = ((BoolQueryBuilder) qb).should();
+                // Iterate through boolQBList
+                for (QueryBuilder bqb : boolQBList) {
+                    if (bqb instanceof NestedQueryBuilder) {
+                        NestedQueryBuilder nqb = (NestedQueryBuilder) bqb;
+                        if (nqb.query().toString().contains(nestedType + ".")) {
+                            filterQueriesForGroupBy.add(nqb.query());
+                        }
+                    } else if (bqb instanceof BoolQueryBuilder) {
+                        List<NestedQueryBuilder> resNQBList = new ArrayList<NestedQueryBuilder>();
+                        List<NestedQueryBuilder> nqbFromBoolList = parseBoolQBForSoftwareNestedQB(bqb, resNQBList);
+                        for (NestedQueryBuilder currNqb : nqbFromBoolList) {
+                            filterQueriesForGroupBy.add(currNqb.query());
+                        }
+                    }
+                }
+
+            }
+        }
+        return filterQueriesForGroupBy;
+    }
+
+    public List<NestedQueryBuilder> parseBoolQBForSoftwareNestedQB(QueryBuilder bqb, List<NestedQueryBuilder> resNQBList) {
+        List<QueryBuilder> boolQBList = ((BoolQueryBuilder) bqb).should();
+        for (QueryBuilder currBqb : boolQBList) {
+            if (currBqb instanceof NestedQueryBuilder) {
+                NestedQueryBuilder currNqb = (NestedQueryBuilder) currBqb;
+                if (currNqb.query().toString().contains("software.")) {
+                    resNQBList.add(currNqb);
+                }
+            } else if (currBqb instanceof BoolQueryBuilder) {
+                parseBoolQBForSoftwareNestedQB(currBqb, resNQBList);
+            }
+        }
+        return resNQBList;
+    }
+
+    private QueryBuilder buildGrpByFilter(List<QueryBuilder> filterQueriesForGroupBy) {
+        QueryBuilder filterQb = null;
+        if (!filterQueriesForGroupBy.isEmpty()) {
+            int filterQueriesForGroupBySize = filterQueriesForGroupBy.size();
+            if (filterQueriesForGroupBySize == 1) {
+                filterQb = filterQueriesForGroupBy.get(0);
+            } else {
+                BoolQueryBuilder boolFilterQB = new BoolQueryBuilder();
+                for (QueryBuilder currFilterQB : filterQueriesForGroupBy) {
+                    boolFilterQB.should(currFilterQB);
+                }
+                int minShouldMatches;
+                if (filterQueriesForGroupBySize == 2) {
+                    minShouldMatches = 1;
+                } else {
+                    minShouldMatches = (filterQueriesForGroupBySize % 2 == 0) ? (filterQueriesForGroupBySize / 2) + 1 : (filterQueriesForGroupBySize + 1) / 2;
+                }
+                boolFilterQB.minimumShouldMatch(minShouldMatches);
+                filterQb = boolFilterQB;
+            }
+
+        } else {
+            return QueryBuilders.matchAllQuery();
+        }
+        return filterQb;
+    }
+
+    private String transformForKeyword(String groupByToken, Field groupByTokenField, String indexName) {
+
+        // By default, return the same token
+        String transformedToken = groupByToken;
+        String tokenFieldType = groupByTokenField.type();
+        if (ElasticConstants.TEXT_STR.equalsIgnoreCase(tokenFieldType)) {
+            Field currGroupByTokenKeywordField = elasticSearchFactory.getSchemaMetaDataManager().getType(indexName).fields().get(groupByTokenField.fullName() + ".keyword");
+            if (currGroupByTokenKeywordField != null) {
+                String keywordFieldType = currGroupByTokenKeywordField.type();
+                if (ElasticConstants.KEYWORD_STRING.equalsIgnoreCase(keywordFieldType)) {
+                    transformedToken = groupByToken + ".keyword";
+                }
+            }
+        }
+        return transformedToken;
+
+    }
+
 }

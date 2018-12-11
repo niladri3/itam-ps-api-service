@@ -209,6 +209,11 @@ public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
     @Getter
     public Timer esTotalTrafficTimer;
 
+    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
+            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "groupbyopenPorts.timer")
+    @Getter
+    public Timer esAssetGroupByOpenPortsAPITimer;
+
     public ITAMPSApiMonitoringConfig() {
     }
     private SortedMap<String, HealthCheck.Result> results;
