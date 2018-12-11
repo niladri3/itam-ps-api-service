@@ -15,7 +15,7 @@ spring:
         enabled: true
         format: files
         fail-fast: true
-        default-context: sayali/itam-ps-api-service-application
+        default-context: master/itam-ps-api-service-application
         prefix: itamps-api-service
     vault:
       host: swarmw01
