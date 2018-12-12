@@ -112,7 +112,7 @@ public class AbstractElasticService {
     public String manipulateTrafficValues(String query) {
         String finalString = query;
         for (String searchToken : searchTokenMappingConfig.getTrafficValueTokens()) {
-            Pattern p = Pattern.compile("(\\b" + searchToken + "\\b\\s*)((:)|(>=)|(<=)|(>)|(<))((\\s*)((\\d+)(.*?\\s*))((\\s|$)))");
+            Pattern p = Pattern.compile("(\\b" + searchToken + "\\b\\s*)((:)|(>=)|(<=)|(>)|(<))((\\s*)(([0-9]*['.']?[0-9]*)(.*?\\s*))((\\s|$)))");
 
             Matcher matcher = p.matcher(finalString);
             if (matcher.find()) {
@@ -124,7 +124,7 @@ public class AbstractElasticService {
                 System.out.println("10:" + matcher.group(10));
                 System.out.println("11:" + matcher.group(11));
 
-                long mbs = Long.parseLong(matcher.group(11))*1024*1024;
+                long mbs = new Double(Double.parseDouble(matcher.group(11))*1024*1024).longValue();
                 finalString = matcher.replaceFirst("$1$2$9"+mbs+"$12$13");
                 System.out.println("finalQuery : " + finalString);
             }
