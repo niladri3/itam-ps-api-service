@@ -399,9 +399,11 @@ public class DatastoreService {
         itamGrpByResponse.setBucketCount(bucketCount);
 
         Map<String, Long> aggrFieldWithCountMap = elasticResult.getCount();
+        /*// Commenting out the below code to remove Constants.EMPTY_ARTIFACT_VALUE from the group by buckets.
+        // We will not remove Constants.EMPTY_ARTIFACT_VALUE from the result for group by operations.
         if (aggrFieldWithCountMap != null) {
             aggrFieldWithCountMap.remove(Constants.EMPTY_ARTIFACT_VALUE);
-        }
+        }*/
         for (Map.Entry<String, Long> entry : aggrFieldWithCountMap.entrySet()) {
             LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
             currGroupByEntryFields.put(groupByList.get(0), APIUtils.checkAndHandleNA(entry.getKey()));
@@ -529,11 +531,15 @@ public class DatastoreService {
             groupBy.add("operatingSystem.versionId");
             itamGrpByResponse = groupByOsVersion(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("hardware.product")) {
+            groupBy.add("hardware.categoryId");
             groupBy.add("hardware.productId");
-            itamGrpByResponse = groupByHwProduct(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+            //itamGrpByResponse = groupByHwProduct(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+            itamGrpByResponse = groupByHwProductTwoLevel(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("hardware.model")) {
+            groupBy.add("hardware.categoryId");
             groupBy.add("hardware.modelId");
-            itamGrpByResponse = groupByHwModel(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+           // itamGrpByResponse = groupByHwModel(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+            itamGrpByResponse = groupByHwModelTwoLevel(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("hardware.category")) {
             groupBy.add("hardware.categoryId");
             itamGrpByResponse = groupByHwCategory(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
@@ -550,12 +556,20 @@ public class DatastoreService {
         }
 
      // Apply sort here:
+         /*
+            sort parameter looks like [{"operatingSystem.name":"asc"}] or [{"operatingSystem.name":"desc"}] for sorting by the operating System name column for example
+        */
+        if (sort == null || sort.isEmpty()) {
+            // Note : Default sorting for group by is on count
+            sort = "[{\"count\":\"desc\"}]";
+            log.debug("Using default sorting scheme : {}", sort);
+        }
 
         if (sort != null && !sort.isEmpty()) {
             LinkedHashMap<String, String> sortParamMap = elasticSearchUtil.convertMultiJsonToMap(sort);
             log.debug("sort parameter map : {}", sortParamMap);
 
-            if (!(sortParamMap.containsKey(Constants.COUNT)) && ((groupBy.size() > 0) && !(sortParamMap.containsKey(groupBy.get(0)))) && !(sortParamMap.containsKey("accounts.username"))) {
+            if ( ((!(sortParamMap.containsKey(Constants.COUNT)) && ((groupBy.size() > 0) && !(sortParamMap.containsKey(groupBy.get(0))))) && !(sortParamMap.containsKey("accounts.username"))) || (groupByToken.equals("operatingSystem.name")) || (groupByToken.equals("hardware.product")) || (groupByToken.equals("hardware.model")) || (groupByToken.equals("openPorts.port")) ) {
                 // Perform sorting and pagination.
                 // If (sortParamMap.containsKey(Constants.COUNT)) || (sortParamMap.containsKey(groupByToken)), then we would have handled sorting at the ES aggregation level itself as
                 // well as handled pagination right after the ES aggregation itself
@@ -639,10 +653,11 @@ public class DatastoreService {
         return currGroupByEntryFields;
     }
 
-    public ITAMGrpByResponse groupByOsName(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+    public ITAMGrpByResponse groupByOsName(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException,ValidationException, IOException {
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
+       // ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
+        ElasticBiFieldGroupByResult elasticResult = itamAssetElasticSearchService.subGrpByForOSAndHW(customerUUID, filterQuery, groupByList, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime,esEndTime).toMillis();
@@ -655,7 +670,8 @@ public class DatastoreService {
         long bucketCount = elasticResult.getBucketCount();
         itamGrpByResponse.setBucketCount(bucketCount);
 
-        Map<String, Long> idFieldWithCountMap = elasticResult.getCount();
+        //Map<String, Long> idFieldWithCountMap = elasticResult.getCount();
+        List<SubGroupByResponseEntry> subGroupByResponseEntries = elasticResult.getCount();
 
         /* Iterate through the ids in idFieldWithCountMap
         For each of those ids, look up the catalog artifact cache for the key as the id value
@@ -666,49 +682,61 @@ public class DatastoreService {
         Instant cacheStartTime = Instant.now();
         Timer.Context cacheContext = monitoringConfig.getCatalogCacheGroupByPSAssetInfoTimer().time();
 
-        for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
-            SWProduct osProductResult = null;
+        for (SubGroupByResponseEntry entry : subGroupByResponseEntries) {
             GenericGroupByIdResponseEntry currRespEntry = null;
-            // Handle unmapped os.
-            if (entry.getKey().equalsIgnoreCase(Constants.UNKNOWN_ID)) {
-                currRespEntry = buildUnknownGroupByEntry(entry.getValue(), "operatingSystem.category",
+            String id = (String) entry.getFields();
+            if (Constants.UNKNOWN_ID.equals(id)) {
+                currRespEntry = buildUnknownGroupByEntry(entry.getCount(), "operatingSystem.category",
                         "operatingSystem.publisher",
                         "operatingSystem.name");
                 groupByIdResponseList.add(currRespEntry);
             } else {
+                SWProduct cachedSwProduct = null;
+                Taxonomy cachedCategory = null;
                 try {
-                    osProductResult = (SWProduct) catalogArtifactCache.get(entry.getKey(), SWProduct.class);
+                    cachedCategory = (Taxonomy) catalogArtifactCache.get(id, Taxonomy.class);
+                    if (cachedCategory != null) {
+
+                        String category = APIUtils.checkAndHandleNA(cachedCategory.getCategory());
+                        List<SubGroupByResponseEntry> productEntries = entry.getSubFields();
+
+                        if (!CollectionUtils.isNullOrEmpty(productEntries)) {
+                            for (SubGroupByResponseEntry productEntry : productEntries) {
+                                // TODO : Revisit
+                                String productId = (String) productEntry.getFields();
+                                cachedSwProduct = (SWProduct) catalogArtifactCache.get(productId, SWProduct.class);
+
+                                if (cachedSwProduct != null) {
+
+                                    String publisher = null;
+                                    if (cachedSwProduct.getManufacturer() != null) {
+                                        publisher = APIUtils.checkAndHandleNA(cachedSwProduct.getManufacturer().getName());
+                                    }
+                                    String osName = APIUtils.checkAndHandleNA(cachedSwProduct.getName());
+
+                                    LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
+                                    currGroupByEntryFields.put("operatingSystem.category", category);
+                                    currGroupByEntryFields.put("operatingSystem.publisher", publisher);
+                                    currGroupByEntryFields.put("operatingSystem.name", osName);
+                                    long currGroupByEntryCount = productEntry.getCount();
+                                    currRespEntry = new GenericGroupByIdResponseEntry();
+                                    currRespEntry.setCount(currGroupByEntryCount);
+                                    currRespEntry.setFields(currGroupByEntryFields);
+                                    groupByIdResponseList.add(currRespEntry);
+                                }
+                            }
+                        }
+                    }
                 } catch (ITAMCacheException e) {
-                    monitoringConfig.getCacheReadExceptionMeter().mark();
-                    log.error("Error while reading OS product details from catalog cache.");
+                    //monitoringConfig.getRedisReadExceptionMeter().mark();
+                    log.error("Error while reading software product or taxonomy details from catalog cache.");
                     throw e;
                 }
-                if (osProductResult != null) {
 
-                    // From osProductResult, we want to extract Category name, Publisher name and OS Product name and along with that append entry.getValue()
-                    LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
 
-                    String category = null;
-                    if (osProductResult.getTaxonomy() != null) {
-                        category = APIUtils.checkAndHandleNA(osProductResult.getTaxonomy().getCategory());
-                    }
-                    String publisher = null;
-                    if (osProductResult.getManufacturer() != null) {
-                        publisher = APIUtils.checkAndHandleNA(osProductResult.getManufacturer().getName());
-                    }
-                    String osName = APIUtils.checkAndHandleNA(osProductResult.getName());
-
-                    currGroupByEntryFields.put("operatingSystem.category", category);
-                    currGroupByEntryFields.put("operatingSystem.publisher", publisher);
-                    currGroupByEntryFields.put("operatingSystem.name", osName);
-                    long currGroupByEntryCount = entry.getValue();
-                    currRespEntry = new GenericGroupByIdResponseEntry();
-                    currRespEntry.setCount(currGroupByEntryCount);
-                    currRespEntry.setFields(currGroupByEntryFields);
-                    groupByIdResponseList.add(currRespEntry);
-                }
             }
         }
+
         cacheContext.stop();
         Instant cacheEndTime = Instant.now();
         log.info("Time taken to fetch asset data groupByOsName from Cache for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
@@ -1855,5 +1883,254 @@ public class DatastoreService {
         List<ScannerInfo> sortedScanners = scanners.stream().sorted(new ScannerInfo.ScannerLastSeenComparator()).collect(Collectors.toList());
         return scannerMap;
     }
+
+    public ITAMGrpByResponse groupByHwProductTwoLevel(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException, ValidationException {
+        //for logging the time taken for count query
+        Instant startTimeForES = Instant.now();
+        //For tracking the data fetching time
+        Timer.Context context = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
+        ElasticBiFieldGroupByResult elasticResult = itamAssetElasticSearchService.subGrpByForOSAndHW(customerUUID, filterQuery, groupByList, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
+        context.stop();
+        Instant finishTimeForES = Instant.now();
+        long timeElapsedForES = Duration.between(startTimeForES, finishTimeForES).toMillis();
+        log.info("Time taken to fetch asset data groupByHwProductTwoLevel from ES for CustomerUUID : " + customerUUID + " is : "  + timeElapsedForES + "ms.");
+        String customerId = itamAssetElasticSearchService.readCustomerIdForUUID(customerUUID);
+        ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
+        long totalCount = elasticResult.getTotalCount();
+        itamGrpByResponse.setTotalCount(totalCount);
+
+        long bucketCount = elasticResult.getBucketCount();
+        itamGrpByResponse.setBucketCount(bucketCount);
+
+        List<SubGroupByResponseEntry> subGroupByResponseEntries = elasticResult.getCount();
+        /* Iterate through the ids in idFieldWithCountMap
+        For each of those ids, look up the catalog artifact cache for the key as the id value
+        The value for the key is a json object that needs to be de-serialized to that specific artifact DTO.
+         */
+        List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
+        //for logging the time taken for count query
+        Instant startTimeForCache = Instant.now();
+        //For tracking the data fetching time
+        Timer.Context context2 = monitoringConfig.getCatalogCacheGroupByPSAssetInfoTimer().time();
+        for (SubGroupByResponseEntry entry : subGroupByResponseEntries) {
+            GenericGroupByIdResponseEntry currRespEntry = null;
+            String id = (String) entry.getFields();
+            if (Constants.UNKNOWN_ID.equals(id)) {
+                currRespEntry = buildUnknownGroupByEntry(entry.getCount(), "hardware.category1",
+                        "hardware.category2",
+                        "hardware.manufacturer",
+                        "hardware.product",
+                        "hardware.category");
+                groupByIdResponseList.add(currRespEntry);
+            } else {
+                HWProduct cachedHwProduct = null;
+                Taxonomy cachedCategory = null;
+                try {
+                    cachedCategory = (Taxonomy) catalogArtifactCache.get(id, Taxonomy.class);
+                    if (cachedCategory != null) {
+
+                        String category = APIUtils.checkAndHandleNA(cachedCategory.getCategory());
+                        String categoryLevel1 = APIUtils.checkAndHandleNA(cachedCategory.getLevel1());
+                        String categoryLevel2 = APIUtils.checkAndHandleNA(cachedCategory.getLevel2());
+
+                        List<SubGroupByResponseEntry> productEntries = entry.getSubFields();
+
+                        if (!CollectionUtils.isNullOrEmpty(productEntries)) {
+                            for (SubGroupByResponseEntry productEntry : productEntries) {
+                                // TODO : Revisit
+                                String productId = (String) productEntry.getFields();
+                                cachedHwProduct = (HWProduct) catalogArtifactCache.get(productId, HWProduct.class);
+
+                                if (cachedHwProduct != null) {
+
+                                    String manufacturer = null;
+                                    if (cachedHwProduct.getManufacturer() != null) {
+                                        manufacturer = APIUtils.checkAndHandleNA(cachedHwProduct.getManufacturer().getName());
+                                    }
+                                    String hwProductName = null;
+                                    if (cachedHwProduct.getName() != null) {
+                                        hwProductName = APIUtils.checkAndHandleNA(cachedHwProduct.getName());
+                                    }
+
+                                    LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
+                                    currGroupByEntryFields.put("hardware.category1", categoryLevel1);
+                                    currGroupByEntryFields.put("hardware.category2", categoryLevel2);
+                                    currGroupByEntryFields.put("hardware.manufacturer", manufacturer);
+                                    currGroupByEntryFields.put("hardware.product", hwProductName);
+                                    currGroupByEntryFields.put("hardware.category", category);
+                                    long currGroupByEntryCount = productEntry.getCount();
+                                    currRespEntry = new GenericGroupByIdResponseEntry();
+                                    currRespEntry.setCount(currGroupByEntryCount);
+                                    currRespEntry.setFields(currGroupByEntryFields);
+                                    groupByIdResponseList.add(currRespEntry);
+                                } else {
+                                    // This hw product id is not in the cache. Log it as such.
+                                    // Since we are doing bi-field group by, push category into the response, manufacturer as identified and the product as empty value
+                                    // But this one has issue, because product happens to be null and not empty. So decided against doing it.
+                                    log.info("groupByHwProductTwoLevel - HW Product Id: " + productId + " is not found in Cache.");
+                                    /*
+                                    LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
+                                    currGroupByEntryFields.put("hardware.category1", categoryLevel1);
+                                    currGroupByEntryFields.put("hardware.category2", categoryLevel2);
+                                    currGroupByEntryFields.put("hardware.manufacturer", Constants.UNIDENTIFIED_ARTIFACT_VALUE);
+                                    currGroupByEntryFields.put("hardware.product", Constants.EMPTY_ARTIFACT_VALUE);
+                                    currGroupByEntryFields.put("hardware.category", category);
+                                    long currGroupByEntryCount = productEntry.getCount();
+                                    currRespEntry = new GenericGroupByIdResponseEntry();
+                                    currRespEntry.setCount(currGroupByEntryCount);
+                                    currRespEntry.setFields(currGroupByEntryFields);
+                                    groupByIdResponseList.add(currRespEntry);
+                                    */
+                                }
+                            }
+                        }
+                    }
+                } catch (ITAMCacheException e) {
+                    log.error("Error while reading hardware product or taxonomy details from catalog cache.");
+                    throw e;
+                }
+
+            }
+        }
+        context2.stop();
+        Instant finishTimeForCache = Instant.now();
+        long timeElapsedForCache = Duration.between(startTimeForCache, finishTimeForCache).toMillis();
+        log.info("Time taken to fetch asset data groupByHwProductTwoLevel from Cache for CustomerUUID : " + customerUUID + " is : "  + timeElapsedForCache + "ms.");
+
+        /*// TODO : Note that we are resetting the bucket count. This is because, while grouping over two attributes,
+        // NOTE continued : the bucket count is total no of inner buckets.
+        itamGrpByResponse.setBucketCount(groupByIdResponseList.size());*/
+        itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
+
+        return itamGrpByResponse;
+    }
+
+
+    public ITAMGrpByResponse groupByHwModelTwoLevel(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException, ValidationException {
+        //for logging the time taken for count query
+        Instant startTimeForES = Instant.now();
+        Timer.Context context = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
+        ElasticBiFieldGroupByResult elasticResult = itamAssetElasticSearchService.subGrpByForOSAndHW(customerUUID, filterQuery, groupByList, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
+        context.stop();
+        Instant finishTimeForES = Instant.now();
+        long timeElapsedForES = Duration.between(startTimeForES, finishTimeForES).toMillis();
+        log.info("Time taken to fetch asset data groupByHwModelTwoLevel from ES for CustomerUUID : " + customerUUID + " is : "  + timeElapsedForES + "ms.");
+        String customerId = itamAssetElasticSearchService.readCustomerIdForUUID(customerUUID);
+        ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
+        long totalCount = elasticResult.getTotalCount();
+        itamGrpByResponse.setTotalCount(totalCount);
+
+        long bucketCount = elasticResult.getBucketCount();
+        itamGrpByResponse.setBucketCount(bucketCount);
+
+        List<SubGroupByResponseEntry> subGroupByResponseEntries = elasticResult.getCount();
+        /* Iterate through the ids in idFieldWithCountMap
+        For each of those ids, look up the catalog artifact cache for the key as the id value
+        The value for the key is a json object that needs to be de-serialized to that specific artifact DTO.
+         */
+        List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
+        //for logging the time taken for count query
+        Instant startTimeForCache = Instant.now();
+        Timer.Context context2 = monitoringConfig.getCatalogCacheGroupByPSAssetInfoTimer().time();
+        for (SubGroupByResponseEntry entry : subGroupByResponseEntries) {
+            GenericGroupByIdResponseEntry currRespEntry = null;
+            String id = (String) entry.getFields();
+            if (Constants.UNKNOWN_ID.equals(id)) {
+                currRespEntry = buildUnknownGroupByEntry(entry.getCount(), "hardware.category1",
+                        "hardware.category2",
+                        "hardware.manufacturer",
+                        "hardware.product",
+                        "hardware.model",
+                        "hardware.category");
+                groupByIdResponseList.add(currRespEntry);
+            } else {
+                HWModel cachedHwModel = null;
+                Taxonomy cachedCategory = null;
+                try {
+                    cachedCategory = (Taxonomy) catalogArtifactCache.get(id, Taxonomy.class);
+                    if (cachedCategory != null) {
+
+                        String category = APIUtils.checkAndHandleNA(cachedCategory.getCategory());
+                        String categoryLevel1 = APIUtils.checkAndHandleNA(cachedCategory.getLevel1());
+                        String categoryLevel2 = APIUtils.checkAndHandleNA(cachedCategory.getLevel2());
+
+                        List<SubGroupByResponseEntry> modelEntries = entry.getSubFields();
+
+                        if (!CollectionUtils.isNullOrEmpty(modelEntries)) {
+                            for (SubGroupByResponseEntry modelEntry : modelEntries) {
+                                // TODO : Revisit
+                                String modelId = (String) modelEntry.getFields();
+                                cachedHwModel = (HWModel) catalogArtifactCache.get(modelId, HWModel.class);
+
+                                if (cachedHwModel != null) {
+
+                                    String manufacturer = null;
+                                    if (cachedHwModel.getManufacturer() != null) {
+                                        manufacturer = APIUtils.checkAndHandleNA(cachedHwModel.getManufacturer().getName());
+                                    }
+                                    String hwModel = null;
+                                    if (cachedHwModel.getName() != null) {
+                                        hwModel = APIUtils.checkAndHandleNA(cachedHwModel.getName());
+                                    }
+                                    String hwProductName = null;
+                                    if (cachedHwModel.getName() != null) {
+                                        hwProductName = APIUtils.checkAndHandleNA(cachedHwModel.getHwproduct().getName());
+                                    }
+
+                                    LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
+                                    currGroupByEntryFields.put("hardware.category1", categoryLevel1);
+                                    currGroupByEntryFields.put("hardware.category2", categoryLevel2);
+                                    currGroupByEntryFields.put("hardware.manufacturer", manufacturer);
+                                    currGroupByEntryFields.put("hardware.product", hwProductName);
+                                    currGroupByEntryFields.put("hardware.model", hwModel);
+                                    currGroupByEntryFields.put("hardware.category", category);
+                                    long currGroupByEntryCount = modelEntry.getCount();
+                                    currRespEntry = new GenericGroupByIdResponseEntry();
+                                    currRespEntry.setCount(currGroupByEntryCount);
+                                    currRespEntry.setFields(currGroupByEntryFields);
+                                    groupByIdResponseList.add(currRespEntry);
+                                } else {
+                                    // This hw model id is not in the cache. Log it as such.
+                                    // Since we are doing bi-field group by, push category into the response, manufacturer as identified and the product and model as empty values.
+                                    // But this one has issue, because product and model happens to be null and not empty. So decided against doing it.
+                                    log.info("groupByHwModelTwoLevel - HW Model Id: " + modelId + " is not found in Cache.");
+                                    /*
+                                    LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
+                                    currGroupByEntryFields.put("hardware.category1", categoryLevel1);
+                                    currGroupByEntryFields.put("hardware.category2", categoryLevel2);
+                                    currGroupByEntryFields.put("hardware.manufacturer", Constants.UNIDENTIFIED_ARTIFACT_VALUE);
+                                    currGroupByEntryFields.put("hardware.product", Constants.EMPTY_ARTIFACT_VALUE);
+                                    currGroupByEntryFields.put("hardware.model", Constants.EMPTY_ARTIFACT_VALUE);
+                                    currGroupByEntryFields.put("hardware.category", category);
+                                    long currGroupByEntryCount = modelEntry.getCount();
+                                    currRespEntry = new GenericGroupByIdResponseEntry();
+                                    currRespEntry.setCount(currGroupByEntryCount);
+                                    currRespEntry.setFields(currGroupByEntryFields);
+                                    groupByIdResponseList.add(currRespEntry);
+                                    */
+                                }
+                            }
+                        }
+                    }
+                } catch (ITAMCacheException e) {
+                    log.error("Error while reading hardware model or taxonomy details from catalog cache.");
+                    throw e;
+                }
+
+            }
+        }
+        context2.stop();
+        Instant finishTimeForCache = Instant.now();
+        long timeElapsedForCache = Duration.between(startTimeForCache, finishTimeForCache).toMillis();
+        log.info("Time taken to fetch asset data groupByHwModelTwoLevel from Cache for CustomerUUID : " + customerUUID + " is : "  + timeElapsedForCache + "ms.");
+
+        /*// TODO : Note that we are resetting the bucket count. This is because, while grouping over two attributes,
+        // NOTE continued : the bucket count is total no of inner buckets.
+        itamGrpByResponse.setBucketCount(groupByIdResponseList.size());*/
+        itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
+
+        return itamGrpByResponse;
+    }
+
 
 }

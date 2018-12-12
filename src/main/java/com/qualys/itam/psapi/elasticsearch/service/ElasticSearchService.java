@@ -1835,4 +1835,282 @@ public class ElasticSearchService extends AbstractElasticService {
 
     }
 
+    public String readUUIDForId(ElasticPaginationRequest request, String fieldName, String type, String... indices) {
+        SearchRequestBuilder searchRequestBuilder = client.prepareSearch(indices).setIndicesOptions(IndicesOptions.fromOptions(true, true, true, true));
+        if (type != null) {
+            searchRequestBuilder.setTypes(type);
+        }
+
+        if (request.getFilter() == null || request.getFilter().isEmpty()) {
+            searchRequestBuilder.setQuery(QueryBuilders.matchAllQuery());
+        } else {
+            // Using Aggregation
+
+            List<QueryBuilder> builders;
+            try {
+
+                String indexName = esConfig.getEsIndexName();
+
+                //builders = (List)((ParsedQuery)qqlInterpreter.parse(filterQuery)).factory().call();
+                builders = (List) ((ParsedQuery) qqlInterpreter.parse(request.getFilter(), ImmutableMap.of("platform.entityClass", indexName))).factory().call();
+
+                if (builders != null)
+                    builders.forEach(searchRequestBuilder::setQuery);
+            } catch (Exception e) {
+                throw new ITAMElasticSearchException("Invalid filter:" + e.getMessage(), e);
+            }
+        }
+
+        searchRequestBuilder.setFrom(request.getPageNumber() * request.getPageSize());
+
+        if (request.getPageSize() > 0) {
+            searchRequestBuilder.setSize(request.getPageSize());
+        }
+
+        SearchResponse searchResponse;
+        //log.debug("Firing query : " + searchRequestBuilder);
+        try {
+            Instant startESTime = Instant.now();
+            searchResponse = searchRequestBuilder.execute().get();
+            Instant finishESTime = Instant.now();
+            long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
+            log.info("ES readUUIDForId query took: " + timeElapsed + "ms for query: " + searchRequestBuilder);
+            log.debug("ES query returned response : {}", searchResponse); // TODO : check readable?
+        } catch (Exception e) {
+            monitoringConfig.getEsReadExceptionMeter().mark();
+            throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
+        }
+
+        ESAssetIdsSearchResult elasticResult = new ESAssetIdsSearchResult();
+
+        SearchHits searchHits = searchResponse.getHits();
+
+        if (searchHits != null) {
+            elasticResult.setScrollId(searchResponse.getScrollId());
+            long totalCount = searchHits.getTotalHits();
+            if (totalCount == 0) {
+                return null;
+            }
+            elasticResult.setTotalCount(searchHits.getTotalHits());
+            SearchHit[] searchHitArray = searchHits.getHits();
+            Integer sourceMap = extractIntegerFieldValueFromSearchHitArray(fieldName, searchHitArray);
+            return sourceMap.toString();
+        }
+
+        return "-1";
+    }
+
+    private Integer extractIntegerFieldValueFromSearchHitArray(String fieldName, SearchHit[] searchHitArray) {
+        if (searchHitArray != null) {
+            for (SearchHit searchHit : searchHitArray) {
+                Map<String, Object> sourceMap = searchHit.getSource();
+                if (sourceMap != null) {
+                    return (Integer) sourceMap.get(fieldName);
+                }
+                return -1;
+
+            }
+
+        }
+        return null;
+    }
+
+    public ElasticBiFieldGroupByResult countQueryWithSubAggs(ElasticSearchRequest elasticSearchRequest, String filter, String outerAggType, String innerAggType, String type, String... indices) throws ITAMElasticSearchException {
+        ElasticBiFieldGroupByResult result = new ElasticBiFieldGroupByResult();
+        try {
+            log.debug("Preparing SearchRequestBuilder");
+            SearchRequestBuilder searchRequestBuilder = client.prepareSearch(indices).setIndicesOptions(IndicesOptions.fromOptions(true, true, true, true));
+            if (type != null) {
+                searchRequestBuilder.setTypes(type);
+            }
+            String mappingIndex = esConfig.getEsIndexName();
+
+            if (elasticSearchRequest.getFilter() != null) {
+                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", mappingIndex))).factory().call();
+                if (builders != null)
+                    builders.forEach(searchRequestBuilder::setQuery);
+            }
+
+            List<AbstractAggregationBuilder> aggregationBuilderList = prepareBiFieldSubAggregations(mappingIndex, elasticSearchRequest.getFilter(), elasticSearchRequest.getGroupByList(),
+                    elasticSearchRequest.isNeedNestedTotalCount(), elasticSearchRequest.getLimit(), outerAggType, innerAggType, elasticSearchRequest.getSort(), elasticSearchRequest.getInterval());
+
+            aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
+            searchRequestBuilder.setFetchSource(false);
+
+            //log.info("Firing query : {} " + searchRequestBuilder);
+            SearchResponse response = null;
+            try {
+                Instant startESTime = Instant.now();
+                response = searchRequestBuilder.execute().actionGet();
+                Instant finishESTime = Instant.now();
+                long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
+                log.info("ES countQueryWithSubAggs took: " + timeElapsed + "ms for query: " + searchRequestBuilder);
+                log.debug("ES query returned response : {}", response);
+            } catch (Exception e) {
+                monitoringConfig.getEsReadExceptionMeter().mark();
+                throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
+            }
+
+            result.setTotalCount(response.getHits().getTotalHits());
+            Map<String, Aggregation> aggregationMap = response.getAggregations().getAsMap();
+            Iterator<String> keyIterator = aggregationMap.keySet().iterator();
+            while (keyIterator.hasNext()) {
+                log.info("ES query returned successfully. Reading aggregation results.");
+                String key = keyIterator.next();
+                Aggregation aggregation = aggregationMap.get(key);
+
+                if (!elasticSearchRequest.isNeedNestedTotalCount() || !(aggregation instanceof InternalNested)) {
+                    Terms outerTermsAgg = null;
+
+                    Filter filterAgg = (Filter) aggregation;
+                    outerTermsAgg = filterAgg.getAggregations().get(elasticSearchRequest.getGroupByList().get(0));
+                    readBiFieldAggregations(elasticSearchRequest, outerTermsAgg, innerAggType, result);
+                } else {
+                    if (aggregation instanceof InternalNested) {
+                        Nested nestedAggr = (Nested) aggregation;
+                        result.setTotalCount(nestedAggr.getDocCount());
+                        // Get the sub-aggregation
+                        InternalAggregations internalAggregations = (InternalAggregations) nestedAggr.getAggregations();
+                        Terms outerTermsAgg = null;
+                        Filter filterAgg = (Filter) internalAggregations.get(ElasticConstants.ITAM_FILTERED_AGGREGATION_NAME);
+                        outerTermsAgg = (Terms) filterAgg.getAggregations().get(elasticSearchRequest.getGroupByList().get(0));
+                        readBiFieldAggregations(elasticSearchRequest, outerTermsAgg, innerAggType, result);
+
+                    }
+                }
+            }
+
+
+            return result;
+
+        } catch (ITAMElasticSearchException e) {
+            throw e;
+        } catch (Exception e) {
+            e.printStackTrace();
+            StringBuilder errorMessageBldr = new StringBuilder(e.getMessage());
+            Throwable cause = e.getCause();
+
+            while (cause != null) {
+                errorMessageBldr.append(" ");
+                errorMessageBldr.append(cause.getMessage());
+                cause = cause.getCause();
+            }
+
+            throw new ITAMElasticSearchException("ElasticSearch Query execution failed due to:" + errorMessageBldr.toString(), e);
+        }
+    }
+
+    /**
+     * Note : 1. Currently supports terms aggregations for first group by field and terms or cardinality aggregation for the
+     *        second group-by field.
+     * Note : 2. Nested type is checked only for the first group-by field. If first one is a sub-field of a nested type and nested counts are
+     *        required, second field is assumed to be another field of the same nested type.
+     *
+     * @param filterQuery Filter to be applied in aggregation.
+     * @param groupByList An Ordered list of aggregation fields. Currently, two are a must.
+     * @param needNestedAgg Boolean indicating if nested aggregation is to be built if the first
+     *                      group-by field is of nested type. See notes.
+     * @param limit No. of buckets to be returned in terms aggregations.
+     * @param outerAggType
+     * @param innerAggType
+     * @param sortField
+     * @param interval
+     * @return
+     * @throws Exception
+     */
+    private List<AbstractAggregationBuilder> prepareBiFieldSubAggregations(String mappingIndex, String filterQuery, List<String> groupByList, boolean needNestedAgg, Number limit, String outerAggType, String innerAggType, String sortField, String interval) throws Exception {
+        List<AbstractAggregationBuilder> aggregationBuilderList = new ArrayList<>(1);
+
+        String outerGrpByField = groupByList.get(0);
+        String innerGrpByField = groupByList.get(1);
+
+        log.info("Building aggregations for : outer - [{}] and inner - [{}]", outerGrpByField, innerGrpByField);
+
+        //String indexName = esConfig.getEsIndexName(); // TODO : Parameterize
+        // NOTE : Checking only for outer field.
+        Field outerGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(mappingIndex, groupByList.get(0));
+        if (outerGroupByTokenField == null) {
+            throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "Group-by token [" + groupByList.get(0) + "] does not exist in ES index.");
+        }
+        boolean isNested = outerGroupByTokenField.isNested();
+
+        Field innerGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(mappingIndex,
+                groupByList.get(1));
+        if (innerGroupByTokenField == null) {
+            throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION,
+                    "Group-by token [" + groupByList.get(1) + "] does not exist in ES index.");
+        }
+
+
+        //Determine if the current group by token has a keyword sub field
+        outerGrpByField = transformForKeyword(groupByList.get(0), outerGroupByTokenField, mappingIndex);
+
+        //Determine if the current group by token has a keyword sub field
+        innerGrpByField = transformForKeyword(groupByList.get(1), innerGroupByTokenField, mappingIndex);
+
+        // build filter
+        List<QueryBuilder> queryBuilders = new ArrayList<>();
+        if (StringUtils.isEmpty(filterQuery)) {
+            log.debug("No filter provided. Building 'match_all' query.");
+            queryBuilders.add(QueryBuilders.matchAllQuery());
+        } else {
+            queryBuilders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", mappingIndex))).factory().call();
+        }
+
+        if (isNested && needNestedAgg) {
+            log.debug("Building nested aggregation.");
+            String nestedPath = outerGroupByTokenField.nestPath();
+
+            NestedAggregationBuilder nestedAggrBuilder = AggregationBuilders.nested("aggs", nestedPath);
+
+            // TODO : Revisit this for nested path being sent as second param.
+            List<QueryBuilder> grpByFilters = getNestedTypeQueryBuilders(queryBuilders, nestedPath);
+            QueryBuilder aggFilter = buildGrpByFilter(grpByFilters);
+            if (aggFilter == null) {
+                aggFilter = QueryBuilders.matchAllQuery();
+            }
+            AbstractAggregationBuilder filterAgg = AggregationBuilders.filter(ElasticConstants.ITAM_FILTERED_AGGREGATION_NAME, aggFilter);
+            TermsAggregationBuilder outerTermsAggBuilder = AggregationBuilders.terms(groupByList.get(0))
+                    .field(outerGrpByField);
+
+            outerTermsAggBuilder.size(esConfig.getDefaultTermsMaxSize());
+            if (GroupByType.forType(innerAggType).equals(GroupByType.COUNT)) {
+                TermsAggregationBuilder innerTermsAggBuilder = AggregationBuilders.terms(groupByList.get(1))
+                        .field(innerGrpByField);
+                innerTermsAggBuilder.size(esConfig.getDefaultTermsMaxSize());
+                outerTermsAggBuilder.subAggregation(innerTermsAggBuilder);
+            } else if (GroupByType.forType(innerAggType).equals(GroupByType.DISTINCT)) {
+                CardinalityAggregationBuilder cardinality = getCardinalityAggregationBuilder(groupByList.get(1), innerGrpByField);
+                outerTermsAggBuilder.subAggregation(cardinality);
+            }
+            filterAgg.subAggregation(outerTermsAggBuilder);
+            nestedAggrBuilder.subAggregation(filterAgg);
+            aggregationBuilderList.add(nestedAggrBuilder);
+        } else {
+            /*AggregationBuilder filter = null;
+            if (!StringUtils.isEmpty(filterAttr)) {
+                filter = AggregationBuilders.filter("filterQ", QueryBuilders.termQuery(filterAttr,filterVal));
+            }*/
+            AbstractAggregationBuilder filterAgg = AggregationBuilders.filter("outer", queryBuilders.get(0));
+
+            TermsAggregationBuilder outerTermsAggBuilder = AggregationBuilders.terms(groupByList.get(0))
+                    .field(outerGrpByField);
+            outerTermsAggBuilder.size(esConfig.getDefaultTermsMaxSize());
+            if (GroupByType.forType(innerAggType).equals(GroupByType.COUNT)) {
+                TermsAggregationBuilder innerTermsAggBuilder = AggregationBuilders.terms(groupByList.get(1))
+                        .field(innerGrpByField);
+                innerTermsAggBuilder.size(esConfig.getDefaultTermsMaxSize());
+                outerTermsAggBuilder.subAggregation(innerTermsAggBuilder);
+            } else if (GroupByType.forType(innerAggType).equals(GroupByType.DISTINCT)) {
+                CardinalityAggregationBuilder cardinality = getCardinalityAggregationBuilder(groupByList.get(1), innerGrpByField);
+                outerTermsAggBuilder.subAggregation(cardinality);
+            }
+
+            filterAgg.subAggregation(outerTermsAggBuilder);
+            aggregationBuilderList.add(filterAgg);
+        }
+        return aggregationBuilderList;
+
+    }
+
 }
