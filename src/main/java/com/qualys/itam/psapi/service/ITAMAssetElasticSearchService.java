@@ -360,7 +360,7 @@ public class ITAMAssetElasticSearchService {
             // if sorting on "count" or the "group by token", do pagination here, else defer pagination to much later
             LinkedHashMap<String, String> sortMap = null;
             if (sort != null) {
-
+                sortMap = elasticSearchUtil.convertMultiJsonToMap(sort);
                 if ((sortMap.containsKey(Constants.COUNT)) || ((groupByList.size() > 0) && (sortMap.containsKey(groupByList.get(0))))) {
                     if (needBucketCount == true && pageSize > 0 && elasticResult.getTotalCount() > 0 && elasticResult.getBucketCount() > 0) {
                         elasticResult = getPaginatedResult(pageNumber, pageSize, elasticResult);
