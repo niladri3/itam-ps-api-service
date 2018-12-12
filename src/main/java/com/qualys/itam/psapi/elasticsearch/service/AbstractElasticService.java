@@ -118,17 +118,8 @@ public class AbstractElasticService {
 
             Matcher matcher = p.matcher(finalString);
             if (matcher.find()) {
-                System.out.println("1:" + matcher.group(1));
-                System.out.println("2:" + matcher.group(2));
-                System.out.println("3:" + matcher.group(3));
-                System.out.println("8:" + matcher.group(8));
-                System.out.println("9:" + matcher.group(9));
-                System.out.println("10:" + matcher.group(10));
-                System.out.println("11:" + matcher.group(11));
-
                 long mbs = new Double(Double.parseDouble(matcher.group(11))*1024*1024).longValue();
                 finalString = matcher.replaceFirst("$1$2$9"+mbs+"$12$13");
-                System.out.println("finalQuery : " + finalString);
             }
         }
         return finalString;
