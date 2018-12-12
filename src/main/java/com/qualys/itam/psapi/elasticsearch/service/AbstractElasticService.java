@@ -81,7 +81,9 @@ public class AbstractElasticService {
         if (!StringUtils.isEmpty(updatedQuery)) {
             for (Map.Entry<String, String> tokenMapping : Constants.trafficSummaryTokens.entrySet()) {
                 updatedQuery = updatedQuery.replaceAll(tokenMapping.getKey() + "\\s*:(?!\\s*\\()", tokenMapping.getValue() + ":")
-                        .replaceAll(tokenMapping.getKey() + " \\s*is null\\s*", tokenMapping.getValue() + " is null ");
+                        .replaceAll(tokenMapping.getKey() + " \\s*is null\\s*", tokenMapping.getValue() + " is null ")
+                        .replaceAll(tokenMapping.getKey() + "\\s*[<(!=)]\\s*", tokenMapping.getValue() + " <")
+                        .replaceAll(tokenMapping.getKey() + "\\s*[>(!=)]\\s*", tokenMapping.getValue() + " >");
             }
         }
         return updatedQuery;
