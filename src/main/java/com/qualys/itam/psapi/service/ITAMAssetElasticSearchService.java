@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.qualys.itam.datastore.cassandra.provider.CustomerIndexProvider;
 import com.qualys.itam.ps.datastore.provider.PSCustomerIndexProvider;
 import com.qualys.itam.psapi.config.ElasticSearchConfig;
+import com.qualys.itam.psapi.elasticsearch.ElasticConstants;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticPaginationRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticSearchRequest;
 import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
@@ -359,12 +360,29 @@ public class ITAMAssetElasticSearchService {
             // if sorting on "count" or the "group by token", do pagination here, else defer pagination to much later
             LinkedHashMap<String, String> sortMap = null;
             if (sort != null) {
-                sortMap = elasticSearchUtil.convertMultiJsonToMap(sort);
+
+                if ((sortMap.containsKey(Constants.COUNT)) || ((groupByList.size() > 0) && (sortMap.containsKey(groupByList.get(0))))) {
+                    if (needBucketCount == true && pageSize > 0 && elasticResult.getTotalCount() > 0 && elasticResult.getBucketCount() > 0) {
+                        elasticResult = getPaginatedResult(pageNumber, pageSize, elasticResult);
+                    } else if (needBucketCount == false && pageSize > 0 && elasticResult.getTotalCount() > 0) {
+                        // For aggregation for which we do not need the total bucket count (dashboard queries, left filters and top charts)
+                        // in the getPaginatedResultsWithoutBuckets, remove the NA and Empty bucket values, but do not reduce the total count
+                        // because anyways for the left side filters and top charts, the total count is not used
+                        // and for all dashboard queries except OS Distribution widget the total count is not used
+                        // And for OS Distribution widget, even if we remove NA and Empty buckets, we should not subtract that count from total count
+                        // because when we click on that value, it would take us to the asset list page and if the total count is changed in the widget,
+                        // that will be different from the total count on the asset list page
+                        // So we decided that we will not change the total count at all.
+                        elasticResult = getPaginatedResultWithoutBuckets(pageNumber, pageSize, elasticResult);
+                    }
+                }
+
+               /* sortMap = elasticSearchUtil.convertMultiJsonToMap(sort);
                 if ( (sortMap.containsKey(Constants.COUNT)) || ((groupByList.size() > 0) && (sortMap.containsKey(groupByList.get(0)))) ) {
                     if (pageSize > 0 && pageSize.longValue() < elasticResult.getBucketCount()) {
                         elasticResult = getPaginatedResult(pageNumber, pageSize, elasticResult);
                     }
-                }
+                }*/
             }
         } /*catch (ElasticIndexException ie) {
             throw new ElasticsearchException(ElasticsearchErrorCode.ELASTIC_NODE_NOT_AVAILABLE_EXCEPTION, ie);
@@ -376,8 +394,46 @@ public class ITAMAssetElasticSearchService {
         return elasticResult;
     }
 
+    public ElasticResult getPaginatedResultWithoutBuckets(Long pageNumber, Long pageSize, ElasticResult elasticResult) {
+        // This method gets called only for the aggregations that do not need bucket count
+        // example for dashboard queries, left side filters and top charts
+        // So we will remove NA or Empty, per requirements for dashboard queries, left side filters and charts
+        if (pageNumber.longValue() < 0)
+            return elasticResult;
 
-    public ElasticResult getPaginatedResult(Long pageNumber, Long pageSize, ElasticResult elasticResult) {
+        /*
+            ITAM-577
+            The pagination is working fine.
+            But the problem is , whenever the grouped result has a blank entry , the calling API , removes that entry before returning the result.
+            This is resulting in , one less entry returned.
+            Fixing this , filtering buckets with empty/NA value from fetched buckets.
+         */
+        Long naCount = elasticResult.getCount().get(Constants.NA_ARTIFACT_VALUE)==null?0L:elasticResult.getCount().get(Constants.NA_ARTIFACT_VALUE);
+        Long emptyCount = elasticResult.getCount().get(Constants.EMPTY_ARTIFACT_VALUE)==null?0L:elasticResult.getCount().get(Constants.EMPTY_ARTIFACT_VALUE);
+        //Long zeroCount = elasticResult.getCount().get(Constants.ZERO_ARTIFACT_VALUE)==null?0L:elasticResult.getCount().get(Constants.ZERO_ARTIFACT_VALUE);
+        //Filtering bucket keys based on the pagination parameters
+        List<String> filteredKeys = new ArrayList<>(elasticResult.getCount().keySet().stream().filter(x -> !Constants.EMPTY_ARTIFACT_VALUE.equals(x) && !Constants.NA_ARTIFACT_VALUE.equals(x)).skip(pageNumber * pageSize).limit((pageSize)).collect(Collectors.toList()));
+
+        //Getting paginated count map based on filtered keys
+        LinkedHashMap filteredMap = new LinkedHashMap<>(elasticResult.getCount());
+        filteredMap.keySet().retainAll(filteredKeys);
+
+        /*
+        return ElasticResult.builder()
+                .bucketCount(elasticResult.getCount().size())
+                .count(filteredMap)
+                .totalCount(elasticResult.getTotalCount() - (naCount + emptyCount))
+                .build();
+                */
+        return ElasticResult.builder()
+                .bucketCount(elasticResult.getCount().size())
+                .count(filteredMap)
+                .totalCount(elasticResult.getTotalCount())
+                .build();
+    }
+
+
+   /* public ElasticResult getPaginatedResult(Long pageNumber, Long pageSize, ElasticResult elasticResult) {
         if (pageNumber.longValue() < 0)
             return elasticResult;
 
@@ -392,6 +448,69 @@ public class ITAMAssetElasticSearchService {
                 .count(filteredMap)
                 .totalCount(elasticResult.getTotalCount())
                 .build();
+    }*/
+
+    public ElasticResult getPaginatedResult(Long pageNumber, Long pageSize, ElasticResult elasticResult) {
+        // This method gets called only for the group bys that needs need bucket count
+        // So we will not remove NA or Empty
+        if (pageNumber.longValue() < 0)
+            return elasticResult;
+
+        /*
+            ITAM-577
+            The pagination is working file.
+            But the problem is , whenever the grouped result has a blank entry , the calling API , removes that entry before returning the result.
+            This is resulting in , one less entry returned.
+            Fixing this , filtering buckets with empty/NA value from fetched buckets.
+            -- Decision was made later on to not filter out NA/Empty buckets
+         */
+       //Long naCount = elasticResult.getCount().get(Constants.NA_ARTIFACT_VALUE)==null?0L:elasticResult.getCount().get(Constants.NA_ARTIFACT_VALUE);
+        //Long emptyCount = elasticResult.getCount().get(Constants.EMPTY_ARTIFACT_VALUE)==null?0L:elasticResult.getCount().get(Constants.EMPTY_ARTIFACT_VALUE);
+        //Long zeroCount = elasticResult.getCount().get(Constants.ZERO_ARTIFACT_VALUE)==null?0L:elasticResult.getCount().get(Constants.ZERO_ARTIFACT_VALUE);
+        //Filtering bucket keys based on the pagination parameters
+
+        //List<String> filteredKeys = new ArrayList<>(elasticResult.getCount().keySet().stream().filter(x -> !Constants.EMPTY_ARTIFACT_VALUE.equals(x) && !Constants.NA_ARTIFACT_VALUE.equals(x)).skip(pageNumber * pageSize).limit((pageSize)).collect(Collectors.toList()));
+        List<String> filteredKeys = new ArrayList<>(elasticResult.getCount().keySet().stream().skip(pageNumber * pageSize).limit((pageSize)).collect(Collectors.toList()));
+
+        //Getting paginated count map based on filtered keys
+        LinkedHashMap filteredMap = new LinkedHashMap<>(elasticResult.getCount());
+        filteredMap.keySet().retainAll(filteredKeys);
+
+        /*
+        Long currentBucketCount = elasticResult.getBucketCount();
+        Long currentTotalCount = elasticResult.getTotalCount();
+        if (naCount > 0) {
+            currentBucketCount--;
+            currentTotalCount = currentTotalCount - naCount;
+        }
+        if (emptyCount > 0) {
+            currentBucketCount--;
+            currentTotalCount = currentTotalCount - emptyCount;
+        }
+        if (zeroCount > 0) {
+            currentBucketCount--;
+            currentTotalCount = currentTotalCount - zeroCount;
+        }
+
+        return ElasticResult.builder()
+                .bucketCount(currentBucketCount)
+                .count(filteredMap)
+                .totalCount(currentTotalCount)
+                .build();
+        */
+        /*
+        return ElasticResult.builder()
+                .bucketCount(naCount > 0 ? emptyCount > 0 ? elasticResult.getBucketCount() - 2 : elasticResult.getBucketCount() - 1 : emptyCount > 0 ? elasticResult.getBucketCount() - 1 : elasticResult.getBucketCount())
+                .count(filteredMap)
+                .totalCount(elasticResult.getTotalCount() - (naCount + emptyCount))
+                .build();
+                */
+        return ElasticResult.builder()
+                .bucketCount(elasticResult.getBucketCount())
+                .count(filteredMap)
+                .totalCount(elasticResult.getTotalCount())
+                .build();
+
     }
 
 
@@ -495,6 +614,62 @@ public class ITAMAssetElasticSearchService {
         return elasticSearchService.countQueryWithSubAggsOpenPorts(elasticSearchRequest, filter, outerType, innerType, esIndexType, CollectionUtils.getArray(esIndexName));
     }
 
+    public ElasticBiFieldGroupByResult subGrpByForOSAndHW(String customerUUID, String filter, List<String> groupByList, String startDate, String endDate, boolean needNested, String outerType, String innerType, Number limit, Long pageNumber, Long pageSize) throws ValidationException {
+        ElasticSearchRequest elasticSearchRequest = new ElasticSearchRequest();
 
+        String esIndexName = psCustomerIndexProvider.getCustomerIndexName(customerUUID);
+        // Add customerId filter
+        StringBuilder queryBuilder = new StringBuilder();
+        // TODO : Validate inout dates.
+
+        String lastUpdatedDateFilter = buildLastUpdatedDateFilter(startDate, endDate);
+        if (null != filter) {
+            queryBuilder.append("customerUUID: `" + customerUUID + "` AND (" + filter + ")" + lastUpdatedDateFilter);
+        } else {
+            queryBuilder.append("customerUUID: `" + customerUUID + "`" + lastUpdatedDateFilter);
+        }
+
+        String modifiedFilterQuery = queryBuilder.toString();
+        modifiedFilterQuery = elasticSearchService.replaceUserTokens(modifiedFilterQuery);
+        log.debug("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
+        if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery)) {
+            elasticSearchRequest.setFilter(modifiedFilterQuery);
+        }
+
+        elasticSearchRequest.setGroupByList(groupByList);
+        elasticSearchRequest.setNeedNestedTotalCount(needNested);
+        elasticSearchRequest.setLimit(pageSize <= 0 ? 100000 : pageSize * esConfig.getPageOffsetMultiplier());
+
+        log.debug("ElasticSearchRequest - {}", elasticSearchRequest);
+
+        log.info("Grouping assets in ES on type [{}] and index [{}]", esIndexType, CollectionUtils.getArray(esIndexName));
+        return elasticSearchService.countQueryWithSubAggs(elasticSearchRequest, filter, outerType, innerType, esIndexType, CollectionUtils.getArray(esIndexName));
+    }
+
+    public String readCustomerIdForUUID(String customerUUID) {
+        ElasticResult elasticResult;
+        try {
+            String esIndexName = psCustomerIndexProvider.getCustomerIndexName(customerUUID);
+            String[] indices = CollectionUtils.getArray(esIndexName);
+
+            ElasticPaginationRequest elasticSearchRequest = new ElasticPaginationRequest();
+            // Add customerId filter
+            StringBuilder queryBuilder = new StringBuilder();
+            queryBuilder.append("customerUUID: `" + customerUUID + "`");
+
+            String modifiedFilterQuery = queryBuilder.toString();
+
+            if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery))
+                elasticSearchRequest.setFilter(modifiedFilterQuery);
+
+            elasticSearchRequest.setPageSize(1);
+
+            return elasticSearchService.readUUIDForId(elasticSearchRequest, ElasticConstants.ES_CUSTOMERID_PROPERTY_NAME, esIndexType, indices);
+        } catch (Exception e) {
+            ServiceException se = new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_EXECUTE_COUNT_QUERY, e);
+            se.setMessageParams(e.getMessage());
+            throw se;
+        }
+    }
 
 }
