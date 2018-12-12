@@ -44,6 +44,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         // build and set filter
         String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, assetUUIDs, filterQuery, startTs, endTs);
         modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
+        modifiedQuery = manipulateTrafficValues(modifiedQuery);
         esRequest.setFilter(modifiedQuery);
         esRequest.setPageSize(Constants.ES_MAX_SEARCH_RECORDS_SIZE);
         // Set sort param
@@ -59,6 +60,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
 
         String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, assetUUIDs, filterQuery, startTs, endTs);
         modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
+        modifiedQuery = manipulateTrafficValues(modifiedQuery);
         esRequest.setFilter(modifiedQuery);
         esRequest.setGroupByQueryList(groupByList);
         esRequest.setNeedNestedTotalCount(false);
@@ -91,6 +93,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
 
         String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, assetUUIDs, filterQuery, startTs, endTs);
         modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
+        modifiedQuery = manipulateTrafficValues(modifiedQuery);
         esRequest.setFilter(modifiedQuery);
         esRequest.setNeedNestedTotalCount(false);
         List<GenericGroupByIdResponseEntry> responseEntryList = elasticSearchService.countQueryWithTriFieldSubAggs(esRequest, Constants.TRAFFIC_ES_TYPE, trafficIndices.toArray(new String[trafficIndices.size()]));

@@ -13,6 +13,8 @@ import org.springframework.util.StringUtils;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 
 public class AbstractElasticService {
@@ -79,7 +81,9 @@ public class AbstractElasticService {
         if (!StringUtils.isEmpty(updatedQuery)) {
             for (Map.Entry<String, String> tokenMapping : Constants.trafficSummaryTokens.entrySet()) {
                 updatedQuery = updatedQuery.replaceAll(tokenMapping.getKey() + "\\s*:(?!\\s*\\()", tokenMapping.getValue() + ":")
-                        .replaceAll(tokenMapping.getKey() + " \\s*is null\\s*", tokenMapping.getValue() + " is null ");
+                        .replaceAll(tokenMapping.getKey() + " \\s*is null\\s*", tokenMapping.getValue() + " is null ")
+                        .replaceAll(tokenMapping.getKey() + "\\s*[<(!=)]\\s*", tokenMapping.getValue() + " <")
+                        .replaceAll(tokenMapping.getKey() + "\\s*[>(!=)]\\s*", tokenMapping.getValue() + " >");
             }
         }
         return updatedQuery;
@@ -100,6 +104,34 @@ public class AbstractElasticService {
             }
         }
         return updatedQuery;
+    }
+
+    /**
+     * Ingress and Egress values provided by user are in MBs. Before searching on ES, they are converted into bytes.
+     * @param query
+     * @return
+     */
+    public String manipulateTrafficValues(String query) {
+        String finalString = query;
+        for (String searchToken : searchTokenMappingConfig.getTrafficValueTokens()) {
+            Pattern p = Pattern.compile("(\\b" + searchToken + "\\b\\s*)((:)|(>=)|(<=)|(>)|(<))((\\s*)(([0-9]*['.']?[0-9]*)(.*?\\s*))((\\s|$)))");
+
+            Matcher matcher = p.matcher(finalString);
+            if (matcher.find()) {
+                System.out.println("1:" + matcher.group(1));
+                System.out.println("2:" + matcher.group(2));
+                System.out.println("3:" + matcher.group(3));
+                System.out.println("8:" + matcher.group(8));
+                System.out.println("9:" + matcher.group(9));
+                System.out.println("10:" + matcher.group(10));
+                System.out.println("11:" + matcher.group(11));
+
+                long mbs = new Double(Double.parseDouble(matcher.group(11))*1024*1024).longValue();
+                finalString = matcher.replaceFirst("$1$2$9"+mbs+"$12$13");
+                System.out.println("finalQuery : " + finalString);
+            }
+        }
+        return finalString;
     }
 
 }
