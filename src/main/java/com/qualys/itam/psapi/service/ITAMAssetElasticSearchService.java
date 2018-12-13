@@ -514,32 +514,6 @@ public class ITAMAssetElasticSearchService {
     }
 
 
-    public String readCustomerUUIDForId(String customerUUID) {
-        ElasticResult elasticResult;
-        try {
-
-            ElasticPaginationRequest elasticSearchRequest = new ElasticPaginationRequest();
-            // Add customerId filter
-            StringBuilder queryBuilder = new StringBuilder();
-            queryBuilder.append("asset.customerUUID: " + customerUUID);
-
-            String modifiedFilterQuery = queryBuilder.toString();
-
-            if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery))
-                elasticSearchRequest.setFilter(modifiedFilterQuery);
-
-            elasticSearchRequest.setPageSize(1);
-
-            return elasticSearchService.readCustomerUUIDForCustId(elasticSearchRequest);
-        } /*catch (ElasticIndexException ie) {
-            throw new ElasticsearchException(ElasticsearchErrorCode.ELASTIC_NODE_NOT_AVAILABLE_EXCEPTION, ie);
-        } */ catch (Exception e) {
-            ServiceException se = new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_EXECUTE_COUNT_QUERY, e);
-            se.setMessageParams(e.getMessage());
-            throw se;
-        }
-    }
-
     public ElasticBiFieldGroupByResult subGrpByForOpenPorts(String customerUUID, String filter, List<String> groupByList, String sort, String startDate, String endDate, boolean needNested, String outerType, String innerType, Number limit, Long pageNumber, Long pageSize) throws ServiceException, ValidationException {
         ElasticSearchRequest elasticSearchRequest = new ElasticSearchRequest();
 
