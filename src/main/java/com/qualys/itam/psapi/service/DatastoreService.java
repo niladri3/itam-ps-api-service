@@ -27,6 +27,7 @@ import com.qualys.itam.psapi.model.elasticsearch.*;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
 import com.qualys.itam.psapi.response.ITAMGrpByResponse;
 import com.qualys.itam.psapi.response.ITAMPSAssetSearchResponse;
+import com.qualys.itam.psapi.response.PassiveScannerListResponseEntry;
 import com.qualys.itam.psapi.service.helper.sort.asset.*;
 import com.qualys.itam.psapi.service.util.AssetESUtils;
 import com.qualys.itam.psapi.util.APIUtils;
@@ -1844,8 +1845,9 @@ public class DatastoreService {
      * @param assetUUID
      * @return
      */
-    public Map<ScannerInfo, List<ScannerInfo>> getAssetScannerDetails(String customerUUID, String assetUUID) throws ITAMDatabaseException {
+    public List<PassiveScannerListResponseEntry> getAssetScannerDetails(String customerUUID, String assetUUID) throws ITAMDatabaseException {
         Set<ScannerInfo> scanners = new HashSet<>();
+        List<PassiveScannerListResponseEntry> passiveScannerEntries = new ArrayList<>();
         PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getAssetScannerDetails(customerUUID, assetUUID);
         if (!CollectionUtils.isNullOrEmpty(psAssetDetails.getAssetMigrateHistory())) {
             for (AssetMigrate assetMigrate : psAssetDetails.getAssetMigrateHistory()) {
@@ -1880,8 +1882,17 @@ public class DatastoreService {
         }
 
         scannerMap.keySet().stream().sorted(new ScannerInfo.ScannerLastSeenComparator()).collect(Collectors.toSet());
-        List<ScannerInfo> sortedScanners = scanners.stream().sorted(new ScannerInfo.ScannerLastSeenComparator()).collect(Collectors.toList());
-        return scannerMap;
+
+        // Build response.
+        if (!scannerMap.isEmpty()) {
+            for (Map.Entry<ScannerInfo, List<ScannerInfo>> mapEntry : scannerMap.entrySet()) {
+                PassiveScannerListResponseEntry finalScannerEntry = new PassiveScannerListResponseEntry();
+                finalScannerEntry.setScannerInfo(mapEntry.getKey());
+                finalScannerEntry.setScannerHistory(mapEntry.getValue());
+                passiveScannerEntries.add(finalScannerEntry);
+            }
+        }
+        return passiveScannerEntries;
     }
 
     public ITAMGrpByResponse groupByHwProductTwoLevel(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException, ValidationException {

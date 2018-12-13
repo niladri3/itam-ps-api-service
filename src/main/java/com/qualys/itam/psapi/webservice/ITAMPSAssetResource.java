@@ -13,6 +13,7 @@ import com.qualys.itam.psapi.model.elasticsearch.ScannerInfo;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
 import com.qualys.itam.psapi.response.ITAMGrpByResponse;
 import com.qualys.itam.psapi.response.ITAMPSAssetSearchResponse;
+import com.qualys.itam.psapi.response.PassiveScannerListResponseEntry;
 import com.qualys.itam.psapi.service.DatastoreService;
 import com.qualys.itam.psapi.util.GenericRESTResponseHandler;
 import com.qualys.itam.psapi.util.SanityValidator;
@@ -807,8 +808,8 @@ public class ITAMPSAssetResource {
             }
 
             try {
-                Map<ScannerInfo, List<ScannerInfo>> scanners = datastoreService.getAssetScannerDetails(customerUUID, assetUUID);
-                return GenericRESTResponseHandler.generateResponseJSON(scanners, false);
+                List<PassiveScannerListResponseEntry> passiveScannerListResponseEntries = datastoreService.getAssetScannerDetails(customerUUID, assetUUID);
+                return GenericRESTResponseHandler.generateResponseJSON(passiveScannerListResponseEntries, false);
             } catch (ServiceException exception) {
                 log.error("Error while retrieving passive scanner information.", exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
