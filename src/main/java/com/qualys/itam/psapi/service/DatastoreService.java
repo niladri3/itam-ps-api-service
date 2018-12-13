@@ -513,6 +513,7 @@ public class DatastoreService {
         List<String> groupBy = new ArrayList<>();
         ITAMGrpByResponse itamGrpByResponse = null;
         if (groupByToken.equals("operatingSystem.name")) {
+            groupBy.add("operatingSystem.categoryId");
             groupBy.add("operatingSystem.productId");
             itamGrpByResponse = groupByOsName(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("operatingSystem.edition")) {
@@ -1894,7 +1895,7 @@ public class DatastoreService {
         Instant finishTimeForES = Instant.now();
         long timeElapsedForES = Duration.between(startTimeForES, finishTimeForES).toMillis();
         log.info("Time taken to fetch asset data groupByHwProductTwoLevel from ES for CustomerUUID : " + customerUUID + " is : "  + timeElapsedForES + "ms.");
-        String customerId = itamAssetElasticSearchService.readCustomerIdForUUID(customerUUID);
+       // String customerId = itamAssetElasticSearchService.readCustomerIdForUUID(customerUUID);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
         long totalCount = elasticResult.getTotalCount();
         itamGrpByResponse.setTotalCount(totalCount);
@@ -2015,7 +2016,7 @@ public class DatastoreService {
         Instant finishTimeForES = Instant.now();
         long timeElapsedForES = Duration.between(startTimeForES, finishTimeForES).toMillis();
         log.info("Time taken to fetch asset data groupByHwModelTwoLevel from ES for CustomerUUID : " + customerUUID + " is : "  + timeElapsedForES + "ms.");
-        String customerId = itamAssetElasticSearchService.readCustomerIdForUUID(customerUUID);
+       // String customerId = itamAssetElasticSearchService.readCustomerIdForUUID(customerUUID);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
         long totalCount = elasticResult.getTotalCount();
         itamGrpByResponse.setTotalCount(totalCount);
