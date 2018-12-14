@@ -1466,7 +1466,7 @@ public class ElasticSearchService extends AbstractElasticService {
         log.debug("bucketCount : {}", bucketCount);
     }
 
-    public ElasticBiFieldGroupByResult countQueryWithSubAggsOpenPorts(ElasticSearchRequest elasticSearchRequest, String filter, String outerAggType, String innerAggType, String type, String... indices) throws ITAMElasticSearchException {
+    public ElasticBiFieldGroupByResult countQueryWithSubAggsOpenPorts(ElasticSearchRequest elasticSearchRequest, String filter, String outerAggType, String innerAggType, String type, String mappingIndex, String... indices) throws ITAMElasticSearchException {
         ElasticBiFieldGroupByResult result = new ElasticBiFieldGroupByResult();
         try {
             log.debug("Preparing SearchRequestBuilder");
@@ -1476,12 +1476,12 @@ public class ElasticSearchService extends AbstractElasticService {
             }
             String indexName = esConfig.getEsIndexName();
             if (elasticSearchRequest.getFilter() != null) {
-                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", indexName))).factory().call();
+                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", mappingIndex))).factory().call();
                 if (builders != null)
                     builders.forEach(searchRequestBuilder::setQuery);
             }
 
-            List<AbstractAggregationBuilder> aggregationBuilderList = prepareBiFieldSubAggregationsOpenPorts(elasticSearchRequest.getFilter(), elasticSearchRequest.getGroupByList(),
+            List<AbstractAggregationBuilder> aggregationBuilderList = prepareBiFieldSubAggregationsOpenPorts(mappingIndex, elasticSearchRequest.getFilter(), elasticSearchRequest.getGroupByList(),
                     elasticSearchRequest.isNeedNestedTotalCount(), elasticSearchRequest.getLimit(), outerAggType, innerAggType, elasticSearchRequest.getSort(), elasticSearchRequest.getInterval());
 
             aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
@@ -1565,7 +1565,7 @@ public class ElasticSearchService extends AbstractElasticService {
      * @return
      * @throws Exception
      */
-    private List<AbstractAggregationBuilder> prepareBiFieldSubAggregationsOpenPorts(String filterQuery, List<String> groupByList, boolean needNestedAgg, Number limit, String outerAggType, String innerAggType, String sortField, String interval) throws Exception {
+    private List<AbstractAggregationBuilder> prepareBiFieldSubAggregationsOpenPorts(String mappingIndex, String filterQuery, List<String> groupByList, boolean needNestedAgg, Number limit, String outerAggType, String innerAggType, String sortField, String interval) throws Exception {
         List<AbstractAggregationBuilder> aggregationBuilderList = new ArrayList<>(1);
 
         LinkedHashMap<String, String> sortMap = null;
@@ -1584,15 +1584,14 @@ public class ElasticSearchService extends AbstractElasticService {
 
         log.info("Building aggregations for : outer - [{}] and inner - [{}]", outerGrpByField, innerGrpByField);
 
-        String indexName = esConfig.getEsIndexName(); // TODO : Parameterize
         // NOTE : Checking only for outer field.
-        Field outerGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByList.get(0));
+        Field outerGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(mappingIndex, groupByList.get(0));
         if (outerGroupByTokenField == null) {
             throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "Group-by token [" + groupByList.get(0) + "] does not exist in ES index.");
         }
         boolean isNested = outerGroupByTokenField.isNested();
 
-        Field innerGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName,
+        Field innerGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(mappingIndex,
                 groupByList.get(1));
         if (innerGroupByTokenField == null) {
             throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION,
@@ -1601,10 +1600,10 @@ public class ElasticSearchService extends AbstractElasticService {
 
 
         //Determine if the current group by token has a keyword sub field
-        outerGrpByField = transformForKeyword(groupByList.get(0), outerGroupByTokenField, indexName);
+        outerGrpByField = transformForKeyword(groupByList.get(0), outerGroupByTokenField, mappingIndex);
 
         //Determine if the current group by token has a keyword sub field
-        innerGrpByField = transformForKeyword(groupByList.get(1), innerGroupByTokenField, indexName);
+        innerGrpByField = transformForKeyword(groupByList.get(1), innerGroupByTokenField, mappingIndex);
 
         // build filter
         List<QueryBuilder> queryBuilders = new ArrayList<>();
@@ -1612,7 +1611,7 @@ public class ElasticSearchService extends AbstractElasticService {
             log.debug("No filter provided. Building 'match_all' query.");
             queryBuilders.add(QueryBuilders.matchAllQuery());
         } else {
-            queryBuilders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", indexName))).factory().call();
+            queryBuilders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", mappingIndex))).factory().call();
         }
 
         if (isNested && needNestedAgg) {
@@ -1763,87 +1762,7 @@ public class ElasticSearchService extends AbstractElasticService {
 
     }
 
-    public String readUUIDForId(ElasticPaginationRequest request, String fieldName, String type, String... indices) {
-        SearchRequestBuilder searchRequestBuilder = client.prepareSearch(indices).setIndicesOptions(IndicesOptions.fromOptions(true, true, true, true));
-        if (type != null) {
-            searchRequestBuilder.setTypes(type);
-        }
-
-        if (request.getFilter() == null || request.getFilter().isEmpty()) {
-            searchRequestBuilder.setQuery(QueryBuilders.matchAllQuery());
-        } else {
-            // Using Aggregation
-
-            List<QueryBuilder> builders;
-            try {
-
-                String indexName = esConfig.getEsIndexName();
-
-                //builders = (List)((ParsedQuery)qqlInterpreter.parse(filterQuery)).factory().call();
-                builders = (List) ((ParsedQuery) qqlInterpreter.parse(request.getFilter(), ImmutableMap.of("platform.entityClass", indexName))).factory().call();
-
-                if (builders != null)
-                    builders.forEach(searchRequestBuilder::setQuery);
-            } catch (Exception e) {
-                throw new ITAMElasticSearchException("Invalid filter:" + e.getMessage(), e);
-            }
-        }
-
-        searchRequestBuilder.setFrom(request.getPageNumber() * request.getPageSize());
-
-        if (request.getPageSize() > 0) {
-            searchRequestBuilder.setSize(request.getPageSize());
-        }
-
-        SearchResponse searchResponse;
-        //log.debug("Firing query : " + searchRequestBuilder);
-        try {
-            Instant startESTime = Instant.now();
-            searchResponse = searchRequestBuilder.execute().get();
-            Instant finishESTime = Instant.now();
-            long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
-            log.info("ES readUUIDForId query took: " + timeElapsed + "ms for query: " + searchRequestBuilder);
-            log.debug("ES query returned response : {}", searchResponse); // TODO : check readable?
-        } catch (Exception e) {
-            monitoringConfig.getEsReadExceptionMeter().mark();
-            throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
-        }
-
-        ESAssetIdsSearchResult elasticResult = new ESAssetIdsSearchResult();
-
-        SearchHits searchHits = searchResponse.getHits();
-
-        if (searchHits != null) {
-            elasticResult.setScrollId(searchResponse.getScrollId());
-            long totalCount = searchHits.getTotalHits();
-            if (totalCount == 0) {
-                return null;
-            }
-            elasticResult.setTotalCount(searchHits.getTotalHits());
-            SearchHit[] searchHitArray = searchHits.getHits();
-            Integer sourceMap = extractIntegerFieldValueFromSearchHitArray(fieldName, searchHitArray);
-            return sourceMap.toString();
-        }
-
-        return "-1";
-    }
-
-    private Integer extractIntegerFieldValueFromSearchHitArray(String fieldName, SearchHit[] searchHitArray) {
-        if (searchHitArray != null) {
-            for (SearchHit searchHit : searchHitArray) {
-                Map<String, Object> sourceMap = searchHit.getSource();
-                if (sourceMap != null) {
-                    return (Integer) sourceMap.get(fieldName);
-                }
-                return -1;
-
-            }
-
-        }
-        return null;
-    }
-
-    public ElasticBiFieldGroupByResult countQueryWithSubAggs(ElasticSearchRequest elasticSearchRequest, String filter, String outerAggType, String innerAggType, String type, String... indices) throws ITAMElasticSearchException {
+    public ElasticBiFieldGroupByResult countQueryWithSubAggs(ElasticSearchRequest elasticSearchRequest, String filter, String outerAggType, String innerAggType, String type, String mappingIndex, String... indices) throws ITAMElasticSearchException {
         ElasticBiFieldGroupByResult result = new ElasticBiFieldGroupByResult();
         try {
             log.debug("Preparing SearchRequestBuilder");
@@ -1851,7 +1770,6 @@ public class ElasticSearchService extends AbstractElasticService {
             if (type != null) {
                 searchRequestBuilder.setTypes(type);
             }
-            String mappingIndex = esConfig.getEsIndexName();
 
             if (elasticSearchRequest.getFilter() != null) {
                 List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", mappingIndex))).factory().call();

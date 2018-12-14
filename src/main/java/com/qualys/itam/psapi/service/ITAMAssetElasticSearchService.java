@@ -585,7 +585,7 @@ public class ITAMAssetElasticSearchService {
         log.debug("ElasticSearchRequest - {}", elasticSearchRequest);
 
         log.info("Grouping assets in ES on type [{}] and index [{}]", esIndexType, CollectionUtils.getArray(esIndexName));
-        return elasticSearchService.countQueryWithSubAggsOpenPorts(elasticSearchRequest, filter, outerType, innerType, esIndexType, CollectionUtils.getArray(esIndexName));
+        return elasticSearchService.countQueryWithSubAggsOpenPorts(elasticSearchRequest, filter, outerType, innerType, esIndexType, esConfig.getEsPSAssetStaticIndexName(), CollectionUtils.getArray(esIndexName));
     }
 
     public ElasticBiFieldGroupByResult subGrpByForOSAndHW(String customerUUID, String filter, List<String> groupByList, String startDate, String endDate, boolean needNested, String outerType, String innerType, Number limit, Long pageNumber, Long pageSize) throws ValidationException {
@@ -617,33 +617,7 @@ public class ITAMAssetElasticSearchService {
         log.debug("ElasticSearchRequest - {}", elasticSearchRequest);
 
         log.info("Grouping assets in ES on type [{}] and index [{}]", esIndexType, CollectionUtils.getArray(esIndexName));
-        return elasticSearchService.countQueryWithSubAggs(elasticSearchRequest, filter, outerType, innerType, esIndexType, CollectionUtils.getArray(esIndexName));
-    }
-
-    public String readCustomerIdForUUID(String customerUUID) {
-        ElasticResult elasticResult;
-        try {
-            String esIndexName = psCustomerIndexProvider.getCustomerIndexName(customerUUID);
-            String[] indices = CollectionUtils.getArray(esIndexName);
-
-            ElasticPaginationRequest elasticSearchRequest = new ElasticPaginationRequest();
-            // Add customerId filter
-            StringBuilder queryBuilder = new StringBuilder();
-            queryBuilder.append("customerUUID: `" + customerUUID + "`");
-
-            String modifiedFilterQuery = queryBuilder.toString();
-
-            if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery))
-                elasticSearchRequest.setFilter(modifiedFilterQuery);
-
-            elasticSearchRequest.setPageSize(1);
-
-            return elasticSearchService.readUUIDForId(elasticSearchRequest, ElasticConstants.ES_CUSTOMERID_PROPERTY_NAME, esIndexType, indices);
-        } catch (Exception e) {
-            ServiceException se = new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_EXECUTE_COUNT_QUERY, e);
-            se.setMessageParams(e.getMessage());
-            throw se;
-        }
+        return elasticSearchService.countQueryWithSubAggs(elasticSearchRequest, filter, outerType, innerType, esIndexType, esConfig.getEsPSAssetStaticIndexName(), CollectionUtils.getArray(esIndexName));
     }
 
 }
