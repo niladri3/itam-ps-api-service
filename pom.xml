@@ -30,8 +30,7 @@
         <!-- Platform experimental libraries-es Properties -->
         <libraries-es.version>1.0-SNAPSHOT</libraries-es.version>
 
-        <itam.pscommon.version>0.9.1</itam.pscommon.version>
-        <itam.common.version>1.0.1.0</itam.common.version>
+        <itam.pscommon.version>1.0.0.0-SNAPSHOT</itam.pscommon.version>
 
 
         <!-- Other Required Properties-->
