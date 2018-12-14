@@ -180,7 +180,7 @@ public class ITAMPSAssetResource {
                     name = "limit", value = "Limit number of rows to be returned e.g. 5",
                     dataType = "Number", paramType = "query"),
             @ApiImplicitParam(
-                    name = "sort", value = "Sorting fields in JSON format e.g. [{\"dateTime\":\"asc\"}]",
+                    name = "sort", value = "Sorting fields in JSON format e.g. [{\"hardware.manufacturer\":\"asc\"}]",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
                     name = "interval", value = "GroupBy interval for date fields. Valid values are y(year), q(quarter), M(month), w(week), d(day), h(hour), m(minute), s(second) e.g. 1d",
@@ -281,7 +281,7 @@ public class ITAMPSAssetResource {
                     name = "limit", value = "Limit number of rows to be returned e.g. 5",
                     dataType = "Number", paramType = "query"),
             @ApiImplicitParam(
-                    name = "sort", value = "Sorting fields in JSON format e.g. [{\"dateTime\":\"asc\"}]",
+                    name = "sort", value = "Sorting fields in JSON format e.g. [{\"openPorts.port\":\"asc\"}]",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
                     name = "startDate", value = "Starting timestamp in the range over which groupby will be happen",
