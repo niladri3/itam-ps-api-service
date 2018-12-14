@@ -109,6 +109,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         // build and set filter
         String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, new ArrayList<String>(){{add(assetUUID);}}, filterQuery, startTs, endTs);
 
+        modifiedQuery = translateOpenPortsIntoTraffic(modifiedQuery);
         modifiedQuery = modifiedQuery + " and serverPort :`" + port.getPort() + "`"
                         + " and protocol:`" + port.getProtocol() + "`"
                         + (!StringUtils.isEmpty(port.getService())? " and detectedService : `" + port.getService() + "`" : " and detectedService is null");
