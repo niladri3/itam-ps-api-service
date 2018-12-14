@@ -9,11 +9,14 @@ import com.qualys.itam.psapi.elasticsearch.request.ElasticSearchRequest;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.service.AbstractElasticService;
 import com.qualys.itam.psapi.elasticsearch.service.ElasticSearchService;
+import com.qualys.itam.psapi.model.Cassandra.DestinationPort;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
 import com.qualys.itam.psapi.service.util.TrafficESUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -24,6 +27,7 @@ import java.util.List;
  * Created by shinge on 6/13/2018.
  */
 @Service
+@Slf4j
 public class ITAMPSTrafficESService extends AbstractElasticService {
 
     @Autowired
@@ -100,4 +104,29 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         return responseEntryList;
     }
 
+    public ElasticResult openPortMaxTSFromTraffic(String customerUUID, String assetUUID, String filterQuery, String startTs, String endTs, DestinationPort port) {
+        List<String> trafficIndices = TrafficESUtils.getIndexNamesForTSRange(customerUUID,startTs, endTs);
+        // build and set filter
+        String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, new ArrayList<String>(){{add(assetUUID);}}, filterQuery, startTs, endTs);
+
+        modifiedQuery = modifiedQuery + " and serverPort :`" + port.getPort() + "`"
+                        + " and protocol:`" + port.getProtocol() + "`"
+                        + (!StringUtils.isEmpty(port.getService())? " and detectedService : `" + port.getService() + "`" : " and detectedService is null");
+        modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
+        List<GroupByQuery> grpQueryList = new ArrayList<>();
+        GroupByQuery query = new GroupByQuery();
+        query.setGroupByField("timestamp");
+        query.setOperation("MAX");
+        grpQueryList.add(query);
+
+
+        ElasticSearchRequest esRequest = new ElasticSearchRequest();
+        esRequest.setFilter(modifiedQuery);
+        esRequest.setGroupByQueryList(grpQueryList);
+        esRequest.setNeedNestedTotalCount(false);
+
+        ElasticResult elasticResult = elasticSearchService.countQueryForDiffAggTypes(esRequest, Constants.TRAFFIC_ES_TYPE, trafficIndices.toArray(new String [trafficIndices.size()]));
+
+        return elasticResult;
+    }
 }

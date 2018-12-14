@@ -51,6 +51,8 @@ import org.elasticsearch.search.aggregations.bucket.terms.Terms;
 import org.elasticsearch.search.aggregations.bucket.terms.TermsAggregationBuilder;
 import org.elasticsearch.search.aggregations.metrics.cardinality.Cardinality;
 import org.elasticsearch.search.aggregations.metrics.cardinality.CardinalityAggregationBuilder;
+import org.elasticsearch.search.aggregations.metrics.max.Max;
+import org.elasticsearch.search.aggregations.metrics.max.MaxAggregationBuilder;
 import org.elasticsearch.search.aggregations.metrics.sum.InternalSum;
 import org.elasticsearch.search.aggregations.metrics.sum.Sum;
 import org.elasticsearch.search.aggregations.metrics.sum.SumAggregationBuilder;
@@ -426,6 +428,10 @@ public class ElasticSearchService extends AbstractElasticService {
                         Sum sum = (Sum) aggregation;
 
                         elasticResult.getGenericCount().put(sum.getName(), sum.getValue());
+                    } else if (aggregation instanceof Max) {
+                        Max max = (Max) aggregation;
+
+                        elasticResult.getGenericCount().put(max.getName(), max.getValueAsString());
                     }
 
 
@@ -903,6 +909,11 @@ public class ElasticSearchService extends AbstractElasticService {
             switch (groupByQuery.getOperation()) {
                 case "SUM" : SumAggregationBuilder sumAggregationBuilder = AggregationBuilders.sum(groupBy).field(groupBy);
                     aggregationBuilderList.add(sumAggregationBuilder);
+                    break;
+                case "MAX" : MaxAggregationBuilder maxAggregationBuilder = AggregationBuilders.max(groupBy)
+                        .format("epoch_millis")
+                        .field(groupBy);
+                    aggregationBuilderList.add(maxAggregationBuilder);
                     break;
                 default :  throw new ITAMElasticSearchException("Operation not supported." + groupByQuery.getOperation());
             }
