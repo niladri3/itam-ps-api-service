@@ -68,7 +68,9 @@ public class ITAMAssetElasticSearchService {
         sortTokenMapForAsset.put("inventory", "inventory.lastUpdated");
     }
 
-    private static final Map<String, String> sortTokenMapForAssetGroupBy =new HashMap<String, String>();
+    private static final Map<String, String> sortTokenMapForAssetGroupBy =new HashMap<String, String>() {{
+       put("accounts.username","users.value");
+    }};
     static {
         sortTokenMapForAsset.put("accounts.username", "asset.accounts.name"); // TODO: Do we need to specify as asset.accounts.name.keyword?
     }

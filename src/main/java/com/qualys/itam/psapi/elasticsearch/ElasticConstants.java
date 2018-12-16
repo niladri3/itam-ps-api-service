@@ -9,6 +9,7 @@ public class ElasticConstants {
     public static final String type = "type";
     public static final String ASC = "asc";
     public static final String DESC = "desc";
+    public static final String COUNT = "count";
     public static final String COUNT_ASC = "count_asc";
     public static final String COUNT_DESC = "count_desc";
     public static final String PROPERTIES = "properties";

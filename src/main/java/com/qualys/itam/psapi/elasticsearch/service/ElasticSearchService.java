@@ -20,6 +20,7 @@ import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.response.SubGroupByResponseEntry;
 import com.qualys.itam.psapi.elasticsearch.util.ElasticSearchUtil;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
+import com.qualys.itam.psapi.service.Constants;
 import com.qualys.itam.psapi.service.GroupBYOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.action.search.SearchRequestBuilder;
@@ -1077,7 +1078,7 @@ public class ElasticSearchService extends AbstractElasticService {
         return sortField;
     }
     private void addTermSort(LinkedHashMap<String, String> sortMap, TermsAggregationBuilder aggBuilder, String groupByStr) throws ITAMElasticSearchException {
-        if (sortMap != null) {
+        /*if (sortMap != null) {
             String order = sortMap.get(groupByStr);
 
             if (order != null) {
@@ -1094,7 +1095,47 @@ public class ElasticSearchService extends AbstractElasticService {
             }
         } else {
             aggBuilder.order(Terms.Order.count(false));
+        }*/
+
+        if (sortMap != null) {
+            String order = ElasticConstants.DESC;
+            boolean sortTokenFound = false;
+
+            if (sortMap.containsKey(ElasticConstants.COUNT)) {
+                order = sortMap.get(ElasticConstants.COUNT);
+                sortTokenFound = true;
+                if (ElasticConstants.ASC.equalsIgnoreCase(order)) {
+                    aggBuilder.order(Terms.Order.count(true));
+                } else if (ElasticConstants.DESC.equalsIgnoreCase(order)) {
+                    aggBuilder.order(Terms.Order.count(false));
+                } else {
+                    throw new ITAMElasticSearchException(String.format("Invalid sort parameter %s in %s Valid parameters are asc, desc, count_asc, count_desc", order, groupByStr));
+                }
+            } else {
+                Iterator<String> iterator = sortMap.keySet().iterator();
+                while (iterator.hasNext()) {
+                    String key = iterator.next();
+                    if ( (key.equalsIgnoreCase((groupByStr))) || (groupByStr.equalsIgnoreCase(key + "." + Constants.KEYWORD_STRING)) ) {
+                        // sortkey matches group by token
+                        sortTokenFound = true;
+                        order = sortMap.get(key);
+                        if (ElasticConstants.ASC.equalsIgnoreCase(order)) {
+                            aggBuilder.order(Terms.Order.term(true));
+                        } else if (ElasticConstants.DESC.equalsIgnoreCase(order)) {
+                            aggBuilder.order(Terms.Order.term(false));
+                        } else {
+                            throw new ITAMElasticSearchException(String.format("Invalid sort parameter %s in %s Valid parameters are asc, desc, count_asc, count_desc", order, groupByStr));
+                        }
+                    }
+                }
+            }
+            if (sortTokenFound == false) {
+                aggBuilder.order(Terms.Order.count(false));
+            }
+        } else {
+            aggBuilder.order(Terms.Order.count(false));
         }
+
     }
 
     private void addTimeSort(LinkedHashMap<String, String> sortMap, DateHistogramAggregationBuilder aggBuilder, String groupByStr) throws ITAMElasticSearchException {
