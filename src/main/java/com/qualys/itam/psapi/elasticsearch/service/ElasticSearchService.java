@@ -1078,24 +1078,6 @@ public class ElasticSearchService extends AbstractElasticService {
         return sortField;
     }
     private void addTermSort(LinkedHashMap<String, String> sortMap, TermsAggregationBuilder aggBuilder, String groupByStr) throws ITAMElasticSearchException {
-        /*if (sortMap != null) {
-            String order = sortMap.get(groupByStr);
-
-            if (order != null) {
-                if (ElasticConstants.ASC.equalsIgnoreCase(order))
-                    aggBuilder.order(Terms.Order.term(true));
-                else if (ElasticConstants.DESC.equalsIgnoreCase(order))
-                    aggBuilder.order(Terms.Order.term(false));
-                else if (ElasticConstants.COUNT_ASC.equalsIgnoreCase(order))
-                    aggBuilder.order(Terms.Order.count(true));
-                else if (ElasticConstants.COUNT_DESC.equalsIgnoreCase(order))
-                    aggBuilder.order(Terms.Order.count(false));
-                else
-                    throw new ITAMElasticSearchException(String.format("Invalid sort parameter %s in %s Valid parameters are asc, desc, count_asc, count_desc", order, groupByStr));
-            }
-        } else {
-            aggBuilder.order(Terms.Order.count(false));
-        }*/
 
         if (sortMap != null) {
             String order = ElasticConstants.DESC;
