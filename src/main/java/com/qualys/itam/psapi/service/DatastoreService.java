@@ -35,7 +35,6 @@ import com.qualys.itam.psapi.util.CollectionUtils;
 import com.qualys.itam.schema.dto.catalog.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import com.codahale.metrics.Timer;
 
@@ -1690,6 +1689,11 @@ public class DatastoreService {
             for (ElasticInnerHitsResult result : innerHits) {
                 for (ElasticInnerHitsResult innerResult : result.getInnerHits()) {
                     DestinationPort port = objectMapper.convertValue(innerResult.getSource(), DestinationPort.class);
+
+                    long currentMillis = System.currentTimeMillis();
+                    long millis10DaysBack = currentMillis - (10 * 24 * 60 * 60 * 1000);
+                    ElasticResult portLastDetected = trafficESService.openPortMaxTSFromTraffic(customerUUID, assetUUID, filter, Long.toString(millis10DaysBack), Long.toString(currentMillis), port);
+                    port.setDetectedOn(Long.parseLong((String) portLastDetected.getGenericCount().get("timestamp")));
                     ports.add(port);
                 }
                 /* We read total hist from outer result as this is the one that corresponds to an

@@ -107,6 +107,26 @@ public class AbstractElasticService {
     }
 
     /**
+     * This method is used to convert query provided on open ports details tab
+     * on asset into the one with equivalent tokens on traffic indices.
+     * THis is done while searching port information on traffic indices.
+     * Note : It is static.
+     * @param query
+     * @return
+     */
+    public static String translateOpenPortsIntoTraffic(String query) {
+        String updatedQuery = query;
+
+        if (!StringUtils.isEmpty(updatedQuery)) {
+            for (Map.Entry<String, String> tokenMapping : Constants.portsTrafficTokens.entrySet()) {
+                updatedQuery = updatedQuery.replaceAll(tokenMapping.getKey() + "\\s*:(?!\\s*\\()", tokenMapping.getValue() + ":")
+                        .replaceAll(tokenMapping.getKey() + " \\s*is null\\s*", tokenMapping.getValue() + " is null ");
+            }
+        }
+        return updatedQuery;
+    }
+
+    /**
      * Ingress and Egress values provided by user are in MBs. Before searching on ES, they are converted into bytes.
      * @param query
      * @return

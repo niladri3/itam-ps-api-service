@@ -46,6 +46,13 @@ public class Constants {
         put("openPorts.firstFound", "openPorts.timestamp");
     }};
 
+    public static Map<String, String> portsTrafficTokens = new HashMap<String, String>(){{
+        put("openPorts.port", "serverPort");
+        put("openPorts.protocol", "protocol");
+        put("openPorts.detectedService", "detectedService");
+        put("openPorts.description", "detectedServiceDescription");
+    }};
+
     // asset sort tokens
     public static final String ORDERBYASSET_NAME = "asset";
     public static final String ORDERBYASSET_INVENTORY_LASTUPDATED = "inventory";
