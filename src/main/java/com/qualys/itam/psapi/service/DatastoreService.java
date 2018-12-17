@@ -1599,6 +1599,11 @@ public class DatastoreService {
                 systemInformationHWSpecSection.setHwManufacturer(psHw.getManufacturer());
                 systemInformationHWSpecSection.setHwProduct(psHw.getProduct());
                 systemInformationHWSpecSection.setHwModel(psHw.getModel());
+                Confidence hwConfidence = psHw.getConfidence();
+                if (hwConfidence != null) {
+                    systemInformationHWSpecSection.setConfidenceLevel(hwConfidence.getLevel().name());
+                    systemInformationHWSpecSection.setConfidencePercentage(hwConfidence.getPercentage());
+                }
             }
             itampsAssetDetailsSystemInformation.setHwSpecSection(systemInformationHWSpecSection);
 
