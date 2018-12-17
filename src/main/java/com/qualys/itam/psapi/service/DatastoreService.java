@@ -1149,7 +1149,7 @@ public class DatastoreService {
     public ITAMGrpByResponse groupByHwPublisher(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, null, null, startDate, endDate, false, true, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
