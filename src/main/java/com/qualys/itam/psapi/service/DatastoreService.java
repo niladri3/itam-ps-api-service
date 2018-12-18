@@ -1802,7 +1802,7 @@ public class DatastoreService {
                 for (PSTraffic traffic : trafficList) {
                     Map<String, Object> details = new HashMap<String, Object>();
                     details.put("sourceAddress", traffic.getIpAddressFrom());
-                    details.put("destAddress", traffic.getIpAddressFrom());
+                    details.put("destAddress", traffic.getIpAddressTo());
                     details.put("protocol", traffic.getProtocol());
                     details.put("port", traffic.getServerPort());
                     details.put("timestamp", traffic.getTimestamp());
