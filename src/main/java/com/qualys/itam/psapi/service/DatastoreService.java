@@ -1698,7 +1698,9 @@ public class DatastoreService {
                     long currentMillis = System.currentTimeMillis();
                     long millis10DaysBack = currentMillis - (10 * 24 * 60 * 60 * 1000);
                     ElasticResult portLastDetected = trafficESService.openPortMaxTSFromTraffic(customerUUID, assetUUID, filter, Long.toString(millis10DaysBack), Long.toString(currentMillis), port);
-                    port.setDetectedOn(Long.parseLong((String) portLastDetected.getGenericCount().get("timestamp")));
+                    if (portLastDetected.getGenericCount().get("timestamp") != null) {
+                        port.setDetectedOn(Long.parseLong((String) portLastDetected.getGenericCount().get("timestamp")));
+                    }
                     ports.add(port);
                 }
                 /* We read total hist from outer result as this is the one that corresponds to an
