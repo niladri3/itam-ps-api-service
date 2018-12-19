@@ -586,7 +586,10 @@ public class DatastoreService {
                 }
 
                 // perform pagination now
-                if (pageSize > 0 && pageSize.longValue() < itamGrpByResponse.getBucketCount()) {
+                /*!(groupByToken.equals("openPorts.port") condition has been added becuase in case of groupBy openPorts pagination method was getting
+                        called twice so while pagination it was giving blank record.*/
+
+                if ((pageSize > 0 && pageSize.longValue() < itamGrpByResponse.getBucketCount()) && (!(groupByToken.equals("openPorts.port")))) {
                     itamGrpByResponse = getPaginatedResultAfterSorting(pageNumber, pageSize, itamGrpByResponse);
                 }
 
