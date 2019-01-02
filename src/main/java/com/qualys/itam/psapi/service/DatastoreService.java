@@ -417,10 +417,10 @@ public class DatastoreService {
         return itamGrpByResponse;
     }
 
-    private ITAMGrpByResponse formattedCountQueryOpenPort(String customerUUID, String groupByToken, String filterQuery, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ValidationException {
-        List<String> groupByList = new ArrayList<>();
+    private ITAMGrpByResponse formattedCountQueryOpenPort(String customerUUID,List<String> groupByList, String groupByToken, String filterQuery, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ValidationException {
+        /*List<String> groupByList = new ArrayList<>();
         groupByList.add("openPorts.port");
-        groupByList.add("openPorts.protocol");
+        groupByList.add("openPorts.protocol");*/
 
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
         Instant esStartTime = Instant.now();
@@ -458,7 +458,9 @@ public class DatastoreService {
             }
         }
 
-        if (sort != null && !sort.isEmpty()) {
+        itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
+
+       /* if (sort != null && !sort.isEmpty()) {
             LinkedHashMap<String, String> sortParamMap = elasticSearchUtil.convertMultiJsonToMap(sort);
             log.debug("sort parameter map : {}", sortParamMap);
             if (sortParamMap.containsKey("openPort.protocol")) {
@@ -479,7 +481,7 @@ public class DatastoreService {
 
         if (pageSize > 0 && pageSize.longValue() < itamGrpByResponse.getBucketCount()) {
             itamGrpByResponse = getPaginatedResultForOpenPorts(pageNumber, pageSize, itamGrpByResponse);
-        }
+        }*/
 
 
         return itamGrpByResponse;
@@ -549,7 +551,9 @@ public class DatastoreService {
             itamGrpByResponse = groupByHwPublisher(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("openPorts.port")) {
             //groupBy.add("openPort.port");
-                itamGrpByResponse = formattedCountQueryOpenPort(customerUUID, groupByToken, filterQuery, limit, sort, startDate, endDate, pageNumber, pageSize);
+            groupBy.add("openPorts.port");
+            groupBy.add("openPorts.protocol");
+                itamGrpByResponse = formattedCountQueryOpenPort(customerUUID,groupBy, groupByToken, filterQuery, limit, sort, startDate, endDate, pageNumber, pageSize);
 
         } else {
             groupBy.add(groupByToken);
@@ -560,6 +564,7 @@ public class DatastoreService {
          /*
             sort parameter looks like [{"operatingSystem.name":"asc"}] or [{"operatingSystem.name":"desc"}] for sorting by the operating System name column for example
         */
+         boolean needPagination = true;
         if (sort == null || sort.isEmpty()) {
             // Note : Default sorting for group by is on count
             sort = "[{\"count\":\"desc\"}]";
@@ -570,7 +575,7 @@ public class DatastoreService {
             LinkedHashMap<String, String> sortParamMap = elasticSearchUtil.convertMultiJsonToMap(sort);
             log.debug("sort parameter map : {}", sortParamMap);
 
-            if ( ((!(sortParamMap.containsKey(Constants.COUNT)) && ((groupBy.size() > 0) && !(sortParamMap.containsKey(groupBy.get(0))))) && !(sortParamMap.containsKey("accounts.username"))) || (groupByToken.equals("operatingSystem.name")) || (groupByToken.equals("hardware.product")) || (groupByToken.equals("hardware.model")) || (groupByToken.equals("openPorts.port")) ) {
+            if ( ((!(sortParamMap.containsKey(Constants.COUNT)) && ((groupBy.size() > 0) && !(sortParamMap.containsKey(groupBy.get(0))))) && !(sortParamMap.containsKey("accounts.username"))) || (groupByToken.equals("operatingSystem.name")) || (groupByToken.equals("hardware.product")) || (groupByToken.equals("hardware.model")) || (groupByToken.equals("openPorts.port") && (sortParamMap.containsKey(Constants.COUNT))) ) {
                 // Perform sorting and pagination.
                 // If (sortParamMap.containsKey(Constants.COUNT)) || (sortParamMap.containsKey(groupByToken)), then we would have handled sorting at the ES aggregation level itself as
                 // well as handled pagination right after the ES aggregation itself
@@ -589,13 +594,20 @@ public class DatastoreService {
                 /*!(groupByToken.equals("openPorts.port") condition has been added becuase in case of groupBy openPorts pagination method was getting
                         called twice so while pagination it was giving blank record.*/
 
-                if ((pageSize > 0 && pageSize.longValue() < itamGrpByResponse.getBucketCount()) && (!(groupByToken.equals("openPorts.port")))) {
+                if ((pageSize > 0 && pageSize.longValue() < itamGrpByResponse.getBucketCount())) {
+                    needPagination = false;
                     itamGrpByResponse = getPaginatedResultAfterSorting(pageNumber, pageSize, itamGrpByResponse);
                 }
 
             }
         }
-
+        /*
+         This below method has been called in case of bifield group by in case of open Ports if above sorting and pagination is not called then below method of pagination will be called
+         This is to make sure that pagination happen only once otherwise it will give blank resut except page 0
+         */
+        if (groupByToken.equals("openPorts.port") && needPagination) {
+            itamGrpByResponse = sortAndPaginationForGrpByOpenPorts(sort, itamGrpByResponse, pageSize, pageNumber );
+        }
 
         return itamGrpByResponse;
     }
@@ -1489,7 +1501,7 @@ public class DatastoreService {
             }
             PSOperatingSystem psOperatingSystem = psAssetDetails.getOperatingSystem();
             if (psOperatingSystem != null) {
-                headerSection.setOsFullName(psOperatingSystem.getFullName());
+                headerSection.setOsFullName(psOperatingSystem.getToken1());
                 headerSection.setOsPublisher(psOperatingSystem.getPublisher());
                 headerSection.setOsProduct(psOperatingSystem.getProduct());
                 headerSection.setOsEdition(psOperatingSystem.getEdition());
@@ -2151,6 +2163,34 @@ public class DatastoreService {
         // NOTE continued : the bucket count is total no of inner buckets.
         itamGrpByResponse.setBucketCount(groupByIdResponseList.size());*/
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
+
+        return itamGrpByResponse;
+    }
+
+    private ITAMGrpByResponse sortAndPaginationForGrpByOpenPorts(String sort,  ITAMGrpByResponse itamGrpByResponse, Long pageSize, Long pageNumber ){
+        List<GenericGroupByIdResponseEntry> groupByIdResponseList = itamGrpByResponse.getGenericGroupByIdResponseEntries();
+         if (sort != null && !sort.isEmpty()) {
+            LinkedHashMap<String, String> sortParamMap = elasticSearchUtil.convertMultiJsonToMap(sort);
+            log.debug("sort parameter map : {}", sortParamMap);
+            if (sortParamMap.containsKey("openPort.protocol")) {
+                Collections.sort(groupByIdResponseList, new Comparator<GenericGroupByIdResponseEntry>() {
+                    @Override
+                    public int compare(GenericGroupByIdResponseEntry o1, GenericGroupByIdResponseEntry o2) {
+                        if (Constants.ASC.equalsIgnoreCase(sortParamMap.get("openPort.protocol"))) {
+                            return ((LinkedHashMap<String, String>) (o1.getFields())).get("openPort.protocol").compareTo(((LinkedHashMap<String, String>) (o2.getFields())).get("openPort.protocol"));
+                        } else {
+                            return ((LinkedHashMap<String, String>) (o2.getFields())).get("openPort.protocol").compareTo(((LinkedHashMap<String, String>) (o1.getFields())).get("openPort.protocol"));
+                        }
+                    }
+                });
+            }
+        }
+
+        itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
+
+        if (pageSize > 0 && pageSize.longValue() < itamGrpByResponse.getBucketCount()) {
+            itamGrpByResponse = getPaginatedResultForOpenPorts(pageNumber, pageSize, itamGrpByResponse);
+        }
 
         return itamGrpByResponse;
     }
