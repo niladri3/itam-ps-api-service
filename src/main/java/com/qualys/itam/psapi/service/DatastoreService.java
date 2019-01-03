@@ -295,6 +295,11 @@ public class DatastoreService {
             hardwareInfo.setToken1(hardware.getToken1());
             hardwareInfo.setToken2(hardware.getToken2());
             hardwareInfo.setToken3(hardware.getToken3());
+            if (hardware.getConfidence() != null )
+            {
+                hardwareInfo.setHwConfidenceLevel(hardware.getConfidence().getLevel() == null ? "" : hardware.getConfidence().getLevel().toString());
+                hardwareInfo.setHwConfidencePercentage(hardware.getConfidence().getPercentage() == null ? 0L : hardware.getConfidence().getPercentage());
+            }
 
             if (hardware.getLifecycle() != null) {
                 HardwareInfo.LifeCycle lifeCycle = new HardwareInfo.LifeCycle();
