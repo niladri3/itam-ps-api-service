@@ -522,6 +522,8 @@ public class ITAMAssetElasticSearchService {
         String esIndexName = psCustomerIndexProvider.getCustomerIndexName(customerUUID);
         // Add customerId filter
         StringBuilder queryBuilder = new StringBuilder();
+        // Filter only visible and no-deleted assets
+        queryBuilder.append(IS_VISIBLE_DELETED_INVENTORIED_FILTER_FOR_ASSETS).append(" AND ");
         // TODO : Validate inout dates.
 
         String lastUpdatedDateFilter = buildLastUpdatedDateFilter(startDate, endDate);
@@ -596,6 +598,8 @@ public class ITAMAssetElasticSearchService {
         String esIndexName = psCustomerIndexProvider.getCustomerIndexName(customerUUID);
         // Add customerId filter
         StringBuilder queryBuilder = new StringBuilder();
+        // Filter only visible and no-deleted assets
+        queryBuilder.append(IS_VISIBLE_DELETED_INVENTORIED_FILTER_FOR_ASSETS).append(" AND ");
         // TODO : Validate inout dates.
 
         String lastUpdatedDateFilter = buildLastUpdatedDateFilter(startDate, endDate);
