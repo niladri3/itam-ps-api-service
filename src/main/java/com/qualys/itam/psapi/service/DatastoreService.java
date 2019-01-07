@@ -36,7 +36,6 @@ import com.qualys.itam.schema.dto.catalog.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import com.codahale.metrics.Timer;
 
 import java.io.IOException;
 import java.net.Inet4Address;
@@ -1670,12 +1669,10 @@ public class DatastoreService {
                         String currMacAddress = currInterface.getMacAddress();
                         networkInformationInterface.setMacAddress(currMacAddress);
 
-                       /* String currDefaultGateway = currInterface.getGatewayAddress();
-                        networkInformationInterface.setDefaultGateway(currDefaultGateway);
-
-                        String currDnsAddress = currInterface.getDnsAddress();
+                       /* String currDnsAddress = currInterface.getDnsAddress();
                         networkInformationInterface.setDnsServer(currDnsAddress);*/
 
+                        networkInformationInterface.setGatewayIp(currInterface.getGatewayIp());
                         networkInformationInterfaceList.add(networkInformationInterface);
 
                     }

@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
+import java.util.Set;
+
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
 public class NetworkInformationInterface {
@@ -20,7 +22,7 @@ public class NetworkInformationInterface {
     private String ipv6Address;
 
     @JsonProperty
-    private String defaultGateway;
+    private Set<String> gatewayIp;
 
     @JsonProperty
     private String dnsServer;
