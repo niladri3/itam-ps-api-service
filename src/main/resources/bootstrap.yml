@@ -1,4 +1,6 @@
 spring:
+  module:
+    name: itamps
   application:
     name: itam-ps-api-service
     version: 0.9.0
