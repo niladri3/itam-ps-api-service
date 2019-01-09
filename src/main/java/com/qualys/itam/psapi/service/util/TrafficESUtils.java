@@ -1,11 +1,11 @@
 package com.qualys.itam.psapi.service.util;
 
-import com.qualys.itam.datastore.cassandra.provider.CustomerIndexProvider;
 import com.qualys.itam.ps.datastore.provider.PSCustomerIndexProvider;
 import com.qualys.itam.psapi.service.Constants;
 import com.qualys.itam.psapi.util.APIUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
@@ -15,6 +15,7 @@ import java.util.List;
 /**
  * Created by shinge on 6/13/2018.
  */
+@Component
 public class TrafficESUtils {
 
 
@@ -22,13 +23,13 @@ public class TrafficESUtils {
     private static String esTrafficIndexNamePrefix = "itam-ps-traffic";
 
     @Autowired
-    private static CustomerIndexProvider customerIndexProvider;
+    private PSCustomerIndexProvider psCustomerIndexProvider;
 
     public List<String> getIndexNamesForTSRange(String customerUUID, String startTs, String endTs) {
         String startDateString = APIUtils.formatDateFromLong(startTs, Constants.ES_TRAFFIC_INDEX_NAME_DATE_PATTERN);
         String endDateString = APIUtils.formatDateFromLong(endTs, Constants.ES_TRAFFIC_INDEX_NAME_DATE_PATTERN);
-        String esTrafficIndexNamePrefix = customerIndexProvider.getCustomerIndexName(customerUUID);
-        String trafficNamePrefix = esTrafficIndexNamePrefix + Constants.HYPHEN ;
+        String esTrafficIndexNamePrefix = psCustomerIndexProvider.getCustomerTrafficIndexName(customerUUID);
+        String trafficNamePrefix = esTrafficIndexNamePrefix + Constants.HYPHEN;
 
         List<String> indices = new ArrayList<>();
         LocalDate startDate = LocalDate.parse(startDateString);
