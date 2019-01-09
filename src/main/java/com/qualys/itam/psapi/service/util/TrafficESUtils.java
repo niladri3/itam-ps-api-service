@@ -21,9 +21,13 @@ public class TrafficESUtils {
     @Value("${elasticsearch.traffic.index.prefix:itam-ps-traffic}")
     private static String esTrafficIndexNamePrefix = "itam-ps-traffic";
 
-    public static List<String> getIndexNamesForTSRange(String customerUUID, String startTs, String endTs) {
+    @Autowired
+    private static CustomerIndexProvider customerIndexProvider;
+
+    public List<String> getIndexNamesForTSRange(String customerUUID, String startTs, String endTs) {
         String startDateString = APIUtils.formatDateFromLong(startTs, Constants.ES_TRAFFIC_INDEX_NAME_DATE_PATTERN);
         String endDateString = APIUtils.formatDateFromLong(endTs, Constants.ES_TRAFFIC_INDEX_NAME_DATE_PATTERN);
+        String esTrafficIndexNamePrefix = customerIndexProvider.getCustomerIndexName(customerUUID);
         String trafficNamePrefix = esTrafficIndexNamePrefix + Constants.HYPHEN ;
 
         List<String> indices = new ArrayList<>();
