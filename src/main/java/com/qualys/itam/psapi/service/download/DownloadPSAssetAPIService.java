@@ -171,6 +171,12 @@ public class DownloadPSAssetAPIService {
             hardwareInfo.setToken1(hardware.getToken1());
             hardwareInfo.setToken2(hardware.getToken2());
             hardwareInfo.setToken3(hardware.getToken3());
+            if (hardware.getConfidence() != null )
+            {
+                hardwareInfo.setHwConfidenceLevel(hardware.getConfidence().getLevel() == null ? "" : hardware.getConfidence().getLevel().toString());
+                hardwareInfo.setHwConfidencePercentage(hardware.getConfidence().getPercentage() == null ? 0L : hardware.getConfidence().getPercentage());
+            }
+
             if (hardware.getLifecycle() != null) {
                 DownloadHardwareInfo.LifeCycle lifeCycle = new DownloadHardwareInfo.LifeCycle();
                 lifeCycle.setStage(hardware.getLifecycle().getStage());
@@ -210,6 +216,7 @@ public class DownloadPSAssetAPIService {
             if (os.getConfidence() != null ) {
                 if (os.getConfidence().getLevel() != null) {
                     osInfo.setOsConfidenceLevel(APIUtils.checkAndHandleNA(os.getConfidence().getLevel().toString()));
+                    osInfo.setOsConfidencePercentage(os.getConfidence().getPercentage() == null ? 0L : os.getConfidence().getPercentage());
                 }
             }
         }
