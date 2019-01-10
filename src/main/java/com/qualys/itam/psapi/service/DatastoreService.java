@@ -1877,6 +1877,12 @@ public class DatastoreService {
         Set<ScannerInfo> scanners = new HashSet<>();
         List<PassiveScannerListResponseEntry> passiveScannerEntries = new ArrayList<>();
         PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getAssetScannerDetails(customerUUID, assetUUID);
+        // Note : ITAM-1090 : When the API is called for the managed asset's scanner details which is never scanner through passive scanner
+        // Note continued : we return.
+        if (psAssetDetails == null) {
+            log.error("Asset with assetUUID [{}] and custUUID [{}] not found in cassandra.", assetUUID, customerUUID);
+            return passiveScannerEntries;
+        }
         if (!CollectionUtils.isNullOrEmpty(psAssetDetails.getAssetMigrateHistory())) {
             for (AssetMigrate assetMigrate : psAssetDetails.getAssetMigrateHistory()) {
                 ScannerInfo scannerInfo = new ScannerInfo();

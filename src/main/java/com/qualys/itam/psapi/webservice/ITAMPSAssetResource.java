@@ -15,6 +15,7 @@ import com.qualys.itam.psapi.response.ITAMGrpByResponse;
 import com.qualys.itam.psapi.response.ITAMPSAssetSearchResponse;
 import com.qualys.itam.psapi.response.PassiveScannerListResponseEntry;
 import com.qualys.itam.psapi.service.DatastoreService;
+import com.qualys.itam.psapi.util.CollectionUtils;
 import com.qualys.itam.psapi.util.GenericRESTResponseHandler;
 import com.qualys.itam.psapi.util.SanityValidator;
 import io.swagger.annotations.Api;
@@ -809,6 +810,9 @@ public class ITAMPSAssetResource {
 
             try {
                 List<PassiveScannerListResponseEntry> passiveScannerListResponseEntries = datastoreService.getAssetScannerDetails(customerUUID, assetUUID);
+                if (CollectionUtils.isNullOrEmpty(passiveScannerListResponseEntries)) {
+                    return GenericRESTResponseHandler.generateErrorResponseJSON("No matching passive scanners found for the asset.", HttpStatus.NOT_FOUND);
+                }
                 return GenericRESTResponseHandler.generateResponseJSON(passiveScannerListResponseEntries, false);
             } catch (ServiceException exception) {
                 log.error("Error while retrieving passive scanner information.", exception);
