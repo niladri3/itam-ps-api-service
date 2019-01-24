@@ -1579,6 +1579,22 @@ public class DatastoreService {
         return false;
     }
 
+    /**
+     * Determine if the address is ipv4 or ipv6
+     * @param address
+     * @return
+     * @throws UnknownHostException
+     */
+    private boolean isIpv6(String address) throws UnknownHostException {
+        if (address != null) {
+            InetAddress addressTmp = InetAddress.getByName(address);
+            if (addressTmp instanceof Inet6Address) {
+                return true;
+            }
+        }
+        return false;
+    }
+
 
     // Retrieve asset details system information from cassandra
     public ITAMPSAssetDetailsSystemInformation getITAMPSAssetDetailsSystemInformation(String customerUUID, String assetUUID) throws ITAMDatabaseException {
@@ -1660,9 +1676,24 @@ public class DatastoreService {
                 for (PSInterface currInterface: interfacesSet) {
                     if (!(currInterface.getAddress().equals("External"))) {
                         NetworkInformationInterface networkInformationInterface = new NetworkInformationInterface();
-                        networkInformationInterface.setIpv4Address(currInterface.getAddressIpV4());
-                        networkInformationInterface.setIpv6Address(currInterface.getAddressIpV6());
-
+                        boolean isIpv4Found = false;
+                        boolean isIpv6Found = false;
+                        for (String address : currInterface.getAddress()) {
+                            try {
+                                if (isIpv4(address) && !isIpv4Found) {
+                                    isIpv4Found = true;
+                                    networkInformationInterface.setIpv4Address(address);
+                                } else if (isIpv6(address) && !isIpv6Found){
+                                    isIpv6Found = true;
+                                    networkInformationInterface.setIpv6Address(address);
+                                }
+                                if (isIpv4Found && isIpv6Found) {
+                                    break;
+                                }
+                            } catch (UnknownHostException e) {
+                                Log.error("Error while determining type of IP address : [{}]", address, e);
+                            }
+                        }
                         /*String currInterfaceName = currInterface.getInterfaceName();
                         networkInformationInterface.setInterfaceName(currInterfaceName);*/
 
