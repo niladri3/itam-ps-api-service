@@ -1527,16 +1527,32 @@ public class DatastoreService {
             if (psAsset != null) {
                 String address = psAsset.getAddress();
                 headerSection.setIpAddress(address);
-                // Determine if the address if ipv4 or ipv6
-                try {
-                    if (isIpv4(address)) {
-                        identificationSection.setIpv4Address(address);
-                    } else {
-                        identificationSection.setIpv6Address(address);
+                // read first ipv4 and ipv6 address from interfaces list
+                if (!CollectionUtils.isNullOrEmpty(psAssetDetails.getInterfaces())) {
+                    boolean ipv4Found = false;
+                    boolean ipv6Found = false;
+                    for (PSInterface i : psAssetDetails.getInterfaces()) {
+                        if (!CollectionUtils.isNullOrEmpty(i.getAddress())) {
+                            for (String addr : i.getAddress()) {
+                                try {
+                                    if (isIpv4(addr) && !ipv4Found) {
+                                        identificationSection.setIpv4Address(addr);
+                                        ipv4Found = true;
+                                    } else if (isIpv6(addr) && !ipv6Found) {
+                                        identificationSection.setIpv6Address(addr);
+                                        ipv6Found = true;
+                                    }
+                                    if (ipv4Found && ipv6Found) {
+                                        break;
+                                    }
+                                } catch (UnknownHostException | SecurityException e) {
+                                    Log.error("Error while determining type of IP address : [{}]", addr, e);
+                                }
+                            }
+                        }
                     }
-                } catch (UnknownHostException | SecurityException e) {
-                    Log.error("Error while determining type of IP address : [{}]", address, e);
                 }
+
                 String hostName = psAsset.getHostName();
                 identificationSection.setHostName(hostName);
                 identificationSection.setFqdn(hostName);
