@@ -43,8 +43,19 @@ JAVAOPTS="-Djava.security.egd=file:/dev/./urandom \
 	-Dlogging.path=$FILE_PATH \
 	-Ddomain_name=$(echo "$CONSUL_HOST" | cut -d "." -f2-20) "
 
+ENABLE_JMX_CMD="-Dcom.sun.management.jmxremote.rmi.port=$JMX_PORT \
+                -Dcom.sun.management.jmxremote=true \
+                -Dcom.sun.management.jmxremote.port=$JMX_PORT \
+                -Dcom.sun.management.jmxremote.ssl=false \
+                -Dcom.sun.management.jmxremote.authenticate=false \
+                -Dcom.sun.management.jmxremote.local.only=false \
+                -Djava.rmi.server.hostname=$HOST_IP "
 SERVICE_RUN_CMD="/usr/bin/java $JAVAOPTS"
 JAR_CMD="-jar $TARGET_DIR/$TARGET_JAR_NAME"
+if [ $ENABLE_JMX -eq 1 ]
+then
+	SERVICE_RUN_CMD="$SERVICE_RUN_CMD $ENABLE_JMX_CMD"
+fi
 
 SERVICE_RUN_CMD="$SERVICE_RUN_CMD $JAR_CMD"
 
