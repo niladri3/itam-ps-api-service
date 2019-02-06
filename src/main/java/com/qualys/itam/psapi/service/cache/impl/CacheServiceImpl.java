@@ -8,8 +8,10 @@ import org.reflections.Reflections;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import javax.annotation.PostConstruct;
+import java.lang.reflect.Method;
 import java.util.*;
 
 /**
@@ -29,29 +31,50 @@ public class CacheServiceImpl implements CacheService {
         Reflections reflections = new Reflections("com.qualys.itam.ps.common.cache.caches");
         Set<Class<? extends CacheRepositoryImpl>> allClasses = reflections.getSubTypesOf(CacheRepositoryImpl.class);
         if (allClasses != null) {
-            for (Class<? extends Object> clazz : allClasses) {
-                cacheRepositoryMap.put(clazz.getSimpleName(), applicationContext.getBean(clazz));
+            for (Class<? extends CacheRepositoryImpl> clazz : allClasses) {
+                try {
+                    Method method = clazz.getDeclaredMethod("getCacheName");
+                    method.setAccessible(true);
+                    CacheRepositoryImpl object=clazz.cast(applicationContext.getBean(clazz));
+                    String cacheName = method.invoke(object).toString();
+                    cacheRepositoryMap.put(cacheName, object);
+                }catch (Exception e){
+                    log.error("Error in configuring caches",e);
+                }
+            }
             }
         }
-    }
 
     @Override
-    public List<String> cleanAll() {
+    public List<String> cleanAll(String cacheNames) {
+        List<String> cleanedCaches = new ArrayList<>();
+        if(cacheNames==null || StringUtils.isEmpty(cacheNames)){
+            cleanedCaches.add("Please provide cache names to be cleaned");
+            return cleanedCaches ;
+        }
+        List<String> cacheList=Arrays.asList(cacheNames.split(","));
         if (cacheRepositoryMap.size() <= 0 || CollectionUtils.isNullOrEmpty(cacheRepositoryMap.keySet())) {
             log.error("No ITAM PS cache is present for cleanup.");
             return new ArrayList<>();
         }
         log.info("Cache Cleanup started");
-        List<String> cleanedCaches = new ArrayList<>();
         CacheRepositoryImpl cacheRepositoryImpl;
         int count = 0;
-        for (Map.Entry<String, Object> cacheEntry : cacheRepositoryMap.entrySet()) {
-            cacheRepositoryImpl = (CacheRepositoryImpl) cacheEntry.getValue();
-            log.info("----------[{}]----------", ++count);
-            log.info("Cleaning cache [{}]. Count before cleaning [{}].", cacheEntry.getKey(), cacheRepositoryImpl.size());
-            cacheRepositoryImpl.deleteCache();
-            log.info("Cache [{}] cleaned. Count after cleaning [{}].", cacheEntry.getKey(), cacheRepositoryImpl.size());
-            cleanedCaches.add(cacheEntry.getKey() + " = " + cacheRepositoryImpl.size());
+        for(String cacheToClean: cacheList){
+            cacheRepositoryImpl = (CacheRepositoryImpl) cacheRepositoryMap.get(cacheToClean);
+            if(cacheRepositoryImpl!=null) {
+                try {
+                    log.info("----------[{}]----------", ++count);
+                    log.info("Cleaning cache [{}]. Count before cleaning [{}].", cacheToClean, cacheRepositoryImpl.size());
+                    cacheRepositoryImpl.deleteCache();
+                    log.info("Cache [{}] cleaned. Count after cleaning [{}].", cacheToClean, cacheRepositoryImpl.size());
+                    cleanedCaches.add(cacheToClean + " = " + cacheRepositoryImpl.size());
+                } catch (Exception e) {
+                    log.error("Error while cleaning cache [{}],", cacheToClean, e);
+                }
+            }else {
+                cleanedCaches.add(cacheToClean + " = Doesn't exist,provide correct name");
+            }
         }
         log.info("Cache Cleanup finished");
         return cleanedCaches;

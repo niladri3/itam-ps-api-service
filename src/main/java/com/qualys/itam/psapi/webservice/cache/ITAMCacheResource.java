@@ -25,10 +25,11 @@ public class ITAMCacheResource {
     private CacheService cacheService;
 
     @ApiOperation(value = "Cleans all the ITAM PS Cache.", produces = "application/json", response = Void.class,
-            notes = "This will clean all the ITAM PS caches. HANDLE with CARE. Pass the api token provided in the header.")
+            notes = "This will clean all the ITAM PS caches. HANDLE with CARE. Pass the api token provided in the header." +
+                    "cacheNames should to provided comma separated")
     @RequestMapping(value = "/cleanall", method = RequestMethod.DELETE)
     public @ResponseBody
-    ResponseEntity cacheCleanAll(@RequestHeader(name = "authToken") String authToken) {
+    ResponseEntity cacheCleanAll(@RequestHeader(name = "cacheNames") String cacheNames,@RequestHeader(name = "authToken") String authToken) {
         ResponseEntity responseEntity;
         try {
             // validate authToken
@@ -38,7 +39,7 @@ public class ITAMCacheResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON("Authentication Error while cleaning ITAM PS caches. INVALID authToken [" + authToken + "].",
                         HttpStatus.UNAUTHORIZED);
             }
-            responseEntity = GenericRESTResponseHandler.generateResponseJSON(cacheService.cleanAll(), false);
+            responseEntity = GenericRESTResponseHandler.generateResponseJSON(cacheService.cleanAll(cacheNames), false);
         } catch (ServiceException exception) {
             log.error("Error while cleaning ITAM caches.", exception);
             return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
