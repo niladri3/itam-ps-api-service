@@ -770,10 +770,10 @@ public class ElasticSearchService extends AbstractElasticService {
                 fieldMap.put(termsFields.get(i), splitKeys[i]);
             }
             Sum first = (Sum) bucket.getAggregations().get(elasticSearchRequest.getGroupByList().get(4));
-            fieldMap.put(elasticSearchRequest.getGroupByList().get(4), "" + first.getValue());
+            fieldMap.put(elasticSearchRequest.getGroupByList().get(4), "" + Double.valueOf(first.getValue()).longValue());
             Sum second = (Sum) bucket.getAggregations().get(elasticSearchRequest.getGroupByList().get(5));
-            fieldMap.put(elasticSearchRequest.getGroupByList().get(5), "" + second.getValue());
-            fieldMap.put("total", "" + (first.getValue() + second.getValue()));
+            fieldMap.put(elasticSearchRequest.getGroupByList().get(5), "" + Double.valueOf(second.getValue()).longValue());
+            fieldMap.put("total", "" + Double.valueOf(first.getValue() + second.getValue()).longValue());
             outerEntry.setFields(fieldMap);
             responseEntries.add(outerEntry);
         }
