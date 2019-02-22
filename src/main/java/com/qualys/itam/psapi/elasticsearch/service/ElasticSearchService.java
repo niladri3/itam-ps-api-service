@@ -272,6 +272,7 @@ public class ElasticSearchService extends AbstractElasticService {
                 aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
 
                 searchRequestBuilder.setFetchSource(false);
+                searchRequestBuilder.setSize(0);
 
                 log.info("Firing query : " + searchRequestBuilder);
 
@@ -399,6 +400,7 @@ public class ElasticSearchService extends AbstractElasticService {
                 aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
 
                 searchRequestBuilder.setFetchSource(false);
+                searchRequestBuilder.setSize(0);
 
                 log.info("Firing query : " + searchRequestBuilder);
 
@@ -701,6 +703,7 @@ public class ElasticSearchService extends AbstractElasticService {
 
             aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
             searchRequestBuilder.setFetchSource(false);
+            searchRequestBuilder.setSize(0);
 
             log.info("Firing query : {} " + searchRequestBuilder);
             SearchResponse response = null;
@@ -1525,6 +1528,7 @@ public class ElasticSearchService extends AbstractElasticService {
 
             aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
             searchRequestBuilder.setFetchSource(false);
+            searchRequestBuilder.setSize(0);
 
             log.info("Firing query : {} " + searchRequestBuilder);
             SearchResponse response = null;
@@ -1823,6 +1827,7 @@ public class ElasticSearchService extends AbstractElasticService {
 
             aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
             searchRequestBuilder.setFetchSource(false);
+            searchRequestBuilder.setSize(0);
 
             //log.info("Firing query : {} " + searchRequestBuilder);
             SearchResponse response = null;
