@@ -1,6 +1,7 @@
 package com.qualys.itam.psapi.elasticsearch.service;
 
 import com.google.common.collect.ImmutableMap;
+import com.qualys.elasticsearch.QueryQqlFactory;
 import com.qualys.elasticsearch.service.ElasticSearchFactory;
 import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.config.SearchTokenMapping;
@@ -20,7 +21,7 @@ import java.util.regex.Pattern;
 public class AbstractElasticService {
 
     @Autowired
-    protected QqlInterpreter qqlInterpreter;
+    protected QueryQqlFactory queryQqlFactory;
 
     @Autowired
     Client client;
@@ -57,6 +58,7 @@ public class AbstractElasticService {
             // TODO : This works only for asset index.
             // Obtain the index name
             String indexName = esConfig.getEsPSAssetStaticIndexName();
+            QqlInterpreter qqlInterpreter = getQQLInterpreter();
             qqlInterpreter.parse(filter, ImmutableMap.of("platform.entityClass", indexName));
             return true;
         } catch (Exception e) {
@@ -143,6 +145,10 @@ public class AbstractElasticService {
             }
         }
         return finalString;
+    }
+
+    protected QqlInterpreter getQQLInterpreter() {
+        return new QqlInterpreter(queryQqlFactory);
     }
 
 }
