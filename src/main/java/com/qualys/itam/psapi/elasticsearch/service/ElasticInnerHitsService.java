@@ -141,6 +141,7 @@ public class ElasticInnerHitsService extends AbstractElasticService {
 
 
                 String[] path = generatePathFromNestingLevel(nestingLevel);
+                QqlInterpreter qqlInterpreter = getQQLInterpreter();
                 QueryBuilder innerHitQueryBuilder = generateBuilders(mappingIndex, filterQueryList, qqlInterpreter, 0, path, sortBuilderMap, pageNumber*pageSize, innerHitSize, docValues);
 
                 searchRequestBuilder = client.prepareSearch(indices).setIndicesOptions(IndicesOptions.fromOptions(true, true, true, true));
