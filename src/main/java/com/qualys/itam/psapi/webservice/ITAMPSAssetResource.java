@@ -102,6 +102,19 @@ public class ITAMPSAssetResource {
         try {
             context = monitoringConfig.getAssetDataTimer().time();
             monitoringConfig.getAssetDataMeter().mark();
+           // Logic to make typingConfidence caseInsensitive
+            if(filter != null) {
+                String str[] = filter.split(":");
+                if(str.length > 1) {
+                    String filterKeyStr = str[0].trim();
+                    String filterValueStr = str[1].trim().toUpperCase();
+                    if (filterKeyStr.equals( "hardware.typingConfidence" ) && (filterValueStr.equals( "HIGH" ) || filterValueStr.equals( "LOW" ) || filterValueStr.equals( "MEDIUM" ))) {
+                        filter = filterKeyStr + ":"+ filterValueStr;
+                    }
+                }
+
+            }
+
             /*// TODO : Validations?
 
             try {
