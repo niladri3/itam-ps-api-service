@@ -7,6 +7,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+import java.util.Set;
+
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Getter
@@ -25,6 +28,15 @@ public class IPInterface {
     private String addressIpV6;
 
     @JsonProperty
+    private Set<String> ipAddresses;
+
+    @JsonProperty
     private String macAddress;
+
+    @JsonProperty
+    private Long inactiveTimestamp;
+
+    @JsonProperty
+    private boolean isActive;
 
 }

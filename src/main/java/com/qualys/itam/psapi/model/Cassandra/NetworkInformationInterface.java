@@ -26,4 +26,10 @@ public class NetworkInformationInterface {
 
     @JsonProperty
     private String dnsServer;
+
+    @JsonProperty
+    private Long inactiveTimestamp;
+
+    @JsonProperty
+    private boolean isActive;
 }

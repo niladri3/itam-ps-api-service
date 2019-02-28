@@ -233,6 +233,14 @@ public class DownloadPSAssetAPIService {
                 ipInterface.setHostname(i.getHostname());
                 ipInterface.setMacAddress(i.getMacAddress());
                 ipInterface.setAddresses(i.getAddress());
+                if(i.getIsActive() != null) {
+                    ipInterface.setActive(i.getIsActive());
+                }else{
+                    ipInterface.setActive(true);
+                }
+                if( i.getInactiveTimestamp() != null ){
+                    ipInterface.setInactiveTimestamp(i.getInactiveTimestamp());
+                }
                 ipInterfaces.add(ipInterface);
             }
         }
