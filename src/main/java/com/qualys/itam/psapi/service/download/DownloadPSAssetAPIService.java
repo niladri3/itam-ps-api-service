@@ -232,7 +232,7 @@ public class DownloadPSAssetAPIService {
                 DownloadIPInterface ipInterface = new DownloadIPInterface();
                 ipInterface.setHostname(i.getHostname());
                 ipInterface.setMacAddress(i.getMacAddress());
-                ipInterface.setAddresses(i.getAddress());
+                ipInterface.setIpAddresses(i.getAddress());
                 if(i.getIsActive() != null) {
                     ipInterface.setActive(i.getIsActive());
                 }else{

@@ -21,11 +21,11 @@ public class IPInterface {
     @JsonProperty
     private String hostname;
 
-    @JsonProperty
+    /*@JsonProperty
     private String addressIpV4;
 
     @JsonProperty
-    private String addressIpV6;
+    private String addressIpV6;*/
 
     @JsonProperty
     private Set<String> ipAddresses;

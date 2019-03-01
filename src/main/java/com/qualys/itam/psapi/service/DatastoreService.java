@@ -213,33 +213,44 @@ public class DatastoreService {
         // set PSAssetInfo
         PSAsset asset = psAssetDetailsDTO.getAsset();
         //Set<PSInterface> psInterface = psAssetDetailsDTO.getInterfaces();
-        // read details from asset
-        if (asset != null) {
-
-            PSAssetInfo assetInfo = new PSAssetInfo();
-            assetInfo.setName(asset.getName());
-
-            List<IPInterface> ipInterfaces = new ArrayList<IPInterface>();
+        //Setting interfaces here
+        List<IPInterface> ipInterfaces = new ArrayList<IPInterface>();
+        PSAssetInfo assetInfo = new PSAssetInfo();
+        if( psAssetDetailsDTO.getInterfaces() != null && !(psAssetDetailsDTO.getInterfaces().isEmpty()) ){
 
             for (PSInterface i : psAssetDetailsDTO.getInterfaces()) {
-               // DownloadIPInterface ipInterface = new DownloadIPInterface();
+                // DownloadIPInterface ipInterface = new DownloadIPInterface();
                 IPInterface ipInterface = new IPInterface();
-                ipInterface.setHostname(i.getHostname());
-                ipInterface.setMacAddress(i.getMacAddress());
+                if (i.getHostname() != null) {
+                    ipInterface.setHostname(i.getHostname());
+                }
+                if (i.getMacAddress() != null) {
+                    ipInterface.setMacAddress(i.getMacAddress());
+                }
                 //ipInterface.setAddresses(i.getAddress());
-                ipInterface.setIpAddresses(i.getAddress());
-                if(i.getIsActive() != null) {
+                if (i.getAddress() != null) {
+                    ipInterface.setIpAddresses(i.getAddress());
+                }
+                if (i.getIsActive() != null) {
                     ipInterface.setActive(i.getIsActive());
-                }else{
+                } else {
                     ipInterface.setActive(true);
                 }
-                if( i.getInactiveTimestamp() != null ){
+                if (i.getInactiveTimestamp() != null) {
                     ipInterface.setInactiveTimestamp(i.getInactiveTimestamp());
                 }
                 ipInterfaces.add(ipInterface);
             }
 
             assetInfo.setIpInterfaces(ipInterfaces);
+
+        }
+
+        // read details from asset
+        if (asset != null) {
+
+            assetInfo.setName(asset.getName());
+
             itamPsAssetSearchResult.setAsset(assetInfo);
 
             // set TagInfo

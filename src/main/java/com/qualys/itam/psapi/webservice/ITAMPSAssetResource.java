@@ -218,7 +218,7 @@ public class ITAMPSAssetResource {
     public ResponseEntity getITAMPSAssetDataCount(
             @RequestHeader(name = "customerUUID") String customerUUID,
             @RequestParam(name = "filter", required = false) String filter,
-            @RequestParam(name = "groupBy", required = false) List<String> groupBy,
+            @RequestParam(name = "groupBy", required = false) String groupBy,
             @RequestParam(name = "limit", required = false) Number limit,
             @RequestParam(name = "sort", required = false) String sort,
             @RequestParam(name = "interval", required = false) String interval,
@@ -234,6 +234,7 @@ public class ITAMPSAssetResource {
 
         Timer.Context context = monitoringConfig.getAssetCountAPITimer().time();
         monitoringConfig.getAssetCountAPIMeter().mark();
+        List<String > groupByList = new ArrayList<>();
         try {
             /*
             try {
@@ -247,7 +248,12 @@ public class ITAMPSAssetResource {
             try {
 
                 Map<String, Long> result_Map;
-                ElasticResult elasticResult = datastoreService.countQuery(customerUUID, filter, groupBy, limit, sort, interval, startDate, endDate, pageNumber.longValue(), pageSize.longValue());
+
+                if( groupBy != null ) {
+                    groupByList.add(groupBy);
+                }
+
+                ElasticResult elasticResult = datastoreService.countQuery(customerUUID, filter, groupByList, limit, sort, interval, startDate, endDate, pageNumber.longValue(), pageSize.longValue());
 
                 long totalCount = elasticResult.getTotalCount();
                 long bucketCount = elasticResult.getBucketCount();

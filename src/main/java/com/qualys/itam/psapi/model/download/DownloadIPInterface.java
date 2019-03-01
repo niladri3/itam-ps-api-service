@@ -18,9 +18,9 @@ import java.util.Set;
 @AllArgsConstructor
 public class DownloadIPInterface extends IPInterface{
 
-    @JsonProperty("address")
+    /*@JsonProperty("address")
     //private String address;
-    private Set<String> addresses;
+    private Set<String> addresses;*/
 
     private String dnsAddress;
 
