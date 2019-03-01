@@ -189,7 +189,7 @@ public class ITAMPSAssetResource {
                     name = "filter", value = "Filter criteria to list assets",
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
-                    name = "groupBy", value = "Comma separated list of groupBy parameters",
+                    name = "groupBy", value = "groupBy parameter ",
                     dataType = "List<String>", paramType = "query"),
             @ApiImplicitParam(
                     name = "limit", value = "Limit number of rows to be returned e.g. 5",
