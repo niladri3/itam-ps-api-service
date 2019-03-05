@@ -1584,7 +1584,7 @@ public class DatastoreService {
 
                 String hostName = psAsset.getHostName();
                 identificationSection.setHostName(hostName);
-                identificationSection.setFqdn(hostName);
+                identificationSection.setFqdn(psAsset.getFqdn());
                 identificationSection.setMacAddress(psAsset.getMacAddress());
                 identificationSection.setNetbiosName(psAsset.getNetbiosName());
                 identificationSection.setAssetId(psAssetDetails.getAssetUUID());
