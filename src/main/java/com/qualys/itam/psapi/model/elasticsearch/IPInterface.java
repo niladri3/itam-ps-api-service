@@ -39,4 +39,8 @@ public class IPInterface {
     @JsonProperty
     private boolean isActive;
 
+    @JsonProperty
+    private Set<String> releasedIpAddresses;
+
+
 }
