@@ -239,6 +239,9 @@ public class DatastoreService {
                 if (i.getInactiveTimestamp() != null) {
                     ipInterface.setInactiveTimestamp(i.getInactiveTimestamp());
                 }
+                if(i.getReleasedAddress() != null ){
+                    ipInterface.setReleasedIpAddresses(i.getReleasedAddress());
+                }
                 ipInterfaces.add(ipInterface);
             }
 
@@ -1750,6 +1753,11 @@ public class DatastoreService {
                         if( currInterface.getInactiveTimestamp() != null ) {
                             networkInformationInterface.setInactiveTimestamp(currInterface.getInactiveTimestamp());
                         }
+
+                        if(currInterface.getReleasedAddress() != null ){
+                            networkInformationInterface.setReleasedIpAddresses(currInterface.getReleasedAddress());
+                        }
+
 
                         String currMacAddress = currInterface.getMacAddress();
                         networkInformationInterface.setMacAddress(currMacAddress);
