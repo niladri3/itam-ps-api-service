@@ -666,10 +666,10 @@ public class DatastoreService {
                 @Override
                 public int compare(GenericGroupByIdResponseEntry o1, GenericGroupByIdResponseEntry o2) {
                     if (Constants.ASC.equalsIgnoreCase(sortOrder)) {
-                        return ((LinkedHashMap<String, String>) (o1.getFields())).get(sortField).compareTo(((LinkedHashMap<String, String>) (o2.getFields())).get(sortField));
+                        return ((LinkedHashMap<String, String>) (o1.getFields())).get(sortField).compareToIgnoreCase(((LinkedHashMap<String, String>) (o2.getFields())).get(sortField));
                     } else {
 
-                       return ((LinkedHashMap<String, String>) (o2.getFields())).get(sortField).compareTo(((LinkedHashMap<String, String>) (o1.getFields())).get(sortField));
+                       return ((LinkedHashMap<String, String>) (o2.getFields())).get(sortField).compareToIgnoreCase(((LinkedHashMap<String, String>) (o1.getFields())).get(sortField));
                     }
 
                 }
@@ -2278,9 +2278,9 @@ public class DatastoreService {
                     @Override
                     public int compare(GenericGroupByIdResponseEntry o1, GenericGroupByIdResponseEntry o2) {
                         if (Constants.ASC.equalsIgnoreCase(sortParamMap.get("openPort.protocol"))) {
-                            return ((LinkedHashMap<String, String>) (o1.getFields())).get("openPort.protocol").compareTo(((LinkedHashMap<String, String>) (o2.getFields())).get("openPort.protocol"));
+                            return ((LinkedHashMap<String, String>) (o1.getFields())).get("openPort.protocol").compareToIgnoreCase(((LinkedHashMap<String, String>) (o2.getFields())).get("openPort.protocol"));
                         } else {
-                            return ((LinkedHashMap<String, String>) (o2.getFields())).get("openPort.protocol").compareTo(((LinkedHashMap<String, String>) (o1.getFields())).get("openPort.protocol"));
+                            return ((LinkedHashMap<String, String>) (o2.getFields())).get("openPort.protocol").compareToIgnoreCase(((LinkedHashMap<String, String>) (o1.getFields())).get("openPort.protocol"));
                         }
                     }
                 });
