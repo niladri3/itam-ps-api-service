@@ -241,6 +241,9 @@ public class DownloadPSAssetAPIService {
                 if( i.getInactiveTimestamp() != null ){
                     ipInterface.setInactiveTimestamp(i.getInactiveTimestamp());
                 }
+                if(i.getReleasedAddress() != null){
+                    ipInterface.setReleasedIpAddresses(i.getReleasedAddress());
+                }
                 ipInterfaces.add(ipInterface);
             }
         }
