@@ -121,7 +121,7 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
 
                 if (curripv4AddrNode != null) {
                     String curripv4Addr = curripv4AddrNode.asText();
-                    currIPInterface.setAddressIpV4(curripv4Addr);
+                   // currIPInterface.setAddressIpV4(curripv4Addr);
                 } else {
                     if (!(thisIpNode.get("address").getNodeType().equals(JsonNodeType.NULL))) {
                         currAddressesNode = (ArrayNode) thisIpNode.get("address");
@@ -132,11 +132,11 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
                             try {
                                 if (curripAddr != null) {
                                     InetAddress addressTmp = InetAddress.getByName(curripAddr);
-                                    if (addressTmp instanceof Inet4Address) {
+                                   /* if (addressTmp instanceof Inet4Address) {
                                         currIPInterface.setAddressIpV4(curripAddr);
                                     } else if (addressTmp instanceof Inet6Address) {
                                         currIPInterface.setAddressIpV6(curripAddr);
-                                    }
+                                    }*/
                                 }
                             } catch (Exception e) {
 
@@ -147,7 +147,7 @@ public class AssetESResultDeserializer extends StdDeserializer<ITAMPSAssetSearch
 
                 if (curripv6AddrNode != null) {
                     String curripv6Addr = curripv6AddrNode.asText();
-                    currIPInterface.setAddressIpV6(curripv6Addr);
+                   // currIPInterface.setAddressIpV6(curripv6Addr);
                 }
 
                 if (currdnsHostNameNode != null) {

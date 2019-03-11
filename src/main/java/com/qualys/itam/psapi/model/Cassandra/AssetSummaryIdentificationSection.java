@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
+import java.util.Set;
+
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
 public class AssetSummaryIdentificationSection {
@@ -27,5 +29,12 @@ public class AssetSummaryIdentificationSection {
 
     @JsonProperty
     private String assetId;
+
+    @JsonProperty
+    private boolean isActive;
+
+    @JsonProperty
+    private Long inactiveTimestamp;
+
 
 }

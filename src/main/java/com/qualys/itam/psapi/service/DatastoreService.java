@@ -23,6 +23,7 @@ import com.qualys.itam.psapi.exception.ITAMDatabaseException;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.exception.ValidationException;
 import com.qualys.itam.psapi.model.Cassandra.*;
+import com.qualys.itam.psapi.model.download.DownloadIPInterface;
 import com.qualys.itam.psapi.model.elasticsearch.*;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
 import com.qualys.itam.psapi.response.ITAMGrpByResponse;
@@ -211,31 +212,48 @@ public class DatastoreService {
 
         // set PSAssetInfo
         PSAsset asset = psAssetDetailsDTO.getAsset();
+        //Set<PSInterface> psInterface = psAssetDetailsDTO.getInterfaces();
+        //Setting interfaces here
+        List<IPInterface> ipInterfaces = new ArrayList<IPInterface>();
+        PSAssetInfo assetInfo = new PSAssetInfo();
+        if( psAssetDetailsDTO.getInterfaces() != null && !(psAssetDetailsDTO.getInterfaces().isEmpty()) ){
+
+            for (PSInterface i : psAssetDetailsDTO.getInterfaces()) {
+                // DownloadIPInterface ipInterface = new DownloadIPInterface();
+                IPInterface ipInterface = new IPInterface();
+                if (i.getHostname() != null) {
+                    ipInterface.setHostname(i.getHostname());
+                }
+                if (i.getMacAddress() != null) {
+                    ipInterface.setMacAddress(i.getMacAddress());
+                }
+                //ipInterface.setAddresses(i.getAddress());
+                if (i.getAddress() != null) {
+                    ipInterface.setIpAddresses(i.getAddress());
+                }
+                if (i.getIsActive() != null) {
+                    ipInterface.setActive(i.getIsActive());
+                } else {
+                    ipInterface.setActive(true);
+                }
+                if (i.getInactiveTimestamp() != null) {
+                    ipInterface.setInactiveTimestamp(i.getInactiveTimestamp());
+                }
+                if(i.getReleasedAddress() != null ){
+                    ipInterface.setReleasedIpAddresses(i.getReleasedAddress());
+                }
+                ipInterfaces.add(ipInterface);
+            }
+
+            assetInfo.setIpInterfaces(ipInterfaces);
+
+        }
+
         // read details from asset
         if (asset != null) {
 
-            PSAssetInfo assetInfo = new PSAssetInfo();
             assetInfo.setName(asset.getName());
 
-            List<IPInterface> ipInterfaces = new ArrayList<IPInterface>() {{
-                    IPInterface ipInterface = new IPInterface();
-                    String address = asset.getAddress();
-                    try {
-                        if (isIpv4(address)) {
-                            ipInterface.setAddressIpV4(address);
-                        } else {
-                            ipInterface.setAddressIpV6(address);
-                        }
-                    } catch (UnknownHostException | SecurityException e) {
-                        Log.error("Error while determining type of IP address : [{}]", address, e);
-                    }
-                    ipInterface.setHostname(asset.getHostName());
-                    ipInterface.setMacAddress(asset.getMacAddress());
-
-                    add(ipInterface);
-                }};
-
-            assetInfo.setIpInterfaces(ipInterfaces);
             itamPsAssetSearchResult.setAsset(assetInfo);
 
             // set TagInfo
@@ -648,10 +666,10 @@ public class DatastoreService {
                 @Override
                 public int compare(GenericGroupByIdResponseEntry o1, GenericGroupByIdResponseEntry o2) {
                     if (Constants.ASC.equalsIgnoreCase(sortOrder)) {
-                        return ((LinkedHashMap<String, String>) (o1.getFields())).get(sortField).compareTo(((LinkedHashMap<String, String>) (o2.getFields())).get(sortField));
+                        return ((LinkedHashMap<String, String>) (o1.getFields())).get(sortField).compareToIgnoreCase(((LinkedHashMap<String, String>) (o2.getFields())).get(sortField));
                     } else {
 
-                       return ((LinkedHashMap<String, String>) (o2.getFields())).get(sortField).compareTo(((LinkedHashMap<String, String>) (o1.getFields())).get(sortField));
+                       return ((LinkedHashMap<String, String>) (o2.getFields())).get(sortField).compareToIgnoreCase(((LinkedHashMap<String, String>) (o1.getFields())).get(sortField));
                     }
 
                 }
@@ -1532,30 +1550,44 @@ public class DatastoreService {
                     boolean ipv4Found = false;
                     boolean ipv6Found = false;
                     for (PSInterface i : psAssetDetails.getInterfaces()) {
-                        if (!CollectionUtils.isNullOrEmpty(i.getAddress())) {
-                            for (String addr : i.getAddress()) {
-                                try {
-                                    if (isIpv4(addr) && !ipv4Found) {
-                                        identificationSection.setIpv4Address(addr);
-                                        ipv4Found = true;
-                                    } else if (isIpv6(addr) && !ipv6Found) {
-                                        identificationSection.setIpv6Address(addr);
-                                        ipv6Found = true;
+                        if (!CollectionUtils.isNullOrEmpty(i.getAddress() )) {
+
+                                for (String addr : i.getAddress()) {
+                                    try {
+                                        if (isIpv4(addr) && !ipv4Found) {
+                                            identificationSection.setIpv4Address(addr);
+                                            ipv4Found = true;
+                                        } else if (isIpv6(addr) && !ipv6Found) {
+                                            identificationSection.setIpv6Address(addr);
+                                            ipv6Found = true;
+                                        }
+                                        if (ipv4Found && ipv6Found) {
+                                            break;
+                                        }
+                                    } catch (UnknownHostException | SecurityException e) {
+                                        Log.error("Error while determining type of IP address : [{}]", addr, e);
                                     }
-                                    if (ipv4Found && ipv6Found) {
-                                        break;
-                                    }
-                                } catch (UnknownHostException | SecurityException e) {
-                                    Log.error("Error while determining type of IP address : [{}]", addr, e);
                                 }
-                            }
+
                         }
+
+                        if(i.getIsActive() != null ){
+                            identificationSection.setActive(i.getIsActive());
+                        }else{
+                            identificationSection.setActive(true);
+                        }
+
+                        if(i.getInactiveTimestamp() != null ){
+                            identificationSection.setInactiveTimestamp(i.getInactiveTimestamp());
+
+                        }
+
                     }
                 }
 
                 String hostName = psAsset.getHostName();
                 identificationSection.setHostName(hostName);
-                identificationSection.setFqdn(hostName);
+                identificationSection.setFqdn(psAsset.getFqdn());
                 identificationSection.setMacAddress(psAsset.getMacAddress());
                 identificationSection.setNetbiosName(psAsset.getNetbiosName());
                 identificationSection.setAssetId(psAssetDetails.getAssetUUID());
@@ -1712,6 +1744,20 @@ public class DatastoreService {
                         }
                         /*String currInterfaceName = currInterface.getInterfaceName();
                         networkInformationInterface.setInterfaceName(currInterfaceName);*/
+
+                        if(currInterface.getIsActive() != null) {
+                            networkInformationInterface.setActive(currInterface.getIsActive());
+                        }else {
+                            networkInformationInterface.setActive(true);
+                        }
+                        if( currInterface.getInactiveTimestamp() != null ) {
+                            networkInformationInterface.setInactiveTimestamp(currInterface.getInactiveTimestamp());
+                        }
+
+                        if(currInterface.getReleasedAddress() != null ){
+                            networkInformationInterface.setReleasedIpAddresses(currInterface.getReleasedAddress());
+                        }
+
 
                         String currMacAddress = currInterface.getMacAddress();
                         networkInformationInterface.setMacAddress(currMacAddress);
@@ -2232,9 +2278,9 @@ public class DatastoreService {
                     @Override
                     public int compare(GenericGroupByIdResponseEntry o1, GenericGroupByIdResponseEntry o2) {
                         if (Constants.ASC.equalsIgnoreCase(sortParamMap.get("openPort.protocol"))) {
-                            return ((LinkedHashMap<String, String>) (o1.getFields())).get("openPort.protocol").compareTo(((LinkedHashMap<String, String>) (o2.getFields())).get("openPort.protocol"));
+                            return ((LinkedHashMap<String, String>) (o1.getFields())).get("openPort.protocol").compareToIgnoreCase(((LinkedHashMap<String, String>) (o2.getFields())).get("openPort.protocol"));
                         } else {
-                            return ((LinkedHashMap<String, String>) (o2.getFields())).get("openPort.protocol").compareTo(((LinkedHashMap<String, String>) (o1.getFields())).get("openPort.protocol"));
+                            return ((LinkedHashMap<String, String>) (o2.getFields())).get("openPort.protocol").compareToIgnoreCase(((LinkedHashMap<String, String>) (o1.getFields())).get("openPort.protocol"));
                         }
                     }
                 });

@@ -22,6 +22,7 @@ import com.qualys.itam.psapi.elasticsearch.util.ElasticSearchUtil;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
 import com.qualys.itam.psapi.service.Constants;
 import com.qualys.itam.psapi.service.GroupBYOperation;
+import com.qualys.qql.QqlInterpreter;
 import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.action.search.SearchRequestBuilder;
 import org.elasticsearch.action.search.SearchResponse;
@@ -153,7 +154,7 @@ public class ElasticSearchService extends AbstractElasticService {
             // Using Aggregation
             List<QueryBuilder> builders;
             try {
-
+                QqlInterpreter qqlInterpreter = getQQLInterpreter();
                 builders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", schemaIndex))).factory().call();
 
                 if (builders != null)
@@ -255,7 +256,7 @@ public class ElasticSearchService extends AbstractElasticService {
             }
 
             if (elasticSearchRequest.getFilter() != null) {
-
+                QqlInterpreter qqlInterpreter = getQQLInterpreter();
                 List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", staticIndex))).factory().call();
 
                 if (builders != null)
@@ -271,6 +272,7 @@ public class ElasticSearchService extends AbstractElasticService {
                 aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
 
                 searchRequestBuilder.setFetchSource(false);
+                searchRequestBuilder.setSize(0);
 
                 log.info("Firing query : " + searchRequestBuilder);
 
@@ -382,7 +384,7 @@ public class ElasticSearchService extends AbstractElasticService {
             String indexName = indices[0]; // TODO : esConfig.getEsIndexName();?
 
             if (elasticSearchRequest.getFilter() != null) {
-
+                QqlInterpreter qqlInterpreter = getQQLInterpreter();
                 List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", esTrafficIndexName))).factory().call();
 
                 if (builders != null)
@@ -398,6 +400,7 @@ public class ElasticSearchService extends AbstractElasticService {
                 aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
 
                 searchRequestBuilder.setFetchSource(false);
+                searchRequestBuilder.setSize(0);
 
                 log.info("Firing query : " + searchRequestBuilder);
 
@@ -479,7 +482,7 @@ public class ElasticSearchService extends AbstractElasticService {
             String indexName = indices[0]; // TODO : esConfig.getEsIndexName();?
 
             if (dateHistogramESRequest.getFilter() != null) {
-
+                QqlInterpreter qqlInterpreter = getQQLInterpreter();
                 List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(dateHistogramESRequest.getFilter(), ImmutableMap.of("platform.entityClass", esTrafficIndexName))).factory().call();
 
                 if (builders != null)
@@ -689,6 +692,7 @@ public class ElasticSearchService extends AbstractElasticService {
             }
             String indexName = indices[0];
             if (elasticSearchRequest.getFilter() != null) {
+                QqlInterpreter qqlInterpreter = getQQLInterpreter();
                 List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", esTrafficIndexName))).factory().call();
                 if (builders != null)
                     builders.forEach(searchRequestBuilder::setQuery);
@@ -699,6 +703,7 @@ public class ElasticSearchService extends AbstractElasticService {
 
             aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
             searchRequestBuilder.setFetchSource(false);
+            searchRequestBuilder.setSize(0);
 
             log.info("Firing query : {} " + searchRequestBuilder);
             SearchResponse response = null;
@@ -1227,6 +1232,7 @@ public class ElasticSearchService extends AbstractElasticService {
             log.debug("No filter provided. Building 'match_all' query.");
             queryBuilders.add(QueryBuilders.matchAllQuery());
         } else {
+            QqlInterpreter qqlInterpreter = getQQLInterpreter();
             queryBuilders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", indexName))).factory().call();
         }
         String scriptString = "doc['" + firstGrpByField + "'].value + '#' + doc['" + secondGrpByField + "'].value + '#' + doc['" + thirdGrpByField + "'].value + '#' + doc['" + fourthGrpByField + "'].value";
@@ -1366,6 +1372,7 @@ public class ElasticSearchService extends AbstractElasticService {
 
 
                 //builders = (List)((ParsedQuery)qqlInterpreter.parse(filterQuery)).factory().call();
+                QqlInterpreter qqlInterpreter = getQQLInterpreter();
                 builders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", staticIndex))).factory().call();
 
                 if (builders != null)
@@ -1510,6 +1517,7 @@ public class ElasticSearchService extends AbstractElasticService {
             }
             String indexName = esConfig.getEsIndexName();
             if (elasticSearchRequest.getFilter() != null) {
+                QqlInterpreter qqlInterpreter = getQQLInterpreter();
                 List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", mappingIndex))).factory().call();
                 if (builders != null)
                     builders.forEach(searchRequestBuilder::setQuery);
@@ -1520,6 +1528,7 @@ public class ElasticSearchService extends AbstractElasticService {
 
             aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
             searchRequestBuilder.setFetchSource(false);
+            searchRequestBuilder.setSize(0);
 
             log.info("Firing query : {} " + searchRequestBuilder);
             SearchResponse response = null;
@@ -1645,6 +1654,7 @@ public class ElasticSearchService extends AbstractElasticService {
             log.debug("No filter provided. Building 'match_all' query.");
             queryBuilders.add(QueryBuilders.matchAllQuery());
         } else {
+            QqlInterpreter qqlInterpreter = getQQLInterpreter();
             queryBuilders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", mappingIndex))).factory().call();
         }
 
@@ -1806,6 +1816,7 @@ public class ElasticSearchService extends AbstractElasticService {
             }
 
             if (elasticSearchRequest.getFilter() != null) {
+                QqlInterpreter qqlInterpreter = getQQLInterpreter();
                 List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", mappingIndex))).factory().call();
                 if (builders != null)
                     builders.forEach(searchRequestBuilder::setQuery);
@@ -1816,6 +1827,7 @@ public class ElasticSearchService extends AbstractElasticService {
 
             aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
             searchRequestBuilder.setFetchSource(false);
+            searchRequestBuilder.setSize(0);
 
             //log.info("Firing query : {} " + searchRequestBuilder);
             SearchResponse response = null;
@@ -1934,6 +1946,7 @@ public class ElasticSearchService extends AbstractElasticService {
             log.debug("No filter provided. Building 'match_all' query.");
             queryBuilders.add(QueryBuilders.matchAllQuery());
         } else {
+            QqlInterpreter qqlInterpreter = getQQLInterpreter();
             queryBuilders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", mappingIndex))).factory().call();
         }
 

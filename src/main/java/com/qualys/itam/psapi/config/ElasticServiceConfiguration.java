@@ -30,7 +30,8 @@ public class ElasticServiceConfiguration {
         return new ObjectMapper();
     }
 
-    private QueryQqlFactory getQueryQQLFactory() {
+    @Bean
+    public QueryQqlFactory getQueryQQLFactory() {
         return elasticSearchFactory.getQueryQQLFactory();
     }
 
@@ -38,5 +39,6 @@ public class ElasticServiceConfiguration {
     public QqlInterpreter getQQLInterpreter() {
         return new QqlInterpreter(getQueryQQLFactory());
     }
+
 }
 

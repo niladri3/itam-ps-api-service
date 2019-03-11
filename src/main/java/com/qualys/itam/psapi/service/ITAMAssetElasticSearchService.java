@@ -346,7 +346,6 @@ public class ITAMAssetElasticSearchService {
                 sort = translatedSortString;
             }
 
-
             elasticSearchRequest.setGroupByList(groupByList);
             elasticSearchRequest.setLimit((pageSize <= 0 ? 100000 : pageSize * pageOffsetMultiplier));
             elasticSearchRequest.setSort(sort);
