@@ -31,7 +31,7 @@ public class NetworkInformationInterface {
     private Long inactiveTimestamp;
 
     @JsonProperty
-    private boolean isActive;
+    private boolean active;
 
     @JsonProperty
     private Set<String> releasedIpAddresses;
