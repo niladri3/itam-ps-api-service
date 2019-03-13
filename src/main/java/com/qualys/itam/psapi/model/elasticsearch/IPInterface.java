@@ -23,7 +23,7 @@ public class IPInterface {
     @JsonProperty
     private String addressIpV6;*/
 
-    @JsonProperty
+    @JsonProperty(value = "address")
     private Set<String> ipAddresses;
 
     @JsonProperty
