@@ -31,7 +31,7 @@ public class AssetSummaryIdentificationSection {
     private String assetId;
 
     @JsonProperty
-    private boolean isActive;
+    private boolean active;
 
     @JsonProperty
     private Long inactiveTimestamp;
