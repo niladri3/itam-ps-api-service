@@ -45,8 +45,8 @@
         <swagger-version>2.6.1</swagger-version>
 
         <!--Cassandra Dependency Properties-->
-        <achilles.version>5.3.1</achilles.version>
-        <cassandra.driver>3.3.0</cassandra.driver>
+        <achilles.version>6.0.1</achilles.version>
+        <cassandra-driver>3.6.0</cassandra-driver>
 
         <jacoco.version>0.7.9</jacoco.version>
         <jacoco.codecoverage.ratio>0.1</jacoco.codecoverage.ratio>
@@ -320,6 +320,36 @@
         </dependency>
     </dependencies>
 
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.datastax.cassandra</groupId>
+                <artifactId>cassandra-driver-core</artifactId>
+                <version>${cassandra-driver}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>io.netty</groupId>
+                        <artifactId>*</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+            <dependency>
+                <groupId>com.datastax.cassandra</groupId>
+                <artifactId>cassandra-driver-extras</artifactId>
+                <version>${cassandra-driver}</version>
+            </dependency>
+            <dependency>
+                <groupId>info.archinnov</groupId>
+                <artifactId>achilles-core</artifactId>
+                <version>${achilles.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>info.archinnov</groupId>
+                <artifactId>achilles-schema-generator</artifactId>
+                <version>${achilles.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
     <repositories>
         <repository>
             <id>central</id>
