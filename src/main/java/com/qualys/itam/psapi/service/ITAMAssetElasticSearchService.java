@@ -184,6 +184,10 @@ public class ITAMAssetElasticSearchService {
             }
             String modifiedFilterQuery = queryBuilder.toString();
             modifiedFilterQuery = elasticSearchService.replaceUserTokens(modifiedFilterQuery);
+            //This is for searching with operatingSystem:linux should work irrespective of child fields for ex if fullName does not contain Linux and category or product contain then also it should be fetched into the search result.
+            String qryCondStr = "(operatingSystem.fullName:linux OR operatingSystem.product:linux OR  operatingSystem.category:linux )";
+            modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:linux",qryCondStr);
+
             log.debug("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
             if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery)) {
                 elasticPaginationRequest.setFilter(modifiedFilterQuery);
