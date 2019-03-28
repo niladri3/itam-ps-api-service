@@ -1,7 +1,6 @@
 package com.qualys.itam.psapi.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.qualys.itam.datastore.cassandra.provider.CustomerIndexProvider;
 import com.qualys.itam.ps.datastore.provider.PSCustomerIndexProvider;
 import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.elasticsearch.ElasticConstants;

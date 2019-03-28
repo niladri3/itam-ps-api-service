@@ -13,7 +13,6 @@ import org.springframework.context.annotation.Configuration;
 
 @Data
 @Configuration
-@ComponentScan("com.qualys")
 public class ElasticServiceConfiguration {
 
     @Autowired
