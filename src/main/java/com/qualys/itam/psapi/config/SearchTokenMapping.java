@@ -17,7 +17,6 @@ import java.util.Map;
 
 @Data
 @Configuration
-@ComponentScan("com.qualys")
 @ConfigurationProperties(prefix = "search")
 @EnableConfigurationProperties
 @Slf4j

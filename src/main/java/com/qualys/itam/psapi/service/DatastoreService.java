@@ -1902,13 +1902,20 @@ public class DatastoreService {
         Timer.Context cassContext = monitoringConfig.getCassTrafficTableTimer().time();
         for (GenericGroupByIdResponseEntry entry : responseEntries) {
             LinkedHashMap<String, String> fieldsMap = (LinkedHashMap)entry.getFields();
+            List <PSTraffic> trafficList = new ArrayList<>();
             // TODO : leAssetId list?
-            List<PSTraffic> trafficList = itamPSAssetCassandraService.getTrafficDetailsByAppTrafficAsAndServiceFamilyForTSRange(customerUUID, assetUUIDs, fieldsMap.get("serverApplication")
-                    , fieldsMap.get("serviceFamily")
-                    , fieldsMap.get("detectedService")
-                    , fieldsMap.get("trafficAs")
-                    , Long.parseLong(startTS)
-                    , Long.parseLong(endTS));
+            for( String tempAssetUUID: assetUUIDs) {
+                List<PSTraffic> psTraffic = itamPSAssetCassandraService.getTrafficDetailsByAppTrafficAsAndServiceFamilyForTSRange(customerUUID, tempAssetUUID, fieldsMap.get("serverApplication")
+                        , fieldsMap.get("serviceFamily")
+                        , fieldsMap.get("detectedService")
+                        , fieldsMap.get("trafficAs")
+                        , Long.parseLong(startTS)
+                        , Long.parseLong(endTS));
+
+                trafficList.addAll(psTraffic);
+
+            }
+
             List<Map<String, Object>> detailsList = new ArrayList<>();
             if (!CollectionUtils.isNullOrEmpty(trafficList)) {
                 for (PSTraffic traffic : trafficList) {
