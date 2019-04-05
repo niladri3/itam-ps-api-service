@@ -108,7 +108,7 @@ public class ITAMPSAssetResource {
                 if(str.length > 1) {
                     String filterKeyStr = str[0].trim();
                     String filterValueStr = str[1].trim().toUpperCase();
-                    if (filterKeyStr.equals( "hardware.typingConfidence" ) && (filterValueStr.equals( "HIGH" ) || filterValueStr.equals( "LOW" ) || filterValueStr.equals( "MEDIUM" ))) {
+                    if ((filterKeyStr.equals( "hardware.typingConfidence" ) && (filterValueStr.equals( "HIGH" ) || filterValueStr.equals( "LOW" ) || filterValueStr.equals( "MEDIUM" ))) || (filterKeyStr.equals( "operatingSystem.typingConfidence" ) && (filterValueStr.equals( "HIGH" ) || filterValueStr.equals( "LOW" ) || filterValueStr.equals( "MEDIUM" ))) ) {
                         filter = filterKeyStr + ":"+ filterValueStr;
                     }
                 }
