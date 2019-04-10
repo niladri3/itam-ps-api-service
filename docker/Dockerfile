@@ -1,6 +1,6 @@
 #Base Image centos default version:latest
-ARG BASE_IMG=art-hq.intranet.qualys.com:5006/secure/centos7/java:1.8.0_191
-ARG BASE_IMG_VERSION=latest
+ARG BASE_IMG=art-hq.intranet.qualys.com:5006/secure/centos7/java
+ARG BASE_IMG_VERSION=1.8.0_191
 
 FROM ${BASE_IMG}:${BASE_IMG_VERSION}
 
