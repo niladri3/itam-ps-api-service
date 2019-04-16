@@ -1,11 +1,9 @@
 package com.qualys.itam.psapi.service;
 
 import com.qualys.itam.ps.common.cache.caches.AssetFeedbackCache;
-import com.qualys.itam.ps.common.pojo.AssetFeedbackPojo;
-import com.qualys.itam.ps.common.pojo.FeedbackSuggestedChanges;
-import com.qualys.itam.ps.common.pojo.FeedbackSystemValues;
-import com.qualys.itam.ps.common.pojo.PCapInfo;
+import com.qualys.itam.ps.common.pojo.*;
 import com.qualys.itam.psapi.kafka.PSAssetDataFeedbackProcessor;
+import com.qualys.itam.psapi.service.util.AssetFeedbackUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +21,9 @@ public class AssetFeedbackService {
 
     @Autowired
     private AssetFeedbackCache assetFeedbackCache;
+
+    @Autowired
+    private AssetFeedbackUtils assetFeedbackUtils;
 
 
     public String submitFeedback(String customerUUID, String assetUUID, boolean agress, String  scannedOperatingSystem, String scannedHardware,String suggestedOperatingSystem, String suggestedHardware, String website, String comments, boolean pcapCaptured, String pcapCommand) throws ParseException {
@@ -62,13 +63,14 @@ public class AssetFeedbackService {
             assetFeedbackPojo.setPCapInfo(pCapInfo);
             assetFeedbackPojo.setTimestamp(sdf.parse(strDateTime).getTime());
 
-            //Updating cache with status inprogress
-            assetFeedbackCache.put(assetUUID, Constants.IN_PROGRESS);
+            //Updating cache with status in progress
+
+            assetFeedbackUtils.updatingFeedbackWithRetryMechnism(assetUUID, FeedbackStatus.INPROGRESS.toString());
 
             res = psAssetDataFeedbackProcessor.publishToTopic(assetUUID, assetFeedbackPojo);
 
             if(res != null){
-                assetFeedbackCache.put(assetUUID, Constants.FAILED_STR);
+                assetFeedbackUtils.updatingFeedbackWithRetryMechnism(assetUUID, FeedbackStatus.FAILED.toString());
             }
 
             res = Constants.FEEDBACK_SUCCESS_MSG_STR;

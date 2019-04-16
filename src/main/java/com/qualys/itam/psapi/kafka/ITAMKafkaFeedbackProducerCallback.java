@@ -3,7 +3,9 @@ package com.qualys.itam.psapi.kafka;
 import com.codahale.metrics.Meter;
 import com.qualys.itam.kafka.producer.callback.ITAMKafkaProducerCallback;
 import com.qualys.itam.ps.common.cache.caches.AssetFeedbackCache;
+import com.qualys.itam.ps.common.pojo.FeedbackStatus;
 import com.qualys.itam.psapi.service.Constants;
+import com.qualys.itam.psapi.service.util.AssetFeedbackUtils;
 import com.qualys.libraries.mom.kafka.producer.ProducerCallback;
 import org.apache.kafka.clients.producer.RecordMetadata;
 import org.slf4j.Logger;
@@ -16,6 +18,10 @@ import org.springframework.stereotype.Component;
 @Scope("prototype")
 public class ITAMKafkaFeedbackProducerCallback extends ProducerCallback {
     private static final Logger log = LoggerFactory.getLogger(ITAMKafkaProducerCallback.class);
+
+    @Autowired
+    private AssetFeedbackUtils assetFeedbackUtils;
+
     /*Meter meter;
     @Autowired
     public ITAMKafkaFeedbackProducerCallback(Meter meter) {
@@ -34,7 +40,7 @@ public class ITAMKafkaFeedbackProducerCallback extends ProducerCallback {
 
     public void onCompletion(RecordMetadata metadata, Exception exception) {
         if (exception != null) {
-            assetFeedbackCache.put(assetUUID, Constants.FAILED_STR);
+            assetFeedbackUtils.updatingFeedbackWithRetryMechnism(assetUUID, FeedbackStatus.FAILED.toString());
            // this.meter.mark();
             log.error("Error in sending message to Kafka broker : " + exception.getMessage() + " ::::: " + this.getRecord().key() + " ::::: " + this.getRecord().value(), exception);
         }
