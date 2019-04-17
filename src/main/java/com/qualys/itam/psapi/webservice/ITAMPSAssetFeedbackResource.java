@@ -1,5 +1,11 @@
 package com.qualys.itam.psapi.webservice;
 
+import com.qualys.itam.ps.common.pojo.AssetFeedbackPojo;
+import com.qualys.itam.ps.common.schema.dto.AssetFeedbackDetails;
+import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
+import com.qualys.itam.psapi.repository.PSAssetDetailsRepository;
+import com.qualys.itam.psapi.repository.PSAssetFeedbackDetailsRepository;
+import com.qualys.itam.psapi.response.AssetFeedbackStatusResponse;
 import com.qualys.itam.psapi.service.AssetFeedbackService;
 import com.qualys.itam.psapi.util.GenericRESTResponseHandler;
 import io.swagger.annotations.Api;
@@ -21,6 +27,9 @@ public class ITAMPSAssetFeedbackResource {
 
     @Autowired
     private AssetFeedbackService assetFeedbackService;
+
+    @Autowired
+    private PSAssetFeedbackDetailsRepository psAssetFeedbackDetailsRepository;
 
     @ApiOperation(value = "API to submit the feedback ", produces = "application/json", response = Void.class,
             notes = "This API operation is used to get submit the feedback ")
@@ -62,27 +71,63 @@ public class ITAMPSAssetFeedbackResource {
     @RequestMapping(value = "/submitfeedback", method = RequestMethod.POST)
     public ResponseEntity submitFeedback(@RequestHeader(name = "customerUUID") String customerUUID,
                                          @RequestParam(name = "assetUUID") String assetUUID,
-                                         @RequestParam (name = "agrees") boolean agrees,
-                                         @RequestParam(name = "scannedOperatingSystem", required = false) String scannedOperatingSystem,
-                                         @RequestParam(name = "scannedHardware", required = false) String scannedHardware,
-                                         @RequestParam(name = "suggestedOperatingSystem" , required = false) String  suggestedOperatingSystem ,
-                                         @RequestParam(name = "suggestedHardware", required = false) String suggestedHardware,
-                                         @RequestParam(name = "website", required = false) String website,
-                                         @RequestParam(name = "comments", required = false) String comments,
-                                         @RequestParam(name = "pcapCaptured" , defaultValue = "false") boolean pcapCaptured,
-                                         @RequestParam(name = "pcapCommand", required = false) String pcapCommand
-                                         ) throws ParseException {
+                                         @RequestBody AssetFeedbackPojo assetFeedbackPojo) throws ParseException {
 
        try {
-
-           String res = assetFeedbackService.submitFeedback(customerUUID, assetUUID, agrees, scannedOperatingSystem, scannedHardware, suggestedOperatingSystem, suggestedHardware, website, comments, pcapCaptured, pcapCommand);
+           assetFeedbackPojo.setCustomerUUID(customerUUID);
+           String res = assetFeedbackService.submitFeedback(assetUUID, assetFeedbackPojo);
 
            return GenericRESTResponseHandler.generateResponseJSON(res, true);
 
+       } catch(ParseException p){
+           log.error(" Error occurred while submitting of feedback  " , p);
+           return GenericRESTResponseHandler.generateErrorResponseJSON("Error occurred while submitting of feedback ", HttpStatus.INTERNAL_SERVER_ERROR);
        }catch (Exception e){
-           return GenericRESTResponseHandler.generateResponseJSON(e.getMessage() , false);
+           log.error(" Error occurred while submitting of feedback  " , e);
+           return GenericRESTResponseHandler.generateErrorResponseJSON("Error occurred while submitting the feedback ", HttpStatus.INTERNAL_SERVER_ERROR);
        }
 
     }
+
+
+    @RequestMapping(value = "/viewfeedbackdetails", method = RequestMethod.GET)
+    public ResponseEntity viewFeedbackDetails(@RequestHeader(name = "customerUUID") String customerUUID,
+                                              @RequestParam(name = "assetUUID") String assetUUID) {
+        AssetFeedbackDetails assetFeedbackDetails = new AssetFeedbackDetails();
+        try {
+            assetFeedbackDetails = psAssetFeedbackDetailsRepository.getAssetFeedbackDetails(customerUUID, assetUUID);
+            if(assetFeedbackDetails == null){
+                return GenericRESTResponseHandler.generateResponseJSON("No result found ", true);
+            }
+
+            return GenericRESTResponseHandler.generateResponseJSON(assetFeedbackDetails, true);
+
+        }catch (ITAMCassandraException e){
+            log.error(" Error occurred while fetching the asset feedback details " , e);
+            return GenericRESTResponseHandler.generateErrorResponseJSON("Error occurred while fetching the asset feedback details ", HttpStatus.INTERNAL_SERVER_ERROR);
+        }catch (Exception e){
+            log.error(" Error occurred while fetching the asset feedback details " , e);
+            return GenericRESTResponseHandler.generateErrorResponseJSON("Error occurred while fetching the asset feedback details ", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+
+
+    }
+
+    @RequestMapping(value = "getfeedbackstatus", method=RequestMethod.GET)
+    public ResponseEntity getFeedbackStatus(@RequestHeader(name = "customerUUID") String customerUUID,
+                                            @RequestParam(name = "assetUUID") String assetUUID){
+
+        AssetFeedbackStatusResponse assetFeedbackStatusResponse = new AssetFeedbackStatusResponse();
+        try {
+
+            assetFeedbackStatusResponse = assetFeedbackService.getAssetFeedbackDetails(customerUUID, assetUUID);
+
+            return GenericRESTResponseHandler.generateResponseJSON(assetFeedbackStatusResponse, true);
+
+        }catch (Exception e){
+            return GenericRESTResponseHandler.generateErrorResponseJSON("error occurred while fetching feedback status" , HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
 
 }
