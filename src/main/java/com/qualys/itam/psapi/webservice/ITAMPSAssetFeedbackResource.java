@@ -33,51 +33,18 @@ public class ITAMPSAssetFeedbackResource {
 
     @ApiOperation(value = "API to submit the feedback ", produces = "application/json", response = Void.class,
             notes = "This API operation is used to get submit the feedback ")
-   /*@ApiImplicitParams({
-           @ApiImplicitParam(
-                   name = "customerUUID", value = "Customer UUID", required = true,
-                   dataType = "String", paramType = "header"),
-           @ApiImplicitParam(
-                   name = "assetUUID", value = "Passive Scan assetUUID scanned ",  required = true,
-                   dataType = "String", paramType = "query"),
-           @ApiImplicitParam(
-                   name = "agrees", value = "Customer agrees with scanned result for ex true or false", required = true,
-                   dataType = "boolean", paramType = "query"),
-           @ApiImplicitParam(
-                   name = "scannedOperatingSystem", value = "This is the scanned operating System name by qualys scanner",
-                   dataType = "String", paramType = "query"),
-           @ApiImplicitParam(
-                   name = "scannedHardware", value = "This is the scanned operating System name by qualys scanner",
-                   dataType = "String ", paramType = "query"),
-           @ApiImplicitParam(
-                   name = "suggestedOperatingSystem  ", value = "Suggested operating system name from feedback ",
-                   dataType = "String", paramType = "query"),
-           @ApiImplicitParam(
-                   name = "suggestedHardware", value = "Suggested hardware name from feedback",
-                   dataType = "String", paramType = "query"),
-           @ApiImplicitParam(
-                   name = "website", value = "website from feedback",
-                   dataType = "String ", paramType = "query"),
-           @ApiImplicitParam(
-                   name = "comments", value = "comments from feedback",
-                   dataType = "String", paramType = "query"),
-           @ApiImplicitParam(
-                   name = "pcapCaptured", value = "pcap captured for ex true or false",
-                   dataType = "boolean", paramType = "query")
-           *//*@ApiImplicitParam(
-                   name = " pcapCommand ", value = "command from feedback",
-                   dataType = "String", paramType = "query")*//*
-   })*/
+
     @RequestMapping(value = "/submitfeedback", method = RequestMethod.POST)
     public ResponseEntity submitFeedback(@RequestHeader(name = "customerUUID") String customerUUID,
                                          @RequestParam(name = "assetUUID") String assetUUID,
                                          @RequestBody AssetFeedbackPojo assetFeedbackPojo) throws ParseException {
+        AssetFeedbackStatusResponse assetFeedbackStatusResponse = new AssetFeedbackStatusResponse();
 
        try {
            assetFeedbackPojo.setCustomerUUID(customerUUID);
-           String res = assetFeedbackService.submitFeedback(assetUUID, assetFeedbackPojo);
+           assetFeedbackStatusResponse = assetFeedbackService.submitFeedback(assetUUID, assetFeedbackPojo);
 
-           return GenericRESTResponseHandler.generateResponseJSON(res, true);
+           return GenericRESTResponseHandler.generateResponseJSON(assetFeedbackStatusResponse, true);
 
        } catch(ParseException p){
            log.error(" Error occurred while submitting of feedback  " , p);

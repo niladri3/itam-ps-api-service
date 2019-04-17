@@ -35,45 +35,10 @@ public class AssetFeedbackService {
 
 
 
-    public String submitFeedback( String assetUUID, AssetFeedbackPojo assetFeedbackPojo) throws ParseException {
+    public AssetFeedbackStatusResponse submitFeedback( String assetUUID, AssetFeedbackPojo assetFeedbackPojo) throws ParseException {
 
         String res = "";
-       /* AssetFeedbackPojo assetFeedbackPojo = new AssetFeedbackPojo();
-        FeedbackSuggestedChanges feedbackSuggestedChanges = new FeedbackSuggestedChanges();
-        FeedbackSystemValues feedbackSystemValues = new FeedbackSystemValues();
-        PCapInfo pCapInfo = new PCapInfo();
-
-
-        try {
-
-            //getting the current time in utc format
-            final SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-            sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
-            String strDateTime = sdf.format(new Date());
-
-            //Setting up changes suggested by user via feedback
-            feedbackSuggestedChanges.setOperatingSystem(suggestedOperatingSystem);
-            feedbackSuggestedChanges.setHardware(suggestedHardware);
-            feedbackSuggestedChanges.setWebsite(website);
-            feedbackSuggestedChanges.setComments(comments);
-
-            //setting up scanned value by qualys scanner
-            feedbackSystemValues.setSystemOperatingSystem(scannedOperatingSystem);
-            feedbackSystemValues.setSystemHardware(scannedHardware);
-
-            //setting up pcap info
-            pCapInfo.setCapture(pcapCaptured);
-            pCapInfo.setCommand(pcapCommand);
-
-            //setting the main model or parent pojo for writing into topic
-            assetFeedbackPojo.setCustomerUUID(customerUUID);
-            assetFeedbackPojo.setAgrees(agress);
-            assetFeedbackPojo.setSuggestedChanges(feedbackSuggestedChanges);
-            assetFeedbackPojo.setSystemValues(feedbackSystemValues);
-            assetFeedbackPojo.setPCapInfo(pCapInfo);
-            assetFeedbackPojo.setTimestamp(sdf.parse(strDateTime).getTime());
-
-            //Updating cache with status in progress */
+        AssetFeedbackStatusResponse  assetFeedbackStatusResponse = new AssetFeedbackStatusResponse();
 
          try{
 
@@ -93,20 +58,20 @@ public class AssetFeedbackService {
                 assetFeedbackUtils.updatingFeedbackWithRetryMechnism(assetUUID, FeedbackStatus.FAILED.toString());
             }
 
-            res = Constants.FEEDBACK_SUCCESS_MSG_STR;
+             assetFeedbackStatusResponse.setStatus(FeedbackStatus.INPROGRESS.toString());
 
         }catch (DateTimeParseException dtpr){
 
         }catch (ParseException p){
-            res = p.getMessage();
+            assetFeedbackStatusResponse.setStatus(FeedbackStatus.FAILED.toString());
 
 
         }catch(Exception e){
-            res = e.getMessage();
+             assetFeedbackStatusResponse.setStatus(FeedbackStatus.FAILED.toString());
 
         }
 
-        return res;
+        return assetFeedbackStatusResponse;
     }
 
 
