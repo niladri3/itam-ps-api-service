@@ -89,7 +89,7 @@ public class AssetFeedbackService {
             }else if(assetFeedbackDetails == null && status.equals(FeedbackStatus.INPROGRESS.toString())){
                 assetFeedbackStatusResponse.setStatus(FeedbackStatus.INPROGRESS.toString());
             }else if(assetFeedbackDetails == null && status.equals(FeedbackStatus.FAILED.toString())){
-                assetFeedbackStatusResponse.setStatus("Not Available");
+                assetFeedbackStatusResponse.setStatus(FeedbackStatus.NOT_AVAILABLE.toString());
             }
 
         }catch (ITAMCassandraException e){
