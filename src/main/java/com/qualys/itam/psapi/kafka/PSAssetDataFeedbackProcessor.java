@@ -25,14 +25,10 @@ public class PSAssetDataFeedbackProcessor {
 
     private static final String PRODUCER_NAME = "itam-asset-feedback";
     private static final String FEEDBACK_TOPIC = "itam-asset-feedback";
-    /*@Autowired
-    AssetMapperServiceMonitoringConfig monitoringConfig;*/
+
     @Autowired
     private ObjectMapper objectMapper;
 
-   /* @Autowired
-    @Qualifier("ITAMKafkaFeedbackProducerCallback")
-    ITAMKafkaProducerCallback callback;*/
 
     public String publishToTopic(String assetUUID, AssetFeedbackPojo assetFeedbackPojo) throws JsonProcessingException {
 
@@ -43,7 +39,6 @@ public class PSAssetDataFeedbackProcessor {
             try {
 
                 parsedString = objectMapper.writeValueAsString(assetFeedbackPojo);
-
 
                 ITAMKafkaFeedbackProducerCallback callback = new ITAMKafkaFeedbackProducerCallback(assetUUID);
 

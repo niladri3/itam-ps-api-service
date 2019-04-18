@@ -9,6 +9,7 @@ import com.qualys.itam.psapi.repository.PSAssetDetailsRepository;
 import com.qualys.itam.psapi.repository.PSAssetFeedbackDetailsRepository;
 import com.qualys.itam.psapi.response.AssetFeedbackStatusResponse;
 import com.qualys.itam.psapi.service.util.AssetFeedbackUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +20,7 @@ import java.util.Date;
 import java.util.TimeZone;
 
 @Service
+@Slf4j
 public class AssetFeedbackService {
 
     @Autowired
@@ -62,20 +64,20 @@ public class AssetFeedbackService {
 
         }catch (DateTimeParseException dtpr){
 
-        }catch (ParseException p){
+        }catch (ParseException pe){
             assetFeedbackStatusResponse.setStatus(FeedbackStatus.FAILED.toString());
-
+             log.error("error occurred while fetching feedback status for customerUUID [{}] and assetUUID [{}] and error msg [{}]",assetFeedbackPojo.getCustomerUUID(), assetUUID, pe);
 
         }catch(Exception e){
              assetFeedbackStatusResponse.setStatus(FeedbackStatus.FAILED.toString());
-
+             log.error("error occurred while fetching feedback status for customerUUID [{}] and assetUUID [{}] and error msg [{}]",assetFeedbackPojo.getCustomerUUID(), assetUUID, e);
         }
 
         return assetFeedbackStatusResponse;
     }
 
 
-    public AssetFeedbackStatusResponse getAssetFeedbackDetails(String customerUUID, String assetUUID)  {
+    public AssetFeedbackStatusResponse getAssetFeedbackStatus(String customerUUID, String assetUUID)  {
 
         AssetFeedbackStatusResponse assetFeedbackStatusResponse = new AssetFeedbackStatusResponse();
 
@@ -91,9 +93,9 @@ public class AssetFeedbackService {
             }
 
         }catch (ITAMCassandraException e){
-
+            log.error("error occurred while fetching feedback status for customerUUID [{}] and assetUUID [{}] and error msg [{}]",customerUUID, assetUUID, e);
         }catch (Exception e){
-
+            log.error("error occurred while fetching feedback status for customerUUID [{}] and assetUUID [{}] and error msg [{}]",customerUUID, assetUUID, e);
         }
         return assetFeedbackStatusResponse;
     }
