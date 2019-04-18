@@ -59,7 +59,7 @@ public class ITAMPSAssetFeedbackResource {
 
     @RequestMapping(value = "/viewfeedbackdetails", method = RequestMethod.GET)
     public ResponseEntity viewFeedbackDetails(@RequestHeader(name = "customerUUID") String customerUUID,
-                                              @RequestParam(name = "assetUUID") String assetUUID) {
+                                              @RequestHeader(name = "assetUUID") String assetUUID) {
         AssetFeedbackDetails assetFeedbackDetails = new AssetFeedbackDetails();
         try {
             assetFeedbackDetails = psAssetFeedbackDetailsRepository.getAssetFeedbackDetails(customerUUID, assetUUID);
@@ -82,7 +82,7 @@ public class ITAMPSAssetFeedbackResource {
 
     @RequestMapping(value = "getfeedbackstatus", method=RequestMethod.GET)
     public ResponseEntity getFeedbackStatus(@RequestHeader(name = "customerUUID") String customerUUID,
-                                            @RequestParam(name = "assetUUID") String assetUUID){
+                                            @RequestHeader(name = "assetUUID") String assetUUID){
 
         AssetFeedbackStatusResponse assetFeedbackStatusResponse = new AssetFeedbackStatusResponse();
         try {
