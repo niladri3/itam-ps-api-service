@@ -36,7 +36,7 @@ public class ITAMPSAssetFeedbackResource {
 
     @RequestMapping(value = "/submitfeedback", method = RequestMethod.POST)
     public ResponseEntity submitFeedback(@RequestHeader(name = "customerUUID") String customerUUID,
-                                         @RequestParam(name = "assetUUID") String assetUUID,
+                                         @RequestHeader(name = "assetUUID") String assetUUID,
                                          @RequestBody AssetFeedbackPojo assetFeedbackPojo) throws ParseException {
         AssetFeedbackStatusResponse assetFeedbackStatusResponse = new AssetFeedbackStatusResponse();
 
@@ -46,11 +46,11 @@ public class ITAMPSAssetFeedbackResource {
 
            return GenericRESTResponseHandler.generateResponseJSON(assetFeedbackStatusResponse, true);
 
-       } catch(ParseException p){
-           log.error(" Error occurred while submitting of feedback  " , p);
+       } catch(ParseException pe){
+           log.error("error occurred while fetching feedback status for customerUUID [{}] and assetUUID [{}] and error msg [{}]",customerUUID, assetUUID, pe);
            return GenericRESTResponseHandler.generateErrorResponseJSON("Error occurred while submitting of feedback ", HttpStatus.INTERNAL_SERVER_ERROR);
        }catch (Exception e){
-           log.error(" Error occurred while submitting of feedback  " , e);
+           log.error("error occurred while fetching feedback status for customerUUID [{}] and assetUUID [{}] and error msg [{}]",customerUUID, assetUUID, e);
            return GenericRESTResponseHandler.generateErrorResponseJSON("Error occurred while submitting the feedback ", HttpStatus.INTERNAL_SERVER_ERROR);
        }
 
@@ -64,16 +64,16 @@ public class ITAMPSAssetFeedbackResource {
         try {
             assetFeedbackDetails = psAssetFeedbackDetailsRepository.getAssetFeedbackDetails(customerUUID, assetUUID);
             if(assetFeedbackDetails == null){
-                return GenericRESTResponseHandler.generateResponseJSON("No result found ", true);
+                return GenericRESTResponseHandler.generateResponseJSON("No matching found ", true);
             }
 
             return GenericRESTResponseHandler.generateResponseJSON(assetFeedbackDetails, true);
 
         }catch (ITAMCassandraException e){
-            log.error(" Error occurred while fetching the asset feedback details " , e);
+            log.error("error occurred while fetching feedback status for customerUUID [{}] and assetUUID [{}] and error msg [{}]",customerUUID, assetUUID, e);
             return GenericRESTResponseHandler.generateErrorResponseJSON("Error occurred while fetching the asset feedback details ", HttpStatus.INTERNAL_SERVER_ERROR);
         }catch (Exception e){
-            log.error(" Error occurred while fetching the asset feedback details " , e);
+            log.error("error occurred while fetching feedback status for customerUUID [{}] and assetUUID [{}] and error msg [{}]",customerUUID, assetUUID, e);
             return GenericRESTResponseHandler.generateErrorResponseJSON("Error occurred while fetching the asset feedback details ", HttpStatus.INTERNAL_SERVER_ERROR);
         }
 
@@ -87,12 +87,13 @@ public class ITAMPSAssetFeedbackResource {
         AssetFeedbackStatusResponse assetFeedbackStatusResponse = new AssetFeedbackStatusResponse();
         try {
 
-            assetFeedbackStatusResponse = assetFeedbackService.getAssetFeedbackDetails(customerUUID, assetUUID);
+            assetFeedbackStatusResponse = assetFeedbackService.getAssetFeedbackStatus(customerUUID, assetUUID);
 
             return GenericRESTResponseHandler.generateResponseJSON(assetFeedbackStatusResponse, true);
 
         }catch (Exception e){
-            return GenericRESTResponseHandler.generateErrorResponseJSON("error occurred while fetching feedback status" , HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error("error occurred while fetching feedback status for customerUUID [{}] and assetUUID [{}] and error msg [{}]",customerUUID, assetUUID, e);
+            return GenericRESTResponseHandler.generateErrorResponseJSON("error occurred while fetching feedback status for cus" , HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 

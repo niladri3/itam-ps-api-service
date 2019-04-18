@@ -2,7 +2,6 @@ package com.qualys.itam.psapi.repository.impl;
 
 import com.qualys.itam.datastore.cassandra.repository.impl.CassandraCRUDRepositoryImpl;
 import com.qualys.itam.ps.common.schema.dto.AssetFeedbackDetails;
-import com.qualys.itam.ps.common.schema.dto.PSAssetDetails;
 import com.qualys.itam.psapi.cassandra.code.CassandraErrorCode;
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.repository.PSAssetFeedbackDetailsRepository;
@@ -33,6 +32,7 @@ public class PSAssetFeedbackDetailsRepositoryImpl extends CassandraCRUDRepositor
                  .fromBaseTable().where().customerUUID().Eq(customerUUID).assetUUID().Eq(assetUUID).getOne();
 
      }catch (Exception e){
+         log.error("error occurred while fetching feedback status for customerUUID [{}] and assetUUID [{}] and error msg [{}]",customerUUID, assetUUID, e);
          throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
      }
 
