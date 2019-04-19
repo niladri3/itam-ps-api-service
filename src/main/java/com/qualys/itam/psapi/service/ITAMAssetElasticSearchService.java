@@ -175,6 +175,9 @@ public class ITAMAssetElasticSearchService {
             // TODO : Validate inout dates.
             String lastUpdatedDateFilter = buildLastUpdatedDateFilter(startDate, endDate);
             if (null != filterQuery) {
+                // Removing the space for operatingSystem:linux changes was not working if we were providing space after column for ex:- operatingSystem: Linux;
+                filterQuery = filterQuery.replaceAll("\\s","");
+
                 queryBuilder.append("customerUUID: `" + customerUUID + "` AND (" + filterQuery + ")" + lastUpdatedDateFilter);
                 //queryBuilder.append(filterQuery + " AND customerUUID: " + customerUUID + lastUpdatedDateFilter);
             } else {
@@ -184,9 +187,39 @@ public class ITAMAssetElasticSearchService {
             String modifiedFilterQuery = queryBuilder.toString();
             modifiedFilterQuery = elasticSearchService.replaceUserTokens(modifiedFilterQuery);
             //This is for searching with operatingSystem:linux should work irrespective of child fields for ex if fullName does not contain Linux and category or product contain then also it should be fetched into the search result.
-            String qryCondStr = "(operatingSystem.fullName:linux OR operatingSystem.product:linux OR  operatingSystem.category:linux )";
-            modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:linux",qryCondStr);
+           if(filterQuery != null) {
+               String filterQryArr[] = filterQuery.split(":");
+               if(filterQryArr.length == 2){
+                   filterQuery = filterQryArr[0].trim() + ":" +filterQryArr[1].trim();
+               }
+               String qryCondStr = "";
+               if (filterQuery.equals("operatingSystem:linux")) {
+                   qryCondStr = "(operatingSystem.fullName:linux OR operatingSystem.product:linux OR  operatingSystem.category:linux )";
+                   modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:linux", qryCondStr);
+               } else if (filterQuery.equals("operatingSystem:Linux")) {
+                   qryCondStr = "(operatingSystem.fullName:Linux OR operatingSystem.product:Linux OR  operatingSystem.category:Linux )";
+                   modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:Linux", qryCondStr);
+               } else if (filterQuery.equals("operatingSystem:'Linux'")) {
+                   qryCondStr = "(operatingSystem.fullName:'Linux' OR operatingSystem.product:'Linux' OR  operatingSystem.category:'Linux' )";
+                   modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:'Linux'", qryCondStr);
+               }else if (filterQuery.equals("operatingSystem:'linux'")) {
+                   qryCondStr = "(operatingSystem.fullName:'linux' OR operatingSystem.product:'linux' OR  operatingSystem.category:'linux' )";
+                   modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:'Linux'", qryCondStr);
+               } else if (filterQuery.equals("operatingSystem:`linux`")) {
+                   qryCondStr = "(operatingSystem.fullName:`linux` OR operatingSystem.product:`linux` OR  operatingSystem.category:`linux` OR  operatingSystem.token1:`linux` OR  operatingSystem.category1:`linux`)";
+                   modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:`linux`", qryCondStr);
+               } else if (filterQuery.equals("operatingSystem:`Linux`")) {
+                   qryCondStr = "(operatingSystem.fullName:`Linux` OR operatingSystem.product:`Linux` OR  operatingSystem.category:`Linux` OR  operatingSystem.token1:`Linux` OR  operatingSystem.category1:`Linux`)";
+                   modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:`Linux`", qryCondStr);
+               } else if (filterQuery.equals("operatingSystem:\"Linux\"")) {
+                   qryCondStr = "(operatingSystem.fullName:'Linux' OR operatingSystem.product:'Linux' OR  operatingSystem.category:'Linux' )";
+                   modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:\"Linux\"", qryCondStr);
+               }else if (filterQuery.equals("operatingSystem:\"linux\"")) {
+                   qryCondStr = "(operatingSystem.fullName:'linux' OR operatingSystem.product:'linux' OR  operatingSystem.category:'linux' )";
+                   modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:\"linux\"", qryCondStr);
+               }
 
+           }
             log.debug("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
             if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery)) {
                 elasticPaginationRequest.setFilter(modifiedFilterQuery);
