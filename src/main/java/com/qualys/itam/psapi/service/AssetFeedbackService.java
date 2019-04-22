@@ -84,13 +84,19 @@ public class AssetFeedbackService {
         try {
             AssetFeedbackDetails assetFeedbackDetails = psAssetFeedbackDetailsRepository.getAssetFeedbackDetails(customerUUID, assetUUID);
             String status = assetFeedbackCache.get(assetUUID);
+
             if(assetFeedbackDetails != null ){
                 assetFeedbackStatusResponse.setStatus(FeedbackStatus.SUBMITTED.toString());
-            }else if(assetFeedbackDetails == null && status.equals(FeedbackStatus.INPROGRESS.toString())){
-                assetFeedbackStatusResponse.setStatus(FeedbackStatus.INPROGRESS.toString());
-            }else if(assetFeedbackDetails == null && status.equals(FeedbackStatus.FAILED.toString())){
+            }else if(status != null) {
+                if (assetFeedbackDetails == null && status.equals(FeedbackStatus.INPROGRESS.toString())) {
+                    assetFeedbackStatusResponse.setStatus(FeedbackStatus.INPROGRESS.toString());
+                } else if (assetFeedbackDetails == null && status.equals(FeedbackStatus.FAILED.toString())) {
+                    assetFeedbackStatusResponse.setStatus(FeedbackStatus.NOT_AVAILABLE.toString());
+                }
+            }else if (assetFeedbackDetails == null && status == null){
                 assetFeedbackStatusResponse.setStatus(FeedbackStatus.NOT_AVAILABLE.toString());
             }
+
 
         }catch (ITAMCassandraException e){
             log.error("error occurred while fetching feedback status for customerUUID [{}] and assetUUID [{}] and error msg [{}]",customerUUID, assetUUID, e);
