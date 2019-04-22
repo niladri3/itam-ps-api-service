@@ -87,6 +87,8 @@ public class AssetFeedbackService {
 
             if(assetFeedbackDetails != null ){
                 assetFeedbackStatusResponse.setStatus(FeedbackStatus.SUBMITTED.toString());
+                //removing value from cache once feedback details captured into cassandra successfully
+                assetFeedbackCache.delete(assetUUID);
             }else if(status != null) {
                 if (assetFeedbackDetails == null && status.equals(FeedbackStatus.INPROGRESS.toString())) {
                     assetFeedbackStatusResponse.setStatus(FeedbackStatus.INPROGRESS.toString());
