@@ -25,4 +25,7 @@ public class SystemInformationOSSpecSection {
 
     @JsonProperty
     private Double confidencePercentage;
+
+    @JsonProperty
+    private String osFullName;
 }
