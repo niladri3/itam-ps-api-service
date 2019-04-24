@@ -25,6 +25,7 @@ public class PSAssetFeedbackDetailsRepositoryImpl extends CassandraCRUDRepositor
                  .customerUUID()
                  .assetUUID()
                  .agrees()
+                 .isNew()
                  .suggestedInfo().allColumns()
                  .systemInfo().allColumns()
                  .pCap().allColumns()
