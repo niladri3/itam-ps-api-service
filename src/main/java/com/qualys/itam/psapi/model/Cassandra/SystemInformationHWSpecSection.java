@@ -24,4 +24,7 @@ public class SystemInformationHWSpecSection {
 
     @JsonProperty
     private Double confidencePercentage;
+
+    @JsonProperty
+    private String hwFullName;
 }
