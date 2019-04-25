@@ -3,11 +3,8 @@ package com.qualys.itam.psapi.kafka;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.qualys.itam.kafka.producer.ITAMKafkaProducer;
-import com.qualys.itam.kafka.producer.callback.ITAMKafkaProducerCallback;
 import com.qualys.itam.ps.common.pojo.AssetFeedbackPojo;
-import com.qualys.itam.ps.common.schema.dto.PSAssetDetails;
-import com.qualys.itam.service.aop.count.LogMethodCount;
-import com.qualys.itam.service.aop.time.LogMethodExecutionTime;
+import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +26,9 @@ public class PSAssetDataFeedbackProcessor {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private ITAMPSApiMonitoringConfig monitoringConfig;
+
 
     public String publishToTopic(String assetUUID, AssetFeedbackPojo assetFeedbackPojo) throws JsonProcessingException {
 
@@ -44,7 +44,7 @@ public class PSAssetDataFeedbackProcessor {
 
                 this.itamKafkaProducer.publish(this.PRODUCER_NAME, assetUUID,
                         parsedString, callback);
-
+                monitoringConfig.getAssetFeedbackSubmitMeter().mark();
                 log.info("Published feedback asset data to topic: [{}] for assetUUID: [{}]", FEEDBACK_TOPIC, assetUUID);
 
             }catch (JsonProcessingException jpe){

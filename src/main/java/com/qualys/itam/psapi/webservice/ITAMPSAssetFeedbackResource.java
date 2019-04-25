@@ -3,6 +3,7 @@ package com.qualys.itam.psapi.webservice;
 import com.qualys.itam.ps.common.pojo.AssetFeedbackPojo;
 import com.qualys.itam.ps.common.schema.dto.AssetFeedbackDetails;
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
+import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.repository.PSAssetFeedbackDetailsRepository;
 import com.qualys.itam.psapi.response.AssetFeedbackStatusResponse;
 import com.qualys.itam.psapi.service.AssetFeedbackService;
@@ -28,6 +29,11 @@ public class ITAMPSAssetFeedbackResource {
     @Autowired
     private PSAssetFeedbackDetailsRepository psAssetFeedbackDetailsRepository;
 
+    @Autowired
+    private ITAMPSApiMonitoringConfig monitoringConfig;
+
+
+
     @ApiOperation(value = "API to submit the feedback ", produces = "application/json", response = Void.class,
             notes = "This API operation is used to get submit the feedback ")
 
@@ -39,6 +45,7 @@ public class ITAMPSAssetFeedbackResource {
 
        try {
            assetFeedbackPojo.setCustomerUUID(customerUUID);
+           monitoringConfig.getAssetFeedbackReceivedMeter().mark();
            assetFeedbackStatusResponse = assetFeedbackService.submitFeedback(assetUUID, assetFeedbackPojo);
 
            return GenericRESTResponseHandler.generateResponseJSON(assetFeedbackStatusResponse, true);
