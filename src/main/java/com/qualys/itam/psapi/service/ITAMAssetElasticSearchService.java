@@ -10,6 +10,7 @@ import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticBiFieldGroupByResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.response.SubGroupByResponseEntry;
+import com.qualys.itam.psapi.elasticsearch.service.AbstractElasticService;
 import com.qualys.itam.psapi.elasticsearch.service.ElasticSearchService;
 import com.qualys.itam.psapi.elasticsearch.util.ElasticSearchUtil;
 import com.qualys.itam.psapi.exception.ServiceException;
@@ -174,9 +175,19 @@ public class ITAMAssetElasticSearchService {
             queryBuilder.append(IS_VISIBLE_DELETED_INVENTORIED_FILTER_FOR_ASSETS).append(" AND ");
             // TODO : Validate inout dates.
             String lastUpdatedDateFilter = buildLastUpdatedDateFilter(startDate, endDate);
+            String filterQryArr [] = {};
+            StringBuilder  filterStringBuilder = new StringBuilder();
             if (null != filterQuery) {
                 // Removing the space for operatingSystem:linux changes was not working if we were providing space after column for ex:- operatingSystem: Linux;
-                filterQuery = filterQuery.replaceAll("\\s","");
+                filterQryArr = filterQuery.split(":");
+                int filArrLen = filterQryArr.length;
+
+                for (int i = 0; i < filArrLen; i++){
+                    filterStringBuilder.append(filterQryArr[i].trim());
+                    filterStringBuilder.append(":");
+                }
+
+                filterQuery = filterStringBuilder.substring(0,filterStringBuilder.length()-1);
 
                 queryBuilder.append("customerUUID: `" + customerUUID + "` AND (" + filterQuery + ")" + lastUpdatedDateFilter);
                 //queryBuilder.append(filterQuery + " AND customerUUID: " + customerUUID + lastUpdatedDateFilter);
@@ -186,40 +197,8 @@ public class ITAMAssetElasticSearchService {
             }
             String modifiedFilterQuery = queryBuilder.toString();
             modifiedFilterQuery = elasticSearchService.replaceUserTokens(modifiedFilterQuery);
-            //This is for searching with operatingSystem:linux should work irrespective of child fields for ex if fullName does not contain Linux and category or product contain then also it should be fetched into the search result.
-           if(filterQuery != null) {
-               String filterQryArr[] = filterQuery.split(":");
-               if(filterQryArr.length == 2){
-                   filterQuery = filterQryArr[0].trim() + ":" +filterQryArr[1].trim();
-               }
-               String qryCondStr = "";
-               if (filterQuery.equals("operatingSystem:linux")) {
-                   qryCondStr = "(operatingSystem.fullName:linux OR operatingSystem.product:linux OR  operatingSystem.category:linux )";
-                   modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:linux", qryCondStr);
-               } else if (filterQuery.equals("operatingSystem:Linux")) {
-                   qryCondStr = "(operatingSystem.fullName:Linux OR operatingSystem.product:Linux OR  operatingSystem.category:Linux )";
-                   modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:Linux", qryCondStr);
-               } else if (filterQuery.equals("operatingSystem:'Linux'")) {
-                   qryCondStr = "(operatingSystem.fullName:'Linux' OR operatingSystem.product:'Linux' OR  operatingSystem.category:'Linux' )";
-                   modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:'Linux'", qryCondStr);
-               }else if (filterQuery.equals("operatingSystem:'linux'")) {
-                   qryCondStr = "(operatingSystem.fullName:'linux' OR operatingSystem.product:'linux' OR  operatingSystem.category:'linux' )";
-                   modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:'Linux'", qryCondStr);
-               } else if (filterQuery.equals("operatingSystem:`linux`")) {
-                   qryCondStr = "(operatingSystem.fullName:`linux` OR operatingSystem.product:`linux` OR  operatingSystem.category:`linux` OR  operatingSystem.token1:`linux` OR  operatingSystem.category1:`linux`)";
-                   modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:`linux`", qryCondStr);
-               } else if (filterQuery.equals("operatingSystem:`Linux`")) {
-                   qryCondStr = "(operatingSystem.fullName:`Linux` OR operatingSystem.product:`Linux` OR  operatingSystem.category:`Linux` OR  operatingSystem.token1:`Linux` OR  operatingSystem.category1:`Linux`)";
-                   modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:`Linux`", qryCondStr);
-               } else if (filterQuery.equals("operatingSystem:\"Linux\"")) {
-                   qryCondStr = "(operatingSystem.fullName:'Linux' OR operatingSystem.product:'Linux' OR  operatingSystem.category:'Linux' )";
-                   modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:\"Linux\"", qryCondStr);
-               }else if (filterQuery.equals("operatingSystem:\"linux\"")) {
-                   qryCondStr = "(operatingSystem.fullName:'linux' OR operatingSystem.product:'linux' OR  operatingSystem.category:'linux' )";
-                   modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:\"linux\"", qryCondStr);
-               }
+            modifiedFilterQuery = elasticSearchService.appendQryCondForOperatingSystemLinuxSearch(modifiedFilterQuery,filterQuery);
 
-           }
             log.debug("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
             if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery)) {
                 elasticPaginationRequest.setFilter(modifiedFilterQuery);
@@ -280,9 +259,12 @@ public class ITAMAssetElasticSearchService {
         } */ catch (Exception ex) {
             ServiceException se = new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_EXECUTE_SEARCH_QUERY, ex);
             se.setMessageParams(ex.getMessage());
+            log.error("Error occurred",ex.getMessage());
             throw se;
         }
     }
+
+
 
     private static String buildLastUpdatedDateFilter(String startDate, String endDate) throws ValidationException {
         validateDate(startDate);
