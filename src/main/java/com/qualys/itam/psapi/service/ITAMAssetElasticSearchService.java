@@ -259,6 +259,7 @@ public class ITAMAssetElasticSearchService {
         } */ catch (Exception ex) {
             ServiceException se = new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_EXECUTE_SEARCH_QUERY, ex);
             se.setMessageParams(ex.getMessage());
+            log.error("Error occurred",ex.getMessage());
             throw se;
         }
     }
