@@ -147,6 +147,48 @@ public class AbstractElasticService {
         return finalString;
     }
 
+    //This is for searching with operatingSystem:linux should work irrespective of child fields for ex if fullName does not contain Linux and category or product contain then also it should be fetched into the search result.
+    public String appendQryCondForOperatingSystemLinuxSearch(String modifiedFilterQuery , String filterQuery ){
+
+        if(filterQuery != null) {
+
+               /*if(filterQryArr.length == 2){
+                   filterQuery = filterQryArr[0].trim() + ":" +filterQryArr[1].trim();
+               }*/
+            String qryCondStr = "";
+            if (filterQuery.contains("operatingSystem:linux")) {
+                qryCondStr = "(operatingSystem.fullName:linux OR operatingSystem.product:linux OR  operatingSystem.category:linux )";
+                modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:linux", qryCondStr);
+            } else if (filterQuery.contains("operatingSystem:Linux")) {
+                qryCondStr = "(operatingSystem.fullName:Linux OR operatingSystem.product:Linux OR  operatingSystem.category:Linux )";
+                modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:Linux", qryCondStr);
+            } else if (filterQuery.contains("operatingSystem:'Linux'")) {
+                qryCondStr = "(operatingSystem.fullName:'Linux' OR operatingSystem.product:'Linux' OR  operatingSystem.category:'Linux' )";
+                modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:'Linux'", qryCondStr);
+            }else if (filterQuery.contains("operatingSystem:'linux'")) {
+                qryCondStr = "(operatingSystem.fullName:'linux' OR operatingSystem.product:'linux' OR  operatingSystem.category:'linux' )";
+                modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:'linux'", qryCondStr);
+            } else if (filterQuery.contains("operatingSystem:`linux`")) {
+                qryCondStr = "(operatingSystem.fullName:`linux` OR operatingSystem.product:`linux` OR  operatingSystem.category:`linux` OR  operatingSystem.token1:`linux` OR  operatingSystem.category1:`linux`)";
+                modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:`linux`", qryCondStr);
+            } else if (filterQuery.contains("operatingSystem:`Linux`")) {
+                qryCondStr = "(operatingSystem.fullName:`Linux` OR operatingSystem.product:`Linux` OR  operatingSystem.category:`Linux` OR  operatingSystem.token1:`Linux` OR  operatingSystem.category1:`Linux`)";
+                modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:`Linux`", qryCondStr);
+            } else if (filterQuery.contains("operatingSystem:\"Linux\"")) {
+                qryCondStr = "(operatingSystem.fullName:'Linux' OR operatingSystem.product:'Linux' OR  operatingSystem.category:'Linux' )";
+                modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:\"Linux\"", qryCondStr);
+            }else if (filterQuery.contains("operatingSystem:\"linux\"")) {
+                qryCondStr = "(operatingSystem.fullName:'linux' OR operatingSystem.product:'linux' OR  operatingSystem.category:'linux' )";
+                modifiedFilterQuery = modifiedFilterQuery.replace("operatingSystem.fullName:\"linux\"", qryCondStr);
+            }
+
+        }
+
+        return modifiedFilterQuery;
+
+    }
+
+
     protected QqlInterpreter getQQLInterpreter() {
         return new QqlInterpreter(queryQqlFactory);
     }

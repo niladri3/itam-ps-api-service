@@ -336,6 +336,7 @@ public class DatastoreService {
             inventoryInfo.setLastUpdated(APIUtils.getDate(inventory.getLastUpdated()));
             inventoryInfo.setCreated(APIUtils.getDate(inventory.getCreated()));
             inventoryInfo.setSource(inventory.getSource());
+            inventoryInfo.setScannerLastLocation(inventory.getLastLocation());
             itamPsAssetSearchResult.setInventory(inventoryInfo);
         }
         log.debug("Asset details after parsing cassandra result : [{}]", itamPsAssetSearchResult);
