@@ -214,6 +214,21 @@ public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
     @Getter
     public Timer esAssetGroupByOpenPortsAPITimer;
 
+    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
+            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "feedback.meter")
+    @Getter
+    public Meter assetFeedbackMeter;
+
+    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
+            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "assetFeedbackReceived.meter")
+    @Getter
+    public Meter assetFeedbackReceivedMeter;
+
+    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
+            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "assetFeedbackSubmit.meter")
+    @Getter
+    public Meter assetFeedbackSubmitMeter;
+
     public ITAMPSApiMonitoringConfig() {
     }
     private SortedMap<String, HealthCheck.Result> results;

@@ -1666,6 +1666,7 @@ public class DatastoreService {
                 systemInformationOSSpecSection.setOsPublisher(psOperatingSystem.getPublisher());
                 systemInformationOSSpecSection.setOsName(psOperatingSystem.getToken1());
                 systemInformationOSSpecSection.setOsUpdate(psOperatingSystem.getUpdate());
+                systemInformationOSSpecSection.setOsFullName(psOperatingSystem.getFullName());
                 Confidence osConfidence = psOperatingSystem.getConfidence();
                 if (osConfidence != null) {
                     if (osConfidence.getLevel() != null) {
@@ -1683,6 +1684,7 @@ public class DatastoreService {
                 systemInformationHWSpecSection.setHwManufacturer(psHw.getManufacturer());
                 systemInformationHWSpecSection.setHwProduct(psHw.getProduct());
                 systemInformationHWSpecSection.setHwModel(psHw.getModel());
+                systemInformationHWSpecSection.setHwFullName(psHw.getFullName());
                 Confidence hwConfidence = psHw.getConfidence();
                 if (hwConfidence != null) {
                     systemInformationHWSpecSection.setConfidenceLevel(hwConfidence.getLevel().name());

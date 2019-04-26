@@ -16,6 +16,10 @@ public class Constants {
     public static final String ASC = "asc";
     public static final String DESC = "desc";
     public static final String HYPHEN = "-";
+    //feedback  related constants
+    public static final String IN_PROGRESS = "INPROGRESS";
+    public static final String FAILED_STR = "FAILED";
+    public static final String FEEDBACK_SUCCESS_MSG_STR = "Feedback has been submitted successfully. Its IN PROGRESS status";
 
     public static final String ES_FIELD_DATE_PATTERN = "yyyy-MM-dd HH:mm:ss";
     public static final String ES_TRAFFIC_INDEX_NAME_DATE_PATTERN = "yyyy-MM-dd";
