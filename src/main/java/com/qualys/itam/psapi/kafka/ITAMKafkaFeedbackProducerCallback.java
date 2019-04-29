@@ -40,9 +40,10 @@ public class ITAMKafkaFeedbackProducerCallback extends ProducerCallback {
 
     public void onCompletion(RecordMetadata metadata, Exception exception) {
         if (exception != null) {
+            log.error("Error in sending message to Kafka broker : " + exception.getMessage() + " ::::: " + this.getRecord().key() + " ::::: " + this.getRecord().value(), exception);
             assetFeedbackUtils.updatingFeedbackWithRetryMechnism(assetUUID, FeedbackStatus.FAILED.toString());
            // this.meter.mark();
-            log.error("Error in sending message to Kafka broker : " + exception.getMessage() + " ::::: " + this.getRecord().key() + " ::::: " + this.getRecord().value(), exception);
+
         }
 
         if (metadata != null) {
