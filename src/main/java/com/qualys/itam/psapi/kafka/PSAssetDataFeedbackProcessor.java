@@ -39,7 +39,7 @@ public class PSAssetDataFeedbackProcessor {
             try {
 
                 parsedString = objectMapper.writeValueAsString(assetFeedbackPojo);
-
+                log.info("Publishing feedback   [{}] to kafka topic  [{}]", parsedString, FEEDBACK_TOPIC);
                 ITAMKafkaFeedbackProducerCallback callback = new ITAMKafkaFeedbackProducerCallback(assetUUID);
 
                 this.itamKafkaProducer.publish(this.PRODUCER_NAME, assetUUID,
