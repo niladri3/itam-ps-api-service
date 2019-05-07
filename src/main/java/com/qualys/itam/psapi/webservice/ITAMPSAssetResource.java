@@ -111,7 +111,7 @@ public class ITAMPSAssetResource {
                     String filterValueStr = str[1].trim().toUpperCase();
                     if ((filterKeyStr.equals( "hardware.typingConfidence" ) && (filterValueStr.equals( "HIGH" ) || filterValueStr.equals( "LOW" ) || filterValueStr.equals( "MEDIUM" ))) || (filterKeyStr.equals( "operatingSystem.typingConfidence" ) && (filterValueStr.equals( "HIGH" ) || filterValueStr.equals( "LOW" ) || filterValueStr.equals( "MEDIUM" ))) ) {
                         filter = filterKeyStr + ":"+ filterValueStr;
-                    }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && filterValueStr.equals(Constants.UNIDENTIFIED_ARTIFACT_VALUE)){
+                    }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && filterValueStr.equals(Constants.UNIDENTIFIED_ARTIFACT_VALUE.toUpperCase())){
                         filter="operatingSystem is null";
                     }
                 }
