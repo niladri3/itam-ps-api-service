@@ -1,5 +1,6 @@
 package com.qualys.itam.psapi.config;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.qualys.elasticsearch.QueryQqlFactory;
 import com.qualys.elasticsearch.service.ElasticSearchFactory;
@@ -26,7 +27,9 @@ public class ElasticServiceConfiguration {
 
     @Bean
     public ObjectMapper getObjectMapper() {
-        return new ObjectMapper();
+        ObjectMapper mapper=new ObjectMapper();
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES,false);
+        return mapper;
     }
 
     @Bean
