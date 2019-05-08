@@ -14,6 +14,7 @@ import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
 import com.qualys.itam.psapi.response.ITAMGrpByResponse;
 import com.qualys.itam.psapi.response.ITAMPSAssetSearchResponse;
 import com.qualys.itam.psapi.response.PassiveScannerListResponseEntry;
+import com.qualys.itam.psapi.service.Constants;
 import com.qualys.itam.psapi.service.DatastoreService;
 import com.qualys.itam.psapi.util.CollectionUtils;
 import com.qualys.itam.psapi.util.GenericRESTResponseHandler;
@@ -110,6 +111,8 @@ public class ITAMPSAssetResource {
                     String filterValueStr = str[1].trim().toUpperCase();
                     if ((filterKeyStr.equals( "hardware.typingConfidence" ) && (filterValueStr.equals( "HIGH" ) || filterValueStr.equals( "LOW" ) || filterValueStr.equals( "MEDIUM" ))) || (filterKeyStr.equals( "operatingSystem.typingConfidence" ) && (filterValueStr.equals( "HIGH" ) || filterValueStr.equals( "LOW" ) || filterValueStr.equals( "MEDIUM" ))) ) {
                         filter = filterKeyStr + ":"+ filterValueStr;
+                    }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.UNIDENTIFIED_ARTIFACT_VALUES.contains(filterValueStr)){
+                        filter="operatingSystem is null";
                     }
                 }
 
