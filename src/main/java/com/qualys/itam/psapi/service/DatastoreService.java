@@ -372,12 +372,29 @@ public class DatastoreService {
         if (buckets.containsKey(Constants.EMPTY_ARTIFACT_VALUE)) {
             buckets.remove(Constants.EMPTY_ARTIFACT_VALUE);
         }
-
+        //check if group by is for typingConfidence, if yes build new bucket for Unidentified
+        if(esGroupByList.contains(AssetGroupByAttribute.OS_CONFIDENCE_LEVEL.getCountGroupByToken())){
+            this.buildUnidentifiedBucket(elasticResult);
+        }
         elasticResult.setCount(buckets);
 
         return elasticResult;
     }
-
+    private void buildUnidentifiedBucket(ElasticResult elasticResult){
+        try{
+            long totalAssetCount=elasticResult.getTotalCount();
+            long totalBucketCount=0;
+            for(Map.Entry<String,Long> entry: elasticResult.getCount().entrySet()){
+                totalBucketCount=totalBucketCount+entry.getValue();
+            }
+            Long unidentifiedBucketCount=totalAssetCount-totalBucketCount;
+            if(unidentifiedBucketCount>0){
+                elasticResult.getCount().put(Constants.UNIDENTIFIED_ARTIFACT_VALUE,unidentifiedBucketCount);
+            }
+        }catch (Exception e){
+            log.error("Error while adding new bucket Unidentified for os typing confidence",e);
+        }
+    }
     /*
     public Map<String, Long> countQuery(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String interval, String startDate, String endDate) throws ServiceException {
         log.info("Processing count request for passive scan assets.");
