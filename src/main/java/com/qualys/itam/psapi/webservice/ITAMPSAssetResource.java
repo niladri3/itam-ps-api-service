@@ -109,7 +109,7 @@ public class ITAMPSAssetResource {
                 if(str.length > 1) {
                     String filterKeyStr = str[0].trim();
                     String filterValueStr = str[1].trim().toUpperCase();
-                    if ((filterKeyStr.equals( "hardware.typingConfidence" ) && (filterValueStr.equals( "HIGH" ) || filterValueStr.equals( "LOW" ) || filterValueStr.equals( "MEDIUM" ))) || (filterKeyStr.equals( "operatingSystem.typingConfidence" ) && (filterValueStr.equals( "HIGH" ) || filterValueStr.equals( "LOW" ) || filterValueStr.equals( "MEDIUM" ))) ) {
+                    if ((filterKeyStr.equals( "hardware.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) || (filterKeyStr.equals( "operatingSystem.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) ) {
                         filter = filterKeyStr + ":"+ filterValueStr;
                     }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.UNIDENTIFIED_ARTIFACT_VALUES.contains(filterValueStr)){
                         filter="operatingSystem is null";
@@ -248,6 +248,22 @@ public class ITAMPSAssetResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.BAD_REQUEST);
             }
             */
+
+            // Logic to make typingConfidence caseInsensitive
+            if(filter != null) {
+                String str[] = filter.split(":");
+                if(str.length > 1) {
+                    String filterKeyStr = str[0].trim();
+                    String filterValueStr = str[1].trim().toUpperCase();
+                    if ((filterKeyStr.equals( "hardware.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) || (filterKeyStr.equals( "operatingSystem.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) ) {
+                        filter = filterKeyStr + ":"+ filterValueStr;
+                    }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.UNIDENTIFIED_ARTIFACT_VALUES.contains(filterValueStr)){
+                        filter="operatingSystem is null";
+                    }
+                }
+
+            }
+
             try {
 
                 Map<String, Long> result_Map;
