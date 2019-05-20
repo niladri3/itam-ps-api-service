@@ -264,7 +264,7 @@ public class ITAMPSAssetResource {
 
             // Logic to make typingConfidence caseInsensitive
 
-            String regex = "(and)|(AND)";
+            String regex = "(and)|(AND)|(OR)|(And)|(OR not)|(and not)|(AND not)|(And not)|(or)|(or not)";
             String finalFilt = "";
             if(filter != null){
                 if(filter.contains("typingConfidence")) {
