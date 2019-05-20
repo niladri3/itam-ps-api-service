@@ -104,19 +104,32 @@ public class ITAMPSAssetResource {
             context = monitoringConfig.getAssetDataTimer().time();
             monitoringConfig.getAssetDataMeter().mark();
            // Logic to make typingConfidence caseInsensitive
-            if(filter != null) {
-                String str[] = filter.split(":");
-                if(str.length > 1) {
-                    String filterKeyStr = str[0].trim();
-                    String filterValueStr = str[1].trim().toUpperCase();
-                    if ((filterKeyStr.equals( "hardware.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) || (filterKeyStr.equals( "operatingSystem.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) ) {
-                        filter = filterKeyStr + ":"+ filterValueStr;
-                    }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.UNIDENTIFIED_ARTIFACT_VALUES.contains(filterValueStr)){
-                        filter="operatingSystem is null";
+
+            String regex = "(and)|(AND)";
+            String finalFilt = "";
+            if(filter != null){
+                if(filter.contains("typingConfidence")) {
+                    String andSplitArr[] = filter.split(regex);
+                    // System.out.print(str);
+                    for(String tempFiltStr : andSplitArr){
+                        String colonSplitArr[] = tempFiltStr.split(":");
+                        if(colonSplitArr.length > 1) {
+                            String filterKeyStr = colonSplitArr[0].trim();
+                            String filterValueStr = colonSplitArr[1].trim().toUpperCase();
+                            if ((filterKeyStr.equals( "hardware.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) || (filterKeyStr.equals( "operatingSystem.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) ) {
+                                finalFilt = " " + filterKeyStr + ":"+ filterValueStr + " ";
+                               filter = filter.replace(tempFiltStr,finalFilt);
+                            }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.UNIDENTIFIED_ARTIFACT_VALUES.contains(filterValueStr)){
+                                finalFilt=" operatingSystem is null ";
+                                filter = filter.replace(tempFiltStr,finalFilt);
+                            }
+                        }
                     }
+
                 }
 
             }
+
 
             /*// TODO : Validations?
 
@@ -250,16 +263,28 @@ public class ITAMPSAssetResource {
             */
 
             // Logic to make typingConfidence caseInsensitive
-            if(filter != null) {
-                String str[] = filter.split(":");
-                if(str.length > 1) {
-                    String filterKeyStr = str[0].trim();
-                    String filterValueStr = str[1].trim().toUpperCase();
-                    if ((filterKeyStr.equals( "hardware.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) || (filterKeyStr.equals( "operatingSystem.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) ) {
-                        filter = filterKeyStr + ":"+ filterValueStr;
-                    }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.UNIDENTIFIED_ARTIFACT_VALUES.contains(filterValueStr)){
-                        filter="operatingSystem is null";
+
+            String regex = "(and)|(AND)";
+            String finalFilt = "";
+            if(filter != null){
+                if(filter.contains("typingConfidence")) {
+                    String andSplitArr[] = filter.split(regex);
+                    // System.out.print(str);
+                    for(String tempFiltStr : andSplitArr){
+                        String colonSplitArr[] = tempFiltStr.split(":");
+                        if(colonSplitArr.length > 1) {
+                            String filterKeyStr = colonSplitArr[0].trim();
+                            String filterValueStr = colonSplitArr[1].trim().toUpperCase();
+                            if ((filterKeyStr.equals( "hardware.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) || (filterKeyStr.equals( "operatingSystem.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) ) {
+                                finalFilt = " " + filterKeyStr + ":"+ filterValueStr + " ";
+                                filter = filter.replace(tempFiltStr,finalFilt);
+                            }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.UNIDENTIFIED_ARTIFACT_VALUES.contains(filterValueStr)){
+                                finalFilt=" operatingSystem is null ";
+                                filter = filter.replace(tempFiltStr,finalFilt);
+                            }
+                        }
                     }
+
                 }
 
             }
