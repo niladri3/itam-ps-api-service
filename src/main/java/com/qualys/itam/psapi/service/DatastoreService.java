@@ -1548,6 +1548,9 @@ public class DatastoreService {
                 headerSection.setOsMarketVersion(psOperatingSystem.getMarketVersion());
                 headerSection.setOsVersion(psOperatingSystem.getVersion());
                 headerSection.setOsUpdate(psOperatingSystem.getUpdate());
+                headerSection.setSwToken1(psOperatingSystem.getToken1());
+                headerSection.setSwToken2(psOperatingSystem.getToken2());
+                headerSection.setSwToken3(psOperatingSystem.getToken3());
             }
             PSHardware psHw = psAssetDetails.getHardware();
             if (psHw != null) {
@@ -1555,6 +1558,9 @@ public class DatastoreService {
                 headerSection.setHwProduct(psHw.getProduct());
                 headerSection.setHwManufacturer(psHw.getManufacturer());
                 headerSection.setHwModel(psHw.getModel());
+                headerSection.setHwToken1(psHw.getToken1());
+                headerSection.setHwToken2(psHw.getToken2());
+                headerSection.setHwToken3(psHw.getToken3());
             }
 
             AssetSummaryIdentificationSection identificationSection = new AssetSummaryIdentificationSection();
