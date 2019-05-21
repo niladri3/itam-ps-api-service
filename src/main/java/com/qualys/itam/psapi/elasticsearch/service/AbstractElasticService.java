@@ -188,6 +188,34 @@ public class AbstractElasticService {
 
     }
 
+    /*
+     * This method is to modify the filter query to handle hw.typingConfidence: HIGH/LOW/MEDIUM case insensitivity and unidentified bucket.
+     */
+    public String modifyFiltQryToHandleUnidentifiedBkt(String filter){
+        String regex = "(and)|(AND)|(OR)|(And)|(OR not)|(and not)|(AND not)|(And not)|(or)|(or not)";
+        String finalFilt = "";
+
+        String andSplitArr[] = filter.split(regex);
+        // System.out.print(str);
+        for(String tempFiltStr : andSplitArr){
+            String colonSplitArr[] = tempFiltStr.split(":");
+            if(colonSplitArr.length > 1) {
+                String filterKeyStr = colonSplitArr[0].trim();
+                String filterValueStr = colonSplitArr[1].trim().toUpperCase();
+                if ((filterKeyStr.equals( "hardware.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) || (filterKeyStr.equals( "operatingSystem.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) ) {
+                    finalFilt = " " + filterKeyStr + ":"+ filterValueStr + " ";
+                    filter = filter.replace(tempFiltStr,finalFilt);
+                }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.UNIDENTIFIED_ARTIFACT_VALUES.contains(filterValueStr)){
+                    finalFilt=" operatingSystem is null ";
+                    filter = filter.replace(tempFiltStr,finalFilt);
+                }
+            }
+        }
+
+        return filter;
+
+    }
+
 
     protected QqlInterpreter getQQLInterpreter() {
         return new QqlInterpreter(queryQqlFactory);
