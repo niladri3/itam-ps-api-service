@@ -4,6 +4,7 @@ import com.codahale.metrics.Timer;
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
+import com.qualys.itam.psapi.elasticsearch.service.ElasticSearchService;
 import com.qualys.itam.psapi.exception.PlatformException;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.exception.ValidationException;
@@ -54,6 +55,9 @@ public class ITAMPSAssetResource {
     @Autowired
     private ITAMPSApiMonitoringConfig monitoringConfig;
 
+    @Autowired
+    ElasticSearchService elasticSearchService;
+
     private static final String COUNT = "count";
     private static final String BUCKET_COUNT = "bucket-count";
 
@@ -103,20 +107,16 @@ public class ITAMPSAssetResource {
         try {
             context = monitoringConfig.getAssetDataTimer().time();
             monitoringConfig.getAssetDataMeter().mark();
-           // Logic to make typingConfidence caseInsensitive
-            if(filter != null) {
-                String str[] = filter.split(":");
-                if(str.length > 1) {
-                    String filterKeyStr = str[0].trim();
-                    String filterValueStr = str[1].trim().toUpperCase();
-                    if ((filterKeyStr.equals( "hardware.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) || (filterKeyStr.equals( "operatingSystem.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) ) {
-                        filter = filterKeyStr + ":"+ filterValueStr;
-                    }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.UNIDENTIFIED_ARTIFACT_VALUES.contains(filterValueStr)){
-                        filter="operatingSystem is null";
-                    }
+           // Logic to make typingConfidence caseInsensitive and introduced unidentified bucket in typingConfidence
+
+            if(filter != null){
+                if(filter.contains("typingConfidence")) {
+                    filter = elasticSearchService.modifyFiltQryToHandleUnidentifiedBkt( filter );
+
                 }
 
             }
+
 
             /*// TODO : Validations?
 
@@ -249,17 +249,12 @@ public class ITAMPSAssetResource {
             }
             */
 
-            // Logic to make typingConfidence caseInsensitive
-            if(filter != null) {
-                String str[] = filter.split(":");
-                if(str.length > 1) {
-                    String filterKeyStr = str[0].trim();
-                    String filterValueStr = str[1].trim().toUpperCase();
-                    if ((filterKeyStr.equals( "hardware.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) || (filterKeyStr.equals( "operatingSystem.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) ) {
-                        filter = filterKeyStr + ":"+ filterValueStr;
-                    }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.UNIDENTIFIED_ARTIFACT_VALUES.contains(filterValueStr)){
-                        filter="operatingSystem is null";
-                    }
+            // Logic to make typingConfidence caseInsensitive and introduced unidentified bucket in typingConfidence
+
+            if(filter != null){
+                if(filter.contains("typingConfidence")) {
+                   filter = elasticSearchService.modifyFiltQryToHandleUnidentifiedBkt( filter );
+
                 }
 
             }
