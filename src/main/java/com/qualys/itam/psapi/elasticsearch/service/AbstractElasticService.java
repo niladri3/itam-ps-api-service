@@ -192,10 +192,11 @@ public class AbstractElasticService {
      * This method is to modify the filter query to handle hw.typingConfidence: HIGH/LOW/MEDIUM case insensitivity and unidentified bucket.
      */
     public String modifyFiltQryToHandleUnidentifiedBkt(String filter){
-        String regex = "(and)|(AND)|(OR)|(And)|(OR not)|(and not)|(AND not)|(And not)|(or)|(or not)";
+        String regex = "(and)|(AND)|(OR)|(And)|(OR not)|(and not)|(AND not)|(And not)|(or)|(or not)|(not)|(NOT)|(Not)";
         String finalFilt = "";
 
         String andSplitArr[] = filter.split(regex);
+        int confidenceFilterCount=0;
         // System.out.print(str);
         for(String tempFiltStr : andSplitArr){
             String colonSplitArr[] = tempFiltStr.split(":");
@@ -208,11 +209,24 @@ public class AbstractElasticService {
                 }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.UNIDENTIFIED_ARTIFACT_VALUES.contains(filterValueStr)){
                     finalFilt=" operatingSystem is null ";
                     filter = filter.replace(tempFiltStr,finalFilt);
-                }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.STAR_ARTIFACT_VALUES.contains(filterValueStr)){
+                }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.STAR_ARTIFACT_VALUES.contains(filterValueStr) && andSplitArr.length == 1){
                     finalFilt=" operatingSystem is null ";
                     filter = filter + " OR "+finalFilt;
+                }/*else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.STAR_ARTIFACT_VALUES.contains(filterValueStr) && andSplitArr.length > 1){
+                    finalFilt=" operatingSystem is null ";
+                    filter = filter.replace(tempFiltStr,finalFilt);
+                }*/
+                if(filterKeyStr.equals("operatingSystem.typingConfidence")) {
+                    confidenceFilterCount++;
                 }
             }
+        }
+
+        if(confidenceFilterCount>1){
+            for(String token: Constants.FILTER_QRY_STR_ARTIFACT_VALUE)
+                if(filter.contains(token)){
+                    filter = filter.replace(token,"");
+                }
         }
 
         return filter;
