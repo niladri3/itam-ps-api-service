@@ -4,6 +4,7 @@ package com.qualys.itam.psapi.webservice.download.asset;
 import com.codahale.metrics.Timer;
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
+import com.qualys.itam.psapi.elasticsearch.service.ElasticSearchService;
 import com.qualys.itam.psapi.exception.PlatformException;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.exception.ValidationException;
@@ -43,6 +44,9 @@ public class ITAMPSAssetDownloadResource {
 
     @Autowired
     private ITAMPSApiMonitoringConfig monitoringConfig;
+
+    @Autowired
+    ElasticSearchService elasticSearchService;
 
     private static final String COUNT = "count";
     private static final String BUCKET_COUNT = "bucket-count";
@@ -187,6 +191,17 @@ public class ITAMPSAssetDownloadResource {
                 log.error(errorMsg, e);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(errorMsg, HttpStatus.BAD_REQUEST);
             }
+
+            // Logic to make typingConfidence caseInsensitive and introduced unidentified bucket in typingConfidence
+
+            if(filter != null){
+                if(filter.contains("typingConfidence")) {
+                    filter = elasticSearchService.modifyFiltQryToHandleUnidentifiedBkt( filter );
+
+                }
+
+            }
+
             try {
 
                 int startPage = DEFAULT_PAGE_NUMBER;
