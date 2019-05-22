@@ -208,6 +208,9 @@ public class AbstractElasticService {
                 }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.UNIDENTIFIED_ARTIFACT_VALUES.contains(filterValueStr)){
                     finalFilt=" operatingSystem is null ";
                     filter = filter.replace(tempFiltStr,finalFilt);
+                }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.STAR_ARTIFACT_VALUES.contains(filterValueStr)){
+                    finalFilt=" operatingSystem is null ";
+                    filter = filter + " OR "+finalFilt;
                 }
             }
         }
