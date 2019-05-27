@@ -16,10 +16,10 @@ public class NetworkInformationInterface {
     private String macAddress;
 
     @JsonProperty
-    private String ipv4Address;
+    private Set<String> ipv4Address;
 
     @JsonProperty
-    private String ipv6Address;
+    private Set<String> ipv6Address;
 
     @JsonProperty
     private Set<String> gatewayIp;

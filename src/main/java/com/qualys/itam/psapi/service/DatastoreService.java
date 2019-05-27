@@ -1750,20 +1750,24 @@ public class DatastoreService {
                 for (PSInterface currInterface: interfacesSet) {
                     if (!(currInterface.getAddress().equals("External"))) {
                         NetworkInformationInterface networkInformationInterface = new NetworkInformationInterface();
+                        Set<String> ipv4Set = new HashSet<>();
+                        Set<String> ipv6Set = new HashSet<>();
                         boolean isIpv4Found = false;
                         boolean isIpv6Found = false;
                         for (String address : currInterface.getAddress()) {
                             try {
                                 if (isIpv4(address) && !isIpv4Found) {
-                                    isIpv4Found = true;
-                                    networkInformationInterface.setIpv4Address(address);
+                                    /*isIpv4Found = true;
+                                    //networkInformationInterface.setIpv4Address(address);*/
+                                    ipv4Set.add(address);
                                 } else if (isIpv6(address) && !isIpv6Found){
-                                    isIpv6Found = true;
-                                    networkInformationInterface.setIpv6Address(address);
+                                    /*isIpv6Found = true;
+                                    networkInformationInterface.setIpv6Address(address);*/
+                                    ipv6Set.add(address);
                                 }
-                                if (isIpv4Found && isIpv6Found) {
+                                /*if (isIpv4Found && isIpv6Found) {
                                     break;
-                                }
+                                }*/
                             } catch (UnknownHostException e) {
                                 Log.error("Error while determining type of IP address : [{}]", address, e);
                             }
@@ -1782,6 +1786,14 @@ public class DatastoreService {
 
                         if(currInterface.getReleasedAddress() != null ){
                             networkInformationInterface.setReleasedIpAddresses(currInterface.getReleasedAddress());
+                        }
+
+                        if(!ipv4Set.isEmpty()){
+                            networkInformationInterface.setIpv4Address(ipv4Set);
+                        }
+
+                        if(!ipv6Set.isEmpty()){
+                            networkInformationInterface.setIpv6Address(ipv6Set);
                         }
 
 
