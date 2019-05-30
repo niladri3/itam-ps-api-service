@@ -1548,9 +1548,9 @@ public class DatastoreService {
                 headerSection.setOsMarketVersion(psOperatingSystem.getMarketVersion());
                 headerSection.setOsVersion(psOperatingSystem.getVersion());
                 headerSection.setOsUpdate(psOperatingSystem.getUpdate());
-                headerSection.setSwToken1(psOperatingSystem.getToken1());
-                headerSection.setSwToken2(psOperatingSystem.getToken2());
-                headerSection.setSwToken3(psOperatingSystem.getToken3());
+                headerSection.setOsToken1(psOperatingSystem.getToken1());
+                headerSection.setOsToken2(psOperatingSystem.getToken2());
+                headerSection.setOsToken3(psOperatingSystem.getToken3());
             }
             PSHardware psHw = psAssetDetails.getHardware();
             if (psHw != null) {
@@ -1690,6 +1690,9 @@ public class DatastoreService {
                 systemInformationOSSpecSection.setOsName(psOperatingSystem.getToken1());
                 systemInformationOSSpecSection.setOsUpdate(psOperatingSystem.getUpdate());
                 systemInformationOSSpecSection.setOsFullName(psOperatingSystem.getFullName());
+                systemInformationOSSpecSection.setOsToken1(psOperatingSystem.getToken1());
+                systemInformationOSSpecSection.setOsToken2(psOperatingSystem.getToken2());
+                systemInformationOSSpecSection.setOsToken3(psOperatingSystem.getToken3());
                 Confidence osConfidence = psOperatingSystem.getConfidence();
                 if (osConfidence != null) {
                     if (osConfidence.getLevel() != null) {
@@ -1708,6 +1711,9 @@ public class DatastoreService {
                 systemInformationHWSpecSection.setHwProduct(psHw.getProduct());
                 systemInformationHWSpecSection.setHwModel(psHw.getModel());
                 systemInformationHWSpecSection.setHwFullName(psHw.getFullName());
+                systemInformationHWSpecSection.setHwToken1(psHw.getToken1());
+                systemInformationHWSpecSection.setHwToken2(psHw.getToken2());
+                systemInformationHWSpecSection.setHwToken3(psHw.getToken3());
                 Confidence hwConfidence = psHw.getConfidence();
                 if (hwConfidence != null) {
                     systemInformationHWSpecSection.setConfidenceLevel(hwConfidence.getLevel().name());
