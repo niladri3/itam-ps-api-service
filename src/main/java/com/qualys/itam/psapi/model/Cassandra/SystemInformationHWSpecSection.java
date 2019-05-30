@@ -27,4 +27,15 @@ public class SystemInformationHWSpecSection {
 
     @JsonProperty
     private String hwFullName;
+
+    @JsonProperty
+    private String hwToken1;
+
+    @JsonProperty
+    private String hwToken2;
+
+    @JsonProperty
+    private String hwToken3;
+
+
 }

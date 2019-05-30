@@ -28,4 +28,13 @@ public class SystemInformationOSSpecSection {
 
     @JsonProperty
     private String osFullName;
+
+    @JsonProperty
+    private String osToken1;
+
+    @JsonProperty
+    private String osToken2;
+
+    @JsonProperty
+    private String osToken3;
 }

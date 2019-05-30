@@ -35,13 +35,13 @@ public class AssetSummaryHeaderSection {
     private String osUpdate;
 
     @JsonProperty
-    private String swToken1;
+    private String osToken1;
 
     @JsonProperty
-    private String swToken2;
+    private String osToken2;
 
     @JsonProperty
-    private String swToken3;
+    private String osToken3;
 
     @JsonProperty
     private String hwFullName;
