@@ -6,6 +6,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.qualys.elasticsearch.search.GroupByQuery;
 import com.qualys.itam.cache.caches.CatalogArtifactCache;
 import com.qualys.itam.cache.exception.ITAMCacheException;
+import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
+import com.qualys.itam.ps.common.schema.datastax.tables.TrafficDetails;
 import com.qualys.itam.ps.common.schema.dto.PSAssetDetails;
 import com.qualys.itam.ps.common.schema.dto.PSTraffic;
 import com.qualys.itam.ps.common.schema.dto.udt.*;
@@ -23,7 +25,6 @@ import com.qualys.itam.psapi.exception.ITAMDatabaseException;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.exception.ValidationException;
 import com.qualys.itam.psapi.model.Cassandra.*;
-import com.qualys.itam.psapi.model.download.DownloadIPInterface;
 import com.qualys.itam.psapi.model.elasticsearch.*;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
 import com.qualys.itam.psapi.response.ITAMGrpByResponse;
@@ -37,6 +38,15 @@ import com.qualys.itam.schema.dto.catalog.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.qualys.itam.ps.common.schema.datastax.udts.AssetMigrate;
+import com.qualys.itam.ps.common.schema.datastax.udts.PSAsset;
+import com.qualys.itam.ps.common.schema.datastax.udts.PSOperatingSystem;
+import com.qualys.itam.ps.common.schema.datastax.udts.PSHardware;
+import com.qualys.itam.ps.common.schema.datastax.udts.PSInterface;
+import com.qualys.itam.ps.common.schema.datastax.udts.PSInventory;
+import com.qualys.itam.ps.common.schema.datastax.udts.Confidence;
+import com.qualys.itam.ps.common.schema.datastax.udts.AssetStringAttribute;
+
 
 import java.io.IOException;
 import java.net.Inet4Address;
@@ -130,7 +140,7 @@ public class DatastoreService {
         log.info("Total no. of matching assets found in ES : {}", elasticResult.getTotalCount());
 
         log.info("Fetching asset details from cassandra.");
-        List<PSAssetDetails> psAssetDetailsDTOList = new ArrayList<>();
+        List<AssetDetails> psAssetDetailsDTOList = new ArrayList<>();
 
         Instant outerStartCassTime = Instant.now();
         Timer.Context contextCass = monitoringConfig.getCassItamPSAssetTimer().time();
@@ -138,7 +148,7 @@ public class DatastoreService {
         for (String assetUUID : elasticResult.getIds()) {
             log.info("Fetching asset details from cassandra for customer UUID: " + customerUUID + " and assetUUID: "+ assetUUID);
             Instant startCassTime = Instant.now();
-            PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getByCustUUIDAndAssetUUID(elasticResult.getCustomerId(), assetUUID);
+            AssetDetails psAssetDetails = itamPSAssetCassandraService.getByCustUUIDAndAssetUUID(elasticResult.getCustomerId(), assetUUID);
             if (psAssetDetails != null) {
                 psAssetDetailsDTOList.add(psAssetDetails);
             } else {
@@ -161,7 +171,7 @@ public class DatastoreService {
         List<ITAMPSAssetSearchResult> itamPsAssetSearchResults = null;
         if (!CollectionUtils.isNullOrEmpty(psAssetDetailsDTOList)) {
             itamPsAssetSearchResults = new ArrayList<>();
-            for (PSAssetDetails psAssetDetailsDTO : psAssetDetailsDTOList) {
+            for (AssetDetails psAssetDetailsDTO : psAssetDetailsDTOList) {
                 ITAMPSAssetSearchResult itampsAssetSearchResult = buildITAMAssetSearchResult(psAssetDetailsDTO);
                 itamPsAssetSearchResults.add(itampsAssetSearchResult);
             }
@@ -194,7 +204,7 @@ public class DatastoreService {
         return itamAssetSearchResults;
     }
 
-    private ITAMPSAssetSearchResult buildITAMAssetSearchResult(PSAssetDetails psAssetDetailsDTO) {
+    private ITAMPSAssetSearchResult buildITAMAssetSearchResult(AssetDetails psAssetDetailsDTO) {
         log.debug("Reconciled asset details read from cassandra : [{}]", psAssetDetailsDTO);
         ITAMPSAssetSearchResult itamPsAssetSearchResult = null;
         if (psAssetDetailsDTO == null) {
@@ -218,7 +228,7 @@ public class DatastoreService {
         PSAssetInfo assetInfo = new PSAssetInfo();
         if( psAssetDetailsDTO.getInterfaces() != null && !(psAssetDetailsDTO.getInterfaces().isEmpty()) ){
 
-            for (PSInterface i : psAssetDetailsDTO.getInterfaces()) {
+            for ( PSInterface i : psAssetDetailsDTO.getInterfaces()) {
                 // DownloadIPInterface ipInterface = new DownloadIPInterface();
                 IPInterface ipInterface = new IPInterface();
                 if (i.getHostname() != null) {
@@ -1524,7 +1534,7 @@ public class DatastoreService {
         log.info("Fetching asset details from cassandra.");
         // TODO: Get customerId from customerUUID
         //Long customerId = Long.parseLong(customerUUID);
-        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsAssetSummary(customerUUID, assetUUID);
+        AssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsAssetSummary(customerUUID, assetUUID);
 
         if (psAssetDetails == null) {
             log.info("No PS asset details fetched from cassandra.");
@@ -1676,7 +1686,7 @@ public class DatastoreService {
         log.info("Fetching asset details system information from cassandra.");
         // TODO: Get customerId from customerUUID
         //Long customerId = Long.parseLong(customerUUID);
-        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsSystemInformation(customerUUID, assetUUID);
+        AssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsSystemInformation(customerUUID, assetUUID);
 
         if (psAssetDetails == null) {
             log.info("No PS asset details system information fetched from cassandra.");
@@ -1745,7 +1755,7 @@ public class DatastoreService {
         ITAMPSAssetDetailsNetworkInformation itampsAssetDetailsNetworkInformation = new ITAMPSAssetDetailsNetworkInformation();
 
         log.info("Fetching asset details network information from cassandra.");
-        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsNetworkInformation(customerUUID, assetUUID);
+        AssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsNetworkInformation(customerUUID, assetUUID);
         if (psAssetDetails == null) {
             log.info("No PS asset details network information fetched from cassandra.");
         } else {
@@ -1946,10 +1956,10 @@ public class DatastoreService {
         Timer.Context cassContext = monitoringConfig.getCassTrafficTableTimer().time();
         for (GenericGroupByIdResponseEntry entry : responseEntries) {
             LinkedHashMap<String, String> fieldsMap = (LinkedHashMap)entry.getFields();
-            List <PSTraffic> trafficList = new ArrayList<>();
+            List <TrafficDetails> trafficList = new ArrayList<>();
             // TODO : leAssetId list?
             for( String tempAssetUUID: assetUUIDs) {
-                List<PSTraffic> psTraffic = itamPSAssetCassandraService.getTrafficDetailsByAppTrafficAsAndServiceFamilyForTSRange(customerUUID, tempAssetUUID, fieldsMap.get("serverApplication")
+                List<TrafficDetails> psTraffic = itamPSAssetCassandraService.getTrafficDetailsByAppTrafficAsAndServiceFamilyForTSRange(customerUUID, tempAssetUUID, fieldsMap.get("serverApplication")
                         , fieldsMap.get("serviceFamily")
                         , fieldsMap.get("detectedService")
                         , fieldsMap.get("trafficAs")
@@ -1962,7 +1972,7 @@ public class DatastoreService {
 
             List<Map<String, Object>> detailsList = new ArrayList<>();
             if (!CollectionUtils.isNullOrEmpty(trafficList)) {
-                for (PSTraffic traffic : trafficList) {
+                for (TrafficDetails traffic : trafficList) {
                     Map<String, Object> details = new HashMap<String, Object>();
                     details.put("sourceAddress", traffic.getIpAddressFrom());
                     details.put("destAddress", traffic.getIpAddressTo());
@@ -2020,7 +2030,7 @@ public class DatastoreService {
     public List<PassiveScannerListResponseEntry> getAssetScannerDetails(String customerUUID, String assetUUID) throws ITAMDatabaseException {
         Set<ScannerInfo> scanners = new HashSet<>();
         List<PassiveScannerListResponseEntry> passiveScannerEntries = new ArrayList<>();
-        PSAssetDetails psAssetDetails = itamPSAssetCassandraService.getAssetScannerDetails(customerUUID, assetUUID);
+        AssetDetails psAssetDetails = itamPSAssetCassandraService.getAssetScannerDetails(customerUUID, assetUUID);
         // Note : ITAM-1090 : When the API is called for the managed asset's scanner details which is never scanner through passive scanner
         // Note continued : we return.
         if (psAssetDetails == null) {
