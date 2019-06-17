@@ -1,5 +1,7 @@
 package com.qualys.itam.psapi.service.download;
 
+import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
+import com.qualys.itam.ps.common.schema.datastax.udts.PSInventory;
 import com.qualys.itam.ps.common.schema.dto.PSAssetDetails;
 import com.qualys.itam.ps.common.schema.dto.udt.*;
 import com.qualys.itam.psapi.cassandra.service.ITAMAssetCassandraService;
@@ -55,9 +57,9 @@ public class DownloadPSAssetAPIService {
         int numberOfAssetsMissingInCassandra = 0;
         log.info("Fetching asset details for download from Cassandra.");
         Instant outerStartCassTime = Instant.now();
-        List<PSAssetDetails> assetDetailsDTOs = new ArrayList<>();
+        List<AssetDetails> assetDetailsDTOs = new ArrayList<>();
         for (String assetUUID : elasticResult.getIds()) {
-            PSAssetDetails assetDetailsDTO = itamAssetCassandraService.getByCustUUIDAndAssetUUID(customerUUID, assetUUID);
+            AssetDetails assetDetailsDTO = itamAssetCassandraService.getByCustUUIDAndAssetUUID(customerUUID, assetUUID);
             if (assetDetailsDTO != null) {
                 assetDetailsDTOs.add(assetDetailsDTO);
             } else {
@@ -80,7 +82,7 @@ public class DownloadPSAssetAPIService {
         List<DownloadAssetResponse> allAssetInfoList = null;
         if (!CollectionUtils.isNullOrEmpty(assetDetailsDTOs)) {
             allAssetInfoList = new ArrayList<>();
-            for (PSAssetDetails assetDetailsAllDTO : assetDetailsDTOs) {
+            for (AssetDetails assetDetailsAllDTO : assetDetailsDTOs) {
                 allAssetInfoList.add(buildAssetDownloadSearchResult(assetDetailsAllDTO));
             }
             itamAssetSearchResponse.setAllAssetInfoList(allAssetInfoList);
@@ -93,7 +95,7 @@ public class DownloadPSAssetAPIService {
     }
 
 
-    private DownloadAssetResponse buildAssetDownloadSearchResult(PSAssetDetails assetDetailsDTO) {
+    private DownloadAssetResponse buildAssetDownloadSearchResult(AssetDetails assetDetailsDTO) {
         log.debug("Reconciled asset details read from cassandra : [{}]", assetDetailsDTO);
         DownloadAssetResponse downloadAssetResponse = null;
         if (assetDetailsDTO == null) {
@@ -106,7 +108,7 @@ public class DownloadPSAssetAPIService {
         // set asset UUID
         assetInfo.setUuid(assetDetailsDTO.getAssetUUID());
 
-        PSAsset asset = assetDetailsDTO.getAsset();
+        com.qualys.itam.ps.common.schema.datastax.udts.PSAsset asset = assetDetailsDTO.getAsset();
         // read details from asset
         if (asset != null) {
             assetInfo.setId(asset.getAssetUUID());
@@ -138,7 +140,7 @@ public class DownloadPSAssetAPIService {
 
 
 
-    private InventoryInfo buildInventoryInfo(PSAssetDetails assetDetailsAllDTO) {
+    private InventoryInfo buildInventoryInfo(AssetDetails assetDetailsAllDTO) {
         InventoryInfo inventoryInfo = null;
         PSInventory inventory = assetDetailsAllDTO.getInventory();
         if (inventory != null) {
@@ -152,8 +154,8 @@ public class DownloadPSAssetAPIService {
     }
 
 
-    private HardwareInfo buildHardwareInfo(PSAssetDetails assetDetailsDTO) {
-        PSHardware hardware = assetDetailsDTO.getHardware();
+    private HardwareInfo buildHardwareInfo(AssetDetails assetDetailsDTO) {
+        com.qualys.itam.ps.common.schema.datastax.udts.PSHardware hardware = assetDetailsDTO.getHardware();
         DownloadHardwareInfo hardwareInfo = null;
         if (hardware != null) {
             hardwareInfo = new DownloadHardwareInfo();
@@ -189,8 +191,8 @@ public class DownloadPSAssetAPIService {
     }
 
 
-    private OSInfo buildOSInfo(PSAssetDetails assetDetailsDTO) {
-        PSOperatingSystem os = assetDetailsDTO.getOperatingSystem();
+    private OSInfo buildOSInfo(AssetDetails assetDetailsDTO) {
+        com.qualys.itam.ps.common.schema.datastax.udts.PSOperatingSystem os = assetDetailsDTO.getOperatingSystem();
         DownloadOSInfo osInfo = null;
         if (os != null) {
             osInfo = new DownloadOSInfo();
@@ -224,11 +226,11 @@ public class DownloadPSAssetAPIService {
     }
 
 
-    private List<IPInterface> buildIpInterfaces(PSAssetDetails assetDetailsDTO) {
+    private List<IPInterface> buildIpInterfaces(AssetDetails assetDetailsDTO) {
         List<IPInterface> ipInterfaces = null;
         if (assetDetailsDTO.getInterfaces() != null) {
             ipInterfaces = new ArrayList<>();
-            for (PSInterface i : assetDetailsDTO.getInterfaces()) {
+            for (com.qualys.itam.ps.common.schema.datastax.udts.PSInterface i : assetDetailsDTO.getInterfaces()) {
                 DownloadIPInterface ipInterface = new DownloadIPInterface();
                 ipInterface.setHostname(i.getHostname());
                 ipInterface.setMacAddress(i.getMacAddress());
