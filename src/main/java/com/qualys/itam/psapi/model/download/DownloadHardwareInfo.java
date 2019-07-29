@@ -16,4 +16,7 @@ public class DownloadHardwareInfo extends HardwareInfo {
 
     @JsonProperty("taxonomy")
     private TaxonomyInfo taxonomy;
+
+    @JsonProperty
+    private String productFamily;
 }

@@ -31,7 +31,7 @@
         <libraries-es.version>1.0-SNAPSHOT</libraries-es.version>
 
         <itam.pscommon.version>1.0.0.0-SNAPSHOT</itam.pscommon.version>
-        <itam.common.version>1.0.3.0</itam.common.version>
+        <itam.common.version>1.0.4.0</itam.common.version>
 
 
         <!-- Other Required Properties-->

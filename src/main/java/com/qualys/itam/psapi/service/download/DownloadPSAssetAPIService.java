@@ -186,6 +186,7 @@ public class DownloadPSAssetAPIService {
                 hardwareInfo.setLifeCycle(lifeCycle);
             }
 
+            hardwareInfo.setProductFamily(hardware.getProductFamily());
         }
         return hardwareInfo;
     }
@@ -221,6 +222,7 @@ public class DownloadPSAssetAPIService {
                     osInfo.setOsConfidencePercentage(os.getConfidence().getPercentage() == null ? 0L : os.getConfidence().getPercentage());
                 }
             }
+            osInfo.setProductFamily(os.getProductFamily());
         }
         return osInfo;
     }
