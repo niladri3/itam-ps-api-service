@@ -1,7 +1,7 @@
 package com.qualys.itam.psapi.repository.impl;
 
 import com.datastax.driver.core.ConsistencyLevel;
-import com.qualys.itam.datastore.cassandra.repository.impl.CassandraCRUDRepositoryImpl;
+
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
 import com.qualys.itam.ps.common.schema.dto.PSAssetDetails;
 import com.qualys.itam.ps.datastore.accessors.AssetDetailsAccessor;
@@ -13,7 +13,7 @@ import com.qualys.itam.psapi.util.CollectionUtils;
 import info.archinnov.achilles.generated.manager.PSAssetDetails_Manager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
+
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -25,7 +25,7 @@ import java.util.concurrent.Executors;
 
 @Repository
 @Slf4j
-public class PSAssetDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PSAssetDetails> implements PSAssetDetailsRepository {
+public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
 
     @Autowired
     private PSAssetDetails_Manager psAssetDetailsManager;

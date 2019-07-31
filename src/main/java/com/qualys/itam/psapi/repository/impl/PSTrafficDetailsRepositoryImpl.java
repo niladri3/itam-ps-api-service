@@ -1,8 +1,6 @@
 package com.qualys.itam.psapi.repository.impl;
 
-import com.qualys.itam.datastore.cassandra.repository.impl.CassandraCRUDRepositoryImpl;
 import com.qualys.itam.ps.common.schema.datastax.tables.TrafficDetails;
-import com.qualys.itam.ps.common.schema.dto.PSTraffic;
 import com.qualys.itam.ps.datastore.accessors.TrafficDetailsAccessor;
 import com.qualys.itam.psapi.cassandra.code.CassandraErrorCode;
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
@@ -17,7 +15,7 @@ import java.util.List;
  * Created by shinge on 6/19/2018.
  */
 @Repository
-public class PSTrafficDetailsRepositoryImpl extends CassandraCRUDRepositoryImpl<PSTraffic> implements PSTrafficDetailsRepository {
+public class PSTrafficDetailsRepositoryImpl  implements PSTrafficDetailsRepository {
 
     @Autowired
     private PSTraffic_Manager psTrafficManager;

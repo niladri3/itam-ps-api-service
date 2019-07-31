@@ -2,6 +2,7 @@ package com.qualys.itam.psapi.manager.impl;
 
 import com.datastax.driver.mapping.MappingManager;
 import com.qualys.itam.ps.datastore.accessors.AssetDetailsAccessor;
+import com.qualys.itam.ps.datastore.accessors.FeedbackDetailsAccessor;
 import com.qualys.itam.ps.datastore.accessors.TrafficDetailsAccessor;
 import com.qualys.itam.psapi.manager.MappingManagerRepo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,5 +27,12 @@ public class MappingManagerRepoImpl implements MappingManagerRepo {
     @Qualifier("TrafficDetailsAccessor")
     public TrafficDetailsAccessor getTrafficDetailsAccessor(){
         return mappingManager.createAccessor(TrafficDetailsAccessor.class);
+    }
+
+    @Override
+    @Bean
+    @Qualifier("FeedbackDetailsAccessor")
+    public FeedbackDetailsAccessor getFeedbackDetailAccessor() {
+        return mappingManager.createAccessor(FeedbackDetailsAccessor.class);
     }
 }
