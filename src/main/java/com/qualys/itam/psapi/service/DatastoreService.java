@@ -385,8 +385,25 @@ public class DatastoreService {
         //check if group by is for typingConfidence, if yes build new bucket for Unidentified
         if(esGroupByList.contains(AssetGroupByAttribute.OS_CONFIDENCE_LEVEL.getCountGroupByToken())){
             this.buildUnidentifiedBucket(elasticResult);
+            /*supporting limit here according the user input , limit was not working here because unidentified bucket
+            we are building here so it was giving one more result than page size provided
+             */
+           LinkedHashMap<String , Long > sortedResult =  CollectionUtils.sortByValue(elasticResult.getCount());
+           LinkedHashMap<String , Long > res = new LinkedHashMap<>();
+           if(pageNumber != null && pageNumber != null){
+               int count = 0;
+               for( Map.Entry<String , Long> entry : sortedResult.entrySet()){
+                   res.put(entry.getKey(),entry.getValue());
+                   count++;
+                   if(count == pageSize){
+                       break;
+                   }
+               }
+           }
+            elasticResult.setCount(res);
+        }else {
+            elasticResult.setCount(buckets);
         }
-        elasticResult.setCount(buckets);
 
         return elasticResult;
     }
