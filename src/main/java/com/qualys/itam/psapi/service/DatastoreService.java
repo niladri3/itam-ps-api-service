@@ -1743,7 +1743,9 @@ public class DatastoreService {
                 systemInformationHWSpecSection.setHwToken3(psHw.getToken3());
                 Confidence hwConfidence = psHw.getConfidence();
                 if (hwConfidence != null) {
-                    systemInformationHWSpecSection.setConfidenceLevel(hwConfidence.getLevel().name());
+                    if (hwConfidence.getLevel() != null) {
+                        systemInformationHWSpecSection.setConfidenceLevel(hwConfidence.getLevel().name());
+                    }
                     systemInformationHWSpecSection.setConfidencePercentage(hwConfidence.getPercentage());
                 }
             }
