@@ -12,13 +12,13 @@
 
     <groupId>com.qualys.itam</groupId>
     <artifactId>itam-ps-api-service</artifactId>
-    <version>1.0.0.0-SNAPSHOT</version>
+    <version>0.9.2.1</version>
     <!--<packaging>war</packaging>-->
 
     <properties>
 
         <!-- Project Level Properties-->
-        <application.version>1.0.0.0-SNAPSHOT</application.version>
+        <application.version>0.9.2.1</application.version>
         <!--<application.version>1.0.0</application.version>
         <release.number>SNAPSHOT</release.number> -->
         <java.version>1.8</java.version>
@@ -30,8 +30,8 @@
         <!-- Platform experimental libraries-es Properties -->
         <libraries-es.version>1.0-SNAPSHOT</libraries-es.version>
 
-        <itam.pscommon.version>1.0.0.0-SNAPSHOT</itam.pscommon.version>
-        <itam.common.version>1.0.3.0</itam.common.version>
+        <itam.pscommon.version>0.9.2.1</itam.pscommon.version>
+        <itam.common.version>1.0.4.1</itam.common.version>
 
 
         <!-- Other Required Properties-->
