@@ -107,7 +107,7 @@ public class ElasticSearchService extends AbstractElasticService {
 
 
     /**
-     * Pagination search
+     * Pagination search. This method is used when complete document source is required.
      *
      * @param request Filter, Sort, PageNumber and PageSize information
      * @param type    Index Type

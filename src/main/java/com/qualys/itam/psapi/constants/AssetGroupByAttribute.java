@@ -42,7 +42,9 @@ public enum AssetGroupByAttribute {
     ACCOUNT_NAME("accounts.username", "users.value", "users.value", false),
     OS_LIFECYCLE_STATE("operatingSystem.lifecycle.stage", "operatingSystem.lifecycle.stage", "operatingSystem.lifecycle.stage", false),
     HW_CONFIDENCE_LEVEL("hardware.typingConfidence", "hardware.confidence.level", "hardware.confidence.level", false),
-    OS_CONFIDENCE_LEVEL("operatingSystem.typingConfidence", "operatingSystem.confidence.level", "operatingSystem.confidence.level", false);
+    OS_CONFIDENCE_LEVEL("operatingSystem.typingConfidence", "operatingSystem.confidence.level", "operatingSystem.confidence.level", false),
+    OS_PRODUCT_FAMILY("operatingSystem.productFamily", "operatingSystem.productFamily", "operatingSystem.productFamily", false),
+    HW_PRODUCT_FAMILY("hardware.productFamily", "hardware.productFamily", "hardware.productFamily", false);
 
     // This is attribute value allowed for the clients.
     private String attributeValue;

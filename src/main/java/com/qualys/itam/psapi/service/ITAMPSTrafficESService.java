@@ -2,7 +2,6 @@ package com.qualys.itam.psapi.service;
 
 import com.codahale.metrics.Timer;
 import com.esotericsoftware.minlog.Log;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.qualys.elasticsearch.search.GroupByQuery;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
