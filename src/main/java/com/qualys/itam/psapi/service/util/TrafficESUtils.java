@@ -78,4 +78,33 @@ public class TrafficESUtils {
         }
         return timeStampFilter;
     }
+
+    public static String buildSummaryTableExpandedRowsQuery(String inputFilter, String customerUUID, List<String> assetUUIDs, String application, String serviceFamily, String detectedService, String trafficAs, String startTs, String endTs) {
+        String query = null;
+
+        StringBuilder queryBuilder = new StringBuilder();
+        queryBuilder.append("customerUUID :`").append(customerUUID).append("`");
+        queryBuilder.append(" AND assetUUIDFrom : ").append(assetUUIDs).append(" ");
+        if(!StringUtils.isEmpty(application)) {
+            queryBuilder.append(" AND serverApplication :`").append(application).append("`");
+        }
+
+        if(!StringUtils.isEmpty(serviceFamily)) {
+            queryBuilder.append(" AND serviceFamily :`").append(serviceFamily).append("`");
+        }
+        if(!StringUtils.isEmpty(detectedService)) {
+            queryBuilder.append(" AND detectedService :`").append(detectedService).append("`");
+        }
+
+        if(!StringUtils.isEmpty(trafficAs)) {
+            queryBuilder.append(" AND trafficAs :`").append(trafficAs).append("`");
+        }
+        if (!StringUtils.isEmpty(inputFilter)) {
+            queryBuilder.append(" AND ").append(inputFilter);
+        }
+        queryBuilder.append(" AND ").append(buildTimestampFilter(startTs, endTs));
+        query = queryBuilder.toString();
+
+        return query;
+    }
 }

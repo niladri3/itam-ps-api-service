@@ -1958,9 +1958,19 @@ public class DatastoreService {
     }
 
 
+    /**
+     *
+     * @param customerUUID
+     * @param assetUUID
+     * @param filter
+     * @param startTS
+     * @param endTS
+     * @return
+     * @throws ITAMDatabaseException     *
+     */
     public List<GenericGroupByIdResponseEntry> trafficTable(String customerUUID, String assetUUID, String filter, String startTS, String endTS) throws ITAMDatabaseException {
         List<String> assetUUIDs = readMergeHistoryForAsset(customerUUID, assetUUID);
-        // Add active leAssetId
+        // Add active assetUUID
         assetUUIDs.add(assetUUID);
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsTrafficTableTimer().time();
@@ -1968,48 +1978,8 @@ public class DatastoreService {
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-        Log.info("Time taken to fetch trafffic Table from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        Log.info("Time taken to fetch traffic Table from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
 
-
-        Instant cassStartTime = Instant.now();
-        Timer.Context cassContext = monitoringConfig.getCassTrafficTableTimer().time();
-        for (GenericGroupByIdResponseEntry entry : responseEntries) {
-            LinkedHashMap<String, String> fieldsMap = (LinkedHashMap)entry.getFields();
-            List <TrafficDetails> trafficList = new ArrayList<>();
-            // TODO : leAssetId list?
-            for( String tempAssetUUID: assetUUIDs) {
-                List<TrafficDetails> psTraffic = itamPSAssetCassandraService.getTrafficDetailsByAppTrafficAsAndServiceFamilyForTSRange(customerUUID, tempAssetUUID, fieldsMap.get("serverApplication")
-                        , fieldsMap.get("serviceFamily")
-                        , fieldsMap.get("detectedService")
-                        , fieldsMap.get("trafficAs")
-                        , Long.parseLong(startTS)
-                        , Long.parseLong(endTS));
-
-                trafficList.addAll(psTraffic);
-
-            }
-
-            List<Map<String, Object>> detailsList = new ArrayList<>();
-            if (!CollectionUtils.isNullOrEmpty(trafficList)) {
-                for (TrafficDetails traffic : trafficList) {
-                    Map<String, Object> details = new HashMap<String, Object>();
-                    details.put("sourceAddress", traffic.getIpAddressFrom());
-                    details.put("destAddress", traffic.getIpAddressTo());
-                    details.put("protocol", traffic.getProtocol());
-                    details.put("port", traffic.getServerPort());
-                    details.put("timestamp", traffic.getTimestamp());
-                    details.put("ingress", traffic.getRxBytes());
-                    details.put("egress", traffic.getTxBytes());
-                    detailsList.add(details);
-                }
-            }
-            entry.setDetailsList(detailsList);
-
-        }
-        cassContext.stop();
-        Instant cassEndTime = Instant.now();
-        long cassTimeElapsed = Duration.between(cassStartTime, cassEndTime).toMillis();
-        Log.info("Time taken to fetch trafffic Table from Cassandra for CustomerUUID : " + customerUUID + " is : "  + cassTimeElapsed + "ms.");
         return responseEntries;
     }
 

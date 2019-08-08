@@ -18,7 +18,7 @@ public class GenericGroupByIdResponseEntry {
     private long count;
     // TODO : Revisit
     private Object fields;
-    private List<Map<String, Object>> detailsList;
+    private List<? extends Object> detailsList;
 }
 
 

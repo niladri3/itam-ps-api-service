@@ -2,6 +2,8 @@ package com.qualys.itam.psapi.service;
 
 import com.codahale.metrics.Timer;
 import com.esotericsoftware.minlog.Log;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.qualys.elasticsearch.search.GroupByQuery;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticPaginationRequest;
@@ -9,19 +11,22 @@ import com.qualys.itam.psapi.elasticsearch.request.ElasticSearchRequest;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.service.AbstractElasticService;
 import com.qualys.itam.psapi.elasticsearch.service.ElasticSearchService;
+import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.model.Cassandra.DestinationPort;
+import com.qualys.itam.psapi.model.elasticsearch.TrafficDetails;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
 import com.qualys.itam.psapi.service.util.TrafficESUtils;
+import com.qualys.itam.psapi.util.CollectionUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 /**
  * Created by shinge on 6/13/2018.
@@ -41,6 +46,9 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
 
     @Autowired
     private TrafficESUtils trafficESUtils;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     public ElasticResult trafficVolume(String customerUUID, List<String> assetUUIDs, String filterQuery, String dateField, List<String> groupByList, String interval, String startTs, String endTs) {
 
@@ -104,7 +112,64 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         esRequest.setFilter(modifiedQuery);
         esRequest.setNeedNestedTotalCount(false);
         List<GenericGroupByIdResponseEntry> responseEntryList = elasticSearchService.countQueryWithTriFieldSubAggs(esRequest, Constants.TRAFFIC_ES_TYPE, trafficIndices.toArray(new String[trafficIndices.size()]));
+        responseEntryList = readExpandedRows(responseEntryList, customerUUID, assetUUIDs, filterQuery, startTs, endTs, trafficIndices);
         return responseEntryList;
+    }
+
+
+    private List<GenericGroupByIdResponseEntry> readExpandedRows(List<GenericGroupByIdResponseEntry> responseEntries, String customerUUID, List<String> assetUUIDs, String filterQuery, String startTs, String endTs, List<String> trafficIndices) {
+        if (CollectionUtils.isNullOrEmpty(responseEntries)) {
+            return responseEntries;
+        }
+
+        for (GenericGroupByIdResponseEntry entry : responseEntries) {
+            LinkedHashMap<String, String> fieldsMap = (LinkedHashMap)entry.getFields();
+            List<TrafficDetails> trafficDetailsList = new ArrayList<>();
+            // TODO : To use input query
+            String query = TrafficESUtils.buildSummaryTableExpandedRowsQuery(filterQuery, customerUUID,
+                    assetUUIDs,
+                    fieldsMap.get("serverApplication"),
+                    fieldsMap.get("serviceFamily"),
+                    fieldsMap.get("detectedService"),
+                    fieldsMap.get("trafficAs"),
+                    startTs,
+                    endTs);
+
+            ElasticPaginationRequest esRequest = new ElasticPaginationRequest();
+            esRequest.setFilter(query);
+            // TODO : Note : Reads 10K records. This number also looks big considering UI.
+            esRequest.setPageNumber(0);
+            esRequest.setPageSize(10000);
+            ElasticResult elasticResult = elasticSearchService.paginationSearch(esRequest, Constants.TRAFFIC_ES_TYPE, esTrafficStaticIndexName, trafficIndices.toArray(new String[trafficIndices.size()]));
+
+            trafficDetailsList = parseTrafficDetailsFromESResult(elasticResult);
+            entry.setDetailsList(trafficDetailsList);
+        }
+
+        return responseEntries;
+    }
+
+    private List<TrafficDetails> parseTrafficDetailsFromESResult(ElasticResult elasticResult) {
+        if (elasticResult == null || CollectionUtils.isNullOrEmpty(elasticResult.getData())) {
+            return null;
+        }
+
+        List<TrafficDetails> trafficDetailsList = new ArrayList<>();
+        LinkedList<Map<String, Object>> dataList = elasticResult.getData();
+
+        for (Map<String, Object> document : dataList) {
+            try {
+                String docString = objectMapper.writeValueAsString(document);
+                TrafficDetails trafficDetails = objectMapper.readValue(docString, TrafficDetails.class);
+                trafficDetailsList.add(trafficDetails);
+            } catch (IOException e) {
+                String errorMsg = "Error while serializing traffic details document : [" + document + "] read from ES.";
+                log.error(errorMsg, e);
+                throw new ServiceException(errorMsg, e);
+            }
+        }
+
+        return trafficDetailsList;
     }
 
     public ElasticResult openPortMaxTSFromTraffic(String customerUUID, String assetUUID, String filterQuery, String startTs, String endTs, DestinationPort port) {
