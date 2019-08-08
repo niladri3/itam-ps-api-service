@@ -260,6 +260,7 @@ public class DatastoreService {
         if (asset != null) {
 
             assetInfo.setName(asset.getName());
+            assetInfo.setHostName(asset.getHostName());
 
             itamPsAssetSearchResult.setAsset(assetInfo);
 
