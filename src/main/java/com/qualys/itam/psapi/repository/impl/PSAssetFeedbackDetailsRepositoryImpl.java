@@ -6,7 +6,6 @@ import com.qualys.itam.ps.datastore.accessors.FeedbackDetailsAccessor;
 import com.qualys.itam.psapi.cassandra.code.CassandraErrorCode;
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.repository.PSAssetFeedbackDetailsRepository;
-import info.archinnov.achilles.generated.manager.AssetFeedbackDetails_Manager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
@@ -16,8 +15,6 @@ import org.springframework.stereotype.Repository;
 @Slf4j
 public class PSAssetFeedbackDetailsRepositoryImpl  implements PSAssetFeedbackDetailsRepository {
 
-    @Autowired
-    private AssetFeedbackDetails_Manager psAssetFeedbackDetailsManager;
 
     @Autowired
     private FeedbackDetailsAccessor feedbackDetailsAccessor;

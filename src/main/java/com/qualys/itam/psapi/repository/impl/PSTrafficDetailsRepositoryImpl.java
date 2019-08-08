@@ -5,7 +5,6 @@ import com.qualys.itam.ps.datastore.accessors.TrafficDetailsAccessor;
 import com.qualys.itam.psapi.cassandra.code.CassandraErrorCode;
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.repository.PSTrafficDetailsRepository;
-import info.archinnov.achilles.generated.manager.PSTraffic_Manager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -16,9 +15,6 @@ import java.util.List;
  */
 @Repository
 public class PSTrafficDetailsRepositoryImpl  implements PSTrafficDetailsRepository {
-
-    @Autowired
-    private PSTraffic_Manager psTrafficManager;
 
     @Autowired
     private TrafficDetailsAccessor trafficDetailsAccessor;

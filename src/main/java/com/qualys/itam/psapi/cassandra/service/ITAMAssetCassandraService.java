@@ -22,15 +22,6 @@ public class ITAMAssetCassandraService {
                 .getByCustUUIDAndAssetUUID(customerId, assetUUID);
     }
 
-    public List<PSAssetDetails> getByLeAssetIdsWithBatch(String customerId, List<String> assetUUIDs, int batchSize) throws ITAMDatabaseException {
-        return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
-                .getByLeAssetIdsWithBatch(customerId, assetUUIDs, batchSize);
-    }
-
-    public PSAssetDetails getPSAssetDetails(String customerId, String assetUUID) throws ITAMDatabaseException {
-        return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
-                .getPSAssetDetails(customerId, assetUUID);
-    }
 
     public AssetDetails getPSAssetDetailsAssetSummary(String customerId, String assetUUID) throws ITAMDatabaseException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
@@ -47,16 +38,11 @@ public class ITAMAssetCassandraService {
                 .getPSAssetDetailsNetworkInformation(customerId, assetUUID);
     }
 
-    public PSAssetDetails getPSAssetMergeHistory(String customerId, String assetUUID) throws ITAMDatabaseException {
+    public AssetDetails getPSAssetMergeHistory(String customerId, String assetUUID) throws ITAMDatabaseException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
                 .getPSAssetMergeHistory(customerId, assetUUID);
     }
 
-
-    public PSAssetDetails getPSAssetDetailsOpenPorts(String customerId, String assetUUID) throws ITAMDatabaseException {
-        return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
-                .getPSAssetDetailsOpenPorts(customerId, assetUUID);
-    }
 
 
     /*
