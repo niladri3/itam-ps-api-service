@@ -23,21 +23,6 @@ public class PSTrafficDetailsRepositoryImpl  implements PSTrafficDetailsReposito
     public List<TrafficDetails> readByAppAsServerAndServiceFamilyForTSRange(String customerUUID, String assetUUID, String application, String serviceFamily, String detectedService, String trafficAs, Long startTs, Long endTs) throws ITAMCassandraException {
         List<TrafficDetails> psTrafficList = null;
         try {
-            /*psTrafficList = psTrafficManager.dsl().select()
-                    .ipAddressFrom()
-                    .ipAddressTo()
-                    .serverPort()
-                    .protocol()
-                    .timestamp()
-                    .txBytes()
-                    .rxBytes()
-                    .fromBaseTable().where().customerUUID().Eq(customerUUID).assetUUIDFrom().Eq(assetUUID)
-                    .serverApplication().Eq(application)
-                    .serviceFamily().Eq(serviceFamily)
-                    .detectedService().Eq(detectedService)
-                    .trafficAs().Eq(trafficAs)
-                    .timestamp().Gte_And_Lte(startTs, endTs)
-                    .getList();*/
                   return  trafficDetailsAccessor.readByAppAsServerAndServiceFamilyForTSRange(customerUUID, assetUUID, application, serviceFamily, detectedService, trafficAs, startTs,endTs).all();
         } catch (Exception e) {
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);

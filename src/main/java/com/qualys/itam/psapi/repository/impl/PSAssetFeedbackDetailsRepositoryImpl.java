@@ -22,16 +22,6 @@ public class PSAssetFeedbackDetailsRepositoryImpl  implements PSAssetFeedbackDet
     public AssetFeedbackDetails getAssetFeedbackDetails(String customerUUID, String assetUUID) throws ITAMCassandraException {
 
      try {
-         /*return this.psAssetFeedbackDetailsManager.dsl().select()
-                 .customerUUID()
-                 .assetUUID()
-                 .agrees()
-                 .isNew()
-                 .suggestedInfo().allColumns()
-                 .systemInfo().allColumns()
-                 .pCap().allColumns()
-                 .submittedOn()
-                 .fromBaseTable().where().customerUUID().Eq(customerUUID).assetUUID().Eq(assetUUID).getOne();*/
 
          return feedbackDetailsAccessor.getAssetFeedbackDetails(customerUUID,assetUUID).one();
 
