@@ -7,10 +7,9 @@ import com.qualys.elasticsearch.search.GroupByQuery;
 import com.qualys.itam.cache.caches.CatalogArtifactCache;
 import com.qualys.itam.cache.exception.ITAMCacheException;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
-import com.qualys.itam.ps.common.schema.datastax.tables.TrafficDetails;
+import com.qualys.itam.ps.common.schema.datastax.udts.*;
 import com.qualys.itam.ps.common.schema.dto.PSAssetDetails;
-import com.qualys.itam.ps.common.schema.dto.PSTraffic;
-import com.qualys.itam.ps.common.schema.dto.udt.*;
+import com.qualys.itam.ps.common.schema.dto.udt.AssetMerge;
 import com.qualys.itam.psapi.cassandra.service.ITAMAssetCassandraService;
 import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
@@ -38,15 +37,6 @@ import com.qualys.itam.schema.dto.catalog.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import com.qualys.itam.ps.common.schema.datastax.udts.AssetMigrate;
-import com.qualys.itam.ps.common.schema.datastax.udts.PSAsset;
-import com.qualys.itam.ps.common.schema.datastax.udts.PSOperatingSystem;
-import com.qualys.itam.ps.common.schema.datastax.udts.PSHardware;
-import com.qualys.itam.ps.common.schema.datastax.udts.PSInterface;
-import com.qualys.itam.ps.common.schema.datastax.udts.PSInventory;
-import com.qualys.itam.ps.common.schema.datastax.udts.Confidence;
-import com.qualys.itam.ps.common.schema.datastax.udts.AssetStringAttribute;
-
 
 import java.io.IOException;
 import java.net.Inet4Address;
