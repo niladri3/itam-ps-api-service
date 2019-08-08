@@ -1,17 +1,10 @@
 package com.qualys.itam.psapi.cassandra.service;
 
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
-import com.qualys.itam.ps.common.schema.datastax.tables.TrafficDetails;
-import com.qualys.itam.ps.common.schema.dto.PSAssetDetails;
-import com.qualys.itam.ps.common.schema.dto.PSTraffic;
-import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.exception.ITAMDatabaseException;
 import com.qualys.itam.psapi.repository.PSAssetDetailsRepository;
-import com.qualys.itam.psapi.repository.PSTrafficDetailsRepository;
 import com.qualys.itam.service.config.ApplicationContextProvider;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 
 @Service
@@ -66,10 +59,6 @@ public class ITAMAssetCassandraService {
     }
     */
 
-    public List<TrafficDetails> getTrafficDetailsByAppTrafficAsAndServiceFamilyForTSRange(String customerId, String assetUUID, String application, String serviceFamily, String detectedService, String trafficAs, Long startTs, Long endTs) throws ITAMCassandraException {
-        return ApplicationContextProvider.getApplicationContext().getBean(PSTrafficDetailsRepository.class)
-                .readByAppAsServerAndServiceFamilyForTSRange(customerId, assetUUID, application, serviceFamily, detectedService, trafficAs, startTs, endTs);
-    }
 
     public AssetDetails getAssetScannerDetails(String customerUUID, String assetUUID) throws ITAMDatabaseException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
