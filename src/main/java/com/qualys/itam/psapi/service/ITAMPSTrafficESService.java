@@ -111,7 +111,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         esRequest.setFilter(modifiedQuery);
         esRequest.setNeedNestedTotalCount(false);
         List<GenericGroupByIdResponseEntry> responseEntryList = elasticSearchService.countQueryWithTriFieldSubAggs(esRequest, Constants.TRAFFIC_ES_TYPE, trafficIndices.toArray(new String[trafficIndices.size()]));
-        responseEntryList = readExpandedRows(responseEntryList, customerUUID, assetUUIDs, filterQuery, startTs, endTs, trafficIndices);
+        responseEntryList = readExpandedRows(responseEntryList, customerUUID, assetUUIDs, modifiedQuery, startTs, endTs, trafficIndices);
         return responseEntryList;
     }
 
