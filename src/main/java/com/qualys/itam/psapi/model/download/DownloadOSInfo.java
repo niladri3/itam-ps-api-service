@@ -16,7 +16,4 @@ public class DownloadOSInfo extends OSInfo{
 
     @JsonProperty("taxonomy")
     private TaxonomyInfo taxonomy;
-
-    @JsonProperty
-    private String productFamily;
 }
