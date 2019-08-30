@@ -109,7 +109,6 @@ public class DownloadPSAssetAPIService {
         if (asset != null) {
             assetInfo.setId(asset.getAssetUUID());
             assetInfo.setName(asset.getName());
-            assetInfo.setHostName(asset.getHostName());
             assetInfo.setNetbiosName(asset.getNetbiosName());
             assetInfo.setIpInterfaces(buildIpInterfaces(assetDetailsDTO));
 

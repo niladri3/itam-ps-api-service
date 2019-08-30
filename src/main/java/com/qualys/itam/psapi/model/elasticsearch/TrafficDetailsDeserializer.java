@@ -56,11 +56,6 @@ public class TrafficDetailsDeserializer extends StdDeserializer<TrafficDetails> 
             trafficDetails.setIpAddressTo(ipAddressTo.asText());
         }
 
-        JsonNode hostName = sourceNode.get("hostName");
-        if(hostName != null && !(hostName instanceof NullNode)) {
-            trafficDetails.setHostName(hostName.asText());
-        }
-
         JsonNode rxBytes = sourceNode.get("rxBytes");
         if(rxBytes != null && !(rxBytes instanceof NullNode)) {
             trafficDetails.setRxBytes(rxBytes.asLong());

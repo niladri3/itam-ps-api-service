@@ -45,7 +45,7 @@ public class TrafficDetails {
     @JsonProperty("destAddress")
     private String ipAddressTo;
 
-    @JsonProperty("hostName")
+    @JsonIgnore
     private String hostName;
     @JsonIgnore
     private String serverName;

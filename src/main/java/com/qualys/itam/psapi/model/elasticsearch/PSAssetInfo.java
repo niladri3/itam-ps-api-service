@@ -19,8 +19,5 @@ public class PSAssetInfo {
     private String name;
 
     @JsonProperty
-    private String hostName;
-
-    @JsonProperty
     private List<IPInterface> ipInterfaces;
 }
