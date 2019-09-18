@@ -96,31 +96,15 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     @Value("${elasticsearch.aggregation.termsMaxSize.default:10000}")
     private Integer defaultTermsMaxSize;
 
+    @Value("${elasticsearch.cluster.name}")
+    protected String elasticsearchClusterName;
+
     @Bean
     @Primary
     @Singleton
     public Client client() {
-        RestTemplate restTemplate = new RestTemplate();
-
-        String elasticsearchClusterName = null;
-        String elasticsearchHttpUrl = null;
-
-        for (String host : elasticsearchHosts.split(",")) {
-            try {
-                String[] pairs = host.split(":");
-                elasticsearchHttpUrl = "http://" + pairs[0] + ":" + elasticsearchHttpPort;
-                ResponseEntity elasticServerResponse = restTemplate.exchange(elasticsearchHttpUrl, HttpMethod.GET, null, Map.class);
-                Map serverDetails = (Map) elasticServerResponse.getBody();
-                elasticsearchClusterName = (String) serverDetails.get("cluster_name");
-
-                break;
-            } catch (Exception e) {
-                // Just log the error and try next host.
-                log.error("Error while connecting to host at [" + elasticsearchHttpUrl + "].", e);
-            }
-        }
-
         if (elasticsearchClusterName == null) {
+            log.error("Error while elasticsearch client bootstrap failed.Cluster name not available.");
             // TODO : Revisit : Should it be ELASTIC_NODE_NOT_AVAILABLE_EXCEPTION?
             throw new ElasticsearchConfigurationException(ElasticSearchErrorCode.ELASTIC_CONFIGURATION_EXCEPTION, "Unable to connect to elasticsearch servers using http port " + elasticsearchHttpPort);
         }

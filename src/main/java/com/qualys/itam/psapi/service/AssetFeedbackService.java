@@ -2,7 +2,7 @@ package com.qualys.itam.psapi.service;
 
 import com.qualys.itam.ps.common.cache.caches.AssetFeedbackCache;
 import com.qualys.itam.ps.common.pojo.*;
-import com.qualys.itam.ps.common.schema.dto.AssetFeedbackDetails;
+import com.qualys.itam.ps.common.schema.datastax.tables.AssetFeedbackDetails;
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.kafka.PSAssetDataFeedbackProcessor;
 import com.qualys.itam.psapi.repository.PSAssetDetailsRepository;

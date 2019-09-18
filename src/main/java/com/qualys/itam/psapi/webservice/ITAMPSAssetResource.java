@@ -4,6 +4,7 @@ import com.codahale.metrics.Timer;
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
+import com.qualys.itam.psapi.elasticsearch.service.ElasticSearchService;
 import com.qualys.itam.psapi.exception.PlatformException;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.exception.ValidationException;
@@ -54,6 +55,9 @@ public class ITAMPSAssetResource {
     @Autowired
     private ITAMPSApiMonitoringConfig monitoringConfig;
 
+    @Autowired
+    ElasticSearchService elasticSearchService;
+
     private static final String COUNT = "count";
     private static final String BUCKET_COUNT = "bucket-count";
 
@@ -103,28 +107,11 @@ public class ITAMPSAssetResource {
         try {
             context = monitoringConfig.getAssetDataTimer().time();
             monitoringConfig.getAssetDataMeter().mark();
-           // Logic to make typingConfidence caseInsensitive
+           // Logic to make typingConfidence caseInsensitive and introduced unidentified bucket in typingConfidence
 
-            String regex = "(and)|(AND)";
-            String finalFilt = "";
             if(filter != null){
                 if(filter.contains("typingConfidence")) {
-                    String andSplitArr[] = filter.split(regex);
-                    // System.out.print(str);
-                    for(String tempFiltStr : andSplitArr){
-                        String colonSplitArr[] = tempFiltStr.split(":");
-                        if(colonSplitArr.length > 1) {
-                            String filterKeyStr = colonSplitArr[0].trim();
-                            String filterValueStr = colonSplitArr[1].trim().toUpperCase();
-                            if ((filterKeyStr.equals( "hardware.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) || (filterKeyStr.equals( "operatingSystem.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) ) {
-                                finalFilt = " " + filterKeyStr + ":"+ filterValueStr + " ";
-                               filter = filter.replace(tempFiltStr,finalFilt);
-                            }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.UNIDENTIFIED_ARTIFACT_VALUES.contains(filterValueStr)){
-                                finalFilt=" operatingSystem is null ";
-                                filter = filter.replace(tempFiltStr,finalFilt);
-                            }
-                        }
-                    }
+                    filter = elasticSearchService.modifyFiltQryToHandleUnidentifiedBkt( filter );
 
                 }
 
@@ -262,28 +249,11 @@ public class ITAMPSAssetResource {
             }
             */
 
-            // Logic to make typingConfidence caseInsensitive
+            // Logic to make typingConfidence caseInsensitive and introduced unidentified bucket in typingConfidence
 
-            String regex = "(and)|(AND)|(OR)|(And)|(OR not)|(and not)|(AND not)|(And not)|(or)|(or not)";
-            String finalFilt = "";
             if(filter != null){
                 if(filter.contains("typingConfidence")) {
-                    String andSplitArr[] = filter.split(regex);
-                    // System.out.print(str);
-                    for(String tempFiltStr : andSplitArr){
-                        String colonSplitArr[] = tempFiltStr.split(":");
-                        if(colonSplitArr.length > 1) {
-                            String filterKeyStr = colonSplitArr[0].trim();
-                            String filterValueStr = colonSplitArr[1].trim().toUpperCase();
-                            if ((filterKeyStr.equals( "hardware.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) || (filterKeyStr.equals( "operatingSystem.typingConfidence" ) && (Constants.HIGH_LOW_MEDIUM_ARTIFACT_VALUES.contains(filterValueStr))) ) {
-                                finalFilt = " " + filterKeyStr + ":"+ filterValueStr + " ";
-                                filter = filter.replace(tempFiltStr,finalFilt);
-                            }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.UNIDENTIFIED_ARTIFACT_VALUES.contains(filterValueStr)){
-                                finalFilt=" operatingSystem is null ";
-                                filter = filter.replace(tempFiltStr,finalFilt);
-                            }
-                        }
-                    }
+                   filter = elasticSearchService.modifyFiltQryToHandleUnidentifiedBkt( filter );
 
                 }
 

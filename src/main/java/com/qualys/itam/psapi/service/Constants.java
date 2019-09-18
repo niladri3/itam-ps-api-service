@@ -11,6 +11,8 @@ public class Constants {
     public static final String UNKNOWN_ARTIFACT_VALUE = "Unknown";
     public static final String UNIDENTIFIED_ARTIFACT_VALUE = "Unidentified";
     public static final List<String> UNIDENTIFIED_ARTIFACT_VALUES = Arrays.asList("UNIDENTIFIED","'UNIDENTIFIED'","`UNIDENTIFIED`");
+    public static final List<String> STAR_ARTIFACT_VALUES = Arrays.asList("*");
+    public static final List<String> FILTER_QRY_STR_ARTIFACT_VALUE = Arrays.asList("operatingSystem.typingConfidence:* AND","operatingSystem.typingConfidence:* and","AND operatingSystem.typingConfidence:*","and operatingSystem.typingConfidence:*");
     public static final List<String> HIGH_LOW_MEDIUM_ARTIFACT_VALUES = Arrays.asList("LOW","'LOW'","`LOW`","\"LOW\"","HIGH","'HIGH'","`HIGH`","\"HIGH\"","MEDIUM","'MEDIUM'","`MEDIUM`","\"MEDIUM\"");
     public static final String NA_ARTIFACT_VALUE = "NA";
     public static final String EMPTY_ARTIFACT_VALUE = "";

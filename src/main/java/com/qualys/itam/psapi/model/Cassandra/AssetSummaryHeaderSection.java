@@ -35,6 +35,15 @@ public class AssetSummaryHeaderSection {
     private String osUpdate;
 
     @JsonProperty
+    private String osToken1;
+
+    @JsonProperty
+    private String osToken2;
+
+    @JsonProperty
+    private String osToken3;
+
+    @JsonProperty
     private String hwFullName;
 
     @JsonProperty
@@ -45,4 +54,13 @@ public class AssetSummaryHeaderSection {
 
     @JsonProperty
     private String hwModel;
+
+    @JsonProperty
+    private String hwToken1;
+
+    @JsonProperty
+    private String hwToken2;
+
+    @JsonProperty
+    private String hwToken3;
 }

@@ -9,6 +9,11 @@ public class ServiceException extends RuntimeException {
     private Throwable cause;
     private Object[] messageParams;
 
+    public ServiceException(String errorMsg, Throwable cause) {
+        this.messageParams = new String[] {errorMsg};
+        this.cause = cause;
+    }
+
     public ServiceException(ErrorCode errorCode) {
         this.errorCode = errorCode;
     }
