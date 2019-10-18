@@ -772,7 +772,7 @@ public class ElasticSearchService extends AbstractElasticService {
             String [] splitKeys = parseConcatenatedMultiFieldKey(concatenatedKey);
             LinkedHashMap<String, String> fieldMap = new LinkedHashMap<>();
             for (int i = 0; i<splitKeys.length; i++) {
-                fieldMap.put(termsFields.get(i), splitKeys[i]);
+                fieldMap.put(termsFields.get(i), splitKeys[i].equals("null") ? null : splitKeys[i]);
             }
             Sum first = (Sum) bucket.getAggregations().get(elasticSearchRequest.getGroupByList().get(4));
             fieldMap.put(elasticSearchRequest.getGroupByList().get(4), "" + Double.valueOf(first.getValue()).longValue());
