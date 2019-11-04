@@ -2,8 +2,14 @@ package com.qualys.itam.psapi.config;
 
 //import com.esotericsoftware.minlog.Log;
 
+import com.google.common.base.Optional;
+import com.google.common.collect.ImmutableMap;
+import com.qualys.elasticsearch.config.EntityConfig;
+import com.qualys.elasticsearch.config.IndexKey;
+import com.qualys.elasticsearch.config.IndexOneToMany;
 import com.qualys.elasticsearch.config.KeyResolvers;
 import com.qualys.elasticsearch.service.ElasticSearchFactory;
+import com.qualys.itam.datastore.cassandra.exception.ITAMDatabaseException;
 import com.qualys.itam.datastore.elasticsearch.config.ElasticSearchConfiguration;
 import com.qualys.itam.psapi.elasticsearch.code.ElasticSearchErrorCode;
 import com.qualys.itam.psapi.elasticsearch.exception.ElasticsearchConfigurationException;
@@ -32,10 +38,10 @@ import org.springframework.retry.policy.SimpleRetryPolicy;
 import org.springframework.retry.support.RetryTemplate;
 import org.springframework.web.client.RestTemplate;
 
+import javax.annotation.PostConstruct;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 @Data
 @Configuration
@@ -72,6 +78,9 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     @Value("${elasticsearch.traffic.index.prefix:itam-ps-traffic}")
     private String esTrafficIndexNamePrefix;
 
+    @Value("${elasticsearch.traffic.type:pstraffic}")
+    private String esTrafficType;
+
     @Value("${elasticsearch.traffic.static.index.name}")
     private String esTrafficStaticIndexName;
 
@@ -98,6 +107,31 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
 
     @Value("${elasticsearch.cluster.name}")
     protected String elasticsearchClusterName;
+
+    private static final String TAG_ES_TYPE = "tag";
+    private static final String TAG_ES_INDEX = "itam-tag-idx1-v1";
+    private static final String TRAFFIC_ES_TYPE = "pstraffic";
+
+    private HashMap<String, IndexKey> indexKeyMap = new HashMap<>();
+
+    private Map<String, String> artifacts = new LinkedHashMap<>();
+
+    public String getIndexNameForType(String mappingType) {
+        return artifacts.get(mappingType);
+    }
+
+
+    @PostConstruct
+    public void initializeIndexKeyMap() {
+        indexKeyMap.put(esIndexDocumentType, IndexKey.of(esIndexName, esIndexDocumentType, Optional.absent(), esIndexName, esIndexName));
+
+        indexKeyMap.put(TAG_ES_TYPE, IndexKey.of(TAG_ES_INDEX, TAG_ES_TYPE, Optional.absent(), TAG_ES_INDEX, TAG_ES_INDEX));
+
+        indexKeyMap.put(TRAFFIC_ES_TYPE, IndexKey.of(esTrafficStaticIndexName, TRAFFIC_ES_TYPE, Optional.absent(), esTrafficStaticIndexName, esTrafficStaticIndexName));
+
+    }
+
+/*
 
     @Bean
     @Primary
@@ -128,6 +162,7 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
 
         return client;
     }
+*/
 
     @Bean(name = "elasticRetryTemplate")
     public RetryTemplate retryTemplate() {
@@ -153,7 +188,7 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         return template;
     }
 
-    @Bean
+    /*@Bean
     public ElasticSearchFactory elasticSearchFactory() {
         Client client = client();
         ElasticSearchFactory.ElasticSearchFactoryBuilder builder = ElasticSearchFactory.builder();
@@ -164,6 +199,48 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         builder.keyResolvers(keyResolvers);
         ElasticSearchFactory esFactory = builder.build();
         return esFactory;
+    }*/
+
+    public QQLParserContext qqlParserContext(String enityType) {
+        Map<String, Object> ctx = new HashMap<>();
+        ctx.put("INDEX_ENTITY_MAPPING", ImmutableMap.copyOf(indexKeyMap));
+        ctx.put("platform.entityClass", enityType);
+        //  ctx.put("ignoreNesting", Boolean.valueOf(true));
+        return new QQLParserContext(ctx);
+
+    }
+
+    @Bean
+    public ElasticSearchFactory elasticSearchFactory() throws ITAMDatabaseException {
+        log.info("Initializing Elasticsearch factory");
+        Client client = this.client();
+        ElasticSearchFactory.ElasticSearchFactoryBuilder builder = ElasticSearchFactory.builder();
+        builder.client(client);
+        Map<String, IndexKey> indexKeyMap = new HashMap<>();
+        List<EntityConfig> configList = new ArrayList<>();
+        EntityConfig reconAssetIndex = new EntityConfig(esIndexDocumentType);
+        EntityConfig tagindex = new EntityConfig(TAG_ES_TYPE);
+
+        reconAssetIndex.addEntityOneToMany(new IndexOneToMany.IndexOneToManyBuilder().oneToMany("tags").to(TAG_ES_TYPE).build());
+        configList.add(reconAssetIndex);
+        configList.add(tagindex);
+
+        configList.add(new EntityConfig(TRAFFIC_ES_TYPE));
+
+        /*configList.add(new EntityConfig(SWMAPPING_ES_TYPE));
+        configList.add(new EntityConfig(HWMAPPING_ES_TYPE));
+        configList.add(new EntityConfig(OSMAPPING_ES_TYPE));*/
+
+
+        builder.configList(configList);
+        ElasticSearchFactory esFactory = builder.build();
+        log.info("Elasticsearch factory initialized");
+        return esFactory;
+    }
+
+    public IndexKey getIndexKeyFromType(String type) {
+        return indexKeyMap.get(type);
     }
 
 }
+

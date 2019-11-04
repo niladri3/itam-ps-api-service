@@ -3,6 +3,7 @@ package com.qualys.itam.psapi.service;
 import com.codahale.metrics.Timer;
 import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.qualys.elasticsearch.config.IndexKey;
 import com.qualys.elasticsearch.search.GroupByQuery;
 import com.qualys.itam.cache.caches.CatalogArtifactCache;
 import com.qualys.itam.cache.exception.ITAMCacheException;
@@ -1859,7 +1860,8 @@ public class DatastoreService {
         log.debug("Search filter to be sent to QQL : [{}]", filterQueryList);
 
         String searchIndexName = assetESUtils.getIndexNameForCustomer(customerUUID);
-        List<ElasticInnerHitsResult> innerHits = innerHitsService.executeInnerHitsQuery(filterQueryList, "openPorts", sort, pageNumber, pageSize, esConfig.getEsPSAssetDocumentType(), null, esConfig.getEsPSAssetStaticIndexName(), CollectionUtils.getArray(searchIndexName));
+        IndexKey mappingIndex = esConfig.getIndexKeyFromType(esConfig.getEsPSAssetDocumentType());
+        List<ElasticInnerHitsResult> innerHits = innerHitsService.executeInnerHitsQuery(filterQueryList, "openPorts", sort, pageNumber, pageSize, esConfig.getEsPSAssetDocumentType(), null, mappingIndex, CollectionUtils.getArray(searchIndexName));
 
         if (!CollectionUtils.isNullOrEmpty(innerHits)) {
             List<DestinationPort> ports = new ArrayList<>();
