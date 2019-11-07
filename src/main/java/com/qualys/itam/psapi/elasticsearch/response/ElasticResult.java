@@ -1,5 +1,6 @@
 package com.qualys.itam.psapi.elasticsearch.response;
 
+import com.qualys.itam.psapi.elasticsearch.transformer.entity.TransformableEntity;
 import lombok.*;
 
 import java.util.*;
@@ -60,7 +61,7 @@ public class ElasticResult {
 @Builder
 @ToString
 @Data
-public class ElasticResult {
+public class ElasticResult  implements TransformableEntity {
 
     /**
      * Not used in current Impl.

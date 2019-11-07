@@ -18,6 +18,12 @@ public class TagInfo {
     @JsonProperty
     private String tagName;
 
+    /*@JsonProperty
+    private String tagColorCode;*/
+
     @JsonProperty
-    private String tagColorCode;
+    private Long foregroundColor;
+
+    @JsonProperty
+    private Long backgroundColor;
 }

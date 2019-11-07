@@ -15,7 +15,9 @@ public enum AssetGroupByAttribute {
     ASSET_CPUCOUNT("asset.cpuCount", "asset.cpuCount", "asset.cpuCount", false),
     VOLUME_FREE("volumes.free", "volumes.free", "volumes.free", false),
     VOLUME_SIZE("volumes.size", "volumes.size", "volumes.size", false),
-    ASSET_TAG("asset.tag", "asset.tag.name", "asset.tag.name", false),
+   /* ASSET_TAG("asset.tag", "asset.tag.name", "asset.tag.name", false),*/
+    ASSET_TAG("asset.tag", "tagIds", "tagIds", false),
+    TAGS_NAME("tags.name", "tagIds", "tagIds", false),
     ASSET_LASTBOOT("asset.lastBoot", "asset.lastBoot", "asset.lastBoot", false),
     ASSET_TIMEZONE("asset.timezone", "asset.timezone", "asset.timezone", false),
     SERVICES_NAME("services.name", "service.name", "service.name", false),

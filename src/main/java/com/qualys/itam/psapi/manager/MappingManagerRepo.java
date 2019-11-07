@@ -6,7 +6,7 @@ import com.qualys.itam.ps.datastore.accessors.TrafficDetailsAccessor;
 
 public interface MappingManagerRepo {
     AssetDetailsAccessor getAssetDetailsAccessor();
-    TrafficDetailsAccessor getTrafficDetailsAccessor();
+    //TrafficDetailsAccessor getTrafficDetailsAccessor();
     FeedbackDetailsAccessor getFeedbackDetailAccessor();
 
 }

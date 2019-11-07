@@ -59,7 +59,7 @@ public class AbstractElasticService {
             // Obtain the index name
             String indexName = esConfig.getEsPSAssetStaticIndexName();
             QqlInterpreter qqlInterpreter = getQQLInterpreter();
-            qqlInterpreter.parse(filter, ImmutableMap.of("platform.entityClass", indexName));
+            qqlInterpreter.parse(filter, esConfig.qqlParserContext(esConfig.getEsPSAssetDocumentType()).getCtx());
             return true;
         } catch (Exception e) {
             throw new org.elasticsearch.ElasticsearchException("Invalid filter:" + e.getMessage(), e);

@@ -1,6 +1,8 @@
 package com.qualys.itam.psapi.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Optional;
+import com.qualys.elasticsearch.config.IndexKey;
 import com.qualys.itam.ps.datastore.provider.PSCustomerIndexProvider;
 import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticPaginationRequest;
@@ -9,6 +11,8 @@ import com.qualys.itam.psapi.elasticsearch.response.ESAssetIdsSearchResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticBiFieldGroupByResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.service.ElasticSearchService;
+import com.qualys.itam.psapi.elasticsearch.transformer.Transformer;
+import com.qualys.itam.psapi.elasticsearch.transformer.TransformerFactory;
 import com.qualys.itam.psapi.elasticsearch.util.ElasticSearchUtil;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.exception.ValidationException;
@@ -54,6 +58,9 @@ public class ITAMAssetElasticSearchService {
 
     @Autowired
     private PSCustomerIndexProvider psCustomerIndexProvider;
+
+    @Autowired
+    TransformerFactory transformerFactory;
 
 
     private static final Map<String, String> sortTokenMapForAsset =new HashMap<String, String>();
@@ -248,7 +255,7 @@ public class ITAMAssetElasticSearchService {
 
             String searchIndexName = assetESUtils.getIndexNameForCustomer(customerUUID);
             log.info("Searching for matching asset IDs in ES on type [{}] and index [{}]", esConfig.getEsPSAssetDocumentType(), CollectionUtils.getArray(searchIndexName));
-            ESAssetIdsSearchResult esAssetIdsSearchResult = elasticSearchService.paginationSearchForIds(elasticPaginationRequest, esConfig.getEsPSAssetDocumentType(), esConfig.getEsPSAssetStaticIndexName(), CollectionUtils.getArray(searchIndexName));
+            ESAssetIdsSearchResult esAssetIdsSearchResult = elasticSearchService.paginationSearchForIds(customerUUID,elasticPaginationRequest, esConfig.getEsPSAssetDocumentType(), esConfig.getEsPSAssetStaticIndexName(), CollectionUtils.getArray(searchIndexName));
             esAssetIdsSearchResult.setCustomerId(customerUUID);
             return esAssetIdsSearchResult;
         } /*catch (ElasticIndexException ie) {
@@ -299,6 +306,22 @@ public class ITAMAssetElasticSearchService {
         ElasticResult elasticResult;
         try {
             String[] indices = CollectionUtils.getArray(assetESUtils.getIndexNameForCustomer(customerUUID));
+
+            List<String> groupByModified = new ArrayList<String>();
+            List<Transformer> transformers = new ArrayList<>();
+            if (groupByList != null) {
+                for (String groupBy : groupByList) {
+                    if (transformerFactory.getGroupResultTransformer(groupBy) != null) {
+                        groupByModified.add(transformerFactory.getGroupResultTransformer(groupBy).decorateGroupByField(groupBy));
+                        transformers.add(transformerFactory.getGroupResultTransformer(groupBy));
+                    } else {
+                        groupByModified.add(groupBy);
+                        // transformers.add(transformerFactory.getGroupResultTransformer(groupBy))
+
+                    }
+                }
+
+            }
 
             ElasticSearchRequest elasticSearchRequest = new ElasticSearchRequest();
             // Add customerUUID filter
@@ -361,7 +384,7 @@ public class ITAMAssetElasticSearchService {
                 sort = translatedSortString;
             }
 
-            elasticSearchRequest.setGroupByList(groupByList);
+            elasticSearchRequest.setGroupByList(groupByModified);
             elasticSearchRequest.setLimit((pageSize <= 0 ? 100000 : pageSize * pageOffsetMultiplier));
             elasticSearchRequest.setSort(sort);
             elasticSearchRequest.setInterval(interval);
@@ -371,7 +394,14 @@ public class ITAMAssetElasticSearchService {
             log.debug("ElasticSearchRequest - {}", elasticSearchRequest);
 
             log.info("Counting matching artifacts in elasticsearch on type :[{}] and index :[{}]", esConfig.getEsPSAssetDocumentType(), indices);
-            elasticResult = elasticSearchService.countQuery(elasticSearchRequest, esConfig.getEsPSAssetDocumentType(), esConfig.getEsPSAssetStaticIndexName(), indices);
+            elasticResult = elasticSearchService.countQuery(customerUUID,elasticSearchRequest, esConfig.getEsPSAssetDocumentType(), esConfig.getEsPSAssetStaticIndexName(), indices);
+
+            // if sorting on "count" or the "group by token", do pagination here, else defer pagination to much later
+            if (transformers != null && !transformers.isEmpty()) {
+                for (Transformer<ElasticResult> tr : transformers) {
+                    elasticResult = tr.transformResult(elasticResult);
+                }
+            }
 
             // if sorting on "count" or the "group by token", do pagination here, else defer pagination to much later
             LinkedHashMap<String, String> sortMap = null;
@@ -534,6 +564,8 @@ public class ITAMAssetElasticSearchService {
         ElasticSearchRequest elasticSearchRequest = new ElasticSearchRequest();
 
         String esIndexName = psCustomerIndexProvider.getCustomerIndexName(customerUUID);
+        IndexKey mappingIndex = IndexKey.of(esConfig.getEsIndexName(), esConfig.getEsIndexDocumentType(), Optional.absent());
+
         // Add customerId filter
         StringBuilder queryBuilder = new StringBuilder();
         // Filter only visible and no-deleted assets
@@ -603,13 +635,15 @@ public class ITAMAssetElasticSearchService {
         log.debug("ElasticSearchRequest - {}", elasticSearchRequest);
 
         log.info("Grouping assets in ES on type [{}] and index [{}]", esIndexType, CollectionUtils.getArray(esIndexName));
-        return elasticSearchService.countQueryWithSubAggsOpenPorts(elasticSearchRequest, filter, outerType, innerType, esIndexType, esConfig.getEsPSAssetStaticIndexName(), CollectionUtils.getArray(esIndexName));
+        return elasticSearchService.countQueryWithSubAggsOpenPorts(customerUUID, elasticSearchRequest, filter, outerType, innerType, esIndexType, mappingIndex, CollectionUtils.getArray(esIndexName));
     }
 
     public ElasticBiFieldGroupByResult subGrpByForOSAndHW(String customerUUID, String filter, List<String> groupByList, String startDate, String endDate, boolean needNested, String outerType, String innerType, Number limit, Long pageNumber, Long pageSize) throws ValidationException {
         ElasticSearchRequest elasticSearchRequest = new ElasticSearchRequest();
 
         String esIndexName = psCustomerIndexProvider.getCustomerIndexName(customerUUID);
+        IndexKey mappingIndex = IndexKey.of(esConfig.getEsIndexName(), esConfig.getEsIndexDocumentType(), Optional.absent());
+
         // Add customerId filter
         StringBuilder queryBuilder = new StringBuilder();
         // Filter only visible and no-deleted assets
@@ -637,7 +671,7 @@ public class ITAMAssetElasticSearchService {
         log.debug("ElasticSearchRequest - {}", elasticSearchRequest);
 
         log.info("Grouping assets in ES on type [{}] and index [{}]", esIndexType, CollectionUtils.getArray(esIndexName));
-        return elasticSearchService.countQueryWithSubAggs(elasticSearchRequest, filter, outerType, innerType, esIndexType, esConfig.getEsPSAssetStaticIndexName(), CollectionUtils.getArray(esIndexName));
+        return elasticSearchService.countQueryWithSubAggs(customerUUID, elasticSearchRequest, filter, outerType, innerType, esIndexType, mappingIndex, CollectionUtils.getArray(esIndexName));
     }
 
 }
