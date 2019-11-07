@@ -36,11 +36,14 @@ JAVAOPTS="-Djava.security.egd=file:/dev/./urandom \
     -Dspring.cloud.vault.scheme=$VAULT_SCHEME \
     -Dspring.cloud.vault.authentication=$VAULT_AUTHENTICATION \
     -Dspring.cloud.vault.token=$(head -1 $VAULT_TOKEN_FILE) \
-    -Dspring.cloud.vault.generic.application-name=$VAULT_APP_NAME \
+    -Dspring.cloud.vault.application-name=$VAULT_APP_NAME \
+    -Dspring.cloud.vault.app-role.role-id=$(head -1 $ROLEID_FILE) \
+    -Dspring.cloud.vault.app-role.secret-id=$(head -1 $SECRETID_FILE) \
     -Dlogging.destination=$LOGSTASH_SERVER \
 	-Dlogging.ringbuffersize=$RING_BUFFER \
 	-Dlogging.file=$FILE_NAME \
 	-Dlogging.path=$FILE_PATH \
+	-Djavax.net.ssl.trustStore=$TRUST_STORE
 	-Ddomain_name=$(echo "$CONSUL_HOST" | cut -d "." -f2-20) "
 
 ENABLE_JMX_CMD="-Dcom.sun.management.jmxremote.rmi.port=$JMX_PORT \

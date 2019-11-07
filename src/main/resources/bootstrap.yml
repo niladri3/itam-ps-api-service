@@ -9,7 +9,6 @@ spring:
       #host: qconsul.p10.eng.sjc01.qualys.com
       #host: 10.44.4.116 # points to qconsul.p10.eng.sjc01.qualys.com
       host: 10.114.12.87 # points to qconsul.p09.eng.in03.qualys.com
-      #host:  qconsul.p09.eng.in03.qualys.com
       port: 80
       discovery:
         tags: itam-ps-api-service
@@ -21,16 +20,15 @@ spring:
         default-context: master/itam-ps-api-service-application
         prefix: itamps-api-service
     vault:
-      host: swarmw01
-      port: 50673
-      scheme: http
-      authentication: TOKEN
+      host: vault02.p10.eng.sjc01.qualys.com
+      port: 50520
+      scheme: https
+      authentication: APPROLE
       token: e1192958-d139-e794-2c0a-c85476cdb7e1
-      generic:
-        enabled: true
-        backend: secret
-        profile-separator: '/'
-        application-name: itamps/cassdb
+      application-name: database_secret/cassdb/itamps_dml_user
+      app-role:
+        role-id: 1ef568eb-b7f1-1afd-76d9-a3e9d280657e
+        secret-id: e5ea2ab1-5f8f-d956-2203-e66f4eadb242
 
 logging:
   destination: 10.44.26.52:54001

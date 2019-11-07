@@ -1,0 +1,2 @@
+# Bootstrap Configuration
+org.springframework.cloud.bootstrap.BootstrapConfiguration=com.qualys.itam.psapi.config.VaultConfig
