@@ -24,6 +24,7 @@ import com.qualys.itam.psapi.elasticsearch.response.ElasticBiFieldGroupByResult;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.response.SubGroupByResponseEntry;
 import com.qualys.itam.psapi.elasticsearch.util.ElasticSearchUtil;
+import com.qualys.itam.psapi.provider.QueryProvider;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
 import com.qualys.itam.psapi.service.Constants;
 import com.qualys.itam.psapi.service.GroupBYOperation;
@@ -92,6 +93,9 @@ public class ElasticSearchService extends AbstractElasticService {
 
     @Autowired
     private ElasticSearchFactory esFactory;
+
+    @Autowired
+    private QueryProvider queryProvider;
 
     /**
      * Get documents after applying filter.
@@ -254,7 +258,7 @@ public class ElasticSearchService extends AbstractElasticService {
      * @return ElasticResult containing count map and data list
      * @throws ITAMElasticSearchException
      */
-    public ElasticResult countQuery(ElasticSearchRequest elasticSearchRequest, String type, String staticIndex, String... indices) throws ITAMElasticSearchException {
+    public ElasticResult countQuery(String customerUUID,ElasticSearchRequest elasticSearchRequest, String type, String staticIndex, String... indices) throws ITAMElasticSearchException {
         ElasticResult elasticResult = new ElasticResult();
         try {
             log.debug("Preparing SearchRequestBuilder");
@@ -268,11 +272,22 @@ public class ElasticSearchService extends AbstractElasticService {
             IndexKey mappingIndex = IndexKey.of(esConfig.getEsIndexName(), esConfig.getEsIndexDocumentType(), Optional.absent());
 
             if (elasticSearchRequest.getFilter() != null) {
-                QqlInterpreter qqlInterpreter = getQQLInterpreter();
-                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), esConfig.qqlParserContext(esConfig.getEsPSAssetDocumentType()).getCtx())).factory().call();
 
+                SearchQuery searchQuery = SearchQuery.builder().searchQuery(elasticSearchRequest.getFilter()).build();
+
+                SearchQueryService service = esFactory.getSearchQueryService();
+
+                QueryBuilder builder = service.retrieveSearchBuilder(searchQuery, esConfig.getEsPSAssetDocumentType(), esConfig.getIndexKeyMap(), queryProvider.getFilterComposerForTagExpansion(customerUUID), null);
+
+
+                /*QqlInterpreter qqlInterpreter = getQQLInterpreter();
+
+                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), esConfig.qqlParserContext(esConfig.getEsPSAssetDocumentType()).getCtx())).factory().call();
                 if (builders != null)
-                    builders.forEach(searchRequestBuilder::setQuery);
+                    builders.forEach(searchRequestBuilder::setQuery);*/
+
+                if (builder != null)
+                    searchRequestBuilder.setQuery(builder);
             }
 
             if (elasticSearchRequest.getGroupByList() != null && elasticSearchRequest.getGroupByList().size() > 0) {
@@ -1351,9 +1366,9 @@ public class ElasticSearchService extends AbstractElasticService {
      * @return ElasticResult count and elastic documents
      * @throws ITAMElasticSearchException
      */
-    public ESAssetIdsSearchResult paginationSearchForIds(ElasticPaginationRequest request, String type, String staticIndex, String... indices) throws ITAMElasticSearchException {
+    public ESAssetIdsSearchResult paginationSearchForIds(String customerUUID,ElasticPaginationRequest request, String type, String staticIndex, String... indices) throws ITAMElasticSearchException {
         try {
-            return paginationSearchForIds(request.getFilter(), request.getPageNumber(), request.getPageSize(), -1, request.getSortParam(), type, staticIndex, indices);
+            return paginationSearchForIds(customerUUID,request.getFilter(), request.getPageNumber(), request.getPageSize(), -1, request.getSortParam(), type, staticIndex, indices);
         } catch (ITAMElasticSearchException e) {
             throw e;
         }
@@ -1371,7 +1386,7 @@ public class ElasticSearchService extends AbstractElasticService {
      *@param indices  @return
              * @throws ITAMElasticSearchException
      */
-    private ESAssetIdsSearchResult paginationSearchForIds(String filterQuery, int pageNumber, int pageSize, long keepAlive, String sortParam, String type, String staticIndex, String... indices) throws ITAMElasticSearchException {
+    private ESAssetIdsSearchResult paginationSearchForIds(String customerUUID,String filterQuery, int pageNumber, int pageSize, long keepAlive, String sortParam, String type, String staticIndex, String... indices) throws ITAMElasticSearchException {
 
 
         log.debug("Preparing SearchRequestBuilder");
@@ -1396,7 +1411,7 @@ public class ElasticSearchService extends AbstractElasticService {
                 QqlInterpreter qqlInterpreter = getQQLInterpreter();
                 SearchQueryService service = esFactory.getSearchQueryService();
                // builders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", staticIndex))).factory().call();
-               QueryBuilder builder1 =  service.retrieveSearchBuilder(searchQuery, esConfig.getEsPSAssetDocumentType(), esConfig.getIndexKeyMap(), null, null);
+               QueryBuilder builder1 =  service.retrieveSearchBuilder(searchQuery, esConfig.getEsPSAssetDocumentType(), esConfig.getIndexKeyMap(), queryProvider.getFilterComposerForTagExpansion(customerUUID), null);
 
                 searchRequestBuilder.setQuery(builder1);
 
@@ -1532,7 +1547,7 @@ public class ElasticSearchService extends AbstractElasticService {
         log.debug("bucketCount : {}", bucketCount);
     }
 
-    public ElasticBiFieldGroupByResult countQueryWithSubAggsOpenPorts(ElasticSearchRequest elasticSearchRequest, String filter, String outerAggType, String innerAggType, String type, IndexKey mappingIndex, String... indices) throws ITAMElasticSearchException {
+    public ElasticBiFieldGroupByResult countQueryWithSubAggsOpenPorts(String customerUUID, ElasticSearchRequest elasticSearchRequest, String filter, String outerAggType, String innerAggType, String type, IndexKey mappingIndex, String... indices) throws ITAMElasticSearchException {
         ElasticBiFieldGroupByResult result = new ElasticBiFieldGroupByResult();
         try {
             log.debug("Preparing SearchRequestBuilder");
@@ -1542,10 +1557,16 @@ public class ElasticSearchService extends AbstractElasticService {
             }
             String indexName = esConfig.getEsIndexName();
             if (elasticSearchRequest.getFilter() != null) {
-                QqlInterpreter qqlInterpreter = getQQLInterpreter();
+
+                SearchQueryService service = esFactory.getSearchQueryService();
+                SearchQuery searchQuery = SearchQuery.builder().searchQuery(elasticSearchRequest.getFilter()).build();
+                QueryBuilder builder1 = service.retrieveSearchBuilder(searchQuery, esConfig.getEsIndexDocumentType(), esConfig.getIndexKeyMap(), queryProvider.getFilterComposerForTagExpansion(customerUUID), null);
+                searchRequestBuilder.setQuery(builder1);
+
+               /* QqlInterpreter qqlInterpreter = getQQLInterpreter();
                 List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(),esConfig.qqlParserContext(esConfig.getEsPSAssetDocumentType()).getCtx())).factory().call();
                 if (builders != null)
-                    builders.forEach(searchRequestBuilder::setQuery);
+                    builders.forEach(searchRequestBuilder::setQuery);*/
             }
 
             List<AbstractAggregationBuilder> aggregationBuilderList = prepareBiFieldSubAggregationsOpenPorts(mappingIndex, elasticSearchRequest.getFilter(), elasticSearchRequest.getGroupByList(),
@@ -1831,7 +1852,7 @@ public class ElasticSearchService extends AbstractElasticService {
 
     }
 
-    public ElasticBiFieldGroupByResult countQueryWithSubAggs(ElasticSearchRequest elasticSearchRequest, String filter, String outerAggType, String innerAggType, String type, IndexKey mappingIndex, String... indices) throws ITAMElasticSearchException {
+    public ElasticBiFieldGroupByResult countQueryWithSubAggs(String customerUUID,ElasticSearchRequest elasticSearchRequest, String filter, String outerAggType, String innerAggType, String type, IndexKey mappingIndex, String... indices) throws ITAMElasticSearchException {
         ElasticBiFieldGroupByResult result = new ElasticBiFieldGroupByResult();
         try {
             log.debug("Preparing SearchRequestBuilder");
@@ -1840,11 +1861,25 @@ public class ElasticSearchService extends AbstractElasticService {
                 searchRequestBuilder.setTypes(type);
             }
 
+           // IndexKey mappingIndex = IndexKey.of(esConfig.getEsIndexName(), esConfig.getEsIndexDocumentType(), Optional.absent());
+
             if (elasticSearchRequest.getFilter() != null) {
-                QqlInterpreter qqlInterpreter = getQQLInterpreter();
+
+                SearchQuery searchQuery = SearchQuery.builder().searchQuery(elasticSearchRequest.getFilter()).build();
+
+                SearchQueryService service = esFactory.getSearchQueryService();
+
+                QueryBuilder builder = service.retrieveSearchBuilder(searchQuery, esConfig.getEsPSAssetDocumentType(), esConfig.getIndexKeyMap(), queryProvider.getFilterComposerForTagExpansion(customerUUID), null);
+
+                if(builder != null){
+                    searchRequestBuilder.setQuery(builder);
+                }
+
+
+                /*QqlInterpreter qqlInterpreter = getQQLInterpreter();
                 List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), ImmutableMap.of("platform.entityClass", mappingIndex))).factory().call();
                 if (builders != null)
-                    builders.forEach(searchRequestBuilder::setQuery);
+                    builders.forEach(searchRequestBuilder::setQuery);*/
             }
 
             List<AbstractAggregationBuilder> aggregationBuilderList = prepareBiFieldSubAggregations(mappingIndex, elasticSearchRequest.getFilter(), elasticSearchRequest.getGroupByList(),
@@ -1972,7 +2007,7 @@ public class ElasticSearchService extends AbstractElasticService {
             queryBuilders.add(QueryBuilders.matchAllQuery());
         } else {
             QqlInterpreter qqlInterpreter = getQQLInterpreter();
-            queryBuilders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", mappingIndex))).factory().call();
+            queryBuilders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, esConfig.qqlParserContext(esConfig.getEsPSAssetDocumentType()).getCtx())).factory().call();
         }
 
         if (isNested && needNestedAgg) {

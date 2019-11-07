@@ -108,7 +108,8 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     @Value("${elasticsearch.cluster.name}")
     protected String elasticsearchClusterName;
 
-    private static final String TAG_ES_TYPE = "tag";
+    public static final String TAG_ES_TYPE = "tag";
+    public static final String TAG_CUSTOMERUUID_FIELD = "customerUuid";
     private static final String TAG_ES_INDEX = "itam-tag-idx1-v1";
     private static final String TRAFFIC_ES_TYPE = "pstraffic";
 
@@ -221,7 +222,7 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         EntityConfig reconAssetIndex = new EntityConfig(esIndexDocumentType);
         EntityConfig tagindex = new EntityConfig(TAG_ES_TYPE);
 
-        reconAssetIndex.addEntityOneToMany(new IndexOneToMany.IndexOneToManyBuilder().oneToMany("tags").to(TAG_ES_TYPE).build());
+        reconAssetIndex.addEntityOneToMany(new IndexOneToMany.IndexOneToManyBuilder().oneToMany("tagIds").to(TAG_ES_TYPE).build());
         configList.add(reconAssetIndex);
         configList.add(tagindex);
 

@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.qualys.elasticsearch.config.IndexKey;
 import com.qualys.elasticsearch.search.GroupByQuery;
 import com.qualys.itam.cache.caches.CatalogArtifactCache;
+import com.qualys.itam.cache.caches.TagCache;
 import com.qualys.itam.cache.exception.ITAMCacheException;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
 import com.qualys.itam.ps.common.schema.datastax.udts.*;
@@ -32,6 +33,7 @@ import com.qualys.itam.psapi.service.helper.sort.asset.*;
 import com.qualys.itam.psapi.service.util.AssetESUtils;
 import com.qualys.itam.psapi.util.APIUtils;
 import com.qualys.itam.psapi.util.CollectionUtils;
+import com.qualys.itam.schema.dto.TagDto;
 import com.qualys.itam.schema.dto.catalog.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -81,6 +83,9 @@ public class DatastoreService {
 
     @Autowired
     private ITAMPSApiMonitoringConfig monitoringConfig;
+
+    @Autowired
+    TagCache tagCache;
 
     /*
     // Get list of aset ids and total count from elastic search
@@ -256,7 +261,7 @@ public class DatastoreService {
             itamPsAssetSearchResult.setAsset(assetInfo);
 
             // set TagInfo
-            List<TagInfo> tagInfos = new ArrayList<>();
+           // List<TagInfo> tagInfos = new ArrayList<>();
             /* // Tags is disabled for now
             if (asset.getTags() != null) {
                 for (Tag tag : asset.getTags()) {
@@ -268,6 +273,42 @@ public class DatastoreService {
                 }
             }
             */
+
+            List<TagInfo> tagInfos = new ArrayList<>();
+            if (psAssetDetailsDTO.getTagIds() != null) {
+
+
+                Set<Long> tgids = psAssetDetailsDTO.getTagIds();
+                if (!tgids.isEmpty()) {
+
+                    Set<String>tgIdsString=tgids.stream().map(tgid -> Long.toString(tgid)).collect(Collectors.toSet());
+                    List<String> rawTagData=tagCache.getMultiple(tgIdsString);
+
+                    if(rawTagData!=null && !rawTagData.isEmpty()){
+                        for (String tagDataString : rawTagData) {
+                            try {
+                                if(tagDataString != null) {
+                                    TagDto tagDto = objectMapper.readValue(tagDataString, TagDto.class);
+                                    if(tagDto != null) {
+                                        TagInfo tagInfo = new TagInfo();
+                                        tagInfo.setTagId(tagDto.getTagId());
+                                        tagInfo.setTagName(tagDto.getName());
+                                        tagInfo.setBackgroundColor(tagDto.getBackgroundColor());
+                                        tagInfo.setForegroundColor(tagDto.getForegroundColor());
+                                        tagInfos.add(tagInfo);
+                                    }
+                                }
+
+                            } catch (Exception e) {
+                                log.info("Error while getting tag data from cache for tagids [{}]", tgIdsString);
+
+                            }
+                        }
+                    }
+
+                }
+            }
+
             itamPsAssetSearchResult.setTag(tagInfos);
 
             // set lastLogon
@@ -1642,6 +1683,44 @@ public class DatastoreService {
                 assetSummaryActivitySection.setLastUserLogin(psAsset.getLastLoggedOnUser());
             }
 
+            //setting tags related object for api response
+            List<TagInfo> tagInfos = new ArrayList<>();
+            if (psAssetDetails.getTagIds() != null) {
+
+
+                Set<Long> tgids = psAssetDetails.getTagIds();
+                if (!tgids.isEmpty()) {
+
+                    Set<String>tgIdsString=tgids.stream().map(tgid -> Long.toString(tgid)).collect(Collectors.toSet());
+                    List<String> rawTagData=tagCache.getMultiple(tgIdsString);
+
+                    if(rawTagData!=null && !rawTagData.isEmpty()){
+                        for (String tagDataString : rawTagData) {
+                            try {
+                                if(tagDataString != null) {
+                                    TagDto tagDto = objectMapper.readValue(tagDataString, TagDto.class);
+                                    if(tagDto != null) {
+                                        TagInfo tagInfo = new TagInfo();
+                                        tagInfo.setTagId(tagDto.getTagId());
+                                        tagInfo.setTagName(tagDto.getName());
+                                        tagInfo.setBackgroundColor(tagDto.getBackgroundColor());
+                                        tagInfo.setForegroundColor(tagDto.getForegroundColor());
+                                        tagInfos.add(tagInfo);
+                                    }
+                                }
+
+                            } catch (Exception e) {
+                                log.info("Error while getting tag data from cache for tagids [{}]", tgIdsString);
+
+                            }
+                        }
+                    }
+
+                }
+            }
+
+
+            itampsAssetDetailAssetSummary.setTagInfos(tagInfos);
             itampsAssetDetailAssetSummary.setHeaderSection(headerSection);
             itampsAssetDetailAssetSummary.setIdentificationSection(identificationSection);
             itampsAssetDetailAssetSummary.setActivitySection(assetSummaryActivitySection);
