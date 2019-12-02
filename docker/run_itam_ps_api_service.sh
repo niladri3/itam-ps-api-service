@@ -20,6 +20,7 @@
 : ${VAULT_AUTHENTICATION:="TOKEN"}
 : ${VAULT_TOKEN_FILE:=""}
 : ${VAULT_APP_NAME:="itamps"}
+: ${CONSUL_REFRESH_WATCH_ENABLED:=false}
 
 JAVAOPTS="-Djava.security.egd=file:/dev/./urandom \
     -Xmx$XMX_VALUE \
@@ -43,6 +44,7 @@ JAVAOPTS="-Djava.security.egd=file:/dev/./urandom \
 	-Dlogging.ringbuffersize=$RING_BUFFER \
 	-Dlogging.file=$FILE_NAME \
 	-Dlogging.path=$FILE_PATH \
+	-Dspring.cloud.consul.config.watch.enabled=$CONSUL_REFRESH_WATCH_ENABLED \
 	-Djavax.net.ssl.trustStore=$TRUST_STORE
 	-Ddomain_name=$(echo "$CONSUL_HOST" | cut -d "." -f2-20) "
 
