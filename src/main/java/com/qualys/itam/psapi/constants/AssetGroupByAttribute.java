@@ -30,7 +30,7 @@ public enum AssetGroupByAttribute {
     HW_MODEL_ID("hardware.model", "hardware.modelId", "hardware.model", true),
     INVENTORY_SOURCE("inventory.source", "inventory.source", "inventory.source", false),
     INVENTORY_SCANNERID("inventory.scannerID", "inventory.scannerId", "inventory.scannerId", false),
-    INVENTORY_SCANNER_LOCATION("inventory.scannerLocation", "inventory.lastLocation", "inventory.lastLocation", false),
+    INVENTORY_SCANNER_LOCATION("inventory.sensorLocation", "inventory.lastLocation", "inventory.lastLocation", false),
     OS_ARCHITECTURE("operatingSystem.architecture", "operatingSystem.architecture", "operatingSystem.architecture", false),
     // TODO : Revisit for the boolean
     OS_CATEGORY("operatingSystem.category", "operatingSystem.categoryId", "operatingSystem.category", true),

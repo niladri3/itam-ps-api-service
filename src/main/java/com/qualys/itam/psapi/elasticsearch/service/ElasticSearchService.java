@@ -383,6 +383,7 @@ public class ElasticSearchService extends AbstractElasticService {
         } catch (ITAMElasticSearchException e) {
             throw e;
         } catch (Exception e) {
+            log.error("Error occurred while executing ES count query " ,e);
             StringBuilder errorMessageBldr = new StringBuilder(e.getMessage());
             Throwable cause = e.getCause();
 
