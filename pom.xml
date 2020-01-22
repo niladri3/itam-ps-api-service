@@ -53,6 +53,7 @@
 
         <antlr.version>4.5</antlr.version>
         <consul.version>2.0.0.M7</consul.version>
+        <platform-kafka-version>3.0.0.0-7</platform-kafka-version>
     </properties>
 
     <dependencies>
@@ -347,6 +348,11 @@
                 <groupId>info.archinnov</groupId>
                 <artifactId>achilles-schema-generator</artifactId>
                 <version>${achilles.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.qualys.platform</groupId>
+                <artifactId>libraries-kafka</artifactId>
+                <version>${platform-kafka-version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
