@@ -20,7 +20,7 @@ import java.text.MessageFormat;
 public class QueryProvider {
 
     public static final String QUERY_TEMPLATE = "customerUUID:`{0}`";
-    public static final String TAG_SCOPE_FILTER = " AND tags.tagId:[{0}]";
+    public static final String TAG_SCOPE_FILTER = " AND tagIds.tagId:[{0}]";
     public static final String QUERY_FILTER = " AND ({0})";
 
     @Autowired
