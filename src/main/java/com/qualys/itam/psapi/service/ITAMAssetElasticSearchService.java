@@ -16,6 +16,7 @@ import com.qualys.itam.psapi.elasticsearch.transformer.TransformerFactory;
 import com.qualys.itam.psapi.elasticsearch.util.ElasticSearchUtil;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.exception.ValidationException;
+import com.qualys.itam.psapi.provider.QueryProvider;
 import com.qualys.itam.psapi.service.util.AssetESUtils;
 import com.qualys.itam.psapi.util.APIUtils;
 import com.qualys.itam.psapi.util.CollectionUtils;
@@ -61,6 +62,9 @@ public class ITAMAssetElasticSearchService {
 
     @Autowired
     TransformerFactory transformerFactory;
+
+    @Autowired
+    private QueryProvider queryProvider;
 
 
     private static final Map<String, String> sortTokenMapForAsset =new HashMap<String, String>();
@@ -168,7 +172,7 @@ public class ITAMAssetElasticSearchService {
     }
 
 
-    public ESAssetIdsSearchResult paginationSearchForAssetIds(String customerUUID, String filterQuery, int pageNumber, int pageSize, String sort, String startDate, String endDate) throws ServiceException, ValidationException {
+    public ESAssetIdsSearchResult paginationSearchForAssetIds(String customerUUID, String userUUID, String filterQuery, int pageNumber, int pageSize, String sort, String startDate, String endDate) throws ServiceException, ValidationException {
 
         try {
 
@@ -200,7 +204,8 @@ public class ITAMAssetElasticSearchService {
                 //queryBuilder.append("customerUUID: " + customerUUID + lastUpdatedDateFilter);
             }
             String modifiedFilterQuery = queryBuilder.toString();
-            modifiedFilterQuery = elasticSearchService.replaceUserTokens(modifiedFilterQuery);
+           String finalModifiedFilterQuery = queryProvider.getScopedQuery(modifiedFilterQuery, customerUUID,userUUID);
+            modifiedFilterQuery = elasticSearchService.replaceUserTokens(finalModifiedFilterQuery);
             modifiedFilterQuery = elasticSearchService.appendQryCondForOperatingSystemLinuxSearch(modifiedFilterQuery,filterQuery);
 
             log.debug("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);

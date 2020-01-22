@@ -38,8 +38,8 @@ public class DownloadPSAssetAPIService {
     // Get list of aset ids and total count from elastic search
     // Retrieve asset details and other details from cassandra
     // Build a result from the total count and read details.
-    public ITAMPSAssetDownloadResponse paginationSearch(String customerUUID, String filterQuery, int pageNumber, int pageSize, String sort, String startDate, String endDate) throws ValidationException, ITAMDatabaseException {
-        ESAssetIdsSearchResult elasticResult = itamAssetElasticSearchService.paginationSearchForAssetIds(customerUUID, filterQuery, pageNumber, pageSize, sort, startDate, endDate);
+    public ITAMPSAssetDownloadResponse paginationSearch(String customerUUID, String userUUID, String filterQuery, int pageNumber, int pageSize, String sort, String startDate, String endDate) throws ValidationException, ITAMDatabaseException {
+        ESAssetIdsSearchResult elasticResult = itamAssetElasticSearchService.paginationSearchForAssetIds(customerUUID, userUUID, filterQuery, pageNumber, pageSize, sort, startDate, endDate);
 
         ITAMPSAssetDownloadResponse itamAssetSearchResponse = new ITAMPSAssetDownloadResponse();
         itamAssetSearchResponse.setTotalCount(elasticResult.getTotalCount());

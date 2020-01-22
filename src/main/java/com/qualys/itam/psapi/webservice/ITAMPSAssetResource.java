@@ -96,6 +96,7 @@ public class ITAMPSAssetResource {
     @ResponseBody
     public ResponseEntity getITAMPSAssetData(
             @RequestHeader(name = "customerUUID") String customerUUID,
+            @RequestHeader(name = "userUUID") String userUUID,
             @RequestParam(name = "filter", required = false) String filter,
             @RequestParam(name = "pageNumber", required = false) Number pageNumber,
             @RequestParam(name = "pageSize", required = false) Number pageSize,
@@ -141,7 +142,7 @@ public class ITAMPSAssetResource {
                 if (StringUtils.isEmpty(sort)) {
                     sort = DEFAULT_ASSETS_SEARCH_SORT_STRING;
                 }
-                ITAMPSAssetSearchResponse ITAMPSAssetSearchResponse = datastoreService.paginationSearch(customerUUID, filter, startPage, pageLimit, sort, startDate, endDate);
+                ITAMPSAssetSearchResponse ITAMPSAssetSearchResponse = datastoreService.paginationSearch(customerUUID,userUUID, filter, startPage, pageLimit, sort, startDate, endDate);
                 long totalCount = ITAMPSAssetSearchResponse.getTotalCount();
                 List<ITAMPSAssetSearchResult> itamPSAssetSearchResults = ITAMPSAssetSearchResponse.getItamPSAssetSearchResults();
 

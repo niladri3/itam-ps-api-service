@@ -173,6 +173,7 @@ public class ITAMPSAssetDownloadResource {
     @ResponseBody
     public ResponseEntity getItamAssetData(
             @RequestHeader(name = "customerUUID") String customerUUID,
+            @RequestHeader(name = "userUUID") String userUUID,
             @RequestParam(name = "filter", required = false) String filter,
             @RequestParam(name = "pageNumber", required = false) Number pageNumber,
             @RequestParam(name = "pageSize", required = false) Number pageSize,
@@ -212,7 +213,7 @@ public class ITAMPSAssetDownloadResource {
                 if (pageSize != null)
                     pageLimit = pageSize.intValue();
 
-                ITAMPSAssetDownloadResponse downloadResponse = downloadAssetAPIService.paginationSearch(customerUUID, filter, startPage, pageLimit, sort, startDate, endDate);
+                ITAMPSAssetDownloadResponse downloadResponse = downloadAssetAPIService.paginationSearch(customerUUID,userUUID, filter, startPage, pageLimit, sort, startDate, endDate);
                 long totalCount = downloadResponse.getTotalCount();
                 List<DownloadAssetResponse> allAssetInfoList = downloadResponse.getAllAssetInfoList();
 
