@@ -91,6 +91,7 @@ public class ITAMPSAssetDownloadResource {
     @ResponseBody
     public ResponseEntity getITAMAssetDataWithCountGroupByAssetToken(
             @RequestHeader(name = "customerUUID") String customerUUID,
+            @RequestHeader(name = "userUUID") String userUUID,
             @RequestParam(name = "groupByToken", required = true) String groupByToken,
             @RequestParam(name = "filter", required = false) String filter,
             @RequestParam(name = "limit", required = false) Number limit,
@@ -108,7 +109,7 @@ public class ITAMPSAssetDownloadResource {
         Timer.Context context = monitoringConfig.getAssetGroupByDownloadTimer().time();
         monitoringConfig.getAssetGroupByDownloadMeter().mark();
         try {
-            ITAMGrpByResponse itamGrpByResponse = datastoreService.groupByAssetInfo(customerUUID, groupByToken, filter, limit, sort, startDate, endDate, pageNumber.longValue(), pageSize.longValue());
+            ITAMGrpByResponse itamGrpByResponse = datastoreService.groupByAssetInfo(customerUUID,userUUID, groupByToken, filter, limit, sort, startDate, endDate, pageNumber.longValue(), pageSize.longValue());
             List<GenericGroupByIdResponseEntry> groupByIdResponseList = itamGrpByResponse.getGenericGroupByIdResponseEntries();
 
             long totalCount = itamGrpByResponse.getTotalCount();

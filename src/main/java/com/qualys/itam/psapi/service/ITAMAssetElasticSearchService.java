@@ -307,7 +307,7 @@ public class ITAMAssetElasticSearchService {
     }
 
 
-    public ElasticResult countQuery(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String interval, String startDate, String endDate, boolean needNestedTotalCount, boolean needBucketCount, Long pageNumber, Long pageSize) throws ServiceException {
+    public ElasticResult countQuery(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String interval, String startDate, String endDate, boolean needNestedTotalCount, boolean needBucketCount, Long pageNumber, Long pageSize) throws ServiceException {
         ElasticResult elasticResult;
         try {
             String[] indices = CollectionUtils.getArray(assetESUtils.getIndexNameForCustomer(customerUUID));
@@ -342,7 +342,9 @@ public class ITAMAssetElasticSearchService {
             }
             String modifiedFilterQuery = queryBuilder.toString();
 
-            modifiedFilterQuery = elasticSearchService.replaceUserTokens(modifiedFilterQuery);
+            String finalModifiedQuery = queryProvider.getScopedQuery(modifiedFilterQuery,customerUUID,userUUID);
+            modifiedFilterQuery = elasticSearchService.replaceUserTokens(finalModifiedQuery);
+
             log.debug("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
 
             if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery)) {
@@ -565,7 +567,7 @@ public class ITAMAssetElasticSearchService {
     }
 
 
-    public ElasticBiFieldGroupByResult subGrpByForOpenPorts(String customerUUID, String filter, List<String> groupByList, String sort, String startDate, String endDate, boolean needNested, String outerType, String innerType, Number limit, Long pageNumber, Long pageSize) throws ServiceException, ValidationException {
+    public ElasticBiFieldGroupByResult subGrpByForOpenPorts(String customerUUID, String userUUID, String filter, List<String> groupByList, String sort, String startDate, String endDate, boolean needNested, String outerType, String innerType, Number limit, Long pageNumber, Long pageSize) throws ServiceException, ValidationException {
         ElasticSearchRequest elasticSearchRequest = new ElasticSearchRequest();
 
         String esIndexName = psCustomerIndexProvider.getCustomerIndexName(customerUUID);
@@ -585,7 +587,8 @@ public class ITAMAssetElasticSearchService {
         }
 
         String modifiedFilterQuery = queryBuilder.toString();
-        modifiedFilterQuery = elasticSearchService.replaceUserTokens(modifiedFilterQuery);
+        String finalModifiedFilterQuery = queryProvider.getScopedQuery(modifiedFilterQuery,customerUUID,userUUID);
+        modifiedFilterQuery = elasticSearchService.replaceUserTokens(finalModifiedFilterQuery);
         log.debug("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
         if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery)) {
             elasticSearchRequest.setFilter(modifiedFilterQuery);
@@ -643,7 +646,7 @@ public class ITAMAssetElasticSearchService {
         return elasticSearchService.countQueryWithSubAggsOpenPorts(customerUUID, elasticSearchRequest, filter, outerType, innerType, esIndexType, mappingIndex, CollectionUtils.getArray(esIndexName));
     }
 
-    public ElasticBiFieldGroupByResult subGrpByForOSAndHW(String customerUUID, String filter, List<String> groupByList, String startDate, String endDate, boolean needNested, String outerType, String innerType, Number limit, Long pageNumber, Long pageSize) throws ValidationException {
+    public ElasticBiFieldGroupByResult subGrpByForOSAndHW(String customerUUID, String userUUID,String filter, List<String> groupByList, String startDate, String endDate, boolean needNested, String outerType, String innerType, Number limit, Long pageNumber, Long pageSize) throws ValidationException {
         ElasticSearchRequest elasticSearchRequest = new ElasticSearchRequest();
 
         String esIndexName = psCustomerIndexProvider.getCustomerIndexName(customerUUID);
@@ -663,7 +666,8 @@ public class ITAMAssetElasticSearchService {
         }
 
         String modifiedFilterQuery = queryBuilder.toString();
-        modifiedFilterQuery = elasticSearchService.replaceUserTokens(modifiedFilterQuery);
+        String finalModifiedFilterQuery = queryProvider.getScopedQuery(modifiedFilterQuery,customerUUID,userUUID);
+        modifiedFilterQuery = elasticSearchService.replaceUserTokens(finalModifiedFilterQuery);
         log.debug("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
         if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery)) {
             elasticSearchRequest.setFilter(modifiedFilterQuery);

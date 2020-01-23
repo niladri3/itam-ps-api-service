@@ -384,7 +384,7 @@ public class DatastoreService {
     }
 
 
-    public ElasticResult countQuery(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String interval, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException {
+    public ElasticResult countQuery(String customerUUID,String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String interval, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException {
         log.info("Processing count request for assets.");
         // Translate the groupBy list into list of equivalent ES attributes.
         List<String> esGroupByList = new ArrayList<>();
@@ -400,7 +400,7 @@ public class DatastoreService {
             }
         }
         Timer.Context context = monitoringConfig.getEsItamPSAssetCountTimer().time();
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, esGroupByList, limit, sort, interval, startDate, endDate, false, false, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, esGroupByList, limit, sort, interval, startDate, endDate, false, false, pageNumber, pageSize);
         context.stop();
         LinkedHashMap<String, Long> buckets = (LinkedHashMap<String, Long>) elasticResult.getCount();
 
@@ -471,7 +471,7 @@ public class DatastoreService {
     */
 
 
-    private ITAMGrpByResponse formattedCountQuery(String customerUUID, List<String> groupByList, String filterQuery, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException {
+    private ITAMGrpByResponse formattedCountQuery(String customerUUID, String userUUID, List<String> groupByList, String filterQuery, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException {
         // Translate the groupBy list into list of equivalent ES attributes.
         List<String> esGroupByList = new ArrayList<>();
 
@@ -487,7 +487,7 @@ public class DatastoreService {
         }
 
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, esGroupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, esGroupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         long totalCount = elasticResult.getTotalCount();
@@ -514,7 +514,7 @@ public class DatastoreService {
         return itamGrpByResponse;
     }
 
-    private ITAMGrpByResponse formattedCountQueryOpenPort(String customerUUID,List<String> groupByList, String groupByToken, String filterQuery, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ValidationException {
+    private ITAMGrpByResponse formattedCountQueryOpenPort(String customerUUID,String userUUID, List<String> groupByList, String groupByToken, String filterQuery, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ValidationException {
         /*List<String> groupByList = new ArrayList<>();
         groupByList.add("openPorts.port");
         groupByList.add("openPorts.protocol");*/
@@ -522,7 +522,7 @@ public class DatastoreService {
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsAssetGroupByOpenPortsAPITimer().time();
-        ElasticBiFieldGroupByResult result = itamAssetElasticSearchService.subGrpByForOpenPorts(customerUUID, filterQuery, groupByList, sort, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
+        ElasticBiFieldGroupByResult result = itamAssetElasticSearchService.subGrpByForOpenPorts(customerUUID,userUUID, filterQuery, groupByList, sort, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime,esEndTime).toMillis();
@@ -597,7 +597,7 @@ public class DatastoreService {
                 .build();
     }
 
-    public ITAMGrpByResponse groupByAssetInfo(String customerUUID, String groupByToken, String filterQuery, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException,ValidationException, IOException {
+    public ITAMGrpByResponse groupByAssetInfo(String customerUUID,String userUUID, String groupByToken, String filterQuery, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException,ValidationException, IOException {
         /*
         operatingSystem.name => groupByOSName
         operatingSystem.edition => groupByOSEdition
@@ -614,47 +614,47 @@ public class DatastoreService {
         if (groupByToken.equals("operatingSystem.name")) {
             groupBy.add("operatingSystem.categoryId");
             groupBy.add("operatingSystem.productId");
-            itamGrpByResponse = groupByOsName(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+            itamGrpByResponse = groupByOsName(customerUUID, userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("operatingSystem.edition")) {
             groupBy.add("operatingSystem.editionId");
-            itamGrpByResponse = groupByOsEdition(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+            itamGrpByResponse = groupByOsEdition(customerUUID, userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("operatingSystem.category")) {
             groupBy.add("operatingSystem.categoryId");
-            itamGrpByResponse = groupByOsCategory(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+            itamGrpByResponse = groupByOsCategory(customerUUID, userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("operatingSystem.publisher")) {
             groupBy.add("operatingSystem.publisherId");
-            itamGrpByResponse = groupByOsPublisher(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+            itamGrpByResponse = groupByOsPublisher(customerUUID, userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("operatingSystem.marketVersion")) {
             groupBy.add("operatingSystem.marketVersionId");
-            itamGrpByResponse = groupByOsMarketVersion(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+            itamGrpByResponse = groupByOsMarketVersion(customerUUID,userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("operatingSystem.version")) {
             groupBy.add("operatingSystem.versionId");
-            itamGrpByResponse = groupByOsVersion(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+            itamGrpByResponse = groupByOsVersion(customerUUID, userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("hardware.product")) {
             groupBy.add("hardware.categoryId");
             groupBy.add("hardware.productId");
             //itamGrpByResponse = groupByHwProduct(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
-            itamGrpByResponse = groupByHwProductTwoLevel(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+            itamGrpByResponse = groupByHwProductTwoLevel(customerUUID,userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("hardware.model")) {
             groupBy.add("hardware.categoryId");
             groupBy.add("hardware.modelId");
            // itamGrpByResponse = groupByHwModel(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
-            itamGrpByResponse = groupByHwModelTwoLevel(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+            itamGrpByResponse = groupByHwModelTwoLevel(customerUUID, userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("hardware.category")) {
             groupBy.add("hardware.categoryId");
-            itamGrpByResponse = groupByHwCategory(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+            itamGrpByResponse = groupByHwCategory(customerUUID, userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("hardware.manufacturer")) {
             groupBy.add("hardware.manufacturerId");
-            itamGrpByResponse = groupByHwPublisher(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+            itamGrpByResponse = groupByHwPublisher(customerUUID,userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("openPorts.port")) {
             //groupBy.add("openPort.port");
             groupBy.add("openPorts.port");
             groupBy.add("openPorts.protocol");
-                itamGrpByResponse = formattedCountQueryOpenPort(customerUUID,groupBy, groupByToken, filterQuery, limit, sort, startDate, endDate, pageNumber, pageSize);
+                itamGrpByResponse = formattedCountQueryOpenPort(customerUUID, userUUID, groupBy, groupByToken, filterQuery, limit, sort, startDate, endDate, pageNumber, pageSize);
 
         } else {
             groupBy.add(groupByToken);
-            itamGrpByResponse = formattedCountQuery(customerUUID, groupBy, filterQuery, limit, sort, startDate, endDate, pageNumber, pageSize);
+            itamGrpByResponse = formattedCountQuery(customerUUID, userUUID, groupBy, filterQuery, limit, sort, startDate, endDate, pageNumber, pageSize);
         }
 
      // Apply sort here:
@@ -766,11 +766,11 @@ public class DatastoreService {
         return currGroupByEntryFields;
     }
 
-    public ITAMGrpByResponse groupByOsName(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException,ValidationException, IOException {
+    public ITAMGrpByResponse groupByOsName(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException,ValidationException, IOException {
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
        // ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
-        ElasticBiFieldGroupByResult elasticResult = itamAssetElasticSearchService.subGrpByForOSAndHW(customerUUID, filterQuery, groupByList, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
+        ElasticBiFieldGroupByResult elasticResult = itamAssetElasticSearchService.subGrpByForOSAndHW(customerUUID, userUUID, filterQuery, groupByList, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime,esEndTime).toMillis();
@@ -870,10 +870,10 @@ public class DatastoreService {
     }
 
 
-    public ITAMGrpByResponse groupByOsMarketVersion(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+    public ITAMGrpByResponse groupByOsMarketVersion(String customerUUID,String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false,true, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID,userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false,true, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime,esEndTime).toMillis();
@@ -958,10 +958,10 @@ public class DatastoreService {
     }
 
 
-    public ITAMGrpByResponse groupByOsVersion(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+    public ITAMGrpByResponse groupByOsVersion(String customerUUID,String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime,esEndTime).toMillis();
@@ -1047,10 +1047,10 @@ public class DatastoreService {
     }
 
 
-    public ITAMGrpByResponse groupByOsEdition(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+    public ITAMGrpByResponse groupByOsEdition(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID,userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime,esEndTime).toMillis();
@@ -1127,10 +1127,10 @@ public class DatastoreService {
     }
 
 
-    public ITAMGrpByResponse groupByOsCategory(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+    public ITAMGrpByResponse groupByOsCategory(String customerUUID,String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
@@ -1195,10 +1195,10 @@ public class DatastoreService {
         return itamGrpByResponse;
     }
 
-    public ITAMGrpByResponse groupByOsPublisher(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+    public ITAMGrpByResponse groupByOsPublisher(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
@@ -1258,10 +1258,10 @@ public class DatastoreService {
     }
 
 
-    public ITAMGrpByResponse groupByHwPublisher(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+    public ITAMGrpByResponse groupByHwPublisher(String customerUUID,String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID,userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
@@ -1319,10 +1319,10 @@ public class DatastoreService {
         return itamGrpByResponse;
     }
 
-    public ITAMGrpByResponse groupByHwCategory(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+    public ITAMGrpByResponse groupByHwCategory(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
@@ -1388,10 +1388,10 @@ public class DatastoreService {
         return itamGrpByResponse;
     }
 
-    public ITAMGrpByResponse groupByHwProduct(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+    public ITAMGrpByResponse groupByHwProduct(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
@@ -1474,10 +1474,10 @@ public class DatastoreService {
     }
 
 
-    public ITAMGrpByResponse groupByHwModel(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+    public ITAMGrpByResponse groupByHwModel(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
@@ -2142,12 +2142,12 @@ public class DatastoreService {
         return passiveScannerEntries;
     }
 
-    public ITAMGrpByResponse groupByHwProductTwoLevel(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException, ValidationException {
+    public ITAMGrpByResponse groupByHwProductTwoLevel(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException, ValidationException {
         //for logging the time taken for count query
         Instant startTimeForES = Instant.now();
         //For tracking the data fetching time
         Timer.Context context = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
-        ElasticBiFieldGroupByResult elasticResult = itamAssetElasticSearchService.subGrpByForOSAndHW(customerUUID, filterQuery, groupByList, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
+        ElasticBiFieldGroupByResult elasticResult = itamAssetElasticSearchService.subGrpByForOSAndHW(customerUUID, userUUID, filterQuery, groupByList, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
         context.stop();
         Instant finishTimeForES = Instant.now();
         long timeElapsedForES = Duration.between(startTimeForES, finishTimeForES).toMillis();
@@ -2263,11 +2263,11 @@ public class DatastoreService {
     }
 
 
-    public ITAMGrpByResponse groupByHwModelTwoLevel(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException, ValidationException {
+    public ITAMGrpByResponse groupByHwModelTwoLevel(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException, ValidationException {
         //for logging the time taken for count query
         Instant startTimeForES = Instant.now();
         Timer.Context context = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
-        ElasticBiFieldGroupByResult elasticResult = itamAssetElasticSearchService.subGrpByForOSAndHW(customerUUID, filterQuery, groupByList, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
+        ElasticBiFieldGroupByResult elasticResult = itamAssetElasticSearchService.subGrpByForOSAndHW(customerUUID, userUUID, filterQuery, groupByList, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
         context.stop();
         Instant finishTimeForES = Instant.now();
         long timeElapsedForES = Duration.between(startTimeForES, finishTimeForES).toMillis();
