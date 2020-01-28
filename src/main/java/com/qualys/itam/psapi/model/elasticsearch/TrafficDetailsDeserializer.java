@@ -66,6 +66,42 @@ public class TrafficDetailsDeserializer extends StdDeserializer<TrafficDetails> 
             trafficDetails.setTxBytes(txBytes.asLong());
         }
 
+        JsonNode isInventoryClient = sourceNode.get("isInventoryClient");
+        if(isInventoryClient != null && !(isInventoryClient instanceof NullNode)) {
+            trafficDetails.setIsInventoryClient(isInventoryClient.asBoolean());
+        }
+
+        JsonNode isInventoryServer = sourceNode.get("isInventoryServer");
+        if(isInventoryServer != null && !(isInventoryServer instanceof NullNode)) {
+            trafficDetails.setIsInventoryServer(isInventoryServer.asBoolean());
+        }
+
+
+        JsonNode clientLabels = sourceNode.get("clientLabels");
+        if (clientLabels != null && !(clientLabels instanceof NullNode) && clientLabels instanceof ArrayNode) {
+            ArrayNode labelsArray = (ArrayNode) clientLabels;
+            Set<String> labels = new HashSet<>();
+
+            for (JsonNode label : labelsArray) {
+                labels.add(label.asText());
+            }
+
+            trafficDetails.setClientLabels(labels);
+        }
+
+        JsonNode serverLabels = sourceNode.get("serverLabels");
+        if (serverLabels != null && !(serverLabels instanceof NullNode) && serverLabels instanceof ArrayNode) {
+            ArrayNode labelsArray = (ArrayNode) serverLabels;
+            Set<String> labels = new HashSet<>();
+
+            for (JsonNode label : labelsArray) {
+                labels.add(label.asText());
+            }
+
+            trafficDetails.setServerLabels(labels);
+        }
+
+
 
         return trafficDetails;
     }

@@ -61,4 +61,17 @@ public class TrafficDetails {
 
     @JsonIgnore
     private Long rxPkts;
+
+    @JsonProperty("isInventoryClient")
+    private Boolean isInventoryClient;
+
+    @JsonProperty("isInventoryServer")
+    private Boolean isInventoryServer;
+
+    @JsonProperty("clientLabels")
+    private Set<String> clientLabels;
+
+    @JsonProperty("serverLabels")
+    private Set<String> serverLabels;
+
 }
