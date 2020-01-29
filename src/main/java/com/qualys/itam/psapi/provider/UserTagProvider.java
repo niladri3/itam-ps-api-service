@@ -57,7 +57,7 @@ public class UserTagProvider {
                     log.error("Cannot retrieve scoped tags from cache for Customer Uuid : [{}] and user Uuid : [{}]", customerUuid, userUuid, recoveryCallback.getLastThrowable());
                     return null;
                 });
-        if (StringUtils.isEmpty(tags)) {
+//        if (StringUtils.isEmpty(tags)) {
             tags = retryTemplate.execute(
                     retryContext -> getScopedTagsFromPortal(customerUuid, userUuid),
                     retryCallback -> {
@@ -72,7 +72,7 @@ public class UserTagProvider {
                 tags = String.valueOf(NO_TAGS_ASSIGNED_FILTER_NO_ACCESS);
                 log.info("User : [{}] for customer : [{}] , has no tags assigned.No assets will be provided by API.NO ACCESS", userUuid, customerUuid);
             }
-        }
+//        }
         return tags;
     }
 

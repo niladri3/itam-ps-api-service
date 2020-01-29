@@ -121,11 +121,11 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     private String getScopedTagsAPI;
 
     @Getter
-    @Value("${api.portal.auth.username :sachin-bo}")
+    @Value("${api.portal.auth.username :na}")
     private String portalBOUserName;
 
     @Getter
-    @Value("${api.portal.auth.password :abc12345}")
+    @Value("${api.portal.auth.password :na}")
     private String password;
 
 
@@ -275,6 +275,7 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory();
         requestFactory.setHttpClient(httpClient);
         RestTemplate restTemplate = new RestTemplate(requestFactory);
+        log.info("portal bo creds : [{}], [{}]",this.portalBOUserName,this.password);
         restTemplate.getInterceptors().add(new BasicAuthorizationInterceptor(this.portalBOUserName, this.password));
         restTemplate.setMessageConverters(Arrays.asList(new MappingJackson2HttpMessageConverter()));
         return restTemplate;
