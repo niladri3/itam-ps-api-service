@@ -86,7 +86,9 @@ public class UserTagProvider {
         ResponseEntity<UserScopedTagsResponse> scopedTagResponse = null;
         try {
             log.info("hitting portal back office api to get tag scoped for this user with url : [{}]" ,url);
+            log.info("credentials for portal is : [{}]",this.restTemplate.getInterceptors().get(0));
             scopedTagResponse = this.restTemplate.exchange(url, HttpMethod.GET, httpEntity, UserScopedTagsResponse.class);
+
         } catch (RestClientException e) {
             log.error("Error while calling Scoped Tags API to fetch scopedTags URL : [{}", url, e);
             throw new ServiceException(FAILED_TO_EXECUTE_TAG_SCOPE_PORTAL_API, "Error in calling Scoped Tags API for customerUuid : " + customerUuid + " userUuid : " + userUuid + " with error : " + e.getMessage());
