@@ -86,7 +86,6 @@ public class UserTagProvider {
         ResponseEntity<UserScopedTagsResponse> scopedTagResponse = null;
         try {
             log.info("hitting portal back office api to get tag scoped for this user with url : [{}]" ,url);
-            log.info("credentials for portal is : [{}]",this.restTemplate.getInterceptors().get(0));
             scopedTagResponse = this.restTemplate.exchange(url, HttpMethod.GET, httpEntity, UserScopedTagsResponse.class);
 
         } catch (RestClientException e) {
