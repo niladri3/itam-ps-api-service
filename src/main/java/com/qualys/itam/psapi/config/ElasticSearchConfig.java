@@ -121,11 +121,11 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     private String getScopedTagsAPI;
 
     @Getter
-    @Value("${api.portal.auth.username:na}")
+    @Value("${ps.api.portal.auth.username:na}")
     private String portalBOUserName;
 
     @Getter
-    @Value("${api.portal.auth.password:na}")
+    @Value("${ps.api.portal.auth.password:na}")
     private String password;
 
 
