@@ -117,7 +117,7 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     private int scopedTagsTtl;
 
     @Getter
-    @Value("${api.portal.endpoint.getScopedTags:portal-backoffice/rest/user/getScopedTags/'}")
+    @Value("${ps.api.portal.endpoint.getScopedTags:portal-backoffice/rest/user/getScopedTags/'}")
     private String getScopedTagsAPI;
 
     @Getter
