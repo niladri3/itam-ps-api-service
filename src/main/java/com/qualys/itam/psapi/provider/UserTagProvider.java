@@ -82,7 +82,7 @@ public class UserTagProvider {
         headers.add("Content-Type", MediaType.APPLICATION_JSON.toString());
         headers.add("Accept", MediaType.APPLICATION_JSON.toString());
         HttpEntity httpEntity = new HttpEntity(headers);
-        String url = config.getGetScopedTagsAPI() + "/" + userUuid + "/" + customerUuid;
+        String url = config.getGetScopedTagsAPI() + "/" + customerUuid + "/" + userUuid;
         ResponseEntity<UserScopedTagsResponse> scopedTagResponse = null;
         try {
             log.info("hitting portal back office api to get tag scoped for this user with url : [{}]" ,url);
