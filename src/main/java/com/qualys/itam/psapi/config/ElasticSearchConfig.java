@@ -275,7 +275,6 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory();
         requestFactory.setHttpClient(httpClient);
         RestTemplate restTemplate = new RestTemplate(requestFactory);
-        log.info("portal bo creds : [{}], [{}]",this.portalBOUserName,this.password);
         restTemplate.getInterceptors().add(new BasicAuthorizationInterceptor(this.portalBOUserName, this.password));
         restTemplate.setMessageConverters(Arrays.asList(new MappingJackson2HttpMessageConverter()));
         return restTemplate;

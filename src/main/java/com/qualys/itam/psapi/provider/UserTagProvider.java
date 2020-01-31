@@ -57,7 +57,6 @@ public class UserTagProvider {
                     log.error("Cannot retrieve scoped tags from cache for Customer Uuid : [{}] and user Uuid : [{}]", customerUuid, userUuid, recoveryCallback.getLastThrowable());
                     return null;
                 });
-        tags = null;
         if (StringUtils.isEmpty(tags)) {
             tags = retryTemplate.execute(
                     retryContext -> getScopedTagsFromPortal(customerUuid, userUuid),
