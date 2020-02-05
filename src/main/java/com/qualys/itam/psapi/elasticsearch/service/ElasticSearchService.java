@@ -843,6 +843,7 @@ public class ElasticSearchService extends AbstractElasticService {
             //String type = (String) getGroupByType(groupByStr, fieldTypeMap);
 
             Field currGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByStr);
+            log.info("Index name is [{}] and group by field is [{}] and current group by token field is [{}]",indexName,groupByStr, currGroupByTokenField);
             String currGroupByTokenFieldType = currGroupByTokenField.type();
 
             //Determine if the current group by token has a keyword sub field
@@ -925,6 +926,7 @@ public class ElasticSearchService extends AbstractElasticService {
             String groupBy = groupByQuery.getGroupByField();
 
             Field currGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupBy);
+            log.info("Index name is [{}] and group by field is [{}] and current group by token field is [{}]",indexName,groupBy, currGroupByTokenField);
             String currGroupByTokenFieldType = currGroupByTokenField.type();
 
 
@@ -1986,6 +1988,7 @@ public class ElasticSearchService extends AbstractElasticService {
         //String indexName = esConfig.getEsIndexName(); // TODO : Parameterize
         // NOTE : Checking only for outer field.
         Field outerGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(mappingIndex, groupByList.get(0));
+        log.info("Index name is [{}] and group by field is [{}] and current group by string field is [{}]",mappingIndex,groupByList.get(0), outerGroupByTokenField);
         if (outerGroupByTokenField == null) {
             throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "Group-by token [" + groupByList.get(0) + "] does not exist in ES index.");
         }
