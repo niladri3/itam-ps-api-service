@@ -342,8 +342,8 @@ public class ITAMAssetElasticSearchService {
             }
             String modifiedFilterQuery = queryBuilder.toString();
 
-            //String finalModifiedQuery = queryProvider.getScopedQuery(modifiedFilterQuery,customerUUID,userUUID);
-            modifiedFilterQuery = elasticSearchService.replaceUserTokens(modifiedFilterQuery);
+            String finalModifiedQuery = queryProvider.getScopedQuery(modifiedFilterQuery,customerUUID,userUUID);
+            modifiedFilterQuery = elasticSearchService.replaceUserTokens(finalModifiedQuery);
 
             log.info("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
 
