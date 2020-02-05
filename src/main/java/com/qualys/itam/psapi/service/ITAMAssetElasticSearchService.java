@@ -104,7 +104,7 @@ public class ITAMAssetElasticSearchService {
             String modifiedFilterQuery = queryBuilder.toString();
 
             modifiedFilterQuery = elasticSearchService.replaceUserTokens(modifiedFilterQuery);
-            log.debug("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
+            log.info("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
             if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery)) {
                 elasticPaginationRequest.setFilter(modifiedFilterQuery);
             }
@@ -208,7 +208,7 @@ public class ITAMAssetElasticSearchService {
             modifiedFilterQuery = elasticSearchService.replaceUserTokens(finalModifiedFilterQuery);
             modifiedFilterQuery = elasticSearchService.appendQryCondForOperatingSystemLinuxSearch(modifiedFilterQuery,filterQuery);
 
-            log.debug("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
+            log.info("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
             if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery)) {
                 elasticPaginationRequest.setFilter(modifiedFilterQuery);
             }
@@ -342,10 +342,10 @@ public class ITAMAssetElasticSearchService {
             }
             String modifiedFilterQuery = queryBuilder.toString();
 
-            String finalModifiedQuery = queryProvider.getScopedQuery(modifiedFilterQuery,customerUUID,userUUID);
-            modifiedFilterQuery = elasticSearchService.replaceUserTokens(finalModifiedQuery);
+            //String finalModifiedQuery = queryProvider.getScopedQuery(modifiedFilterQuery,customerUUID,userUUID);
+            modifiedFilterQuery = elasticSearchService.replaceUserTokens(modifiedFilterQuery);
 
-            log.debug("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
+            log.info("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
 
             if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery)) {
                 elasticSearchRequest.setFilter(modifiedFilterQuery);
@@ -589,7 +589,7 @@ public class ITAMAssetElasticSearchService {
         String modifiedFilterQuery = queryBuilder.toString();
         String finalModifiedFilterQuery = queryProvider.getScopedQuery(modifiedFilterQuery,customerUUID,userUUID);
         modifiedFilterQuery = elasticSearchService.replaceUserTokens(finalModifiedFilterQuery);
-        log.debug("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
+        log.info("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
         if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery)) {
             elasticSearchRequest.setFilter(modifiedFilterQuery);
         }
@@ -668,7 +668,7 @@ public class ITAMAssetElasticSearchService {
         String modifiedFilterQuery = queryBuilder.toString();
         String finalModifiedFilterQuery = queryProvider.getScopedQuery(modifiedFilterQuery,customerUUID,userUUID);
         modifiedFilterQuery = elasticSearchService.replaceUserTokens(finalModifiedFilterQuery);
-        log.debug("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
+        log.info("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
         if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery)) {
             elasticSearchRequest.setFilter(modifiedFilterQuery);
         }
