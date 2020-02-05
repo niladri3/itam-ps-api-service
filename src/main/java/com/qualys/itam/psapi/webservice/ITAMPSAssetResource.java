@@ -285,13 +285,13 @@ public class ITAMPSAssetResource {
 
                 return GenericRESTResponseHandler.generateResponseJSON(elasticResult.getCount(), header, false);
             } catch (ServiceException exception) {
-                log.error("Error while counting passive scan assets.", exception);
+                log.error("Error while counting passive scan assets. for customerUUID [{}] and userUUID [{}]", customerUUID,userUUID,exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             } catch (PlatformException exception) {
-                log.error("Error while counting passive scan assets.", exception);
+                log.error("Error while counting passive scan assets. for customerUUID [{}] and userUUID [{}]", customerUUID,userUUID,exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             } catch (Exception exception) {
-                log.error("Error while counting passive scan assets.", exception);
+                log.error("Error while counting passive scan assets. for customerUUID [{}] and userUUID [{}]", customerUUID,userUUID,exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         } finally {
