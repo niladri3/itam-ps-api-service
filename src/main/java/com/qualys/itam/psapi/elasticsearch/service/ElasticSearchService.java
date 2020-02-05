@@ -858,7 +858,9 @@ public class ElasticSearchService extends AbstractElasticService {
             }
 
             //Find out if the current groupByString is part of a nested document
+
             currGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByStr);
+            log.info("Index name is [{}] and group by field is [{}] and current group by token field is [{}]",indexName,groupByStr, currGroupByTokenField);
             boolean isNested = currGroupByTokenField.isNested();
             currGroupByTokenFieldType = currGroupByTokenField.type();
             String type = currGroupByTokenFieldType;
@@ -940,6 +942,7 @@ public class ElasticSearchService extends AbstractElasticService {
 
             //Find out if the current groupByString is part of a nested document
             currGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupBy);
+            log.info("Index name is [{}] and group by field is [{}] and current group by token field is [{}]",indexName,groupBy, currGroupByTokenField);
             currGroupByTokenFieldType = currGroupByTokenField.type();
             String type = currGroupByTokenFieldType;
 
@@ -974,6 +977,7 @@ public class ElasticSearchService extends AbstractElasticService {
 
 
         Field dateGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, dateField);
+        log.info("Index name is [{}] and group by field is [{}] and current group by token field is [{}]",indexName,dateField, dateGroupByTokenField);
         String dateGroupByTokenFieldType = dateGroupByTokenField.type();
         boolean isNested = dateGroupByTokenField.isNested();
         String type = dateGroupByTokenFieldType;
