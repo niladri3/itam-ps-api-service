@@ -42,7 +42,7 @@ public class QueryProvider {
     public String getScopedQuery(String modifiableQuery , String customerUuid, String userUuid) throws ServiceException {
         StringBuilder query = new StringBuilder(modifiableQuery);
         //query.append(MessageFormat.format(QUERY_TEMPLATE, customerUuid));
-        if (config.isDisableTagScoping() || UserScopedTagsResponse.ALL_ACCESS.equalsIgnoreCase(userUuid)) {
+        if (config.isDisableTagScoping() || UserScopedTagsResponse.ALL_ACCESS.equalsIgnoreCase(userUuid) || userUuid == null) {
             return query.toString();
         }
         String scopedTags = userTagProvider.getScopedTags(customerUuid, userUuid);
