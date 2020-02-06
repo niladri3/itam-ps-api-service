@@ -91,7 +91,7 @@ public class ITAMPSAssetDownloadResource {
     @ResponseBody
     public ResponseEntity getITAMAssetDataWithCountGroupByAssetToken(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestHeader(name = "userUUID") String userUUID,
+            @RequestHeader(name = "userUUID",required = false) String userUUID,
             @RequestParam(name = "groupByToken", required = true) String groupByToken,
             @RequestParam(name = "filter", required = false) String filter,
             @RequestParam(name = "limit", required = false) Number limit,
@@ -107,7 +107,11 @@ public class ITAMPSAssetDownloadResource {
             pageSize=DEFAULT_PAGE_SIZE;
 
         Timer.Context context = monitoringConfig.getAssetGroupByDownloadTimer().time();
-        monitoringConfig.getAssetGroupByDownloadMeter().mark();
+
+        if(userUUID == null){
+            log.error("useruuid is not provided from ui, this pod is running with older ui");
+        }monitoringConfig.getAssetGroupByDownloadMeter().mark();
+
         try {
             ITAMGrpByResponse itamGrpByResponse = datastoreService.groupByAssetInfo(customerUUID,userUUID, groupByToken, filter, limit, sort, startDate, endDate, pageNumber.longValue(), pageSize.longValue());
             List<GenericGroupByIdResponseEntry> groupByIdResponseList = itamGrpByResponse.getGenericGroupByIdResponseEntries();
@@ -174,7 +178,7 @@ public class ITAMPSAssetDownloadResource {
     @ResponseBody
     public ResponseEntity getItamAssetData(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestHeader(name = "userUUID") String userUUID,
+            @RequestHeader(name = "userUUID",required = false) String userUUID,
             @RequestParam(name = "filter", required = false) String filter,
             @RequestParam(name = "pageNumber", required = false) Number pageNumber,
             @RequestParam(name = "pageSize", required = false) Number pageSize,
@@ -184,6 +188,11 @@ public class ITAMPSAssetDownloadResource {
 
         Timer.Context context = monitoringConfig.getAssetDataDownloadTimer().time();
         monitoringConfig.getAssetDataDownloadMeter().mark();
+
+        if(userUUID == null){
+            log.error("useruuid is not provided from ui, this pod is running with older ui");
+        }
+
         try {
             // TODO : Validations?
             try {

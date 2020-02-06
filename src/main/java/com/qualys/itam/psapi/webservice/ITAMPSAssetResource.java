@@ -96,7 +96,7 @@ public class ITAMPSAssetResource {
     @ResponseBody
     public ResponseEntity getITAMPSAssetData(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestHeader(name = "userUUID") String userUUID,
+            @RequestHeader(name = "userUUID", required = false) String userUUID,
             @RequestParam(name = "filter", required = false) String filter,
             @RequestParam(name = "pageNumber", required = false) Number pageNumber,
             @RequestParam(name = "pageSize", required = false) Number pageSize,
@@ -118,6 +118,9 @@ public class ITAMPSAssetResource {
 
             }
 
+            if(userUUID == null){
+                log.error("useruuid is not provided from ui, this pod is running with older ui");
+            }
 
             /*// TODO : Validations?
 
@@ -221,7 +224,7 @@ public class ITAMPSAssetResource {
     @ResponseBody
     public ResponseEntity getITAMPSAssetDataCount(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestHeader(name = "userUUID") String userUUID,
+            @RequestHeader(name = "userUUID",required = false) String userUUID,
             @RequestParam(name = "filter", required = false) String filter,
             @RequestParam(name = "groupBy", required = false) String groupBy,
             @RequestParam(name = "limit", required = false) Number limit,
@@ -250,6 +253,10 @@ public class ITAMPSAssetResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.BAD_REQUEST);
             }
             */
+
+            if(userUUID == null){
+                log.error("useruuid is not provided from ui, this pod is running with older ui");
+            }
 
             // Logic to make typingConfidence caseInsensitive and introduced unidentified bucket in typingConfidence
 
@@ -337,7 +344,7 @@ public class ITAMPSAssetResource {
     @ResponseBody
     public ResponseEntity getITAMPSAssetDataWithCountGroupByAssetToken(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestHeader(name = "userUUID") String userUUID,
+            @RequestHeader(name = "userUUID",required = false) String userUUID,
             @RequestParam(name = "groupByToken", required = true) String groupByToken,
             @RequestParam(name = "filter", required = false) String filter,
             @RequestParam(name = "limit", required = false) Number limit,
@@ -354,6 +361,11 @@ public class ITAMPSAssetResource {
 
         Timer.Context context = monitoringConfig.getAssetGroupByTimer().time();
         monitoringConfig.getAssetGroupByMeter().mark();
+
+        if(userUUID == null){
+            log.error("useruuid is not provided from ui, this pod is running with older ui");
+        }
+
         try {
             ITAMGrpByResponse itamGrpByResponse = datastoreService.groupByAssetInfo(customerUUID,userUUID, groupByToken, filter, limit, sort, startDate, endDate, pageNumber.longValue(), pageSize.longValue());
             List<GenericGroupByIdResponseEntry> groupByIdResponseList = itamGrpByResponse.getGenericGroupByIdResponseEntries();
