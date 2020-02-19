@@ -108,9 +108,9 @@ public class ITAMPSAssetDownloadResource {
 
         Timer.Context context = monitoringConfig.getAssetGroupByDownloadTimer().time();
         if(userUUID == null){
-            log.error("useruuid [{}] is not provided from ui, this pod is running with older ui",userUUID);
+            log.error("In group by download API useruuid [{}] is not provided from ui, this pod is running with older ui ",userUUID);
         }else{
-            log.info("userUUID for customer [{}] is [{}]",customerUUID,userUUID);
+            log.info("In group by download API userUUID for customer [{}] is [{}]",customerUUID,userUUID);
         }
 
         monitoringConfig.getAssetGroupByDownloadMeter().mark();
@@ -192,9 +192,9 @@ public class ITAMPSAssetDownloadResource {
         Timer.Context context = monitoringConfig.getAssetDataDownloadTimer().time();
         monitoringConfig.getAssetDataDownloadMeter().mark();
         if(userUUID == null){
-            log.error("useruuid [{}] is not provided from ui, this pod is running with older ui",userUUID);
+            log.error("In list download API useruuid [{}] is not provided from ui, this pod is running with older ui",userUUID);
         }else{
-            log.info("userUUID for customer [{}] is [{}]",customerUUID,userUUID);
+            log.info("In list download API userUUID for customer [{}] is [{}]",customerUUID,userUUID);
         }
 
         try {
