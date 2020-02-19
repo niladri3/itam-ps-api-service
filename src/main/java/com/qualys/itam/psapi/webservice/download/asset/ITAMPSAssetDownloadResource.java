@@ -107,10 +107,13 @@ public class ITAMPSAssetDownloadResource {
             pageSize=DEFAULT_PAGE_SIZE;
 
         Timer.Context context = monitoringConfig.getAssetGroupByDownloadTimer().time();
-
         if(userUUID == null){
-            log.error("useruuid is not provided from ui, this pod is running with older ui");
-        }monitoringConfig.getAssetGroupByDownloadMeter().mark();
+            log.error("useruuid [{}] is not provided from ui, this pod is running with older ui",userUUID);
+        }else{
+            log.info("userUUID for customer [{}] is [{}]",customerUUID,userUUID);
+        }
+
+        monitoringConfig.getAssetGroupByDownloadMeter().mark();
 
         try {
             ITAMGrpByResponse itamGrpByResponse = datastoreService.groupByAssetInfo(customerUUID,userUUID, groupByToken, filter, limit, sort, startDate, endDate, pageNumber.longValue(), pageSize.longValue());
@@ -188,9 +191,10 @@ public class ITAMPSAssetDownloadResource {
 
         Timer.Context context = monitoringConfig.getAssetDataDownloadTimer().time();
         monitoringConfig.getAssetDataDownloadMeter().mark();
-
         if(userUUID == null){
-            log.error("useruuid is not provided from ui, this pod is running with older ui");
+            log.error("useruuid [{}] is not provided from ui, this pod is running with older ui",userUUID);
+        }else{
+            log.info("userUUID for customer [{}] is [{}]",customerUUID,userUUID);
         }
 
         try {
