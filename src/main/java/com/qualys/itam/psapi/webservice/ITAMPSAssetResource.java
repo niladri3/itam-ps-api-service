@@ -119,7 +119,9 @@ public class ITAMPSAssetResource {
             }
 
             if(userUUID == null){
-                log.error("useruuid is not provided from ui, this pod is running with older ui");
+                log.error("useruuid [{}] is not provided from ui, this pod is running with older ui",userUUID);
+            }else{
+                log.info("userUUID for customer [{}] is [{}]",customerUUID,userUUID);
             }
 
             /*// TODO : Validations?
@@ -253,9 +255,10 @@ public class ITAMPSAssetResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.BAD_REQUEST);
             }
             */
-
             if(userUUID == null){
-                log.error("useruuid is not provided from ui, this pod is running with older ui");
+                log.error("useruuid [{}] is not provided from ui, this pod is running with older ui",userUUID);
+            }else{
+                log.info("userUUID for customer [{}] is [{}]",customerUUID,userUUID);
             }
 
             // Logic to make typingConfidence caseInsensitive and introduced unidentified bucket in typingConfidence
@@ -363,7 +366,9 @@ public class ITAMPSAssetResource {
         monitoringConfig.getAssetGroupByMeter().mark();
 
         if(userUUID == null){
-            log.error("useruuid is not provided from ui, this pod is running with older ui");
+            log.error("useruuid [{}] is not provided from ui, this pod is running with older ui",userUUID);
+        }else{
+            log.info("userUUID for customer [{}] is [{}]",customerUUID,userUUID);
         }
 
         try {
