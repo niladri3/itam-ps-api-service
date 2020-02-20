@@ -63,6 +63,9 @@ public class ITAMPSAssetDownloadResource {
                     name = "customerUUID", value = "Customer UUID", required = true,
                     dataType = "String", paramType = "header"),
             @ApiImplicitParam(
+                    name = "userUUID", value = "User UUID",
+                    dataType = "String", paramType = "header"),
+            @ApiImplicitParam(
                     name = "groupByToken", value = "asset field on which to apply group-by", required = true,
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
@@ -157,6 +160,9 @@ public class ITAMPSAssetDownloadResource {
     @ApiImplicitParams({
             @ApiImplicitParam(
                     name = "customerUUID", value = "Customer UUID", required = true,
+                    dataType = "String", paramType = "header"),
+            @ApiImplicitParam(
+                    name = "userUUID", value = "User UUID",
                     dataType = "String", paramType = "header"),
             @ApiImplicitParam(
                     name = "filter", value = "Filter criteria to list assets e.g. netbiosName: 'acme' AND name: 'acme.qualys.com'",
