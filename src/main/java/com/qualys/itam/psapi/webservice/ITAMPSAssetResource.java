@@ -243,6 +243,9 @@ public class ITAMPSAssetResource {
             @RequestParam(name = "pageNumber", required = false) Number pageNumber,
             @RequestParam(name = "pageSize", required = false) Number pageSize) {
 
+        log.info("In count API customer [{}] and useruuid [{}] and filter [{}] and group by [{}] limit [{}] and sort param [{}] interval [{}] and startDate [{}] " +
+                "and endDate [{}] amd page number [{}] and pageSize [{}]",customerUUID,userUUID,filter,groupBy,limit,sort,interval,startDate,endDate,pageNumber,pageSize);
+
         if(pageNumber==null)
             pageNumber=DEFAULT_PAGE_NUMBER;
         if(pageSize==null)
