@@ -265,7 +265,8 @@ public class ITAMPSAssetResource {
             }
             */
             if(userUUID == null){
-                log.error("In Count API useruuid [{}] is not provided from ui, this pod is running with older ui",userUUID);
+                log.error("In Count API useruuid [{}] is not provided from ui and customer [{}] and  filter [{}] and group by [{}] limit [{}] and sort param [{}] interval [{}] and startDate [{}] " +
+                        " and endDate [{}] amd page number [{}] and pageSize [{}] ",userUUID,customerUUID,filter,groupBy,limit,sort,interval,startDate,endDate,pageNumber,pageSize);
             }else{
                 log.info("In count API userUUID for customer [{}] is [{}]",customerUUID,userUUID);
             }
