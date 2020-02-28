@@ -12,18 +12,14 @@
 
     <groupId>com.qualys.itam</groupId>
     <artifactId>itam-ps-api-service</artifactId>
-    <!--TODO need to uncomment this once got merged into release-->
-    <!--<version>${application.version}-${release.number}</version>-->
-   <!-- TODO need to remove this once above got uncommented-->
-    <version>${application.version}</version>
+    <version>${application.version}-${release.number}</version>
     <!--<packaging>war</packaging>-->
 
     <properties>
 
         <!-- Project Level Properties-->
-        <application.version>1.0.0.0-SNAPSHOT</application.version>
-        <!--<application.version>1.0.0</application.version>
-        <release.number>SNAPSHOT</release.number> -->
+        <application.version>1.0.0.0</application.version>
+        <release.number>SNAPSHOT</release.number>
         <java.version>1.8</java.version>
 
         <!-- Docker Image Properties -->
@@ -58,8 +54,6 @@
         <consul.version>2.0.0.M7</consul.version>
         <platform-kafka-version>3.0.0.0-7</platform-kafka-version>
         <aqui.config.release.basedir>config</aqui.config.release.basedir>
-        <!--TODO need to enable and change this once it got merged into the develop or release branch-->
-        <!--<release.number>SNAPSHOT</release.number>-->
     </properties>
 
     <dependencies>
@@ -370,28 +364,16 @@
         </dependencies>
 
     </dependencyManagement>
+
     <repositories>
         <repository>
             <id>central</id>
             <name>Qualys Internal Repo</name>
             <url>http://nexus.intranet.qualys.com:8081/nexus/content/groups/qualys-dev-all</url>
         </repository>
-        <!--
-        This is legacy link, although refers to the same server as nexus.intranet
-        <repository>
-            <id>central</id>
-            <name>Qualys Internal Repo</name>
-            <url>http://xrepo.dev.qualys.com:8081/nexus/content/groups/qualys-dev-all</url>
-        </repository>
-        -->
     </repositories>
 
     <pluginRepositories>
-        <pluginRepository>
-            <id>central</id>
-            <name>Qualys Internal Repo</name>
-            <url>http://xrepo.dev.qualys.com:8081/nexus/content/groups/qualys-dev-all</url>
-        </pluginRepository>
         <pluginRepository>
             <id>prod</id>
             <name>Qualys Prod Repo</name>
@@ -589,21 +571,17 @@
                     <grafana>
                         <namespace>itam-ps-api-service</namespace>
                     </grafana>
-
                 </configuration>
                 <executions>
                     <execution>
                         <phase>generate-resources</phase>
                         <goals>
-
                             <goal>consul</goal>
                             <goal>grafana</goal>
-
                         </goals>
                     </execution>
                 </executions>
             </plugin>
-
         </plugins>
     </build>
 
