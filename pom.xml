@@ -12,13 +12,13 @@
 
     <groupId>com.qualys.itam</groupId>
     <artifactId>itam-ps-api-service</artifactId>
-    <version>1.0.0.0-SNAPSHOT</version>
+    <version>${application.version}-${release.number}</version>
     <!--<packaging>war</packaging>-->
 
     <properties>
 
         <!-- Project Level Properties-->
-        <application.version>1.0.0.0-SNAPSHOT</application.version>
+        <application.version>1.2.0.0</application.version>
         <!--<application.version>1.0.0</application.version>
         <release.number>SNAPSHOT</release.number> -->
         <java.version>1.8</java.version>
@@ -30,7 +30,7 @@
         <!-- Platform experimental libraries-es Properties -->
         <libraries-es.version>2.1.0.1-SNAPSHOT</libraries-es.version>
 
-        <itam.pscommon.version>1.0.0.0-SNAPSHOT</itam.pscommon.version>
+        <itam.pscommon.version>1.1.0.0</itam.pscommon.version>
         <itam.common.version>1.0.4.1</itam.common.version>
 
 
@@ -54,6 +54,8 @@
         <antlr.version>4.5</antlr.version>
         <consul.version>2.0.0.M7</consul.version>
         <platform-kafka-version>3.0.0.0-7</platform-kafka-version>
+        <aqui.config.release.basedir>config</aqui.config.release.basedir>
+        <release.number>SNAPSHOT</release.number>
     </properties>
 
     <dependencies>
@@ -354,13 +356,20 @@
                 <artifactId>libraries-kafka</artifactId>
                 <version>${platform-kafka-version}</version>
             </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>Finchley.M7</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
         </dependencies>
     </dependencyManagement>
     <repositories>
         <repository>
             <id>central</id>
             <name>Qualys Internal Repo</name>
-            <url>http://nexus.intranet.qualys.com/nexus/content/groups/qualys-dev-all</url>
+            <url>http://nexus.intranet.qualys.com:8081/nexus/content/groups/qualys-dev-all</url>
         </repository>
         <!--
         This is legacy link, although refers to the same server as nexus.intranet
@@ -377,6 +386,15 @@
             <id>central</id>
             <name>Qualys Internal Repo</name>
             <url>http://xrepo.dev.qualys.com:8081/nexus/content/groups/qualys-dev-all</url>
+        </pluginRepository>
+        <pluginRepository>
+            <id>prod</id>
+            <name>Qualys Prod Repo</name>
+            <url>http://xrepo.dev.qualys.com:8081/nexus/content/repositories/QualysTrusted</url>
+        </pluginRepository>
+        <pluginRepository>
+            <id>qualys-milestone</id>
+            <url>http://xrepo.dev.qualys.com:8081/nexus/content/repositories/QualysMilestone/</url>
         </pluginRepository>
     </pluginRepositories>
 
@@ -540,6 +558,48 @@
                     </webResources>-->
                 </configuration>
             </plugin>
+
+            <plugin>
+                <groupId>com.qualys.aqui.config</groupId>
+                <artifactId>config-release-maven-plugin</artifactId>
+                <version>0.4.0.0-33</version>
+                <configuration>
+                    <baseDir>src/main/config</baseDir>
+                    <moduleName>itam-ps-api-service</moduleName>
+                    <moduleGroup>com.qualys.itam</moduleGroup>
+                    <moduleVersion>${application.version}</moduleVersion>
+                    <consul>
+                        <kvPrefix>itamps-api-service/master</kvPrefix>
+                        <sync>
+                            <enabled>true</enabled>
+                            <constraintCheck>
+                                <enabled>false</enabled>
+                                <mode>consul</mode>
+                                <keyPath>itamps-api-service/master</keyPath>
+                                <expectedValue>true</expectedValue>
+                            </constraintCheck>
+                            <deleteModeEnabled>true</deleteModeEnabled>
+                        </sync>
+                    </consul>
+                    <grafana>
+                        <namespace>itam-ps-api-service</namespace>
+                    </grafana>
+
+                </configuration>
+                <executions>
+                    <execution>
+                        <phase>generate-resources</phase>
+                        <goals>
+
+                            <goal>consul</goal>
+                            <goal>grafana</goal>
+
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+
         </plugins>
     </build>
 
