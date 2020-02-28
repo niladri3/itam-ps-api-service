@@ -59,11 +59,10 @@ public class TagTransformerImpl<T extends TransformableEntity> implements Transf
             if (!tgIds.isEmpty()) {
                 List<String> rawTagData = tagCache.getMultiple(tgIds);
                 if (rawTagData != null) {
-
+                    log.info("rawTagData from cache is [{}] for tagIds [{}] ",rawTagData,tgIds);
                     Map tagIdNameMap = populateTagIdNameMap(rawTagData);
                     transformITAMGrpByResponse(groupResult, tagIdNameMap);
                 }
-
 
             }
 
@@ -84,6 +83,7 @@ public class TagTransformerImpl<T extends TransformableEntity> implements Transf
             tgIds.addAll(countMap.keySet());
             if (tgIds != null && !tgIds.isEmpty()) {
                 List<String> rawTagData = tagCache.getMultiple(tgIds);
+                log.info(" ES rawTagData from cache is [{}] for tagIds [{}] ",rawTagData,tgIds);
                 Map tagIdNameMap = populateTagIdNameMap(rawTagData);
                 for(String key:tgIds)
                 {
@@ -140,9 +140,9 @@ public class TagTransformerImpl<T extends TransformableEntity> implements Transf
 
                 tagIdNameMap.put(tagDto.getTagId() + "", tagDto.getName());
             } catch (IOException e) {
-                log.error("Error while parsing tag data from cache");
+                log.error("Error while parsing tag data [{}] from cache",tagDataString,e);
             } catch (Exception e) {
-                log.error("Error while parsing tag data from cache");
+                log.error("Error while parsing tag data [{}] from cache",tagDataString,e);
             }
         }
 
