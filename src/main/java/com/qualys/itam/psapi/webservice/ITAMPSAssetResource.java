@@ -121,12 +121,6 @@ public class ITAMPSAssetResource {
 
             }
 
-            if(userUUID == null){
-                log.error("in list API useruuid [{}] is not provided from ui, this pod is running with older ui",userUUID);
-            }else{
-                log.info("In list API userUUID for customer [{}] is [{}]",customerUUID,userUUID);
-            }
-
             /*// TODO : Validations?
 
             try {
@@ -243,9 +237,6 @@ public class ITAMPSAssetResource {
             @RequestParam(name = "pageNumber", required = false) Number pageNumber,
             @RequestParam(name = "pageSize", required = false) Number pageSize) {
 
-        log.info("In count API customer [{}] and useruuid [{}] and filter [{}] and group by [{}] limit [{}] and sort param [{}] interval [{}] and startDate [{}] " +
-                "and endDate [{}] amd page number [{}] and pageSize [{}]",customerUUID,userUUID,filter,groupBy,limit,sort,interval,startDate,endDate,pageNumber,pageSize);
-
         if(pageNumber==null)
             pageNumber=DEFAULT_PAGE_NUMBER;
         if(pageSize==null)
@@ -264,12 +255,6 @@ public class ITAMPSAssetResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.BAD_REQUEST);
             }
             */
-            if(userUUID == null){
-                log.error("In Count API useruuid [{}] is not provided from ui and customer [{}] and  filter [{}] and group by [{}] limit [{}] and sort param [{}] interval [{}] and startDate [{}] " +
-                        " and endDate [{}] amd page number [{}] and pageSize [{}] ",userUUID,customerUUID,filter,groupBy,limit,sort,interval,startDate,endDate,pageNumber,pageSize);
-            }else{
-                log.info("In count API userUUID for customer [{}] is [{}]",customerUUID,userUUID);
-            }
 
             // Logic to make typingConfidence caseInsensitive and introduced unidentified bucket in typingConfidence
 
@@ -377,12 +362,6 @@ public class ITAMPSAssetResource {
 
         Timer.Context context = monitoringConfig.getAssetGroupByTimer().time();
         monitoringConfig.getAssetGroupByMeter().mark();
-
-        if(userUUID == null){
-            log.error("In group by API useruuid [{}] is not provided from ui, this pod is running with older ui",userUUID);
-        }else{
-            log.info("In group by API userUUID for customer [{}] is [{}]",customerUUID,userUUID);
-        }
 
         try {
             ITAMGrpByResponse itamGrpByResponse = datastoreService.groupByAssetInfo(customerUUID,userUUID, groupByToken, filter, limit, sort, startDate, endDate, pageNumber.longValue(), pageSize.longValue());
