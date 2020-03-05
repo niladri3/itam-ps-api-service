@@ -57,6 +57,7 @@ public class UserTagProvider {
                     log.error("Cannot retrieve scoped tags from cache for Customer Uuid : [{}] and user Uuid : [{}]", customerUuid, userUuid, recoveryCallback.getLastThrowable());
                     return null;
                 });
+        log.info("Tag id's in cache [{}] and time for ttl is [{}] for customerUUID [{}] and userUUID[{}]",tags,config.getScopedTagsTtl(),customerUuid,userUuid);
         if (StringUtils.isEmpty(tags)) {
             tags = retryTemplate.execute(
                     retryContext -> getScopedTagsFromPortal(customerUuid, userUuid),
@@ -65,8 +66,10 @@ public class UserTagProvider {
                         return null;
                     }
             );
-            if (userUuid != null && !StringUtils.isEmpty(tags))
+            if (userUuid != null && !StringUtils.isEmpty(tags)) {
+                log.info("Tag id's from portal [{}] and time for ttl is [{}] for customerUUID [{}] and userUUID[{}]", tags, config.getScopedTagsTtl(), customerUuid, userUuid);
                 userTagCache.put(userUuid, tags, config.getScopedTagsTtl());
+            }
             else {
                 //Not putting in cache for NO ACCESS
                 tags = String.valueOf(NO_TAGS_ASSIGNED_FILTER_NO_ACCESS);
