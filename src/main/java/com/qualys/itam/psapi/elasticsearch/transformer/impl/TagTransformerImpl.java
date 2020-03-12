@@ -84,16 +84,18 @@ public class TagTransformerImpl<T extends TransformableEntity> implements Transf
             if (tgIds != null && !tgIds.isEmpty()) {
                 List<String> rawTagData = tagCache.getMultiple(tgIds);
                 log.info(" ES rawTagData from cache is [{}] for tagIds [{}] ",rawTagData,tgIds);
-                Map tagIdNameMap = populateTagIdNameMap(rawTagData);
-                for(String key:tgIds)
-                {
-                    Object tagName=tagIdNameMap.get(key);
-                    Long count=countMap.get(key);
-                    countMap.remove(key);
-                    if(tagName!=null)
-                    {
-                        countMap.put(tagName.toString(),count);
+                if(rawTagData != null) {
+                    Map tagIdNameMap = populateTagIdNameMap(rawTagData);
+                    for (String key : tgIds) {
+                        Object tagName = tagIdNameMap.get(key);
+                        Long count = countMap.get(key);
+                        countMap.remove(key);
+                        if (tagName != null) {
+                            countMap.put(tagName.toString(), count);
+                        }
                     }
+                }else{
+                    log.warn("Could not find data in cache for tagIds [{}]",tgIds);
                 }
             }
 
