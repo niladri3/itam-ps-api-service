@@ -25,10 +25,7 @@ import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.exception.ValidationException;
 import com.qualys.itam.psapi.model.Cassandra.*;
 import com.qualys.itam.psapi.model.elasticsearch.*;
-import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
-import com.qualys.itam.psapi.response.ITAMGrpByResponse;
-import com.qualys.itam.psapi.response.ITAMPSAssetSearchResponse;
-import com.qualys.itam.psapi.response.PassiveScannerListResponseEntry;
+import com.qualys.itam.psapi.response.*;
 import com.qualys.itam.psapi.service.helper.sort.asset.*;
 import com.qualys.itam.psapi.service.util.AssetESUtils;
 import com.qualys.itam.psapi.util.APIUtils;
@@ -36,6 +33,8 @@ import com.qualys.itam.psapi.util.CollectionUtils;
 import com.qualys.itam.schema.dto.TagDto;
 import com.qualys.itam.schema.dto.catalog.*;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.ArrayUtils;
+import org.elasticsearch.search.SearchHit;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -68,6 +67,8 @@ public class DatastoreService {
 
     @Autowired
     private ITAMPSTrafficESService trafficESService;
+    @Autowired
+    private ITAMPSTrafficESServiceV2 trafficESServiceV2;
 
     @Autowired
     private ElasticInnerHitsService innerHitsService;
@@ -1950,7 +1951,7 @@ public class DatastoreService {
 
                     long currentMillis = System.currentTimeMillis();
                     long millis10DaysBack = currentMillis - (10 * 24 * 60 * 60 * 1000);
-                    ElasticResult portLastDetected = trafficESService.openPortMaxTSFromTraffic(customerUUID, assetUUID, filter, Long.toString(millis10DaysBack), Long.toString(currentMillis), port);
+                    ElasticResult portLastDetected = trafficESServiceV2.openPortMaxTSFromTraffic(customerUUID, assetUUID, filter, Long.toString(millis10DaysBack), Long.toString(currentMillis), port);
                     if (portLastDetected.getGenericCount().get("timestamp") != null) {
                         port.setDetectedOn(Long.parseLong((String) portLastDetected.getGenericCount().get("timestamp")));
                     }
@@ -1986,12 +1987,13 @@ public class DatastoreService {
 
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsTrafficVolumeTimer().time();
-        ElasticResult elasticResult = trafficESService.trafficVolume(customerUUID, assetUUIDs, filter, dateField, groupByList, interval, startTS, endTS);
+        ElasticResult elasticResult = trafficESServiceV2.trafficVolume(customerUUID, assetUUIDs, filter, dateField, groupByList, interval, startTS, endTS);
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
         Log.info("Time taken to fetch trafffic volume from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
-        Map<String, List<List>> trafficVolume = parseIngressAndEgress(elasticResult.getData());
+       // Map<String, List<List>> trafficVolume = parseIngressAndEgress(elasticResult.getData());
+        Map<String, List<List>> trafficVolume = parseIngressAndEgressV2((TrafficSearchResponse)elasticResult);
         return trafficVolume;
     }
 
@@ -2027,6 +2029,48 @@ public class DatastoreService {
         return trafficVolumeLists;
     }
 
+    private Map<String,List<List>> parseIngressAndEgressV2(TrafficSearchResponse searchResponse) {
+        Map<String,List<List>> trafficVolumeLists = new HashMap<>();
+        List<TrafficVolume> parsedTrafficVolumeList = new ArrayList<>();
+        List<List> ingressList = new ArrayList<>();
+        List<List> egressList = new ArrayList<>();
+        if(searchResponse.getSearchHits()!=null) {
+
+            if (!ArrayUtils.isEmpty(searchResponse.getSearchHits().getHits())) {
+                SearchHit[] searchHits=searchResponse.getSearchHits().getHits();
+                for (SearchHit searchHit : searchHits) {
+                    if(searchHit.getMatchedQueries()!=null && searchHit.getMatchedQueries().length>0){//this would always be source/destination
+                        Object doc=searchHit.getSource();
+                        TrafficVolume trafficVolume = objectMapper.convertValue(doc, TrafficVolume.class);
+                        if(Arrays.asList(searchHit.getMatchedQueries()).contains(Constants.SOURCE_ASSET_QUERY)){
+                            ingressList.add(new ArrayList(){{
+                                add(trafficVolume.getTimestamp());
+                                add(trafficVolume.getRxBytes());
+                            }});
+                            egressList.add(new ArrayList(){{
+                                add(trafficVolume.getTimestamp());
+                                add(trafficVolume.getTxBytes());
+                            }});
+                        }else if(Arrays.asList(searchHit.getMatchedQueries()).contains(Constants.DESTINATION_ASSET_QUERY)){
+//                            TrafficESUtilsV2.swapTrafficVolume(trafficVolume);
+                            ingressList.add(new ArrayList(){{
+                                add(trafficVolume.getTimestamp());
+                                add(trafficVolume.getTxBytes());
+                            }});
+                            egressList.add(new ArrayList(){{
+                                add(trafficVolume.getTimestamp());
+                                add(trafficVolume.getRxBytes());
+                            }});
+                        }
+                    }
+                }
+            }
+        }
+        trafficVolumeLists.put("rxBytes", ingressList);
+        trafficVolumeLists.put("txBytes", egressList);
+
+        return trafficVolumeLists;
+    }
 
     /**
      *
@@ -2044,7 +2088,7 @@ public class DatastoreService {
         assetUUIDs.add(assetUUID);
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsTrafficTableTimer().time();
-        List<GenericGroupByIdResponseEntry> responseEntries = trafficESService.trafficTable(customerUUID, assetUUIDs, filter, startTS, endTS);
+        List<GenericGroupByIdResponseEntry> responseEntries = trafficESServiceV2.trafficTable(customerUUID, assetUUIDs, filter, startTS, endTS);
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
@@ -2077,7 +2121,7 @@ public class DatastoreService {
             query.setOperation("SUM");
             grpQueryList.add(query);
         }
-        return trafficESService.countQueryForDiffAggTypes(customerId, assetUUIDs, filterQuery, grpQueryList, startTs, endTs);
+        return trafficESServiceV2.countQueryForDiffAggTypes(customerId, assetUUIDs, filterQuery, grpQueryList, startTs, endTs);
     }
 
     /**

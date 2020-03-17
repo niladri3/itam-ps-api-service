@@ -154,7 +154,7 @@ public class ElasticInnerHitsService extends AbstractElasticService {
                 if (type != null)
                     searchRequestBuilder.setTypes(type);
 
-                System.out.println(" searchRequestBuilder : " + searchRequestBuilder);
+//                System.out.println(" searchRequestBuilder : " + searchRequestBuilder);
             } catch (Exception e) {
                 throw new ITAMElasticSearchException("ElasticInnerHits Query execution failed : Unable to generate Builders ", e);
             }
@@ -182,10 +182,10 @@ public class ElasticInnerHitsService extends AbstractElasticService {
             if (searchHit.getField("software.id") != null) {
                 SearchHitField searchHitField = searchHit.getField("software.id");
                 elasticInnerHitsResult.setId(searchHitField.getValue());
-                System.out.println("searchHitField.getValue() : " + searchHitField.getValue());
+//                System.out.println("searchHitField.getValue() : " + searchHitField.getValue());
             }
 
-            System.out.println("searchHit.getField(\"software.id\") : " + searchHit.getField("software.id"));
+//            System.out.println("searchHit.getField(\"software.id\") : " + searchHit.getField("software.id"));
             if (searchHit.getInnerHits() != null) {
                 for (Map.Entry<String, SearchHits> searchHitFields : searchHit.getInnerHits().entrySet()) {
                     SearchHit[] searchHitArrayInner = searchHitFields.getValue().getHits();

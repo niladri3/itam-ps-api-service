@@ -74,4 +74,6 @@ public class TrafficDetails {
     @JsonProperty("serverLabels")
     private Set<String> serverLabels;
 
+    private String assetStatus;
+
 }
