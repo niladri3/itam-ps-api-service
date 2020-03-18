@@ -188,6 +188,7 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
 
             ElasticPaginationRequest esRequest = new ElasticPaginationRequest();
             esRequest.setFilter(query);
+            esRequest.setSortParam(Constants.TRAFFIC_SORT_DESC);
             // TODO : Note : Reads 10K records. This number also looks big considering UI.
             esRequest.setPageNumber(0);
             esRequest.setPageSize(10000);
