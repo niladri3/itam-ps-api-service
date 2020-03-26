@@ -145,5 +145,19 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
     }
     */
 
+    @Override
+    public AssetDetails getAssetDetailsForTrafficSummary(String customerUUID, String assetUUID) throws ITAMCassandraException {
+        try {
+
+            /*return assetDetailsAccessor.getAssetScannerDetails(customerUUID,assetUUID).one();*/
+
+            return assetDetailsAccessor.getAssetDetailsForTrafficSummary(customerUUID,assetUUID).one();
+           // return null;
+        } catch (Exception e) {
+            monitoringConfig.getCassandraReadExceptionMeter().mark();
+            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
+        }
+    }
+
 }
 

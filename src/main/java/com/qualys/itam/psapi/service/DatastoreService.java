@@ -25,16 +25,15 @@ import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.exception.ValidationException;
 import com.qualys.itam.psapi.model.Cassandra.*;
 import com.qualys.itam.psapi.model.elasticsearch.*;
-import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
-import com.qualys.itam.psapi.response.ITAMGrpByResponse;
-import com.qualys.itam.psapi.response.ITAMPSAssetSearchResponse;
-import com.qualys.itam.psapi.response.PassiveScannerListResponseEntry;
+import com.qualys.itam.psapi.response.*;
 import com.qualys.itam.psapi.service.helper.sort.asset.*;
 import com.qualys.itam.psapi.service.util.AssetESUtils;
 import com.qualys.itam.psapi.util.APIUtils;
 import com.qualys.itam.psapi.util.CollectionUtils;
 import com.qualys.itam.schema.dto.TagDto;
 import com.qualys.itam.schema.dto.catalog.*;
+import com.qualys.itam.schema.dto.udt.Asset;
+import com.qualys.itam.schema.dto.udt.Hardware;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -2414,6 +2413,80 @@ public class DatastoreService {
         }
 
         return itamGrpByResponse;
+    }
+
+
+    public AssetDetailsForTrafficSummaryResponse getAssetDetailsForTrafficSummary(String customerUUID, String assetUUID) {
+
+        AssetDetailsForTrafficSummaryResponse assetDetailsForTrafficSummaryResponse = new AssetDetailsForTrafficSummaryResponse();
+
+        try {
+           AssetDetails assetDetails =  itamPSAssetCassandraService.getAssetDetailsForTrafficSummary(customerUUID, assetUUID);
+           assetDetailsForTrafficSummaryResponse.setAssetFoundFlag(true);
+           if(assetDetails == null ){
+
+               ElasticResult elasticResult = itamAssetElasticSearchService.getAssetDetailsForTrafficSummary(customerUUID,assetUUID);
+               LinkedList<Map<String ,Object>> elasticResultMap = elasticResult.getData();
+
+               if(elasticResultMap.isEmpty() || elasticResultMap == null) {
+                    assetDetailsForTrafficSummaryResponse.setAssetFoundFlag(false);
+               }else{
+
+                   for (Map<String, Object> esResultEntry : elasticResultMap) {
+                       if (esResultEntry.containsKey("asset")) {
+                           Map<String, Object> assetMap = (Map<String, Object>) esResultEntry.get("asset");
+                           if (assetMap.containsKey("name")) {
+                               assetDetailsForTrafficSummaryResponse.setAssetName((String) assetMap.get("name"));
+                           }
+                           if (assetMap.containsKey("address")) {
+                               assetDetailsForTrafficSummaryResponse.setIpAddress((String) assetMap.get("address"));
+                           }
+                           if (assetMap.containsKey("macAddress")) {
+                               assetDetailsForTrafficSummaryResponse.setMacAddress((String) assetMap.get("macAddress"));
+                           }
+                           if (assetMap.containsKey("lastLoggedOnUser")) {
+                               assetDetailsForTrafficSummaryResponse.setLastLoggedOnUser((String) assetMap.get("lastLoggedOnUser"));
+                           }
+                       }
+
+                       if (esResultEntry.containsKey("lastSeen")) {
+                           assetDetailsForTrafficSummaryResponse.setLastSeen((Long)esResultEntry.get("lastSeen"));
+                       }
+
+                       if (esResultEntry.containsKey("hardware")) {
+                           Map<String, Object> hardwareMap = (Map<String, Object>) esResultEntry.get("hardware");
+                           if (hardwareMap.containsKey("category")) {
+                               assetDetailsForTrafficSummaryResponse.setHwCategory((String) esResultEntry.get("category"));
+                           }
+                       if(hardwareMap.containsKey("model")) {
+                           assetDetailsForTrafficSummaryResponse.setHwModel((String)esResultEntry.get("model"));
+                       }
+
+                       }
+                   }
+               }
+           }else{
+               PSAsset asset = assetDetails.getAsset();
+               if(asset != null) {
+                   assetDetailsForTrafficSummaryResponse.setAssetName(asset.getName());
+                   assetDetailsForTrafficSummaryResponse.setMacAddress(asset.getMacAddress());
+                   assetDetailsForTrafficSummaryResponse.setIpAddress(asset.getAddress());
+                   assetDetailsForTrafficSummaryResponse.setLastLoggedOnUser(asset.getLastLoggedOnUser());
+               }
+
+               PSHardware hardware = assetDetails.getHardware();
+               if(hardware != null){
+                   assetDetailsForTrafficSummaryResponse.setHwCategory(hardware.getCategory());
+                   assetDetailsForTrafficSummaryResponse.setHwModel(hardware.getModel());
+               }
+
+           }
+        }catch (Exception e){
+            log.error(" Exception occurred while building the response for assetDetails of traffic summary for customer[{}] and asset [{}]",customerUUID,assetUUID, e);
+
+        }
+
+        return assetDetailsForTrafficSummaryResponse;
     }
 
 
