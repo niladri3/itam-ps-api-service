@@ -86,6 +86,9 @@ public class DatastoreService {
     @Autowired
     TagCache tagCache;
 
+    @Autowired
+    private APIUtils apiUtils;
+
     /*
     // Get list of aset ids and total count from elastic search
     // Retrieve asset details and other details from cassandra
@@ -2456,12 +2459,35 @@ public class DatastoreService {
                        if (esResultEntry.containsKey("hardware")) {
                            Map<String, Object> hardwareMap = (Map<String, Object>) esResultEntry.get("hardware");
                            if (hardwareMap.containsKey("category")) {
-                               assetDetailsForTrafficSummaryResponse.setHwCategory((String) esResultEntry.get("category"));
+                               assetDetailsForTrafficSummaryResponse.setHwCategory((String) hardwareMap.get("category"));
                            }
                        if(hardwareMap.containsKey("model")) {
-                           assetDetailsForTrafficSummaryResponse.setHwModel((String)esResultEntry.get("model"));
+                           assetDetailsForTrafficSummaryResponse.setHwModel((String)hardwareMap.get("model"));
                        }
 
+                       }
+
+                       if (esResultEntry.containsKey("operatingSystem")) {
+                           Map<String, Object> OsMap = (Map<String, Object>) esResultEntry.get("operatingSystem");
+                           if (OsMap.containsKey("fullName")) {
+                               assetDetailsForTrafficSummaryResponse.setOsFullName((String) OsMap.get("fullName"));
+                           }
+                       }
+
+                       if(esResultEntry.containsKey("tagIds")){
+                           //Set<Long> tagIdsSet = (Set<Long>) esResultEntry.get("tagIds");
+                           List<Integer> tagIds =  (List<Integer>)esResultEntry.get("tagIds");
+                           //List<Long>tagIds = (List<Long>) tagIdsMap.get("tagIds");
+                           //List<Long> tagIds = (List<Long>) assetDetails.getTagIds();
+                           Set<Integer> tagIdsSet = new HashSet<>();
+
+                           for(Integer tagId : tagIds){
+                               tagIdsSet.add(tagId);
+                           }
+                           if(tagIdsSet != null || !(tagIdsSet.isEmpty())){
+                               List<TagInfo> tagInfoList = apiUtils.getTagDetailsForTagIds(tagIdsSet);
+                               assetDetailsForTrafficSummaryResponse.setTagDetails(tagInfoList);
+                           }
                        }
                    }
                }
@@ -2479,6 +2505,24 @@ public class DatastoreService {
                    assetDetailsForTrafficSummaryResponse.setHwCategory(hardware.getCategory());
                    assetDetailsForTrafficSummaryResponse.setHwModel(hardware.getModel());
                }
+
+               PSOperatingSystem operatingSystem = assetDetails.getOperatingSystem();
+               if(operatingSystem != null){
+                   assetDetailsForTrafficSummaryResponse.setOsFullName(operatingSystem.getFullName());
+               }
+
+
+               if(assetDetails.getTagIds() != null){
+                   List<Long> tagIds = (List<Long>) assetDetails.getTagIds();
+                   Set<Integer> tagIdsSet = new HashSet<>();
+
+                   for(Long tagId : tagIds){
+                       tagIdsSet.add(tagId.intValue());
+                   }
+                   List<TagInfo> tagInfoList = apiUtils.getTagDetailsForTagIds(tagIdsSet);
+                   assetDetailsForTrafficSummaryResponse.setTagDetails(tagInfoList);
+               }
+
 
            }
         }catch (Exception e){

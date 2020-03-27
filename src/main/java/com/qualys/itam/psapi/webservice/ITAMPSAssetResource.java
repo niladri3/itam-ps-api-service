@@ -904,7 +904,7 @@ public class ITAMPSAssetResource {
         }
 
 
-        return GenericRESTResponseHandler.generateResponseJSON(assetDetailsForTrafficSummaryResponse);
+        return GenericRESTResponseHandler.generateResponseJSON(assetDetailsForTrafficSummaryResponse,false);
     }
 
 }
