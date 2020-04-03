@@ -31,8 +31,14 @@ public class Constants {
     public static final String ES_TRAFFIC_INDEX_NAME_DATE_PATTERN = "yyyy-MM-dd";
     public static final String TRAFFIC_STATIC_INDEX = "itam-ps-traffic-2018-01-01";
     public static final String TRAFFIC_ES_TYPE = "pstraffic";
+    public static final String TRAFFIC_ES_TYPE_V2 = "traffic";
     public static final String TRAFFIC_VOLUME_SORT_PARAM = "[{\"timestamp\":\"asc\"}]";
+    public static final String TRAFFIC_SORT_DESC = "[{\"timestamp\":\"desc\"}]";
     public static final int ES_MAX_SEARCH_RECORDS_SIZE = 10000;
+
+    //Named Query:
+    public static final String SOURCE_ASSET_QUERY = "source";
+    public static final String DESTINATION_ASSET_QUERY = "destination";
 
 
     public static Map<String, String> trafficSummaryTokens = new HashMap<String, String>(){{
@@ -47,7 +53,19 @@ public class Constants {
         put("traffic.family", "serviceFamily");
         put("traffic.type", "trafficAs");
     }};
-
+    public static Map<String, String> trafficSummaryTokensV2 = new HashMap<String, String>(){{
+        put("traffic.timestamp", "timestamp");
+        put("traffic.total", "total");
+        put("traffic.ingress", "rxBytes");
+        put("traffic.egress", "txBytes");
+        put("traffic.port", "destinationAsset.port");
+        put("traffic.protocol", "protocol");
+        put("traffic.service", "detectedService");
+        put("traffic.application", "serverApplication");
+        put("traffic.family", "serviceFamily");
+//        put("traffic.type", "trafficAs");
+        put("trafficAs", "traffic.type");
+    }};
     public static Map<String, String> openPortsSummaryTokens = new HashMap<String, String>(){{
         put("openPorts.port", "openPorts.port");
         put("openPorts.protocol", "openPorts.protocol");
@@ -57,12 +75,17 @@ public class Constants {
     }};
 
     public static Map<String, String> portsTrafficTokens = new HashMap<String, String>(){{
+        put("openPorts.port", "destinationAsset.port");
+        put("openPorts.protocol", "protocol");
+        put("openPorts.detectedService", "detectedService");
+        put("openPorts.description", "detectedServiceDescription");
+    }};
+    public static Map<String, String> portsTrafficTokensV2 = new HashMap<String, String>(){{
         put("openPorts.port", "serverPort");
         put("openPorts.protocol", "protocol");
         put("openPorts.detectedService", "detectedService");
         put("openPorts.description", "detectedServiceDescription");
     }};
-
     // asset sort tokens
     public static final String ORDERBYASSET_NAME = "asset";
     public static final String ORDERBYASSET_INVENTORY_LASTUPDATED = "inventory";
