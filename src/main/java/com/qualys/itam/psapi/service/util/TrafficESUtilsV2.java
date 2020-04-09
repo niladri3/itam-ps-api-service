@@ -167,7 +167,7 @@ public class TrafficESUtilsV2 {
     private static RangeQueryBuilder timestampQueryBuilder(String startTs, String endTs) {
         String formattedStartDate = APIUtils.formatDateFromLong(startTs, Constants.ES_FIELD_DATE_PATTERN);
         String formattedEndDate = APIUtils.formatDateFromLong(endTs, Constants.ES_FIELD_DATE_PATTERN);
-      RangeQueryBuilder queryBuilder=QueryBuilders.rangeQuery("timestamp").format(Constants.ES_FIELD_DATE_PATTERN).from(formattedStartDate,true).to(formattedEndDate,true)
+      RangeQueryBuilder queryBuilder=QueryBuilders.rangeQuery("startTime").format(Constants.ES_FIELD_DATE_PATTERN).from(formattedStartDate,true).to(formattedEndDate,true)
               .boost(1);
       return queryBuilder;
     }
@@ -180,14 +180,15 @@ public class TrafficESUtilsV2 {
      */
     private static String buildTimestampFilter(String startTs, String endTs) {
         String formattedStartDate = "\"" + APIUtils.formatDateFromLong(startTs, Constants.ES_FIELD_DATE_PATTERN) + "\"";
-        String formattedEndDate = "\"" + APIUtils.formatDateFromLong(endTs, Constants.ES_FIELD_DATE_PATTERN) + "\"";
+        String formattedEndDate = "\"" + APIUtils.formatDateFromLong(endTs,  Constants.ES_FIELD_DATE_PATTERN) + "\"";
         String timeStampFilter = "";
         if (!StringUtils.isEmpty(formattedStartDate) && !StringUtils.isEmpty(formattedEndDate)) {
-            timeStampFilter = " timestamp: [" + formattedStartDate + ".." + formattedEndDate + "]";
+            timeStampFilter = "(startTime>=" + formattedStartDate + ")";
+//            timeStampFilter = " startTime: [" + formattedStartDate + ".." + formattedEndDate + "]";
         } else if (!StringUtils.isEmpty(formattedStartDate) && StringUtils.isEmpty(formattedEndDate)) {
-            timeStampFilter = " timestamp >=" + formattedStartDate;
+            timeStampFilter = " startTime >=" + formattedStartDate;
         } else if (StringUtils.isEmpty(formattedStartDate) && !StringUtils.isEmpty(formattedEndDate)) {
-            timeStampFilter = " timestamp <=" + formattedEndDate;
+            timeStampFilter = " endTime <=" + formattedEndDate;
         }
         return timeStampFilter;
     }

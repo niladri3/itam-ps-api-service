@@ -175,7 +175,7 @@ public class ElasticSearchService extends AbstractElasticService {
             try {
                 QqlInterpreter qqlInterpreter = getQQLInterpreter();
                 if(!StringUtils.isEmpty(filterQuery))
-                  builders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, esConfig.qqlParserContext(esConfig.getEsTrafficType()).getCtx())).factory().call();
+                  builders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, esConfig.qqlParserContext(type).getCtx())).factory().call();
 
                 BoolQueryBuilder boolQueryBuilder=QueryBuilders.boolQuery();
 
@@ -437,7 +437,7 @@ public class ElasticSearchService extends AbstractElasticService {
 
             if (elasticSearchRequest.getFilter() != null) {
                 QqlInterpreter qqlInterpreter = getQQLInterpreter();
-                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), esConfig.qqlParserContext(esConfig.getEsTrafficType()).getCtx())).factory().call();
+                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), esConfig.qqlParserContext(type).getCtx())).factory().call();
 
                 if (builders != null)
                     builders.forEach(searchRequestBuilder::setQuery);
