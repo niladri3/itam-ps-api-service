@@ -2013,12 +2013,12 @@ public class DatastoreService {
         for (TrafficVolume trafficVolume : parsedTrafficVolumeList) {
 
             ingressList.add(new ArrayList(){{
-                add(trafficVolume.getTimestamp());
+                add(trafficVolume.getStartTime());
                 add(trafficVolume.getRxBytes());
             }});
 
             egressList.add(new ArrayList(){{
-                add(trafficVolume.getTimestamp());
+                add(trafficVolume.getStartTime());
                 add(trafficVolume.getTxBytes());
             }});
         }
@@ -2044,21 +2044,21 @@ public class DatastoreService {
                         TrafficVolume trafficVolume = objectMapper.convertValue(doc, TrafficVolume.class);
                         if(Arrays.asList(searchHit.getMatchedQueries()).contains(Constants.SOURCE_ASSET_QUERY)){
                             ingressList.add(new ArrayList(){{
-                                add(trafficVolume.getTimestamp());
+                                add(trafficVolume.getStartTime());
                                 add(trafficVolume.getRxBytes());
                             }});
                             egressList.add(new ArrayList(){{
-                                add(trafficVolume.getTimestamp());
+                                add(trafficVolume.getStartTime());
                                 add(trafficVolume.getTxBytes());
                             }});
                         }else if(Arrays.asList(searchHit.getMatchedQueries()).contains(Constants.DESTINATION_ASSET_QUERY)){
 //                            TrafficESUtilsV2.swapTrafficVolume(trafficVolume);
                             ingressList.add(new ArrayList(){{
-                                add(trafficVolume.getTimestamp());
+                                add(trafficVolume.getStartTime());
                                 add(trafficVolume.getTxBytes());
                             }});
                             egressList.add(new ArrayList(){{
-                                add(trafficVolume.getTimestamp());
+                                add(trafficVolume.getStartTime());
                                 add(trafficVolume.getRxBytes());
                             }});
                         }

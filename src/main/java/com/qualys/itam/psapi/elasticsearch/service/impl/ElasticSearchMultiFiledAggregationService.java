@@ -184,7 +184,7 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
                                 Sum first = (Sum) bucket.getAggregations().get(groupByQuery.getGroupByField());
                                 fieldMap.put(getAggregationBucketFieldName(elasticSearchRequest.getCustomAggregationBucketMapping(),
                                         groupByQuery.getGroupByField()), "" + Double.valueOf(first.getValue()).longValue());
-                                total=total+Double.valueOf(first.getValue()).longValue();
+                                total=total+Double.valueOf(first.getValue()).longValue();//TODO : Remove this, start using totalBytes instead
                                 break;
                             //Note: as of now only added support of SUM agg, can add as needed
                             default :  throw new ITAMElasticSearchException("Operation not yet supported." + groupByQuery.getOperation());

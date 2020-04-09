@@ -55,6 +55,9 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
     private ObjectMapper objectMapper;
 
     private static final String[] SOURCE_FIELDS_TRAFFIC_VOLUME= {"rxBytes","txBytes","startTime"};
+    private static final String[] SOURCE_FIELDS_TRAFFIC_TABLE= {"rxBytes","txBytes","startTime","destinationAsset.port","protocol",
+            "destinationAsset.address","sourceAsset.address","destinationAsset.labels","sourceAsset.labels",
+            "destinationAsset.assetStatus","sourceAsset.assetStatus"};
 
     @Autowired
     @Qualifier("ESMultiFieldAggs")
@@ -193,7 +196,7 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
             esRequest.setPageNumber(0);
             esRequest.setPageSize(10000);
             //TODO take care of nulls being passed.
-            ElasticResult elasticResult = elasticSearchService.paginationSearch(esRequest, Constants.TRAFFIC_ES_TYPE_V2, esTrafficStaticIndexName, null,null,trafficIndices.toArray(new String[trafficIndices.size()]));
+            ElasticResult elasticResult = elasticSearchService.paginationSearch(esRequest, Constants.TRAFFIC_ES_TYPE_V2, esTrafficStaticIndexName, SOURCE_FIELDS_TRAFFIC_TABLE,null,trafficIndices.toArray(new String[trafficIndices.size()]));
 
             trafficDetailsList = parseTrafficDetailsFromESResult(elasticResult,trafficType);
             entry.setDetailsList(trafficDetailsList);
