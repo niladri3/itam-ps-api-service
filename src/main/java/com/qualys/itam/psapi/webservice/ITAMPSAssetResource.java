@@ -48,7 +48,7 @@ import java.util.Set;
 public class ITAMPSAssetResource {
 
     private static final String DEFAULT_TRAFFIC_HISTOGRAM_INTERVAL = "5m";
-    private static final String DEFAULT_TRAFFIC_HISTOGRAM_DATE_FIELD = "timestamp";
+    private static final String DEFAULT_TRAFFIC_HISTOGRAM_DATE_FIELD = "startTime";
     @Autowired
     private DatastoreService datastoreService;
 

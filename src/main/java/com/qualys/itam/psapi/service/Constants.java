@@ -33,7 +33,7 @@ public class Constants {
     public static final String TRAFFIC_ES_TYPE = "pstraffic";
     public static final String TRAFFIC_ES_TYPE_V2 = "traffic";
     public static final String TRAFFIC_VOLUME_SORT_PARAM = "[{\"timestamp\":\"asc\"}]";
-    public static final String TRAFFIC_SORT_DESC = "[{\"timestamp\":\"desc\"}]";
+    public static final String TRAFFIC_SORT_DESC = "[{\"startTime\":\"desc\"}]";
     public static final int ES_MAX_SEARCH_RECORDS_SIZE = 10000;
 
     //Named Query:
@@ -54,7 +54,7 @@ public class Constants {
         put("traffic.type", "trafficAs");
     }};
     public static Map<String, String> trafficSummaryTokensV2 = new HashMap<String, String>(){{
-        put("traffic.timestamp", "timestamp");
+        put("traffic.timestamp", "startTime");
         put("traffic.total", "total");
         put("traffic.ingress", "rxBytes");
         put("traffic.egress", "txBytes");

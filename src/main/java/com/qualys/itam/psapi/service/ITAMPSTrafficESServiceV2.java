@@ -54,7 +54,7 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
     @Autowired
     private ObjectMapper objectMapper;
 
-    private static final String[] SOURCE_FIELDS_TRAFFIC_VOLUME= {"rxBytes","txBytes","timestamp"};
+    private static final String[] SOURCE_FIELDS_TRAFFIC_VOLUME= {"rxBytes","txBytes","startTime"};
 
     @Autowired
     @Qualifier("ESMultiFieldAggs")
@@ -76,7 +76,7 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
         esRequest.setFilter(modifiedQuery);
         esRequest.setPageSize(Constants.ES_MAX_SEARCH_RECORDS_SIZE);
         // Set sort param
-        esRequest.setSortParam(Constants.TRAFFIC_VOLUME_SORT_PARAM);
+        esRequest.setSortParam(Constants.TRAFFIC_SORT_DESC);
         esRequest.setNeedNestedTotalCount(false);
         ElasticResult elasticResult = elasticSearchService.paginationSearch(esRequest, Constants.TRAFFIC_ES_TYPE_V2, esTrafficStaticIndexName,SOURCE_FIELDS_TRAFFIC_VOLUME,queryBuilders,trafficIndices.toArray(new String[trafficIndices.size()]));
         return elasticResult;
@@ -240,7 +240,7 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
         modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
         List<GroupByQuery> grpQueryList = new ArrayList<>();
         GroupByQuery query = new GroupByQuery();
-        query.setGroupByField("timestamp");
+        query.setGroupByField("startTime");
         query.setOperation("MAX");
         grpQueryList.add(query);
 

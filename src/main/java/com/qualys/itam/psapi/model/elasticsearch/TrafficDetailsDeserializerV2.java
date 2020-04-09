@@ -35,7 +35,7 @@ public class TrafficDetailsDeserializerV2 extends StdDeserializer<TrafficDetails
         /*
         * set common fields
         * */
-        JsonNode timeStamp = sourceNode.get("timestamp");
+        JsonNode timeStamp = sourceNode.get("startTime");
         if (timeStamp != null && !(timeStamp instanceof NullNode)) {
             trafficDetails.setTimestamp(timeStamp.asLong());
         }

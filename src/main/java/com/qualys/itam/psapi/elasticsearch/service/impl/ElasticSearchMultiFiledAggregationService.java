@@ -53,7 +53,7 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
 
             if (elasticSearchRequest.getFilter() != null) {
                 QqlInterpreter qqlInterpreter = getQQLInterpreter();
-                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), esConfig.qqlParserContext(esConfig.getEsTrafficType()).getCtx())).factory().call();
+                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), esConfig.qqlParserContext(type).getCtx())).factory().call();
                 if (builders != null)
                     builders.forEach(searchRequestBuilder::setQuery);
             }
