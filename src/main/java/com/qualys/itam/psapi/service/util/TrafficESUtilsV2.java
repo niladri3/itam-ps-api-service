@@ -183,7 +183,7 @@ public class TrafficESUtilsV2 {
         String formattedEndDate = "\"" + APIUtils.formatDateFromLong(endTs,  Constants.ES_FIELD_DATE_PATTERN) + "\"";
         String timeStampFilter = "";
         if (!StringUtils.isEmpty(formattedStartDate) && !StringUtils.isEmpty(formattedEndDate)) {
-            timeStampFilter = "(startTime>=" + formattedStartDate + ")";
+            timeStampFilter = "(startTime>=" + formattedStartDate + ") AND (endTime<=" + formattedEndDate +")";
 //            timeStampFilter = " startTime: [" + formattedStartDate + ".." + formattedEndDate + "]";
         } else if (!StringUtils.isEmpty(formattedStartDate) && StringUtils.isEmpty(formattedEndDate)) {
             timeStampFilter = " startTime >=" + formattedStartDate;
