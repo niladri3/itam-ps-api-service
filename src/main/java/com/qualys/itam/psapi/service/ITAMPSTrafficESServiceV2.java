@@ -72,9 +72,9 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
         // build and set filter
        // String modifiedQuery = TrafficESUtilsV2.buildSearchFilterTemp(customerUUID, assetUUIDs, filterQuery, startTs, endTs);
         QueryBuilder queryBuilders=TrafficESUtilsV2.buildNamedQuery(customerUUID,assetUUIDs,filterQuery, startTs, endTs);
-        String modifiedQuery = TrafficESUtilsV2.modifySearchFilter(assetUUIDs,filterQuery, startTs, endTs);
+        String modifiedQuery =this.replaceTrafficSummaryTokens(filterQuery);
 //        modifiedQuery=TrafficESUtilsV2.removeTrafficTypeToken(modifiedQuery);
-        modifiedQuery = this.replaceTrafficSummaryTokens(modifiedQuery);
+        modifiedQuery =  TrafficESUtilsV2.modifySearchFilter(assetUUIDs,modifiedQuery, startTs, endTs);
         modifiedQuery = this.manipulateTrafficValues(modifiedQuery);
         esRequest.setFilter(modifiedQuery);
         esRequest.setPageSize(Constants.ES_MAX_SEARCH_RECORDS_SIZE);
@@ -88,9 +88,8 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
     public ElasticResult countQueryForDiffAggTypes(String customerUUID, List<String> assetUUIDs, String filterQuery, List<GroupByQuery> groupByList, String startTs, String endTs) {
         List<String> trafficIndices = trafficESUtils.getIndexNamesForTSRange(customerUUID,startTs, endTs);
         ElasticSearchRequest esRequest = new ElasticSearchRequest();
-
-        String modifiedQuery = TrafficESUtilsV2.buildSearchFilter(customerUUID, assetUUIDs, filterQuery, startTs, endTs,"client");
-        modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
+        String modifiedQuery = replaceTrafficSummaryTokens(filterQuery);
+        modifiedQuery = TrafficESUtilsV2.buildSearchFilter(customerUUID, assetUUIDs, modifiedQuery, startTs, endTs,"client");
         modifiedQuery = manipulateTrafficValues(modifiedQuery);
         esRequest.setFilter(modifiedQuery);
         esRequest.setGroupByQueryList(groupByList);
@@ -100,8 +99,8 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
         Timer.Context esContext = monitoringConfig.getEsTotalTrafficTimer().time();
         ElasticResult elasticResultClient = elasticSearchService.countQueryForDiffAggTypes(esRequest, Constants.TRAFFIC_ES_TYPE_V2, trafficIndices.toArray(new String [trafficIndices.size()]));
 
-        modifiedQuery = TrafficESUtilsV2.buildSearchFilter(customerUUID, assetUUIDs, filterQuery, startTs, endTs,"server");
-        modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
+        modifiedQuery = replaceTrafficSummaryTokens(filterQuery);
+        modifiedQuery = TrafficESUtilsV2.buildSearchFilter(customerUUID, assetUUIDs, modifiedQuery, startTs, endTs,"server");
         modifiedQuery = manipulateTrafficValues(modifiedQuery);
         esRequest.setFilter(modifiedQuery);
         esRequest.setGroupByQueryList(groupByList);
@@ -141,8 +140,8 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
         esRequest.setCustomAggregationBucket(new HashMap(){{
             put("trafficAs","Client");
         }});
-        String modifiedQuery = TrafficESUtilsV2.buildSearchFilter(customerUUID, assetUUIDs, filterQuery, startTs, endTs,"client");
-        modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
+        String modifiedQuery = replaceTrafficSummaryTokens(filterQuery);
+        modifiedQuery = TrafficESUtilsV2.buildSearchFilter(customerUUID, assetUUIDs, modifiedQuery, startTs, endTs,"client");
         modifiedQuery = manipulateTrafficValues(modifiedQuery);
         esRequest.setFilter(modifiedQuery);
         esRequest.setNeedNestedTotalCount(false);
@@ -150,8 +149,8 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
         responseEntryListClient = readExpandedRows(responseEntryListClient, customerUUID, assetUUIDs, modifiedQuery, startTs, endTs, trafficIndices,"client");
         //TODO: should create new request object?
         //TODO: call client and server query in parallel?
-        modifiedQuery = TrafficESUtilsV2.buildSearchFilter(customerUUID, assetUUIDs, filterQuery, startTs, endTs,"server");
-        modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
+        modifiedQuery = replaceTrafficSummaryTokens(filterQuery);
+        modifiedQuery = TrafficESUtilsV2.buildSearchFilter(customerUUID, assetUUIDs, modifiedQuery, startTs, endTs,"server");
         modifiedQuery = manipulateTrafficValues(modifiedQuery);
         esRequest.setFilter(modifiedQuery);
         esRequest.setCustomAggregationBucket(new HashMap(){{
@@ -234,13 +233,13 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
     public ElasticResult openPortMaxTSFromTraffic(String customerUUID, String assetUUID, String filterQuery, String startTs, String endTs, DestinationPort port) {
         List<String> trafficIndices = trafficESUtils.getIndexNamesForTSRange(customerUUID,startTs, endTs);
         // build and set filter
-        String modifiedQuery = TrafficESUtilsV2.buildSearchFilter(customerUUID, new ArrayList<String>(){{add(assetUUID);}}, filterQuery, startTs, endTs,"server");
+        String modifiedQuery = replaceTrafficSummaryTokens(filterQuery);
+        modifiedQuery = TrafficESUtilsV2.buildSearchFilter(customerUUID, new ArrayList<String>(){{add(assetUUID);}}, modifiedQuery, startTs, endTs,"server");
 
         modifiedQuery = translateOpenPortsIntoTraffic(modifiedQuery);
         modifiedQuery = modifiedQuery + " and destinationAsset.port :`" + port.getPort() + "`"
                         + " and protocol:`" + port.getProtocol() + "`"
                         + (!StringUtils.isEmpty(port.getService())? " and detectedService : `" + port.getService() + "`" : " and detectedService is null");
-        modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
         List<GroupByQuery> grpQueryList = new ArrayList<>();
         GroupByQuery query = new GroupByQuery();
         query.setGroupByField("startTime");
