@@ -161,7 +161,7 @@ public class ITAMAssetElasticSearchService {
             elasticPaginationRequest.setPageSize(pageSize);
             elasticPaginationRequest.setSortParam(sort);
 
-            return elasticSearchService.paginationSearch(elasticPaginationRequest, esConfig.getEsPSAssetDocumentType(), esConfig.getEsPSAssetStaticIndexName(), CollectionUtils.getArray(esConfig.getEsPSAssetStaticIndexName()));
+            return elasticSearchService.paginationSearch(elasticPaginationRequest, esConfig.getEsPSAssetDocumentType(), esConfig.getEsPSAssetStaticIndexName(),null,null, CollectionUtils.getArray(esConfig.getEsPSAssetStaticIndexName()));
         } /*catch (ElasticIndexException ie) {
             throw new ElasticsearchException(ElasticsearchErrorCode.ELASTIC_NODE_NOT_AVAILABLE_EXCEPTION, ie);
         } */ catch (Exception ex) {
@@ -681,6 +681,29 @@ public class ITAMAssetElasticSearchService {
 
         log.info("Grouping assets in ES on type [{}] and index [{}]", esIndexType, CollectionUtils.getArray(esIndexName));
         return elasticSearchService.countQueryWithSubAggs(customerUUID, elasticSearchRequest, filter, outerType, innerType, esIndexType, mappingIndex, CollectionUtils.getArray(esIndexName));
+    }
+
+    public ElasticResult getAssetDetailsForTrafficSummary(String customerUUID, String assetUUID){
+
+        ElasticSearchRequest elasticSearchRequest = new ElasticSearchRequest();
+
+        String esIndexName = psCustomerIndexProvider.getCustomerIndexName(customerUUID);
+        IndexKey mappingIndex = IndexKey.of(esConfig.getEsIndexName(), esConfig.getEsIndexDocumentType(), Optional.absent());
+        StringBuilder queryBuilder = new StringBuilder();
+        queryBuilder.append(IS_VISIBLE_DELETED_INVENTORIED_FILTER_FOR_ASSETS).append(" AND ");
+
+        queryBuilder.append(" customerUUID: `" + customerUUID+ "`  AND assetMergeHistory.assetUUID.keyword: `" + assetUUID + "` ");
+        String modifiedFilterQuery = queryBuilder.toString();
+
+        modifiedFilterQuery = elasticSearchService.replaceUserTokens(modifiedFilterQuery);
+        log.info("Search filter to be sent to QQL : [{}]", modifiedFilterQuery);
+        if (elasticSearchService.isValidQQLFilter(modifiedFilterQuery)) {
+            elasticSearchRequest.setFilter(modifiedFilterQuery);
+        }
+
+        ElasticResult elasticResult= elasticSearchService.getAssetDetailsForTrafficSummary(customerUUID,elasticSearchRequest,esConfig.getEsPSAssetDocumentType(), esConfig.getEsPSAssetStaticIndexName(), CollectionUtils.getArray(esIndexName));
+
+      return elasticResult;
     }
 
 }

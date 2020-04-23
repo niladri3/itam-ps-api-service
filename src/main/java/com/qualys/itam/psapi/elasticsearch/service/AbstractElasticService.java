@@ -24,18 +24,18 @@ public class AbstractElasticService {
     protected QueryQqlFactory queryQqlFactory;
 
     @Autowired
-    Client client;
+    protected Client client;
 
     @Autowired
-    RetryTemplate elasticRetryTemplate;
+    protected RetryTemplate elasticRetryTemplate;
 
-    static Map<String, Map<String, Object>> fieldMappings = new HashMap<>();
-
-    @Autowired
-    ElasticSearchConfig esConfig;
+    protected static Map<String, Map<String, Object>> fieldMappings = new HashMap<>();
 
     @Autowired
-    ElasticSearchFactory elasticSearchFactory;
+    protected ElasticSearchConfig esConfig;
+
+    @Autowired
+    protected ElasticSearchFactory elasticSearchFactory;
 
     @Autowired
     private SearchTokenMapping searchTokenMappingConfig;
@@ -120,7 +120,7 @@ public class AbstractElasticService {
         String updatedQuery = query;
 
         if (!StringUtils.isEmpty(updatedQuery)) {
-            for (Map.Entry<String, String> tokenMapping : Constants.portsTrafficTokens.entrySet()) {
+            for (Map.Entry<String, String> tokenMapping : Constants.portsTrafficTokensV2.entrySet()) {
                 updatedQuery = updatedQuery.replaceAll(tokenMapping.getKey() + "\\s*:(?!\\s*\\()", tokenMapping.getValue() + ":")
                         .replaceAll(tokenMapping.getKey() + " \\s*is null\\s*", tokenMapping.getValue() + " is null ");
             }
@@ -135,13 +135,15 @@ public class AbstractElasticService {
      */
     public String manipulateTrafficValues(String query) {
         String finalString = query;
-        for (String searchToken : searchTokenMappingConfig.getTrafficValueTokens()) {
-            Pattern p = Pattern.compile("(\\b" + searchToken + "\\b\\s*)((:)|(>=)|(<=)|(>)|(<))((\\s*)(([0-9]*['.']?[0-9]*)(.*?\\s*))((\\s|$)))");
+        if(!StringUtils.isEmpty(query)) {
+            for (String searchToken : searchTokenMappingConfig.getTrafficValueTokens()) {
+                Pattern p = Pattern.compile("(\\b" + searchToken + "\\b\\s*)((:)|(>=)|(<=)|(>)|(<))((\\s*)(([0-9]*['.']?[0-9]*)(.*?\\s*))((\\s|$)))");
 
-            Matcher matcher = p.matcher(finalString);
-            if (matcher.find()) {
-                long mbs = new Double(Double.parseDouble(matcher.group(11))*1024*1024).longValue();
-                finalString = matcher.replaceFirst("$1$2$9"+mbs+"$12$13");
+                Matcher matcher = p.matcher(finalString);
+                if (matcher.find()) {
+                    long mbs = new Double(Double.parseDouble(matcher.group(11)) * 1024 * 1024).longValue();
+                    finalString = matcher.replaceFirst("$1$2$9" + mbs + "$12$13");
+                }
             }
         }
         return finalString;

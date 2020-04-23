@@ -16,6 +16,7 @@ import java.util.List;
  * Created by shinge on 6/13/2018.
  */
 @Component
+@Deprecated //Deprecated since a parallel class for Traffic V2 is added.
 public class TrafficESUtils {
 
 

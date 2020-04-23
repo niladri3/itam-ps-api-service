@@ -1,10 +1,13 @@
 package com.qualys.itam.psapi;
 
 import com.qualys.itam.cache.config.CacheApplicationStarter;
+import com.qualys.itam.datastore.cassandra.provider.CloudViewCustomerProvider;
 import com.qualys.itam.datastore.cassandra.provider.CustomerIndexProvider;
+import com.qualys.itam.datastore.cassandra.provider.CustomerProvider;
 import com.qualys.itam.kafka.config.ApplicationStarter;
 import com.qualys.itam.kafka.config.KafkaInitializer;
 import com.qualys.itam.ps.common.cache.config.PSCacheApplicationStarter;
+import com.qualys.itam.ps.datastore.ITAMDatastoreApplicationStarter;
 import com.qualys.itam.psapi.config.ITAMPSApiConfiguration;
 import com.qualys.itam.service.config.ServiceApplicationStarter;
 import kafka.server.KafkaConfig;
@@ -33,9 +36,9 @@ import java.io.FileOutputStream;
 @EnableConfigurationProperties
 @SpringBootApplication
 @ComponentScan(basePackages = { "com.qualys" },
-        excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, value ={CustomerIndexProvider.class,
-                CacheApplicationStarter.class, ServiceApplicationStarter.class, PSCacheApplicationStarter.class,
-                ApplicationStarter.class}))
+        excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, value ={CustomerProvider.class, CloudViewCustomerProvider.class,
+                CustomerIndexProvider.class,CacheApplicationStarter.class, ServiceApplicationStarter.class, PSCacheApplicationStarter.class,
+                ITAMDatastoreApplicationStarter.class,ApplicationStarter.class}))
 public class ITAMPSAPIServiceMain {
 
    /* @Autowired
