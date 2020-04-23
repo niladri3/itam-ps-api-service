@@ -59,11 +59,10 @@ public class TagTransformerImpl<T extends TransformableEntity> implements Transf
             if (!tgIds.isEmpty()) {
                 List<String> rawTagData = tagCache.getMultiple(tgIds);
                 if (rawTagData != null) {
-
+                    log.info("rawTagData from cache is [{}] for tagIds [{}] ",rawTagData,tgIds);
                     Map tagIdNameMap = populateTagIdNameMap(rawTagData);
                     transformITAMGrpByResponse(groupResult, tagIdNameMap);
                 }
-
 
             }
 
@@ -84,16 +83,19 @@ public class TagTransformerImpl<T extends TransformableEntity> implements Transf
             tgIds.addAll(countMap.keySet());
             if (tgIds != null && !tgIds.isEmpty()) {
                 List<String> rawTagData = tagCache.getMultiple(tgIds);
-                Map tagIdNameMap = populateTagIdNameMap(rawTagData);
-                for(String key:tgIds)
-                {
-                    Object tagName=tagIdNameMap.get(key);
-                    Long count=countMap.get(key);
-                    countMap.remove(key);
-                    if(tagName!=null)
-                    {
-                        countMap.put(tagName.toString(),count);
+                log.info(" ES rawTagData from cache is [{}] for tagIds [{}] ",rawTagData,tgIds);
+                if(rawTagData != null) {
+                    Map tagIdNameMap = populateTagIdNameMap(rawTagData);
+                    for (String key : tgIds) {
+                        Object tagName = tagIdNameMap.get(key);
+                        Long count = countMap.get(key);
+                        countMap.remove(key);
+                        if (tagName != null) {
+                            countMap.put(tagName.toString(), count);
+                        }
                     }
+                }else{
+                    log.warn("Could not find data in cache for tagIds [{}]",tgIds);
                 }
             }
 
@@ -140,9 +142,9 @@ public class TagTransformerImpl<T extends TransformableEntity> implements Transf
 
                 tagIdNameMap.put(tagDto.getTagId() + "", tagDto.getName());
             } catch (IOException e) {
-                log.error("Error while parsing tag data from cache");
+                log.error("Error while parsing tag data [{}] from cache",tagDataString,e);
             } catch (Exception e) {
-                log.error("Error while parsing tag data from cache");
+                log.error("Error while parsing tag data [{}] from cache",tagDataString,e);
             }
         }
 

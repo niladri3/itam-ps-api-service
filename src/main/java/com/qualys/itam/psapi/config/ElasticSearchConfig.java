@@ -84,6 +84,15 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     @Value("${elasticsearch.traffic.static.index.name}")
     private String esTrafficStaticIndexName;
 
+    @Value("${elasticsearch.traffic.index.prefix.v2:itam-traffic-*-v2}")
+    private String esTrafficIndexNamePrefixV2;
+
+    @Value("${elasticsearch.traffic.type.v2:traffic}")
+    private String esTrafficTypeV2;
+
+    @Value("${elasticsearch.traffic.static.index.name.v2:itam-traffic-static-idx}")
+    private String esTrafficStaticIndexNameV2;
+
     @Value("${elasticsearch.asset.index.prefix}")
     private String esPSAssetIndexNamePrefix;
 
@@ -133,6 +142,7 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     public static final String TAG_CUSTOMERUUID_FIELD = "customerUuid";
     private static final String TAG_ES_INDEX = "itam-tag-idx1-v1";
     private static final String TRAFFIC_ES_TYPE = "pstraffic";
+    private static final String TRAFFIC_ES_TYPE_V2 = "traffic";
 
     private HashMap<String, IndexKey> indexKeyMap = new HashMap<>();
 
@@ -150,6 +160,8 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         indexKeyMap.put(TAG_ES_TYPE, IndexKey.of(TAG_ES_INDEX, TAG_ES_TYPE, Optional.absent(), TAG_ES_INDEX, TAG_ES_INDEX));
 
         indexKeyMap.put(TRAFFIC_ES_TYPE, IndexKey.of(esTrafficStaticIndexName, TRAFFIC_ES_TYPE, Optional.absent(), esTrafficStaticIndexName, esTrafficStaticIndexName));
+        //Index for traffic version 2
+        indexKeyMap.put(TRAFFIC_ES_TYPE_V2, IndexKey.of(esTrafficStaticIndexNameV2, TRAFFIC_ES_TYPE_V2, Optional.absent(), esTrafficStaticIndexNameV2, esTrafficStaticIndexNameV2));
 
     }
 

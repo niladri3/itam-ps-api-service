@@ -11,10 +11,7 @@ import com.qualys.itam.psapi.exception.ValidationException;
 import com.qualys.itam.psapi.model.Cassandra.*;
 import com.qualys.itam.psapi.model.elasticsearch.ITAMPSAssetSearchResult;
 import com.qualys.itam.psapi.model.elasticsearch.ScannerInfo;
-import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
-import com.qualys.itam.psapi.response.ITAMGrpByResponse;
-import com.qualys.itam.psapi.response.ITAMPSAssetSearchResponse;
-import com.qualys.itam.psapi.response.PassiveScannerListResponseEntry;
+import com.qualys.itam.psapi.response.*;
 import com.qualys.itam.psapi.service.Constants;
 import com.qualys.itam.psapi.service.DatastoreService;
 import com.qualys.itam.psapi.util.CollectionUtils;
@@ -48,7 +45,7 @@ import java.util.Set;
 public class ITAMPSAssetResource {
 
     private static final String DEFAULT_TRAFFIC_HISTOGRAM_INTERVAL = "5m";
-    private static final String DEFAULT_TRAFFIC_HISTOGRAM_DATE_FIELD = "timestamp";
+    private static final String DEFAULT_TRAFFIC_HISTOGRAM_DATE_FIELD = "startTime";
     @Autowired
     private DatastoreService datastoreService;
 
@@ -119,12 +116,6 @@ public class ITAMPSAssetResource {
 
                 }
 
-            }
-
-            if(userUUID == null){
-                log.error("in list API useruuid [{}] is not provided from ui, this pod is running with older ui",userUUID);
-            }else{
-                log.info("In list API userUUID for customer [{}] is [{}]",customerUUID,userUUID);
             }
 
             /*// TODO : Validations?
@@ -243,9 +234,6 @@ public class ITAMPSAssetResource {
             @RequestParam(name = "pageNumber", required = false) Number pageNumber,
             @RequestParam(name = "pageSize", required = false) Number pageSize) {
 
-        log.info("In count API customer [{}] and useruuid [{}] and filter [{}] and group by [{}] limit [{}] and sort param [{}] interval [{}] and startDate [{}] " +
-                "and endDate [{}] amd page number [{}] and pageSize [{}]",customerUUID,userUUID,filter,groupBy,limit,sort,interval,startDate,endDate,pageNumber,pageSize);
-
         if(pageNumber==null)
             pageNumber=DEFAULT_PAGE_NUMBER;
         if(pageSize==null)
@@ -264,12 +252,6 @@ public class ITAMPSAssetResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.BAD_REQUEST);
             }
             */
-            if(userUUID == null){
-                log.error("In Count API useruuid [{}] is not provided from ui and customer [{}] and  filter [{}] and group by [{}] limit [{}] and sort param [{}] interval [{}] and startDate [{}] " +
-                        " and endDate [{}] amd page number [{}] and pageSize [{}] ",userUUID,customerUUID,filter,groupBy,limit,sort,interval,startDate,endDate,pageNumber,pageSize);
-            }else{
-                log.info("In count API userUUID for customer [{}] is [{}]",customerUUID,userUUID);
-            }
 
             // Logic to make typingConfidence caseInsensitive and introduced unidentified bucket in typingConfidence
 
@@ -377,12 +359,6 @@ public class ITAMPSAssetResource {
 
         Timer.Context context = monitoringConfig.getAssetGroupByTimer().time();
         monitoringConfig.getAssetGroupByMeter().mark();
-
-        if(userUUID == null){
-            log.error("In group by API useruuid [{}] is not provided from ui, this pod is running with older ui",userUUID);
-        }else{
-            log.info("In group by API userUUID for customer [{}] is [{}]",customerUUID,userUUID);
-        }
 
         try {
             ITAMGrpByResponse itamGrpByResponse = datastoreService.groupByAssetInfo(customerUUID,userUUID, groupByToken, filter, limit, sort, startDate, endDate, pageNumber.longValue(), pageSize.longValue());
@@ -893,6 +869,42 @@ public class ITAMPSAssetResource {
         } finally {
             context.stop();
         }
+    }
+
+
+    @RequestMapping(value = "/itampsassetdetails/assetdetails", method = RequestMethod.GET)
+    public ResponseEntity getAssetDetailsForTrafficSummary(
+            @RequestHeader(name = "customerUUD") String customerUUID,
+            @RequestHeader(name = "assetUUD") String assetUUID ){
+
+        AssetDetailsForTrafficSummaryResponse assetDetailsForTrafficSummaryResponse = new AssetDetailsForTrafficSummaryResponse();
+
+        try{
+
+            try {
+                SanityValidator.validateUUIDString(customerUUID);
+            } catch (ValidationException e) {
+                String errorMsg = "Failed to validate customerUUID. " + e.getMessage();
+                log.error(errorMsg, e);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.BAD_REQUEST);
+            }
+            try {
+                SanityValidator.validateUUIDString(assetUUID);
+            } catch (ValidationException e) {
+                String errorMsg = "Failed to validate leAssetId. " + e.getMessage();
+                log.error(errorMsg, e);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.BAD_REQUEST);
+            }
+
+                assetDetailsForTrafficSummaryResponse = datastoreService.getAssetDetailsForTrafficSummary(customerUUID,assetUUID);
+
+        }catch (Exception e){
+            log.error("Error occurred while fetching the asset details for customer [{}] and asset [{}] ",customerUUID,assetUUID,e);
+
+        }
+
+
+        return GenericRESTResponseHandler.generateResponseJSON(assetDetailsForTrafficSummaryResponse,false);
     }
 
 }

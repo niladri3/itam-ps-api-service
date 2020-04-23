@@ -26,10 +26,12 @@ import com.qualys.itam.psapi.elasticsearch.response.SubGroupByResponseEntry;
 import com.qualys.itam.psapi.elasticsearch.util.ElasticSearchUtil;
 import com.qualys.itam.psapi.provider.QueryProvider;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
+import com.qualys.itam.psapi.response.TrafficSearchResponse;
 import com.qualys.itam.psapi.service.Constants;
 import com.qualys.itam.psapi.service.GroupBYOperation;
 import com.qualys.qql.QqlInterpreter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.ArrayUtils;
 import org.elasticsearch.action.search.SearchRequestBuilder;
 import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.action.support.IndicesOptions;
@@ -107,11 +109,11 @@ public class ElasticSearchService extends AbstractElasticService {
      * @return ElasticResult containing count map and data list
      * @throws ITAMElasticSearchException
      */
-    public ElasticResult search(ElasticSearchRequest elasticSearchRequest, String type, String schemaIndex, String... indexName) throws ITAMElasticSearchException {
+    public ElasticResult search(ElasticSearchRequest elasticSearchRequest, String type, String schemaIndex, String[] sourceFields,String... indexName) throws ITAMElasticSearchException {
 
         try {
             //return paginationSearch(elasticSearchRequest.getFilter(), 0, 10, null, type, indexName);
-            return executeSearchRequest(elasticSearchRequest.getFilter(), 0, 10, -1, null, type, schemaIndex, indexName);
+            return executeSearchRequest(elasticSearchRequest.getFilter(), 0, 10, -1, null, type, schemaIndex, sourceFields,null,indexName);
         } catch (ITAMElasticSearchException e) {
             throw e;
         }
@@ -127,10 +129,12 @@ public class ElasticSearchService extends AbstractElasticService {
      * @return ElasticResult count and elastic documents
      * @throws ITAMElasticSearchException
      */
-    public ElasticResult paginationSearch(ElasticPaginationRequest request, String type, String schemaIndex, String... indices) throws ITAMElasticSearchException {
+    public ElasticResult paginationSearch(ElasticPaginationRequest request, String type, String schemaIndex, String[] sourceFields, QueryBuilder customNamedQueryBuilders,
+                                                  String... indices) throws ITAMElasticSearchException {
         try {
             //return paginationSearch(request.getFilter(), request.getPageNumber(), request.getPageSize(), request.getSortParam(), type, indices);
-            return executeSearchRequest(request.getFilter(), request.getPageNumber(), request.getPageSize(), -1, request.getSortParam(), type, schemaIndex, indices);
+            return executeSearchRequest(request.getFilter(), request.getPageNumber(), request.getPageSize(), -1, request.getSortParam(), type, schemaIndex,sourceFields,
+                    customNamedQueryBuilders,indices);
         } catch (ITAMElasticSearchException e) {
             throw e;
         }
@@ -149,7 +153,8 @@ public class ElasticSearchService extends AbstractElasticService {
      * @return ElasticResult containing count map and data list
      * @throws ITAMElasticSearchException
      */
-    private ElasticResult executeSearchRequest(String filterQuery, int pageNumber, int pageSize, long keepAlive, String sortParam, String type, String schemaIndex, String... indices) throws ITAMElasticSearchException {
+    private ElasticResult executeSearchRequest(String filterQuery, int pageNumber, int pageSize, long keepAlive, String sortParam, String type, String schemaIndex, String[] sourceFields,
+                                               QueryBuilder customNamedQueryBuilders,String... indices) throws ITAMElasticSearchException {
 
         log.debug("Preparing SearchRequestBuilder for indices : [{}]", indices);
         SearchRequestBuilder searchRequestBuilder = client.prepareSearch(indices).
@@ -159,20 +164,34 @@ public class ElasticSearchService extends AbstractElasticService {
             searchRequestBuilder.setTypes(type);
         }
 
-        IndexKey mappingIndex = esConfig.getIndexKeyFromType(esConfig.getEsTrafficType());
+        IndexKey mappingIndex = esConfig.getIndexKeyFromType(type);//TODO: Why esConfig.getEsTrafficType() is used instead type, which is being passed
 
-        if (filterQuery == null || filterQuery.isEmpty()) {
+        if (((filterQuery == null || filterQuery.isEmpty()) && (customNamedQueryBuilders==null))) {
             log.debug("No filter provided. Building 'match_all' query.");
             searchRequestBuilder.setQuery(QueryBuilders.matchAllQuery());
         } else {
             // Using Aggregation
-            List<QueryBuilder> builders;
+            List<QueryBuilder> builders=null;
             try {
                 QqlInterpreter qqlInterpreter = getQQLInterpreter();
-                builders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, esConfig.qqlParserContext(esConfig.getEsTrafficType()).getCtx())).factory().call();
+                if(!StringUtils.isEmpty(filterQuery))
+                  builders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, esConfig.qqlParserContext(type).getCtx())).factory().call();
 
-                if (builders != null)
-                    builders.forEach(searchRequestBuilder::setQuery);
+                BoolQueryBuilder boolQueryBuilder=QueryBuilders.boolQuery();
+
+                if(customNamedQueryBuilders!=null) {//wrap qql builder with custom named query builder
+                    boolQueryBuilder.should(customNamedQueryBuilders);
+                    if(builders!=null){
+                        builders.forEach(boolQueryBuilder::should);
+                        boolQueryBuilder.minimumShouldMatch(2).boost(1).adjustPureNegative(true).disableCoord(false);
+                    }else {
+                        boolQueryBuilder.minimumShouldMatch(1).boost(1).adjustPureNegative(true).disableCoord(false);
+                    }
+                    searchRequestBuilder.setQuery(boolQueryBuilder);
+                }else {
+                    if(builders!=null)
+                        builders.forEach(searchRequestBuilder::setQuery);
+                }
             } catch (Exception e) {
                 throw new ITAMElasticSearchException("Invalid filter:" + e.getMessage(), e);
             }
@@ -204,7 +223,9 @@ public class ElasticSearchService extends AbstractElasticService {
                     throw new ITAMElasticSearchException(String.format("Invalid sort parameter %s in %s Valid parameters are asc, desc, count_asc, count_desc", sortParamMap.get(key), key));
             }
         }
-
+        if(!ArrayUtils.isEmpty(sourceFields)){
+            searchRequestBuilder.setFetchSource(sourceFields,null);
+        }
         log.info("Firing query : " + searchRequestBuilder);
         SearchResponse searchResponse;
         try {
@@ -219,8 +240,8 @@ public class ElasticSearchService extends AbstractElasticService {
             throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
         }
 
-        ElasticResult elasticResult = new ElasticResult();
-
+        TrafficSearchResponse elasticResult = new TrafficSearchResponse();
+        elasticResult.setSearchHits(searchResponse.getHits());
         SearchHits searchHits = searchResponse.getHits();
         if (searchHits != null) {
             log.info("ES query returned successfully.");
@@ -410,13 +431,13 @@ public class ElasticSearchService extends AbstractElasticService {
                 searchRequestBuilder.setTypes(type);
             }
 
-            IndexKey mappingIndex = esConfig.getIndexKeyFromType(esConfig.getEsTrafficType());
+            IndexKey mappingIndex = esConfig.getIndexKeyFromType(type);
 
             String indexName = indices[0]; // TODO : esConfig.getEsIndexName();?
 
             if (elasticSearchRequest.getFilter() != null) {
                 QqlInterpreter qqlInterpreter = getQQLInterpreter();
-                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), esConfig.qqlParserContext(esConfig.getEsTrafficType()).getCtx())).factory().call();
+                List<QueryBuilder> builders = (List) ((ParsedQuery) qqlInterpreter.parse(elasticSearchRequest.getFilter(), esConfig.qqlParserContext(type).getCtx())).factory().call();
 
                 if (builders != null)
                     builders.forEach(searchRequestBuilder::setQuery);
@@ -723,7 +744,7 @@ public class ElasticSearchService extends AbstractElasticService {
                 searchRequestBuilder.setTypes(type);
             }
             String indexName = indices[0];
-            IndexKey mappingIndex = esConfig.getIndexKeyFromType(esConfig.getEsTrafficType());
+            IndexKey mappingIndex = esConfig.getIndexKeyFromType(type);
 
             if (elasticSearchRequest.getFilter() != null) {
                 QqlInterpreter qqlInterpreter = getQQLInterpreter();
@@ -1229,7 +1250,7 @@ public class ElasticSearchService extends AbstractElasticService {
         String thirdGroupByTokenType = thirdGroupByTokenField.type();
 
         Field fourthGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByList.get(3));
-        String fourthGroupByTokenType = fourthGroupByTokenField.type();
+        String fourthGroupByTokenType = fourthGroupByTokenField!=null?fourthGroupByTokenField.type():"";
 
         //Determine if the current group by token has a keyword sub field
         if (ElasticConstants.TEXT_STR.equalsIgnoreCase(firstGroupByTokenType)) {
@@ -1295,9 +1316,9 @@ public class ElasticSearchService extends AbstractElasticService {
      * @return ElasticResult consisting of count map, data list and scroll id for subsequent scroll search.
      * @throws ITAMElasticSearchException
      */
-    public ElasticResult scrollSearch(ElasticScrollRequest elasticScrollRequest, String type, String schemaIndex, String... indices) {
+    public ElasticResult scrollSearch(ElasticScrollRequest elasticScrollRequest, String type, String schemaIndex, String[] sourceFields,String... indices) {
         try {
-            return executeSearchRequest(elasticScrollRequest.getFilter(), 0, elasticScrollRequest.getSize(), elasticScrollRequest.getKeepAlive(), elasticScrollRequest.getSortParam(), type, schemaIndex, indices);
+            return executeSearchRequest(elasticScrollRequest.getFilter(), 0, elasticScrollRequest.getSize(), elasticScrollRequest.getKeepAlive(), elasticScrollRequest.getSortParam(), type, schemaIndex, sourceFields,null,indices);
         } catch (ITAMElasticSearchException e) {
             throw e;
         }
@@ -2071,6 +2092,81 @@ public class ElasticSearchService extends AbstractElasticService {
             aggregationBuilderList.add(filterAgg);
         }
         return aggregationBuilderList;
+
+    }
+
+    public ElasticResult getAssetDetailsForTrafficSummary(String customerUUID, ElasticSearchRequest elasticSearchRequest,String type, String staticIndex, String... indices){
+
+        ElasticResult elasticResult = new ElasticResult();
+        try {
+            log.debug("Preparing SearchRequestBuilder");
+            SearchRequestBuilder searchRequestBuilder = client.prepareSearch(indices).setIndicesOptions(IndicesOptions.fromOptions(true, true, true, true));
+            if (type != null) {
+                searchRequestBuilder.setTypes(type);
+            }
+
+            IndexKey mappingIndex = esConfig.getIndexKeyFromType(esConfig.getEsIndexDocumentType());
+
+            SearchQuery searchQuery = SearchQuery.builder().searchQuery(elasticSearchRequest.getFilter()).offset((0 * 10)).limit(10).build();
+            List<QueryBuilder> builders;
+            try {
+
+
+                //builders = (List)((ParsedQuery)qqlInterpreter.parse(filterQuery)).factory().call();
+                QqlInterpreter qqlInterpreter = getQQLInterpreter();
+                SearchQueryService service = esFactory.getSearchQueryService();
+                // builders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", staticIndex))).factory().call();
+                QueryBuilder builder1 = service.retrieveSearchBuilder(searchQuery, esConfig.getEsPSAssetDocumentType(), esConfig.getIndexKeyMap(), null, null);
+
+                searchRequestBuilder.setQuery(builder1);
+
+                /*if (builders != null)
+                    builders.forEach(searchRequestBuilder::setQuery);*/
+            } catch (Exception e) {
+                throw new ITAMElasticSearchException(QQLValidationError.QQL_INVALID_FILTER_EXCEPTION, e.getMessage(), e);
+            }
+
+            log.info("Firing query : " + searchRequestBuilder);
+            SearchResponse searchResponse;
+
+            try {
+                searchResponse = searchRequestBuilder.execute().actionGet();
+                log.debug("ES query returned response : {}", searchResponse); // TODO : check readable?
+            } catch (Exception e) {
+                monitoringConfig.getEsReadExceptionMeter().mark();
+                throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
+            }
+
+
+            SearchHits searchHits = searchResponse.getHits();
+            if (searchHits != null) {
+                log.info("ES query returned successfully.");
+                elasticResult.setScrollId(searchResponse.getScrollId());
+
+                long totalCount = searchHits.getTotalHits();
+                elasticResult.setTotalCount(totalCount);
+
+                log.info("Total hits count : [{}]", totalCount);
+                SearchHit[] searchHitArray = searchHits.getHits();
+                if (searchHitArray != null) {
+                    LinkedList<Map<String, Object>> dataList = new LinkedList<>();
+                    for (SearchHit searchHit : searchHitArray) {
+                        Map<String, Object> sourceMap = searchHit.getSource();
+                        sourceMap.put(ElasticConstants.ID, searchHit.getId());
+                        dataList.add(sourceMap);
+                    }
+                    elasticResult.setData(dataList);
+                } else {
+                    elasticResult.setData(new LinkedList<>());
+                }
+
+            }
+
+        }catch (Exception e){
+            log.error("error occurred while getting result from ES", e);
+        }
+
+        return elasticResult;
 
     }
 

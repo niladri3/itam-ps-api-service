@@ -32,6 +32,7 @@ import java.util.*;
  */
 @Service
 @Slf4j
+@Deprecated //Deprecated since a parallel class for Traffic V2 is added.
 public class ITAMPSTrafficESService extends AbstractElasticService {
 
     @Autowired
@@ -64,7 +65,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         // Set sort param
         esRequest.setSortParam(Constants.TRAFFIC_VOLUME_SORT_PARAM);
         esRequest.setNeedNestedTotalCount(false);
-        ElasticResult elasticResult = elasticSearchService.paginationSearch(esRequest, Constants.TRAFFIC_ES_TYPE, esTrafficStaticIndexName, trafficIndices.toArray(new String[trafficIndices.size()]));
+        ElasticResult elasticResult = elasticSearchService.paginationSearch(esRequest, Constants.TRAFFIC_ES_TYPE, esTrafficStaticIndexName, null,null,trafficIndices.toArray(new String[trafficIndices.size()]));
         return elasticResult;
     }
 
@@ -139,7 +140,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
             // TODO : Note : Reads 10K records. This number also looks big considering UI.
             esRequest.setPageNumber(0);
             esRequest.setPageSize(10000);
-            ElasticResult elasticResult = elasticSearchService.paginationSearch(esRequest, Constants.TRAFFIC_ES_TYPE, esTrafficStaticIndexName, trafficIndices.toArray(new String[trafficIndices.size()]));
+            ElasticResult elasticResult = elasticSearchService.paginationSearch(esRequest, Constants.TRAFFIC_ES_TYPE, esTrafficStaticIndexName,null, null,trafficIndices.toArray(new String[trafficIndices.size()]));
 
             trafficDetailsList = parseTrafficDetailsFromESResult(elasticResult);
             entry.setDetailsList(trafficDetailsList);
