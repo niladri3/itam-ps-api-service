@@ -2095,4 +2095,79 @@ public class ElasticSearchService extends AbstractElasticService {
 
     }
 
+    public ElasticResult getAssetDetailsForTrafficSummary(String customerUUID, ElasticSearchRequest elasticSearchRequest,String type, String staticIndex, String... indices){
+
+        ElasticResult elasticResult = new ElasticResult();
+        try {
+            log.debug("Preparing SearchRequestBuilder");
+            SearchRequestBuilder searchRequestBuilder = client.prepareSearch(indices).setIndicesOptions(IndicesOptions.fromOptions(true, true, true, true));
+            if (type != null) {
+                searchRequestBuilder.setTypes(type);
+            }
+
+            IndexKey mappingIndex = esConfig.getIndexKeyFromType(esConfig.getEsIndexDocumentType());
+
+            SearchQuery searchQuery = SearchQuery.builder().searchQuery(elasticSearchRequest.getFilter()).offset((0 * 10)).limit(10).build();
+            List<QueryBuilder> builders;
+            try {
+
+
+                //builders = (List)((ParsedQuery)qqlInterpreter.parse(filterQuery)).factory().call();
+                QqlInterpreter qqlInterpreter = getQQLInterpreter();
+                SearchQueryService service = esFactory.getSearchQueryService();
+                // builders = (List) ((ParsedQuery) qqlInterpreter.parse(filterQuery, ImmutableMap.of("platform.entityClass", staticIndex))).factory().call();
+                QueryBuilder builder1 = service.retrieveSearchBuilder(searchQuery, esConfig.getEsPSAssetDocumentType(), esConfig.getIndexKeyMap(), null, null);
+
+                searchRequestBuilder.setQuery(builder1);
+
+                /*if (builders != null)
+                    builders.forEach(searchRequestBuilder::setQuery);*/
+            } catch (Exception e) {
+                throw new ITAMElasticSearchException(QQLValidationError.QQL_INVALID_FILTER_EXCEPTION, e.getMessage(), e);
+            }
+
+            log.info("Firing query : " + searchRequestBuilder);
+            SearchResponse searchResponse;
+
+            try {
+                searchResponse = searchRequestBuilder.execute().actionGet();
+                log.debug("ES query returned response : {}", searchResponse); // TODO : check readable?
+            } catch (Exception e) {
+                monitoringConfig.getEsReadExceptionMeter().mark();
+                throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
+            }
+
+
+            SearchHits searchHits = searchResponse.getHits();
+            if (searchHits != null) {
+                log.info("ES query returned successfully.");
+                elasticResult.setScrollId(searchResponse.getScrollId());
+
+                long totalCount = searchHits.getTotalHits();
+                elasticResult.setTotalCount(totalCount);
+
+                log.info("Total hits count : [{}]", totalCount);
+                SearchHit[] searchHitArray = searchHits.getHits();
+                if (searchHitArray != null) {
+                    LinkedList<Map<String, Object>> dataList = new LinkedList<>();
+                    for (SearchHit searchHit : searchHitArray) {
+                        Map<String, Object> sourceMap = searchHit.getSource();
+                        sourceMap.put(ElasticConstants.ID, searchHit.getId());
+                        dataList.add(sourceMap);
+                    }
+                    elasticResult.setData(dataList);
+                } else {
+                    elasticResult.setData(new LinkedList<>());
+                }
+
+            }
+
+        }catch (Exception e){
+            log.error("error occurred while getting result from ES", e);
+        }
+
+        return elasticResult;
+
+    }
+
 }

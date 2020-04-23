@@ -32,6 +32,8 @@ import com.qualys.itam.psapi.util.APIUtils;
 import com.qualys.itam.psapi.util.CollectionUtils;
 import com.qualys.itam.schema.dto.TagDto;
 import com.qualys.itam.schema.dto.catalog.*;
+import com.qualys.itam.schema.dto.udt.Asset;
+import com.qualys.itam.schema.dto.udt.Hardware;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.ArrayUtils;
 import org.elasticsearch.search.SearchHit;
@@ -87,6 +89,9 @@ public class DatastoreService {
 
     @Autowired
     TagCache tagCache;
+
+    @Autowired
+    private APIUtils apiUtils;
 
     /*
     // Get list of aset ids and total count from elastic search
@@ -2458,6 +2463,121 @@ public class DatastoreService {
         }
 
         return itamGrpByResponse;
+    }
+
+
+    public AssetDetailsForTrafficSummaryResponse getAssetDetailsForTrafficSummary(String customerUUID, String assetUUID) {
+
+        AssetDetailsForTrafficSummaryResponse assetDetailsForTrafficSummaryResponse = new AssetDetailsForTrafficSummaryResponse();
+
+        try {
+           AssetDetails assetDetails =  itamPSAssetCassandraService.getAssetDetailsForTrafficSummary(customerUUID, assetUUID);
+           assetDetailsForTrafficSummaryResponse.setAssetFoundFlag(true);
+           if(assetDetails == null ){
+
+               ElasticResult elasticResult = itamAssetElasticSearchService.getAssetDetailsForTrafficSummary(customerUUID,assetUUID);
+               LinkedList<Map<String ,Object>> elasticResultMap = elasticResult.getData();
+
+               if(elasticResultMap.isEmpty() || elasticResultMap == null) {
+                    assetDetailsForTrafficSummaryResponse.setAssetFoundFlag(false);
+               }else{
+
+                   for (Map<String, Object> esResultEntry : elasticResultMap) {
+                       if (esResultEntry.containsKey("asset")) {
+                           Map<String, Object> assetMap = (Map<String, Object>) esResultEntry.get("asset");
+                           if (assetMap.containsKey("name")) {
+                               assetDetailsForTrafficSummaryResponse.setAssetName((String) assetMap.get("name"));
+                           }
+                           if (assetMap.containsKey("address")) {
+                               assetDetailsForTrafficSummaryResponse.setIpAddress((String) assetMap.get("address"));
+                           }
+                           if (assetMap.containsKey("macAddress")) {
+                               assetDetailsForTrafficSummaryResponse.setMacAddress((String) assetMap.get("macAddress"));
+                           }
+                           if (assetMap.containsKey("lastLoggedOnUser")) {
+                               assetDetailsForTrafficSummaryResponse.setLastLoggedOnUser((String) assetMap.get("lastLoggedOnUser"));
+                           }
+                       }
+
+                       if (esResultEntry.containsKey("lastSeen")) {
+                           assetDetailsForTrafficSummaryResponse.setLastSeen((Long)esResultEntry.get("lastSeen"));
+                       }
+
+                       if (esResultEntry.containsKey("hardware")) {
+                           Map<String, Object> hardwareMap = (Map<String, Object>) esResultEntry.get("hardware");
+                           if (hardwareMap.containsKey("category")) {
+                               assetDetailsForTrafficSummaryResponse.setHwCategory((String) hardwareMap.get("category"));
+                           }
+                       if(hardwareMap.containsKey("model")) {
+                           assetDetailsForTrafficSummaryResponse.setHwModel((String)hardwareMap.get("model"));
+                       }
+
+                       }
+
+                       if (esResultEntry.containsKey("operatingSystem")) {
+                           Map<String, Object> OsMap = (Map<String, Object>) esResultEntry.get("operatingSystem");
+                           if (OsMap.containsKey("fullName")) {
+                               assetDetailsForTrafficSummaryResponse.setOsFullName((String) OsMap.get("fullName"));
+                           }
+                       }
+
+                       if(esResultEntry.containsKey("tagIds")){
+                           //Set<Long> tagIdsSet = (Set<Long>) esResultEntry.get("tagIds");
+                           List<Integer> tagIds =  (List<Integer>)esResultEntry.get("tagIds");
+                           //List<Long>tagIds = (List<Long>) tagIdsMap.get("tagIds");
+                           //List<Long> tagIds = (List<Long>) assetDetails.getTagIds();
+                           Set<Integer> tagIdsSet = new HashSet<>();
+
+                           for(Integer tagId : tagIds){
+                               tagIdsSet.add(tagId);
+                           }
+                           if(tagIdsSet != null || !(tagIdsSet.isEmpty())){
+                               List<TagInfo> tagInfoList = apiUtils.getTagDetailsForTagIds(tagIdsSet);
+                               assetDetailsForTrafficSummaryResponse.setTagDetails(tagInfoList);
+                           }
+                       }
+                   }
+               }
+           }else{
+               PSAsset asset = assetDetails.getAsset();
+               if(asset != null) {
+                   assetDetailsForTrafficSummaryResponse.setAssetName(asset.getName());
+                   assetDetailsForTrafficSummaryResponse.setMacAddress(asset.getMacAddress());
+                   assetDetailsForTrafficSummaryResponse.setIpAddress(asset.getAddress());
+                   assetDetailsForTrafficSummaryResponse.setLastLoggedOnUser(asset.getLastLoggedOnUser());
+               }
+
+               PSHardware hardware = assetDetails.getHardware();
+               if(hardware != null){
+                   assetDetailsForTrafficSummaryResponse.setHwCategory(hardware.getCategory());
+                   assetDetailsForTrafficSummaryResponse.setHwModel(hardware.getModel());
+               }
+
+               PSOperatingSystem operatingSystem = assetDetails.getOperatingSystem();
+               if(operatingSystem != null){
+                   assetDetailsForTrafficSummaryResponse.setOsFullName(operatingSystem.getFullName());
+               }
+
+
+               if(assetDetails.getTagIds() != null){
+                   List<Long> tagIds = (List<Long>) assetDetails.getTagIds();
+                   Set<Integer> tagIdsSet = new HashSet<>();
+
+                   for(Long tagId : tagIds){
+                       tagIdsSet.add(tagId.intValue());
+                   }
+                   List<TagInfo> tagInfoList = apiUtils.getTagDetailsForTagIds(tagIdsSet);
+                   assetDetailsForTrafficSummaryResponse.setTagDetails(tagInfoList);
+               }
+
+
+           }
+        }catch (Exception e){
+            log.error(" Exception occurred while building the response for assetDetails of traffic summary for customer[{}] and asset [{}]",customerUUID,assetUUID, e);
+
+        }
+
+        return assetDetailsForTrafficSummaryResponse;
     }
 
 
