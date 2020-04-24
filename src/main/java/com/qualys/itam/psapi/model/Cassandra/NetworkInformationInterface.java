@@ -35,4 +35,12 @@ public class NetworkInformationInterface {
 
     @JsonProperty
     private Set<String> releasedIpAddresses;
+
+    @JsonProperty
+    private String manufacturer;
+
+    @JsonProperty
+    private Long macIntroDate;
+
+
 }
