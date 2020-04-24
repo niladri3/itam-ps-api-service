@@ -1913,6 +1913,8 @@ public class DatastoreService {
                        /* String currDnsAddress = currInterface.getDnsAddress();
                         networkInformationInterface.setDnsServer(currDnsAddress);*/
 
+                        networkInformationInterface.setManufacturer(currInterface.getManufacturer());
+                        networkInformationInterface.setMacIntroDate(currInterface.getMacIntroDate());
                         networkInformationInterface.setGatewayIp(currInterface.getGatewayIp());
                         networkInformationInterfaceList.add(networkInformationInterface);
 
