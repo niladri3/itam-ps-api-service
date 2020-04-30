@@ -1,0 +1,132 @@
+spring:
+  application:
+    name: itam-ps-api-service
+
+
+server:
+  port: 7022
+  context-path: /itam-ps-apiv1
+  servlet:
+      context-path: /itam-ps-apiv1
+      
+itam:
+  kafka.config.loc: http://${spring.cloud.consul.host}/v1/kv/${spring.cloud.consul.config.prefix}/master/kafka-client.yml?raw
+
+elasticsearch:
+  hosts: elsdataitam01:50141,elsdataitam02:50141,elsdataitam03:50141,elsdataitam04:50141,elsdataitam05:50141
+  port: 50140
+  client.transport.ping_timeout: 10s
+  client.transport.nodes_sampler_interval: 10s
+  cluster:
+    name: qelsitam_eng_sjc01_p10
+    
+  index:
+    name: itam-ps-idx1-v1
+    type: psreconciledasset
+  traffic:
+    static.index.name: itam-traffic-idx1-v1
+    index.prefix: itam-ps-traffic
+  asset:
+    static.index.name: itam-ps-idx1-v1
+    index.prefix: itam-ps-idx1-v1
+    type: psreconciledasset
+      
+
+spring-retry:
+  noOfRetries: 6
+  backoffIntervalMultiplier: 2
+  backoffInitialInterval: 1000
+  backoffMaxInterval: 40000
+
+cassandra:
+  host: cassdb01:50126,cassdb02:50126,cassdb03:50126,cassdb04:50126,cassdb5:50126
+  forceSchemaCreation: false
+  cluster:
+    name: eng_sjc01_p10
+    defaultFetchSize: 10000
+    callback.executor.pool: 10
+    pooling:
+      minThread: 5
+      maxThread: 10
+      timeout: 5000
+    keyspace:
+       name: qualys_itam
+       default: qualys_itam
+       readConsistency: LOCAL_QUORUM
+       writeConsistency: LOCAL_QUORUM
+    retries:
+      readTimeout: 3
+      writeTimeout: 3
+      unavailable: 3
+      logging: false
+    insertBatch: 1000
+    insertThreadPool: 15
+
+cache:
+  retry:
+    noOfRetries: 5
+    backoffIntervalMultiplier: 2
+    backoffInitialInterval: 1000
+    backoffMaxInterval: 10000
+
+# Logging
+logging:
+  config: http://${spring.cloud.consul.host}:${spring.cloud.consul.port}/v1/kv/${spring.cloud.consul.config.prefix}/master/logback.xml?raw=true&xml
+  destination: 10.44.26.52:54001
+  ringbuffersize: 16384
+  file: application.json
+  path: /var/log
+  level:
+    com.qualys.itam: INFO
+    org.elasticsearch.transport: ERROR
+    org.apache: ERROR
+    io.netty: ERROR
+    com.netflix.dyno: ERROR
+    info.archinnov.achilles: ERROR
+    org.springframework.web: ERROR
+    org.springframework.boot: ERROR
+    com.datastax.driver.core: ERROR
+    com.codahale.metrics: ERROR
+    com.qualys.libraries.dynomite: WARN
+
+graphite:
+  reporting-delay: 60000
+  host: gmon01
+  port: 2003
+  prefix: itamps.itam-ps-api-service
+
+ps.api:
+  portal:
+    base: http://portal-bo.p09.eng.in03.qualys.com
+    endpoint:
+      getScopedTags: ${ps.api.portal.base}/portal-backoffice/rest/user/getScopedTags/  
+
+# Spring Multipart configuration
+spring.servlet.multipart.enabled: false
+
+search:
+  searchTokens:
+    operatingSystem: operatingSystem.fullName
+    operatingSystem.lifecycle.stage: operatingSystem.lifecycle.stage
+    hardware.typingConfidence: hardware.confidence.level
+    operatingSystem.typingConfidence: operatingSystem.confidence.level
+    operatingSystem.name: operatingSystem.product
+    hardware: hardware.fullName
+    software: software.fullName
+    asset.tag: asset.tag.name
+    asset.assetID: asset.assetUUID
+    accounts.username: users.value
+    lifecycle.stage: lifecycle.stage
+    openPorts.port: openPorts.port
+    openPorts.protocol: openPorts.protocol
+    openPorts.detectedService: openPorts.detectedService
+    openPorts.description: openPorts.description
+    openPorts.lastFound: openPorts.timestamp
+    interfaces.lastUpdated: interfaces.timestamp
+    inventory.sensorID: inventory.scannerId
+    inventory.sensorLocation: inventory.lastLocation
+    inventory.sensorName: inventory.scannerName
+    interfaces.hostname: asset.hostName
+    interfaces.gatewayAddress: interfaces.gatewayIp
+    gatewayAddress: gatewayIp
+    tags.name: tagIds.name
