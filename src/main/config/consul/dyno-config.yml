@@ -1,0 +1,40 @@
+topology:
+    - rackName: rack01
+      isLocalRack: true
+      dynomitePort: 50172
+      hosts:
+          - hostname: qredis01.p09.eng.in03.qualys.com
+            token: 2147483647
+          - hostname: qredis03.p09.eng.in03.qualys.com
+            token: 4294967294
+    - rackName: rack02
+      dynomitePort: 50172
+      hosts:
+          - hostname: qredis02.p09.eng.in03.qualys.com
+            token: 2147483647
+          - hostname: qredis04.p09.eng.in03.qualys.com
+            token: 4294967294
+
+configuration:
+  appName: "itam"
+  clusterName: "itam-cluster"
+  maxConnsPerHost: 2
+  maxTimeoutWhenExhausted: 20000
+  maxFailoverCount: 3
+  connectTimeout: 300000
+  socketTimeout: 1200000
+  poolShutdownDelay: 600000
+  pingFrequencySeconds: 30
+  lbStrategy: TokenAware
+  compressionStrategy: NONE
+  valueCompressionThreshold: 5120
+  tokenMapSupplier: CUSTOM
+  enableMetrics: true
+  metrics:
+    reportingIntervalSecs: 60
+    reporters:
+      - type: GRAPHITE
+        name: itam
+        reportingIntervalSecs: 60
+        prefix: itam/dynomite
+        address: gmonrelay:2003
