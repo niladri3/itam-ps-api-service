@@ -136,7 +136,15 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     @Getter
     @Value("${ps.api.portal.auth.password:na}")
     private String password;
-
+    @Getter
+    @Value("${itam.ps.es.delete.traffic.index.startingDays:10}")
+    private Integer startingDay;
+    @Getter
+    @Value("${itam.ps.es.delete.traffic.index.daysToLookBack:5}")
+    private Integer daysToLookBack;
+    @Getter
+    @Value("${itam.ps.es.delete.traffic.index.cron:0 0 0 * * ?}")
+    private String esTrafficIndexDeletionCronExp;
 
     public static final String TAG_ES_TYPE = "tag";
     public static final String TAG_CUSTOMERUUID_FIELD = "customerUuid";

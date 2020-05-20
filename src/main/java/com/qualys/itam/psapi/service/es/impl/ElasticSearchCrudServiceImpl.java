@@ -1,0 +1,93 @@
+package com.qualys.itam.psapi.service.es.impl;
+
+import com.qualys.itam.psapi.config.ElasticSearchConfig;
+import com.qualys.itam.psapi.elasticsearch.response.ResponseStatus;
+import com.qualys.itam.psapi.response.ElasticSearchCrudResponse;
+import com.qualys.itam.psapi.service.es.ElasticSearchCrudService;
+import lombok.extern.slf4j.Slf4j;
+import org.elasticsearch.action.admin.indices.delete.DeleteIndexRequest;
+import org.elasticsearch.action.admin.indices.delete.DeleteIndexResponse;
+import org.elasticsearch.action.support.IndicesOptions;
+import org.elasticsearch.client.Client;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.PostConstruct;
+import java.text.DecimalFormat;
+import java.time.LocalDate;
+import java.util.*;
+
+/*
+* created by sbihade on 05/19/2020
+*
+* */
+@Service
+@Slf4j
+public class ElasticSearchCrudServiceImpl implements ElasticSearchCrudService {
+
+    @Autowired
+    ElasticSearchConfig config;
+    @Autowired
+    Client client;
+    DecimalFormat doubleDigitFormatter;
+    @PostConstruct
+    void init(){
+        doubleDigitFormatter = new DecimalFormat("00");
+     }
+    @Override
+        public ElasticSearchCrudResponse cleanOlderTrafficIndex(int startingDay, int daysToLookBack) {
+        if(startingDay<10 || daysToLookBack>100){
+            throw new IllegalArgumentException("Invalid values for startingDay/daysToLookBack, startingDay should be > 10 and " +
+                    "daysToLookBack should be < 100");
+        }
+       String[] indexNames= this.buildIndexNames(startingDay,daysToLookBack);
+        ElasticSearchCrudResponse response=new ElasticSearchCrudResponse();
+        try {
+            IndicesOptions indicesOptions=IndicesOptions.fromOptions(true,
+                    true,true,true);
+            DeleteIndexRequest deleteIndexRequest=new DeleteIndexRequest(indexNames);
+            deleteIndexRequest.indicesOptions(indicesOptions);
+            DeleteIndexResponse deleteResponse = client.admin().indices().delete(deleteIndexRequest).actionGet();
+            response.setIndexNames(indexNames);
+            response.setStatus(ResponseStatus.SUCCESS);
+            response.setResponse(deleteResponse);
+            response.setMessage("Successfully deleted indices!");
+        }catch (Exception e){
+            response.setStatus(ResponseStatus.FAILURE);
+            response.setMessage("Error while deleting traffic indices:"+e.getMessage());
+            log.error("Error while deleting traffic indices:[{}]",indexNames,e);
+        }
+        return response;
+    }
+    private String[] buildIndexNames(int startingDay, int daysToLookBack){
+        LocalDate now=LocalDate.now();
+        List<String> indexNames=new ArrayList<>();
+        for(int day=startingDay;day<=(daysToLookBack+startingDay);day++) {
+            LocalDate localDate=now.minusDays(day);
+            indexNames.add(config.getEsTrafficIndexNamePrefixV2().replace("*", doubleDigitFormatter.format(localDate.getYear()) + "-" +
+                    doubleDigitFormatter.format(localDate.getMonthValue()) + "-" +
+                    doubleDigitFormatter.format(localDate.getDayOfMonth())));
+            indexNames.add(config.getEsTrafficIndexNamePrefix()+"-"+doubleDigitFormatter.format(localDate.getYear()) + "-" +
+                    doubleDigitFormatter.format(localDate.getMonthValue()) + "-" +
+                    doubleDigitFormatter.format(localDate.getDayOfMonth()));/* TODO: remove this in next release. this one for older pattern of traffic index */
+        }
+        return indexNames.toArray(new String[indexNames.size()]);
+    }
+//    boolean validateTrafficIndex(String ... indexNames){
+//        boolean isValidIndex=true;
+//        try {
+//            if (indexNames != null) {
+//                for (String indexName : indexNames) {
+//                    if (!trafficIndexPatternV1.matcher(indexName).matches() && !trafficIndexPatternV2.matcher(indexName).matches()) {
+//                        isValidIndex = false;
+//                        break;
+//                    }
+//                }
+//            }
+//        }catch (Exception e){
+//            log.error("Error while validating traffic indices:[{}] for deletion",indexNames,e);
+//        }
+//        return isValidIndex;
+//    }
+}
+

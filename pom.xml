@@ -552,7 +552,7 @@
                 <version>0.4.0.0-33</version>
                 <configuration>
                     <baseDir>src/main/config</baseDir>
-                    <moduleName>itam-ps-api-service</moduleName>
+                    <moduleName>itamps-api-service</moduleName>
                     <moduleGroup>com.qualys.itam</moduleGroup>
                     <moduleVersion>${application.version}</moduleVersion>
                     <consul>
