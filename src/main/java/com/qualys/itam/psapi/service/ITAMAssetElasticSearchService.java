@@ -179,6 +179,7 @@ public class ITAMAssetElasticSearchService {
             ElasticPaginationRequest elasticPaginationRequest = new ElasticPaginationRequest();
 
             StringBuilder queryBuilder = new StringBuilder();
+            elasticSearchService.isValidQQLFilter(filterQuery);
             // Filter only visible and no-deleted assets
             queryBuilder.append(IS_VISIBLE_DELETED_INVENTORIED_FILTER_FOR_ASSETS).append(" AND ");
             // TODO : Validate inout dates.
@@ -310,6 +311,7 @@ public class ITAMAssetElasticSearchService {
     public ElasticResult countQuery(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String interval, String startDate, String endDate, boolean needNestedTotalCount, boolean needBucketCount, Long pageNumber, Long pageSize) throws ServiceException {
         ElasticResult elasticResult;
         try {
+            elasticSearchService.isValidQQLFilter(filterQuery);
             String[] indices = CollectionUtils.getArray(assetESUtils.getIndexNameForCustomer(customerUUID));
 
             List<String> groupByModified = new ArrayList<String>();
@@ -570,6 +572,7 @@ public class ITAMAssetElasticSearchService {
     public ElasticBiFieldGroupByResult subGrpByForOpenPorts(String customerUUID, String userUUID, String filter, List<String> groupByList, String sort, String startDate, String endDate, boolean needNested, String outerType, String innerType, Number limit, Long pageNumber, Long pageSize) throws ServiceException, ValidationException {
         ElasticSearchRequest elasticSearchRequest = new ElasticSearchRequest();
 
+        elasticSearchService.isValidQQLFilter(filter);
         String esIndexName = psCustomerIndexProvider.getCustomerIndexName(customerUUID);
         IndexKey mappingIndex = IndexKey.of(esConfig.getEsIndexName(), esConfig.getEsIndexDocumentType(), Optional.absent());
 
@@ -648,7 +651,7 @@ public class ITAMAssetElasticSearchService {
 
     public ElasticBiFieldGroupByResult subGrpByForOSAndHW(String customerUUID, String userUUID,String filter, List<String> groupByList, String startDate, String endDate, boolean needNested, String outerType, String innerType, Number limit, Long pageNumber, Long pageSize) throws ValidationException {
         ElasticSearchRequest elasticSearchRequest = new ElasticSearchRequest();
-
+        elasticSearchService.isValidQQLFilter(filter);
         String esIndexName = psCustomerIndexProvider.getCustomerIndexName(customerUUID);
         IndexKey mappingIndex = IndexKey.of(esConfig.getEsIndexName(), esConfig.getEsIndexDocumentType(), Optional.absent());
 

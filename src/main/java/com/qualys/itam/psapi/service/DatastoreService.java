@@ -19,6 +19,7 @@ import com.qualys.itam.psapi.elasticsearch.code.QQLValidationError;
 import com.qualys.itam.psapi.elasticsearch.response.*;
 import com.qualys.itam.psapi.elasticsearch.service.AbstractElasticService;
 import com.qualys.itam.psapi.elasticsearch.service.ElasticInnerHitsService;
+import com.qualys.itam.psapi.elasticsearch.service.ElasticSearchService;
 import com.qualys.itam.psapi.elasticsearch.util.ElasticSearchUtil;
 import com.qualys.itam.psapi.exception.ITAMDatabaseException;
 import com.qualys.itam.psapi.exception.ServiceException;
@@ -86,6 +87,9 @@ public class DatastoreService {
 
     @Autowired
     TagCache tagCache;
+
+    @Autowired
+    ElasticSearchService elasticSearchService;
 
     /*
     // Get list of aset ids and total count from elastic search
@@ -1928,6 +1932,9 @@ public class DatastoreService {
 
         ITAMPSAssetDetailsOpenPorts itampsAssetDetailsOpenPorts = new ITAMPSAssetDetailsOpenPorts();
 
+        try{
+
+            elasticSearchService.isValidQQLFilter(filter);
         Instant esInnerHitsStartTime = Instant.now();
         Timer.Context esInnerHitsContext = monitoringConfig.getEsInnerHitsOpenPostsTimer().time();
 
@@ -1971,6 +1978,10 @@ public class DatastoreService {
         Instant esInnerHitsEndTime = Instant.now();
         long esInnerHitsTimeElapsed = Duration.between(esInnerHitsStartTime, esInnerHitsEndTime).toMillis();
         Log.info("Time taken to fetch asset data Open Posts from ES for CustomerUUID : " + customerUUID + " is : "  + esInnerHitsTimeElapsed + "ms.");
+        }catch (Exception e){
+            log.error("Error occurred while fetching the openport details for customer [{}] is ", customerUUID, e);
+            throw e;
+        }
         return itampsAssetDetailsOpenPorts;
     }
 

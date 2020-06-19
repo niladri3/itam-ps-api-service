@@ -7,6 +7,7 @@ import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.config.SearchTokenMapping;
 import com.qualys.itam.psapi.service.Constants;
 import com.qualys.qql.QqlInterpreter;
+import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.client.Client;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.retry.support.RetryTemplate;
@@ -18,6 +19,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 
+@Slf4j
 public class AbstractElasticService {
 
     @Autowired
@@ -62,6 +64,7 @@ public class AbstractElasticService {
             qqlInterpreter.parse(filter, esConfig.qqlParserContext(esConfig.getEsPSAssetDocumentType()).getCtx());
             return true;
         } catch (Exception e) {
+            log.error("Invalid filter:" +filter + " :" + e.getMessage(), e);
             throw new org.elasticsearch.ElasticsearchException("Invalid filter:" + e.getMessage(), e);
         }
     }
