@@ -61,7 +61,9 @@ public class AbstractElasticService {
             // Obtain the index name
             String indexName = esConfig.getEsPSAssetStaticIndexName();
             QqlInterpreter qqlInterpreter = getQQLInterpreter();
-            qqlInterpreter.parse(filter, esConfig.qqlParserContext(esConfig.getEsPSAssetDocumentType()).getCtx());
+            String tempFilter = new String(filter);
+            tempFilter = replaceUserTokens(tempFilter);
+            qqlInterpreter.parse(tempFilter, esConfig.qqlParserContext(esConfig.getEsPSAssetDocumentType()).getCtx());
             return true;
         } catch (Exception e) {
             log.error("Invalid filter:" +filter + " :" + e.getMessage(), e);
@@ -75,7 +77,9 @@ public class AbstractElasticService {
 
         for (Map.Entry<String, String> searchTokenMapping : searchTokenMappingConfig.getSearchTokens().entrySet()) {
             updatedQuery = updatedQuery.replaceAll(searchTokenMapping.getKey() + "\\s*:(?!\\s*\\()", searchTokenMapping.getValue() + ":")
-                    .replaceAll(searchTokenMapping.getKey() + " \\s*is null\\s*", searchTokenMapping.getValue() + " is null ");
+                    .replaceAll(searchTokenMapping.getKey() + " \\s*is null\\s*", searchTokenMapping.getValue() + " is null ")
+                    .replaceAll(searchTokenMapping.getKey() + "\\s*[<(!=)]\\s*", searchTokenMapping.getValue() + " <")
+                    .replaceAll(searchTokenMapping.getKey() + "\\s*[>(!=)]\\s*", searchTokenMapping.getValue() + " >");
         }
         return updatedQuery;
     }
