@@ -7,6 +7,7 @@ import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.config.SearchTokenMapping;
 import com.qualys.itam.psapi.service.Constants;
 import com.qualys.qql.QqlInterpreter;
+import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.client.Client;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.retry.support.RetryTemplate;
@@ -18,6 +19,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 
+@Slf4j
 public class AbstractElasticService {
 
     @Autowired
@@ -59,9 +61,12 @@ public class AbstractElasticService {
             // Obtain the index name
             String indexName = esConfig.getEsPSAssetStaticIndexName();
             QqlInterpreter qqlInterpreter = getQQLInterpreter();
-            qqlInterpreter.parse(filter, esConfig.qqlParserContext(esConfig.getEsPSAssetDocumentType()).getCtx());
+            String tempFilter = new String(filter);
+            tempFilter = replaceUserTokens(tempFilter);
+            qqlInterpreter.parse(tempFilter, esConfig.qqlParserContext(esConfig.getEsPSAssetDocumentType()).getCtx());
             return true;
         } catch (Exception e) {
+            log.error("Invalid filter:" +filter + " :" + e.getMessage(), e);
             throw new org.elasticsearch.ElasticsearchException("Invalid filter:" + e.getMessage(), e);
         }
     }
@@ -72,7 +77,9 @@ public class AbstractElasticService {
 
         for (Map.Entry<String, String> searchTokenMapping : searchTokenMappingConfig.getSearchTokens().entrySet()) {
             updatedQuery = updatedQuery.replaceAll(searchTokenMapping.getKey() + "\\s*:(?!\\s*\\()", searchTokenMapping.getValue() + ":")
-                    .replaceAll(searchTokenMapping.getKey() + " \\s*is null\\s*", searchTokenMapping.getValue() + " is null ");
+                    .replaceAll(searchTokenMapping.getKey() + " \\s*is null\\s*", searchTokenMapping.getValue() + " is null ")
+                    .replaceAll(searchTokenMapping.getKey() + "\\s*[<(!=)]\\s*", searchTokenMapping.getValue() + " <")
+                    .replaceAll(searchTokenMapping.getKey() + "\\s*[>(!=)]\\s*", searchTokenMapping.getValue() + " >");
         }
         return updatedQuery;
     }

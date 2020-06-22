@@ -49,8 +49,9 @@ public class APIUtils {
 
     // TODO : Validate pattern ?
     public static String formatDateFromLong(String dateInMillis, String pattern) {
+        TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
         if (!org.springframework.util.StringUtils.isEmpty(dateInMillis)) {
-            Calendar c = Calendar.getInstance();
+            Calendar c = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
             c.setTimeInMillis(Long.parseLong(dateInMillis));
             Date d = (Date) c.getTime();
             SimpleDateFormat format = new SimpleDateFormat(pattern);

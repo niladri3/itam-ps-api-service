@@ -13,10 +13,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
+
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import static org.apache.kafka.common.requests.DeleteAclsResponse.log;
 
 /**
  * Created by sbihade on 02/2020
@@ -48,7 +52,8 @@ public class TrafficESUtilsV2 {
         String endDateString = APIUtils.formatDateFromLong(endTs, Constants.ES_TRAFFIC_INDEX_NAME_DATE_PATTERN);
         String esTrafficIndexNamePrefix = psCustomerIndexProvider.getCustomerTrafficIndexNameV2(customerUUID);
         Set<String> indices = new HashSet<>();
-        LocalDate startDate = LocalDate.parse(startDateString);
+        List<String> indicesV2 = new ArrayList<>();
+        /*LocalDate startDate = LocalDate.parse(startDateString);
         LocalDate endDate = LocalDate.parse(endDateString);
         indices.add(esTrafficIndexNamePrefix.replace("*",startDate.toString()));
         while (startDate.isBefore(endDate)) {
@@ -57,8 +62,29 @@ public class TrafficESUtilsV2 {
         }
         indices.add(esTrafficIndexNamePrefix.replace("*",endDate.toString()));
 
-        return new ArrayList<>(indices);
+        return new ArrayList<>(indices);*/
 
+        try {
+            SimpleDateFormat sf = new SimpleDateFormat("yyyy-MM-dd");
+
+            indicesV2.add(esTrafficIndexNamePrefix.replace("*", startDateString));
+            Date startDate = sf.parse(startDateString);
+            Date endDate = sf.parse(endDateString);
+            while (startDate.before(endDate)) {
+                Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+                cal.setTime(startDate);
+                cal.add(Calendar.DATE, 1);
+                startDate = cal.getTime();
+                String srtStartDate = sf.format(startDate);
+                // indices.add(trafficNamePrefix + srtStartDate + Constants.HYPHEN + "v2");
+                indicesV2.add(esTrafficIndexNamePrefix.replace("*", srtStartDate));
+                startDate = sf.parse(srtStartDate);
+            }
+        }catch (Exception e){
+            log.error("Exception occurred while formatting date for customer [{}] is ",customerUUID, e);
+        }
+
+        return indicesV2;
     }
 
     public static String modifySearchFilter(List<String> assetUUIDs,String filterQuery, String startTs, String endTs) {

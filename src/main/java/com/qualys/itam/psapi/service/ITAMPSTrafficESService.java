@@ -53,8 +53,12 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
     public ElasticResult trafficVolume(String customerUUID, List<String> assetUUIDs, String filterQuery, String dateField, List<String> groupByList, String interval, String startTs, String endTs) {
 
         // Find the list of traffic indices.
-        List<String> trafficIndices = trafficESUtils.getIndexNamesForTSRange(customerUUID,startTs, endTs);
-        ElasticPaginationRequest esRequest = new ElasticPaginationRequest();
+        ElasticResult elasticResult = new ElasticResult();
+        try {
+            elasticSearchService.isValidQQLFilter(filterQuery);
+            List<String> trafficIndices = trafficESUtils.getIndexNamesForTSRange(customerUUID, startTs, endTs);
+            ElasticPaginationRequest esRequest = new ElasticPaginationRequest();
+
 
         // build and set filter
         String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, assetUUIDs, filterQuery, startTs, endTs);
@@ -65,28 +69,42 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         // Set sort param
         esRequest.setSortParam(Constants.TRAFFIC_VOLUME_SORT_PARAM);
         esRequest.setNeedNestedTotalCount(false);
-        ElasticResult elasticResult = elasticSearchService.paginationSearch(esRequest, Constants.TRAFFIC_ES_TYPE, esTrafficStaticIndexName, null,null,trafficIndices.toArray(new String[trafficIndices.size()]));
+        elasticResult = elasticSearchService.paginationSearch(esRequest, Constants.TRAFFIC_ES_TYPE, esTrafficStaticIndexName, null,null,trafficIndices.toArray(new String[trafficIndices.size()]));
+
+        }catch (Exception e){
+            log.error("Error occurred while getting the trafficVolume for customer [{}] is ", customerUUID, e);
+            throw  e;
+        }
+
         return elasticResult;
     }
 
     public ElasticResult countQueryForDiffAggTypes(String customerUUID, List<String> assetUUIDs, String filterQuery, List<GroupByQuery> groupByList, String startTs, String endTs) {
-        List<String> trafficIndices = trafficESUtils.getIndexNamesForTSRange(customerUUID,startTs, endTs);
-        ElasticSearchRequest esRequest = new ElasticSearchRequest();
+        ElasticResult elasticResult = new ElasticResult();
 
-        String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, assetUUIDs, filterQuery, startTs, endTs);
-        modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
-        modifiedQuery = manipulateTrafficValues(modifiedQuery);
-        esRequest.setFilter(modifiedQuery);
-        esRequest.setGroupByQueryList(groupByList);
-        esRequest.setNeedNestedTotalCount(false);
+        try {
+            elasticSearchService.isValidQQLFilter(filterQuery);
+            List<String> trafficIndices = trafficESUtils.getIndexNamesForTSRange(customerUUID, startTs, endTs);
+            ElasticSearchRequest esRequest = new ElasticSearchRequest();
 
-        Instant esStartTime = Instant.now();
-        Timer.Context esContext = monitoringConfig.getEsTotalTrafficTimer().time();
-        ElasticResult elasticResult = elasticSearchService.countQueryForDiffAggTypes(esRequest, Constants.TRAFFIC_ES_TYPE, trafficIndices.toArray(new String [trafficIndices.size()]));
-        esContext.stop();
-        Instant esEndTime = Instant.now();
-        long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-        Log.info("Time taken to fetch total traffic from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+            String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, assetUUIDs, filterQuery, startTs, endTs);
+            modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
+            modifiedQuery = manipulateTrafficValues(modifiedQuery);
+            esRequest.setFilter(modifiedQuery);
+            esRequest.setGroupByQueryList(groupByList);
+            esRequest.setNeedNestedTotalCount(false);
+
+            Instant esStartTime = Instant.now();
+            Timer.Context esContext = monitoringConfig.getEsTotalTrafficTimer().time();
+            elasticResult = elasticSearchService.countQueryForDiffAggTypes(esRequest, Constants.TRAFFIC_ES_TYPE, trafficIndices.toArray(new String[trafficIndices.size()]));
+            esContext.stop();
+            Instant esEndTime = Instant.now();
+            long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
+            Log.info("Time taken to fetch total traffic from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
+        }catch (Exception e){
+            log.error("Error occurred in countQueryForDiffAggTypes for customer [{}] is  ", customerUUID, e);
+            throw e;
+        }
         return elasticResult;
     }
 
@@ -94,25 +112,32 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
     public List<GenericGroupByIdResponseEntry> trafficTable(String customerUUID, List<String> assetUUIDs, String filterQuery, String startTs, String endTs) {
 
         // TODO : What if empty?
-        List<String> trafficIndices = trafficESUtils.getIndexNamesForTSRange(customerUUID,startTs, endTs);
-        ElasticSearchRequest esRequest = new ElasticSearchRequest();
-        List<String> groupByTokenList = new ArrayList<String>() {{
-            add("serviceFamily");
-            add("detectedService");
-            add("serverApplication");
-            add("trafficAs");
-            add("txBytes");
-            add("rxBytes");
-        }};
-        esRequest.setGroupByList(groupByTokenList);
+        List<GenericGroupByIdResponseEntry> responseEntryList = new ArrayList<>();
+        try {
 
-        String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, assetUUIDs, filterQuery, startTs, endTs);
-        modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
-        modifiedQuery = manipulateTrafficValues(modifiedQuery);
-        esRequest.setFilter(modifiedQuery);
-        esRequest.setNeedNestedTotalCount(false);
-        List<GenericGroupByIdResponseEntry> responseEntryList = elasticSearchService.countQueryWithTriFieldSubAggs(esRequest, Constants.TRAFFIC_ES_TYPE, trafficIndices.toArray(new String[trafficIndices.size()]));
-        responseEntryList = readExpandedRows(responseEntryList, customerUUID, assetUUIDs, modifiedQuery, startTs, endTs, trafficIndices);
+            elasticSearchService.isValidQQLFilter(filterQuery);
+            List<String> trafficIndices = trafficESUtils.getIndexNamesForTSRange(customerUUID, startTs, endTs);
+            ElasticSearchRequest esRequest = new ElasticSearchRequest();
+            List<String> groupByTokenList = new ArrayList<String>() {{
+                add("serviceFamily");
+                add("detectedService");
+                add("serverApplication");
+                add("trafficAs");
+                add("txBytes");
+                add("rxBytes");
+            }};
+            esRequest.setGroupByList(groupByTokenList);
+
+            String modifiedQuery = TrafficESUtils.buildSearchFilter(customerUUID, assetUUIDs, filterQuery, startTs, endTs);
+            modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
+            modifiedQuery = manipulateTrafficValues(modifiedQuery);
+            esRequest.setFilter(modifiedQuery);
+            esRequest.setNeedNestedTotalCount(false);
+            responseEntryList = elasticSearchService.countQueryWithTriFieldSubAggs(esRequest, Constants.TRAFFIC_ES_TYPE, trafficIndices.toArray(new String[trafficIndices.size()]));
+            responseEntryList = readExpandedRows(responseEntryList, customerUUID, assetUUIDs, modifiedQuery, startTs, endTs, trafficIndices);
+        }catch (Exception e){
+            log.error("Error occurred in traffic table for customer [{}] is ", customerUUID, e);
+        }
         return responseEntryList;
     }
 
