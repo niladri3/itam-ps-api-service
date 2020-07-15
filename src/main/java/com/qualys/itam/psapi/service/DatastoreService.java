@@ -1688,7 +1688,7 @@ public class DatastoreService {
             AssetSummaryActivitySection assetSummaryActivitySection = new AssetSummaryActivitySection();
             PSInventory inventory = psAssetDetails.getInventory();
             assetSummaryActivitySection.setCreatedOn(inventory != null ? inventory.getCreated() : null);
-            assetSummaryActivitySection.setLastCheckedIn(psAssetDetails.getLastSeen());
+            assetSummaryActivitySection.setLastCheckedIn(inventory != null ? inventory.getLastUpdated() : null);
             if (psAsset != null) {
                // assetSummaryActivitySection.setLastSystemBoot(psAsset.getLastBoot());
                 assetSummaryActivitySection.setLastUserLogin(psAsset.getLastLoggedOnUser());
