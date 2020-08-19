@@ -1,7 +1,6 @@
 package com.qualys.itam.psapi.service;
 
 import com.codahale.metrics.Timer;
-import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.qualys.elasticsearch.search.GroupByQuery;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
@@ -100,7 +99,7 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
             esContext.stop();
             Instant esEndTime = Instant.now();
             long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-            Log.info("Time taken to fetch total traffic from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
+            log.info("Time taken to fetch total traffic from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
         }catch (Exception e){
             log.error("Error occurred in countQueryForDiffAggTypes for customer [{}] is  ", customerUUID, e);
             throw e;
