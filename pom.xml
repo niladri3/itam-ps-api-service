@@ -38,7 +38,7 @@
         <!-- <consul.version>1.1.2.RELEASE</consul.version> -->
 
         <!-- <elasticsearch.version>5.1.1</elasticsearch.version> -->
-        <elasticsearch.version>5.5.0</elasticsearch.version>
+        <elasticsearch.version>5.6.7</elasticsearch.version>
         <!--<qql-elasticsearch.version>1.0.13.1</qql-elasticsearch.version>-->
         <!-- <qql-elasticsearch.version>1.1.0.2</qql-elasticsearch.version> -->
         <!--<swagger-version>2.8.0</swagger-version>-->
@@ -223,11 +223,11 @@
             <artifactId>transport</artifactId>
             <version>${elasticsearch.version}</version>
             <exclusions>
-                <exclusion>
-                    <groupId>io.netty</groupId>
-                    <artifactId>transport-netty3-client</artifactId>
-                    <!--<version>3.10.6.Final</version>-->
-                </exclusion>
+                <!--<exclusion>-->
+                    <!--<groupId>org.elasticsearch.plugin</groupId>-->
+                    <!--<artifactId>transport-netty3-client</artifactId>-->
+                    <!--&lt;!&ndash;<version>3.10.6.Final</version>&ndash;&gt;-->
+                <!--</exclusion>-->
             </exclusions>
         </dependency>
         <dependency>
