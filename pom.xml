@@ -154,6 +154,14 @@
                     <groupId>log4j</groupId>
                     <artifactId>log4j</artifactId>
                 </exclusion>
+                <exclusion>
+                    <groupId>com.jcraft</groupId>
+                    <artifactId>jsch</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.github.noraui</groupId>
+                    <artifactId>ojdbc7</artifactId>
+                </exclusion>
             </exclusions>
         </dependency>
         <dependency>
@@ -189,6 +197,14 @@
                 <exclusion>
                     <groupId>com.netflix.hystrix</groupId>
                     <artifactId>hystrix-*</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.jcraft</groupId>
+                    <artifactId>jsch</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.github.noraui</groupId>
+                    <artifactId>ojdbc7</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
