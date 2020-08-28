@@ -1,7 +1,6 @@
 package com.qualys.itam.psapi.service;
 
 import com.codahale.metrics.Timer;
-import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.databind.InjectableValues;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
@@ -111,7 +110,8 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
         elasticResultClient =trafficESUtils.aggregatClientServerTraffic(elasticResultClient,elasticResultServer);
-        Log.info("Time taken to fetch total traffic from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+
+        log.info("Time taken to fetch total traffic from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
         return elasticResultClient;
     }
 
