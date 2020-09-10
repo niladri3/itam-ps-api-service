@@ -1,7 +1,6 @@
 package com.qualys.itam.psapi.service;
 
 import com.codahale.metrics.Timer;
-import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.qualys.elasticsearch.config.IndexKey;
 import com.qualys.elasticsearch.search.GroupByQuery;
@@ -138,7 +137,7 @@ public class DatastoreService {
         context.stop();
         Instant endESTime = Instant.now();
         long timeElapsedEs = Duration.between(startESTime,endESTime).toMillis();
-        Log.info("Fetching asset details from ES for customerUUID: " + customerUUID + " took " + timeElapsedEs + "ms.");
+        log.info("Fetching asset details from ES for customerUUID: " + customerUUID + " took " + timeElapsedEs + "ms.");
 
         ITAMPSAssetSearchResponse itamPsAssetSearchResponse = new ITAMPSAssetSearchResponse();
         itamPsAssetSearchResponse.setTotalCount(elasticResult.getTotalCount());
@@ -537,7 +536,7 @@ public class DatastoreService {
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime,esEndTime).toMillis();
-        Log.info("Fetching details for groupByOpenPortsAndProtocol from ES for customerUUID: " + customerUUID + " took " + esTimeElapsed + "ms.");
+        log.info("Fetching details for groupByOpenPortsAndProtocol from ES for customerUUID: " + customerUUID + " took " + esTimeElapsed + "ms.");
         List<SubGroupByResponseEntry> subGroupByResults = result.getCount();
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
@@ -963,7 +962,7 @@ public class DatastoreService {
         cacheContext.stop();
         Instant cacheEndTime =Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime,cacheEndTime).toMillis();
-        Log.info("Time taken to fetch asset data groupByOsMarketVersion from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByOsMarketVersion from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
@@ -976,7 +975,7 @@ public class DatastoreService {
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime,esEndTime).toMillis();
-        Log.info("Time taken to fetch asset data groupByOsVersion from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByOsVersion from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         long totalCount = elasticResult.getTotalCount();
@@ -1052,7 +1051,7 @@ public class DatastoreService {
         cacheContext.stop();
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime,cacheEndTime).toMillis();
-        Log.info("Time taken to fetch asset data groupByOsVersion from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByOsVersion from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
@@ -1065,7 +1064,7 @@ public class DatastoreService {
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime,esEndTime).toMillis();
-        Log.info("Time taken to fetch asset data groupByOsEdition from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByOsEdition from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
@@ -1132,7 +1131,7 @@ public class DatastoreService {
         cacheContext.stop();
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime,cacheEndTime).toMillis();
-        Log.info("Time taken to fetch asset data groupByOsEdition from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByOsEdition from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
@@ -1145,7 +1144,7 @@ public class DatastoreService {
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-        Log.info("Time taken to fetch asset data groupByOsCategory from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByOsCategory from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
@@ -1201,7 +1200,7 @@ public class DatastoreService {
         cacaheContext.stop();
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
-        Log.info("Time taken to fetch asset data groupByOsCategory from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByOsCategory from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
@@ -1213,7 +1212,7 @@ public class DatastoreService {
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-        Log.info("Time taken to fetch asset data groupByOsPublisher from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByOsPublisher from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
@@ -1263,7 +1262,7 @@ public class DatastoreService {
         cacheContext.stop();
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
-        Log.info("Time taken to fetch asset data groupByOsPublisher from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByOsPublisher from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
@@ -1276,7 +1275,7 @@ public class DatastoreService {
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-        Log.info("Time taken to fetch asset data groupByHwPublisher from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByHwPublisher from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
@@ -1325,7 +1324,7 @@ public class DatastoreService {
         cacheContext.stop();
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
-        Log.info("Time taken to fetch asset data groupByHwPublisher from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByHwPublisher from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
@@ -1337,7 +1336,7 @@ public class DatastoreService {
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-        Log.info("Time taken to fetch asset data groupByHwCategory from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByHwCategory from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
@@ -1394,7 +1393,7 @@ public class DatastoreService {
         cacheContext.stop();
         Instant cacheEndTime = Instant.now();
         long cacheTimeElased = Duration.between(cacheStartTime, cacheEndTime).toMillis();
-        Log.info("Time taken to fetch asset data groupByHwCategory from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElased + "ms.");
+        log.info("Time taken to fetch asset data groupByHwCategory from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElased + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
@@ -1406,7 +1405,7 @@ public class DatastoreService {
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-        Log.info("Time taken to fetch asset data groupByHwProduct from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByHwProduct from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         long totalCount = elasticResult.getTotalCount();
@@ -1479,7 +1478,7 @@ public class DatastoreService {
         cacheContext.stop();
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
-        Log.info("Time taken to fetch asset data groupByHwProduct from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByHwProduct from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
@@ -1492,7 +1491,7 @@ public class DatastoreService {
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-        Log.info("Time taken to fetch asset data groupByHwModel from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByHwModel from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         long totalCount = elasticResult.getTotalCount();
@@ -1569,7 +1568,7 @@ public class DatastoreService {
         cacheContext.stop();
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
-        Log.info("Time taken to fetch asset data groupByHwModel from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByHwModel from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
@@ -1657,7 +1656,7 @@ public class DatastoreService {
                                             break;
                                         }
                                     } catch (UnknownHostException | SecurityException e) {
-                                        Log.error("Error while determining type of IP address : [{}]", addr, e);
+                                        log.error("Error while determining type of IP address : [{}]", addr, e);
                                     }
                                 }
 
@@ -1884,7 +1883,7 @@ public class DatastoreService {
                                     break;
                                 }*/
                             } catch (UnknownHostException e) {
-                                Log.error("Error while determining type of IP address : [{}]", address, e);
+                                log.error("Error while determining type of IP address : [{}]", address, e);
                             }
                         }
                         /*String currInterfaceName = currInterface.getInterfaceName();
@@ -1986,7 +1985,7 @@ public class DatastoreService {
         esInnerHitsContext.stop();
         Instant esInnerHitsEndTime = Instant.now();
         long esInnerHitsTimeElapsed = Duration.between(esInnerHitsStartTime, esInnerHitsEndTime).toMillis();
-        Log.info("Time taken to fetch asset data Open Posts from ES for CustomerUUID : " + customerUUID + " is : "  + esInnerHitsTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data Open Posts from ES for CustomerUUID : " + customerUUID + " is : "  + esInnerHitsTimeElapsed + "ms.");
         }catch (Exception e){
             log.error("Error occurred while fetching the openport details for customer [{}] is ", customerUUID, e);
             throw e;
@@ -2010,7 +2009,7 @@ public class DatastoreService {
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-        Log.info("Time taken to fetch trafffic volume from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        log.info("Time taken to fetch trafffic volume from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
        // Map<String, List<List>> trafficVolume = parseIngressAndEgress(elasticResult.getData());
         Map<String, List<List>> trafficVolume = parseIngressAndEgressV2((TrafficSearchResponse)elasticResult);
         return trafficVolume;
@@ -2111,7 +2110,7 @@ public class DatastoreService {
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-        Log.info("Time taken to fetch traffic Table from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        log.info("Time taken to fetch traffic Table from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
 
         return responseEntries;
     }
