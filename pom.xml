@@ -13,7 +13,7 @@
 
     <groupId>com.qualys.itam</groupId>
     <artifactId>itam-ps-api-service</artifactId>
-    <version>${application.version}</version>
+    <version>${application.version}-${release.number}</version>
     <!--<packaging>war</packaging>-->
 
 
