@@ -1,5 +1,5 @@
 #Base Image centos default version:latest
-ARG BASE_IMG=art-hq.intranet.qualys.com:5006/secure/centos7/java
+ARG BASE_IMG=art-hq.intranet.qualys.com:5006/secure/centos7/java-no-root
 ARG BASE_IMG_VERSION=1.8.0_212
 
 FROM ${BASE_IMG}:${BASE_IMG_VERSION}
@@ -18,19 +18,19 @@ It is responsible for providing the APIs needed to access the ITAM Passive scan 
 ARG SERVICE_JAR=itam-ps-api-service-*.jar
 ARG STARTUP_SCRIPT=run_itam_ps_api_service.sh
 ARG CONFIG_FILE=0
-ARG CONFIG_DIR=/root/config/
-ARG LOG_DIR=/root/logs/
-ARG TARGET_DIR=/root/bin/
-ARG DATA_DIR=/root/itam/itam_ps_api_data
+ARG CONFIG_DIR=/tmp/config/
+ARG LOG_DIR=/tmp/logs/
+ARG HOME_DIR=/home/app/java
+ARG DATA_DIR=/tmp/itam/itam_ps_api_data
 ARG TARGET_JAR_NAME=app.jar
-ARG LIB_DIR=/root/lib/
+ARG LIB_DIR=/tmp/lib/
 ARG SPRING_ACTIVE_PROFILE=override
 #----------------------------------
 
 
 #Image build time initialization
 #----------------------------------
-RUN mkdir -p ${TARGET_DIR} &&\
+RUN mkdir -p ${HOME_DIR} &&\
 	mkdir -p ${DATA_DIR} &&\
     mkdir -p ${LOG_DIR} &&\
 	mkdir -p ${LIB_DIR}
@@ -47,7 +47,7 @@ ENV SERVICE_JAR=${SERVICE_JAR}
 ENV CONFIG_FILE=${CONFIG_FILE}
 ENV CONFIG_DIR=${CONFIG_DIR}
 ENV DATA_DIR=${DATA_DIR}
-ENV TARGET_DIR=${TARGET_DIR}
+ENV HOME_DIR=${HOME_DIR}
 ENV LOG_DIR=${LOG_DIR}
 ENV LIB_DIR=${LIB_DIR}
 ENV TARGET_JAR_NAME=${TARGET_JAR_NAME}
@@ -66,16 +66,19 @@ VOLUME ${LIB_DIR}
 
 #Adding required libraries and jars
 #----------------------------------
-ADD ${SERVICE_JAR} ${TARGET_DIR}/${TARGET_JAR_NAME}
-ADD ${STARTUP_SCRIPT} ${TARGET_DIR}
+ADD ${SERVICE_JAR} ${HOME_DIR}/${TARGET_JAR_NAME}
+ADD ${STARTUP_SCRIPT} ${HOME_DIR}
 #ADD ${CONFIG_FILE} ${CONFIG_DIR}
 #----------------------------------
 
 #Setting working directory to root
-WORKDIR ${TARGET_DIR}
+WORKDIR ${HOME_DIR}
 
-#Marking startup script as executable
-RUN chmod +x *
+#make app as owner of /tmp and give rwx permission.
+USER root
+RUN chown -R app:app ${HOME_DIR}
+RUN chmod -R 755 ${HOME_DIR}
+USER app
 
 #Startup script
-ENTRYPOINT ["/bin/bash","run_itam_ps_api_service.sh"]
+ENTRYPOINT ["sh", "-c","${HOME_DIR}/run_itam_ps_api_service.sh"]

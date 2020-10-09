@@ -20,7 +20,7 @@
     <properties>
 
         <!-- Project Level Properties-->
-        <application.version>1.0.0.0</application.version>
+        <application.version>1.0.0</application.version>
         <release.number>SNAPSHOT</release.number>
         <java.version>1.8</java.version>
 
