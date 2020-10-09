@@ -38,8 +38,8 @@ JAVAOPTS="-Djava.security.egd=file:/dev/./urandom \
     -Dspring.cloud.vault.authentication=$VAULT_AUTHENTICATION \
     -Dspring.cloud.vault.token=$(head -1 $VAULT_TOKEN_FILE) \
     -Dspring.cloud.vault.application-name=$VAULT_APP_NAME \
-    -Dspring.cloud.vault.app-role.role-id=$(head -1 $ROLEID_FILE) \
-    -Dspring.cloud.vault.app-role.secret-id=$(head -1 $SECRETID_FILE) \
+    -Dspring.cloud.vault.app-role.role-id=$ROLEID_FILE \
+    -Dspring.cloud.vault.app-role.secret-id=$SECRETID_FILE \
     -Dlogging.destination=$LOGSTASH_SERVER \
 	-Dlogging.ringbuffersize=$RING_BUFFER \
 	-Dlogging.file=$FILE_NAME \
@@ -56,7 +56,7 @@ ENABLE_JMX_CMD="-Dcom.sun.management.jmxremote.rmi.port=$JMX_PORT \
                 -Dcom.sun.management.jmxremote.local.only=false \
                 -Djava.rmi.server.hostname=$HOST_IP "
 SERVICE_RUN_CMD="/usr/bin/java $JAVAOPTS"
-JAR_CMD="-jar $TARGET_DIR/$TARGET_JAR_NAME"
+JAR_CMD="-jar $HOME_DIR/$TARGET_JAR_NAME"
 if [ $ENABLE_JMX -eq 1 ]
 then
 	SERVICE_RUN_CMD="$SERVICE_RUN_CMD $ENABLE_JMX_CMD"
