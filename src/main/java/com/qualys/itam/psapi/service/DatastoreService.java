@@ -34,6 +34,7 @@ import com.qualys.itam.schema.dto.TagDto;
 import com.qualys.itam.schema.dto.catalog.*;
 import com.qualys.itam.schema.dto.udt.Asset;
 import com.qualys.itam.schema.dto.udt.Hardware;
+import jnr.ffi.Address;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.ArrayUtils;
 import org.elasticsearch.search.SearchHit;
@@ -1864,30 +1865,8 @@ public class DatastoreService {
                 for (PSInterface currInterface: interfacesSet) {
                     if (!(currInterface.getAddress().equals("External"))) {
                         NetworkInformationInterface networkInformationInterface = new NetworkInformationInterface();
-                        Set<String> ipv4Set = new HashSet<>();
-                        Set<String> ipv6Set = new HashSet<>();
                         boolean isIpv4Found = false;
                         boolean isIpv6Found = false;
-                        for (String address : currInterface.getAddress()) {
-                            try {
-                                if (isIpv4(address) && !isIpv4Found) {
-                                    /*isIpv4Found = true;
-                                    //networkInformationInterface.setIpv4Address(address);*/
-                                    ipv4Set.add(address);
-                                } else if (isIpv6(address) && !isIpv6Found){
-                                    /*isIpv6Found = true;
-                                    networkInformationInterface.setIpv6Address(address);*/
-                                    ipv6Set.add(address);
-                                }
-                                /*if (isIpv4Found && isIpv6Found) {
-                                    break;
-                                }*/
-                            } catch (UnknownHostException e) {
-                                log.error("Error while determining type of IP address : [{}]", address, e);
-                            }
-                        }
-                        /*String currInterfaceName = currInterface.getInterfaceName();
-                        networkInformationInterface.setInterfaceName(currInterfaceName);*/
 
                         if(currInterface.getIsActive() != null) {
                             networkInformationInterface.setActive(currInterface.getIsActive());
@@ -1902,30 +1881,57 @@ public class DatastoreService {
                             networkInformationInterface.setReleasedIpAddresses(currInterface.getReleasedAddress());
                         }
 
-                        if(!ipv4Set.isEmpty()){
-                            networkInformationInterface.setIpv4Address(ipv4Set);
-                        }
-
-                        if(!ipv6Set.isEmpty()){
-                            networkInformationInterface.setIpv6Address(ipv6Set);
-                        }
-
-
                         String currMacAddress = currInterface.getMacAddress();
                         networkInformationInterface.setMacAddress(currMacAddress);
 
-                       /* String currDnsAddress = currInterface.getDnsAddress();
-                        networkInformationInterface.setDnsServer(currDnsAddress);*/
+                       AddressTuple ipv4Tuple = currInterface.getCurrentAddressIpV4();
+                       AddressTuple ipv6Tuple = currInterface.getCurrentAddressIpV6();
+                       Map<String,AddressTuple> addressTupleMap = currInterface.getPreviousAddresses();
 
+                       List<IpAddressHistory> ipAddressHistoryList = new ArrayList<>();
+                       for(Map.Entry<String, AddressTuple> entry : addressTupleMap.entrySet() ){
+                           AddressTuple addressTuple = entry.getValue();
+                           IpAddressHistory ipAddressHistory = new IpAddressHistory();
+
+                           ipAddressHistory.setFirstSeen(addressTuple.getFirstSeen());
+                           ipAddressHistory.setLastSeen(addressTuple.getLastSeen());
+                           ipAddressHistory.setIpAddress(addressTuple.getAddress());
+                           ipAddressHistory.setGatewayIp(addressTuple.getGatewayIp());
+
+                           ipAddressHistoryList.add(ipAddressHistory);
+                       }
+
+                       if(ipv4Tuple.getLastSeen() != null && ipv6Tuple.getLastSeen() != null) {
+                           networkInformationInterface.setLastSeen(ipv4Tuple.getLastSeen() > ipv6Tuple.getLastSeen() ? ipv4Tuple.getLastSeen() :  ipv6Tuple.getLastSeen());
+                       }
+                       // if ipv4 adn ipv6 both are null then set ipv4 and ipv6 from previous address field for keep it backward compatible
+                       if(ipv4Tuple.getAddress() == null && ipv6Tuple.getAddress() == null ){
+                           for (String address : currInterface.getAddress()) {
+                               try {
+                                   if (isIpv4(address) && !isIpv4Found) {
+                                       networkInformationInterface.setIpv4Address(address);
+                                   } else if (isIpv6(address) && !isIpv6Found){
+                                       networkInformationInterface.setIpv6Address(address);
+                                   }
+                               } catch (UnknownHostException e) {
+                                   log.error("Error while determining type of IP address : [{}]", address, e);
+                               }
+                           }
+                       }else {
+                           networkInformationInterface.setIpv4Address(ipv4Tuple.getAddress());
+                           networkInformationInterface.setIpv6Address(ipv6Tuple.getAddress());
+                       }
+
+                        networkInformationInterface.getIpAddressHistoryList().addAll(ipAddressHistoryList);
                         networkInformationInterface.setManufacturer(currInterface.getManufacturer());
                         networkInformationInterface.setMacIntroDate(currInterface.getMacIntroDate());
-                        networkInformationInterface.setGatewayIp(currInterface.getGatewayIp());
+                        networkInformationInterface.getGatewayIp().add(String.valueOf(ipv4Tuple.getGatewayIp()));
+                        networkInformationInterface.getGatewayIp().add(String.valueOf(ipv6Tuple.getGatewayIp()));
                         networkInformationInterfaceList.add(networkInformationInterface);
 
                     }
                 }
             }
-
 
             itampsAssetDetailsNetworkInformation.setNetworkInformationInterfaceList(networkInformationInterfaceList);
         }
@@ -2166,6 +2172,27 @@ public class DatastoreService {
                 scannerInfo.setLocation(assetMigrate.getLocation());
                 scannerInfo.setFirstSeen(assetMigrate.getFirstSeen());
                 scannerInfo.setLastSeen(assetMigrate.getLastSeen());
+                scannerInfo.setMacAddress(assetMigrate.getMacAddress());
+                AddressTuple addressTuple = assetMigrate.getAddress();
+                scannerInfo.setAddress(addressTuple.getAddress());
+
+                Map<String,AddressTuple> addressTupleMap = assetMigrate.getPreviousAddresses();
+
+                List<IpAddressHistory> ipAddrHistoryList = new ArrayList<>();
+                for(Map.Entry<String, AddressTuple> entry : addressTupleMap.entrySet() ){
+                    AddressTuple addressTupleVal = entry.getValue();
+                    IpAddressHistory ipAddressHistory = new IpAddressHistory();
+
+                    ipAddressHistory.setFirstSeen(addressTupleVal.getFirstSeen());
+                    ipAddressHistory.setLastSeen(addressTupleVal.getLastSeen());
+                    ipAddressHistory.setIpAddress(addressTupleVal.getAddress());
+                    ipAddressHistory.setGatewayIp(addressTupleVal.getGatewayIp());
+
+                    ipAddrHistoryList.add(ipAddressHistory);
+                }
+
+                scannerInfo.getIpAddressHistoryList().addAll(ipAddrHistoryList);
+
                 scanners.add(scannerInfo);
             }
         }

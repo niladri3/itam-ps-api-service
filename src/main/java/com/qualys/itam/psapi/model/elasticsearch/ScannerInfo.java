@@ -1,9 +1,12 @@
 package com.qualys.itam.psapi.model.elasticsearch;
 
+import com.qualys.itam.psapi.elasticsearch.response.IpAddressHistory;
 import com.qualys.itam.psapi.service.Constants;
 import lombok.Data;
 
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -17,6 +20,9 @@ public class ScannerInfo {
     private Long firstSeen;
     private Long lastSeen;
     private String status;
+    private String macAddress;
+    private String address;
+    private List<IpAddressHistory> ipAddressHistoryList = new ArrayList<>();
 
 
     @Override
