@@ -134,10 +134,10 @@ public class DatastoreService {
     public ITAMPSAssetSearchResponse paginationSearch(String customerUUID, String userUUID, String filterQuery, int pageNumber, int pageSize, String sort, String startDate, String endDate) throws ValidationException, ITAMDatabaseException {
         Instant startESTime = Instant.now();
         Timer.Context context = monitoringConfig.getEsItamPSAssetTimer().time();
-        ESAssetIdsSearchResult elasticResult = itamAssetElasticSearchService.paginationSearchForAssetIds(customerUUID,userUUID, filterQuery, pageNumber, pageSize, sort, startDate, endDate);
+        ESAssetIdsSearchResult elasticResult = itamAssetElasticSearchService.paginationSearchForAssetIds(customerUUID, userUUID, filterQuery, pageNumber, pageSize, sort, startDate, endDate);
         context.stop();
         Instant endESTime = Instant.now();
-        long timeElapsedEs = Duration.between(startESTime,endESTime).toMillis();
+        long timeElapsedEs = Duration.between(startESTime, endESTime).toMillis();
         log.info("Fetching asset details from ES for customerUUID: " + customerUUID + " took " + timeElapsedEs + "ms.");
 
         ITAMPSAssetSearchResponse itamPsAssetSearchResponse = new ITAMPSAssetSearchResponse();
@@ -151,7 +151,7 @@ public class DatastoreService {
         Timer.Context contextCass = monitoringConfig.getCassItamPSAssetTimer().time();
         int cassandraMissCount = 0;
         for (String assetUUID : elasticResult.getIds()) {
-            log.info("Fetching asset details from cassandra for customer UUID: " + customerUUID + " and assetUUID: "+ assetUUID);
+            log.info("Fetching asset details from cassandra for customer UUID: " + customerUUID + " and assetUUID: " + assetUUID);
             Instant startCassTime = Instant.now();
             AssetDetails psAssetDetails = itamPSAssetCassandraService.getByCustUUIDAndAssetUUID(elasticResult.getCustomerId(), assetUUID);
             if (psAssetDetails != null) {
@@ -193,17 +193,23 @@ public class DatastoreService {
     private List<ITAMPSAssetSearchResult> sortAssetsList(List<ITAMPSAssetSearchResult> itamAssetSearchResults, String sortField, String sortOrder) {
         ITAMPSAssetSearchResultComparator fieldComparator = null;
         switch (sortField) {
-            case Constants.ORDERBYASSET_NAME : fieldComparator = new AssetNameComparator(sortOrder);
+            case Constants.ORDERBYASSET_NAME:
+                fieldComparator = new AssetNameComparator(sortOrder);
                 break;
-            case Constants.ORDERBYASSET_OS_FULLNAME : fieldComparator = new OSToken1Comparator(sortOrder);
+            case Constants.ORDERBYASSET_OS_FULLNAME:
+                fieldComparator = new OSToken1Comparator(sortOrder);
                 break;
-            case Constants.ORDERBYASSET_HW_FULLNAME : fieldComparator = new HardwareToken1Comparator(sortOrder);
+            case Constants.ORDERBYASSET_HW_FULLNAME:
+                fieldComparator = new HardwareToken1Comparator(sortOrder);
                 break;
-            case Constants.ORDERBYASSET_LAST_LOGIN_USER : fieldComparator = new LastLoginUserComparator(sortOrder);
+            case Constants.ORDERBYASSET_LAST_LOGIN_USER:
+                fieldComparator = new LastLoginUserComparator(sortOrder);
                 break;
-            case Constants.ORDERBYASSET_INVENTORY_LASTUPDATED : fieldComparator = new InventoryLastUpdatedComparator(sortOrder);
+            case Constants.ORDERBYASSET_INVENTORY_LASTUPDATED:
+                fieldComparator = new InventoryLastUpdatedComparator(sortOrder);
                 break;
-            default: throw new RuntimeException("Sort by " + sortField + "not supported.");
+            default:
+                throw new RuntimeException("Sort by " + sortField + "not supported.");
         }
         Collections.sort(itamAssetSearchResults, fieldComparator);
         return itamAssetSearchResults;
@@ -231,9 +237,9 @@ public class DatastoreService {
         //Setting interfaces here
         List<IPInterface> ipInterfaces = new ArrayList<IPInterface>();
         PSAssetInfo assetInfo = new PSAssetInfo();
-        if( psAssetDetailsDTO.getInterfaces() != null && !(psAssetDetailsDTO.getInterfaces().isEmpty()) ){
+        if (psAssetDetailsDTO.getInterfaces() != null && !(psAssetDetailsDTO.getInterfaces().isEmpty())) {
 
-            for ( PSInterface i : psAssetDetailsDTO.getInterfaces()) {
+            for (PSInterface i : psAssetDetailsDTO.getInterfaces()) {
                 // DownloadIPInterface ipInterface = new DownloadIPInterface();
                 IPInterface ipInterface = new IPInterface();
                 if (i.getHostname() != null) {
@@ -254,7 +260,7 @@ public class DatastoreService {
                 if (i.getInactiveTimestamp() != null) {
                     ipInterface.setInactiveTimestamp(i.getInactiveTimestamp());
                 }
-                if(i.getReleasedAddress() != null ){
+                if (i.getReleasedAddress() != null) {
                     ipInterface.setReleasedIpAddresses(i.getReleasedAddress());
                 }
                 ipInterfaces.add(ipInterface);
@@ -272,7 +278,7 @@ public class DatastoreService {
             itamPsAssetSearchResult.setAsset(assetInfo);
 
             // set TagInfo
-           // List<TagInfo> tagInfos = new ArrayList<>();
+            // List<TagInfo> tagInfos = new ArrayList<>();
             /* // Tags is disabled for now
             if (asset.getTags() != null) {
                 for (Tag tag : asset.getTags()) {
@@ -292,15 +298,15 @@ public class DatastoreService {
                 Set<Long> tgids = psAssetDetailsDTO.getTagIds();
                 if (!tgids.isEmpty()) {
 
-                    Set<String>tgIdsString=tgids.stream().map(tgid -> Long.toString(tgid)).collect(Collectors.toSet());
-                    List<String> rawTagData=tagCache.getMultiple(tgIdsString);
+                    Set<String> tgIdsString = tgids.stream().map(tgid -> Long.toString(tgid)).collect(Collectors.toSet());
+                    List<String> rawTagData = tagCache.getMultiple(tgIdsString);
 
-                    if(rawTagData!=null && !rawTagData.isEmpty()){
+                    if (rawTagData != null && !rawTagData.isEmpty()) {
                         for (String tagDataString : rawTagData) {
                             try {
-                                if(tagDataString != null) {
+                                if (tagDataString != null) {
                                     TagDto tagDto = objectMapper.readValue(tagDataString, TagDto.class);
-                                    if(tagDto != null) {
+                                    if (tagDto != null) {
                                         TagInfo tagInfo = new TagInfo();
                                         tagInfo.setTagId(tagDto.getTagId());
                                         tagInfo.setTagName(tagDto.getName());
@@ -341,8 +347,8 @@ public class DatastoreService {
             osInfo.setOsUpdate(APIUtils.checkAndHandleNA(os.getUpdate()));
             osInfo.setOsVersion(APIUtils.checkAndHandleNA(os.getVersion()));
             if (os.getConfidence() != null) {
-                osInfo.setOsConfidenceLevel(os.getConfidence().getLevel()==null?"":os.getConfidence().getLevel().toString());
-                osInfo.setOsConfidencePercentage(os.getConfidence().getPercentage()==null?0L:os.getConfidence().getPercentage());
+                osInfo.setOsConfidenceLevel(os.getConfidence().getLevel() == null ? "" : os.getConfidence().getLevel().toString());
+                osInfo.setOsConfidencePercentage(os.getConfidence().getPercentage() == null ? 0L : os.getConfidence().getPercentage());
             }
             osInfo.setToken1(os.getToken1());
             osInfo.setToken2(os.getToken2());
@@ -363,8 +369,7 @@ public class DatastoreService {
             hardwareInfo.setToken1(hardware.getToken1());
             hardwareInfo.setToken2(hardware.getToken2());
             hardwareInfo.setToken3(hardware.getToken3());
-            if (hardware.getConfidence() != null )
-            {
+            if (hardware.getConfidence() != null) {
                 hardwareInfo.setHwConfidenceLevel(hardware.getConfidence().getLevel() == null ? "" : hardware.getConfidence().getLevel().toString());
                 hardwareInfo.setHwConfidencePercentage(hardware.getConfidence().getPercentage() == null ? 0L : hardware.getConfidence().getPercentage());
             }
@@ -395,7 +400,7 @@ public class DatastoreService {
     }
 
 
-    public ElasticResult countQuery(String customerUUID,String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String interval, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException {
+    public ElasticResult countQuery(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String interval, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException {
         log.info("Processing count request for assets.");
         // Translate the groupBy list into list of equivalent ES attributes.
         List<String> esGroupByList = new ArrayList<>();
@@ -424,43 +429,44 @@ public class DatastoreService {
             buckets.remove(Constants.EMPTY_ARTIFACT_VALUE);
         }
         //check if group by is for typingConfidence, if yes build new bucket for Unidentified
-        if(esGroupByList.contains(AssetGroupByAttribute.OS_CONFIDENCE_LEVEL.getCountGroupByToken())){
+        if (esGroupByList.contains(AssetGroupByAttribute.OS_CONFIDENCE_LEVEL.getCountGroupByToken())) {
             this.buildUnidentifiedBucket(elasticResult);
             /*supporting limit here according the user input , limit was not working here because unidentified bucket
             we are building here so it was giving one more result than page size provided
              */
-           LinkedHashMap<String , Long > sortedResult =  CollectionUtils.sortByValue(elasticResult.getCount());
-           LinkedHashMap<String , Long > res = new LinkedHashMap<>();
-           if(pageNumber != null && pageNumber != null){
-               int count = 0;
-               for( Map.Entry<String , Long> entry : sortedResult.entrySet()){
-                   res.put(entry.getKey(),entry.getValue());
-                   count++;
-                   if(count == pageSize){
-                       break;
-                   }
-               }
-           }
+            LinkedHashMap<String, Long> sortedResult = CollectionUtils.sortByValue(elasticResult.getCount());
+            LinkedHashMap<String, Long> res = new LinkedHashMap<>();
+            if (pageNumber != null && pageNumber != null) {
+                int count = 0;
+                for (Map.Entry<String, Long> entry : sortedResult.entrySet()) {
+                    res.put(entry.getKey(), entry.getValue());
+                    count++;
+                    if (count == pageSize) {
+                        break;
+                    }
+                }
+            }
             elasticResult.setCount(res);
-        }else {
+        } else {
             elasticResult.setCount(buckets);
         }
 
         return elasticResult;
     }
-    private void buildUnidentifiedBucket(ElasticResult elasticResult){
-        try{
-            long totalAssetCount=elasticResult.getTotalCount();
-            long totalBucketCount=0;
-            for(Map.Entry<String,Long> entry: elasticResult.getCount().entrySet()){
-                totalBucketCount=totalBucketCount+entry.getValue();
+
+    private void buildUnidentifiedBucket(ElasticResult elasticResult) {
+        try {
+            long totalAssetCount = elasticResult.getTotalCount();
+            long totalBucketCount = 0;
+            for (Map.Entry<String, Long> entry : elasticResult.getCount().entrySet()) {
+                totalBucketCount = totalBucketCount + entry.getValue();
             }
-            Long unidentifiedBucketCount=totalAssetCount-totalBucketCount;
-            if(unidentifiedBucketCount>0){
-                elasticResult.getCount().put(Constants.UNIDENTIFIED_ARTIFACT_VALUE,unidentifiedBucketCount);
+            Long unidentifiedBucketCount = totalAssetCount - totalBucketCount;
+            if (unidentifiedBucketCount > 0) {
+                elasticResult.getCount().put(Constants.UNIDENTIFIED_ARTIFACT_VALUE, unidentifiedBucketCount);
             }
-        }catch (Exception e){
-            log.error("Error while adding new bucket Unidentified for os typing confidence",e);
+        } catch (Exception e) {
+            log.error("Error while adding new bucket Unidentified for os typing confidence", e);
         }
     }
     /*
@@ -525,7 +531,7 @@ public class DatastoreService {
         return itamGrpByResponse;
     }
 
-    private ITAMGrpByResponse formattedCountQueryOpenPort(String customerUUID,String userUUID, List<String> groupByList, String groupByToken, String filterQuery, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ValidationException {
+    private ITAMGrpByResponse formattedCountQueryOpenPort(String customerUUID, String userUUID, List<String> groupByList, String groupByToken, String filterQuery, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ValidationException {
         /*List<String> groupByList = new ArrayList<>();
         groupByList.add("openPorts.port");
         groupByList.add("openPorts.protocol");*/
@@ -533,10 +539,10 @@ public class DatastoreService {
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsAssetGroupByOpenPortsAPITimer().time();
-        ElasticBiFieldGroupByResult result = itamAssetElasticSearchService.subGrpByForOpenPorts(customerUUID,userUUID, filterQuery, groupByList, sort, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
+        ElasticBiFieldGroupByResult result = itamAssetElasticSearchService.subGrpByForOpenPorts(customerUUID, userUUID, filterQuery, groupByList, sort, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
-        long esTimeElapsed = Duration.between(esStartTime,esEndTime).toMillis();
+        long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
         log.info("Fetching details for groupByOpenPortsAndProtocol from ES for customerUUID: " + customerUUID + " took " + esTimeElapsed + "ms.");
         List<SubGroupByResponseEntry> subGroupByResults = result.getCount();
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
@@ -608,7 +614,7 @@ public class DatastoreService {
                 .build();
     }
 
-    public ITAMGrpByResponse groupByAssetInfo(String customerUUID,String userUUID, String groupByToken, String filterQuery, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException,ValidationException, IOException {
+    public ITAMGrpByResponse groupByAssetInfo(String customerUUID, String userUUID, String groupByToken, String filterQuery, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, ValidationException, IOException {
         /*
         operatingSystem.name => groupByOSName
         operatingSystem.edition => groupByOSEdition
@@ -637,7 +643,7 @@ public class DatastoreService {
             itamGrpByResponse = groupByOsPublisher(customerUUID, userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("operatingSystem.marketVersion")) {
             groupBy.add("operatingSystem.marketVersionId");
-            itamGrpByResponse = groupByOsMarketVersion(customerUUID,userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+            itamGrpByResponse = groupByOsMarketVersion(customerUUID, userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("operatingSystem.version")) {
             groupBy.add("operatingSystem.versionId");
             itamGrpByResponse = groupByOsVersion(customerUUID, userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
@@ -645,34 +651,34 @@ public class DatastoreService {
             groupBy.add("hardware.categoryId");
             groupBy.add("hardware.productId");
             //itamGrpByResponse = groupByHwProduct(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
-            itamGrpByResponse = groupByHwProductTwoLevel(customerUUID,userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+            itamGrpByResponse = groupByHwProductTwoLevel(customerUUID, userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("hardware.model")) {
             groupBy.add("hardware.categoryId");
             groupBy.add("hardware.modelId");
-           // itamGrpByResponse = groupByHwModel(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+            // itamGrpByResponse = groupByHwModel(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
             itamGrpByResponse = groupByHwModelTwoLevel(customerUUID, userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("hardware.category")) {
             groupBy.add("hardware.categoryId");
             itamGrpByResponse = groupByHwCategory(customerUUID, userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("hardware.manufacturer")) {
             groupBy.add("hardware.manufacturerId");
-            itamGrpByResponse = groupByHwPublisher(customerUUID,userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
+            itamGrpByResponse = groupByHwPublisher(customerUUID, userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("openPorts.port")) {
             //groupBy.add("openPort.port");
             groupBy.add("openPorts.port");
             groupBy.add("openPorts.protocol");
-                itamGrpByResponse = formattedCountQueryOpenPort(customerUUID, userUUID, groupBy, groupByToken, filterQuery, limit, sort, startDate, endDate, pageNumber, pageSize);
+            itamGrpByResponse = formattedCountQueryOpenPort(customerUUID, userUUID, groupBy, groupByToken, filterQuery, limit, sort, startDate, endDate, pageNumber, pageSize);
 
         } else {
             groupBy.add(groupByToken);
             itamGrpByResponse = formattedCountQuery(customerUUID, userUUID, groupBy, filterQuery, limit, sort, startDate, endDate, pageNumber, pageSize);
         }
 
-     // Apply sort here:
+        // Apply sort here:
          /*
             sort parameter looks like [{"operatingSystem.name":"asc"}] or [{"operatingSystem.name":"desc"}] for sorting by the operating System name column for example
         */
-         boolean needPagination = true;
+        boolean needPagination = true;
         if (sort == null || sort.isEmpty()) {
             // Note : Default sorting for group by is on count
             sort = "[{\"count\":\"desc\"}]";
@@ -683,7 +689,7 @@ public class DatastoreService {
             LinkedHashMap<String, String> sortParamMap = elasticSearchUtil.convertMultiJsonToMap(sort);
             log.debug("sort parameter map : {}", sortParamMap);
 
-            if ( ((!(sortParamMap.containsKey(Constants.COUNT)) && ((groupBy.size() > 0) && !(sortParamMap.containsKey(groupBy.get(0))))) && !(sortParamMap.containsKey("accounts.username"))) || (groupByToken.equals("operatingSystem.name")) || (groupByToken.equals("hardware.product")) || (groupByToken.equals("hardware.model")) || (groupByToken.equals("openPorts.port") && (sortParamMap.containsKey(Constants.COUNT))) ) {
+            if (((!(sortParamMap.containsKey(Constants.COUNT)) && ((groupBy.size() > 0) && !(sortParamMap.containsKey(groupBy.get(0))))) && !(sortParamMap.containsKey("accounts.username"))) || (groupByToken.equals("operatingSystem.name")) || (groupByToken.equals("hardware.product")) || (groupByToken.equals("hardware.model")) || (groupByToken.equals("openPorts.port") && (sortParamMap.containsKey(Constants.COUNT)))) {
                 // Perform sorting and pagination.
                 // If (sortParamMap.containsKey(Constants.COUNT)) || (sortParamMap.containsKey(groupByToken)), then we would have handled sorting at the ES aggregation level itself as
                 // well as handled pagination right after the ES aggregation itself
@@ -714,7 +720,7 @@ public class DatastoreService {
          This is to make sure that pagination happen only once otherwise it will give blank resut except page 0
          */
         if (groupByToken.equals("openPorts.port") && needPagination) {
-            itamGrpByResponse = sortAndPaginationForGrpByOpenPorts(sort, itamGrpByResponse, pageSize, pageNumber );
+            itamGrpByResponse = sortAndPaginationForGrpByOpenPorts(sort, itamGrpByResponse, pageSize, pageNumber);
         }
 
         return itamGrpByResponse;
@@ -741,9 +747,9 @@ public class DatastoreService {
                 @Override
                 public int compare(GenericGroupByIdResponseEntry o1, GenericGroupByIdResponseEntry o2) {
                     if (Constants.ASC.equalsIgnoreCase(sortOrder)) {
-                        return ((Long)o1.getCount()).compareTo((Long) o2.getCount());
+                        return ((Long) o1.getCount()).compareTo((Long) o2.getCount());
                     } else {
-                        return ((Long)o2.getCount()).compareTo((Long) o1.getCount());
+                        return ((Long) o2.getCount()).compareTo((Long) o1.getCount());
                     }
                 }
             });
@@ -755,7 +761,7 @@ public class DatastoreService {
                         return ((LinkedHashMap<String, String>) (o1.getFields())).get(sortField).compareToIgnoreCase(((LinkedHashMap<String, String>) (o2.getFields())).get(sortField));
                     } else {
 
-                       return ((LinkedHashMap<String, String>) (o2.getFields())).get(sortField).compareToIgnoreCase(((LinkedHashMap<String, String>) (o1.getFields())).get(sortField));
+                        return ((LinkedHashMap<String, String>) (o2.getFields())).get(sortField).compareToIgnoreCase(((LinkedHashMap<String, String>) (o1.getFields())).get(sortField));
                     }
 
                 }
@@ -777,15 +783,15 @@ public class DatastoreService {
         return currGroupByEntryFields;
     }
 
-    public ITAMGrpByResponse groupByOsName(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException,ValidationException, IOException {
+    public ITAMGrpByResponse groupByOsName(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, ValidationException, IOException {
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
-       // ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
+        // ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         ElasticBiFieldGroupByResult elasticResult = itamAssetElasticSearchService.subGrpByForOSAndHW(customerUUID, userUUID, filterQuery, groupByList, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
-        long esTimeElapsed = Duration.between(esStartTime,esEndTime).toMillis();
-        log.info("Time taken to fetch asset data groupByOsName from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
+        log.info("Time taken to fetch asset data groupByOsName from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
         long totalCount = elasticResult.getTotalCount();
         itamGrpByResponse.setTotalCount(totalCount);
@@ -862,7 +868,7 @@ public class DatastoreService {
 
         cacheContext.stop();
         Instant cacheEndTime = Instant.now();
-        log.info("Time taken to fetch asset data groupByOsName from Cache for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByOsName from Cache for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
@@ -875,20 +881,20 @@ public class DatastoreService {
 
         unknownResponseEntry.setFields(currGroupByEntryFields);
         unknownResponseEntry.setCount(count);
-            /*idFieldWithCountMap.remove(Constants.UNKNOWN_ID);*/
+        /*idFieldWithCountMap.remove(Constants.UNKNOWN_ID);*/
         /*}*/
         return unknownResponseEntry;
     }
 
 
-    public ITAMGrpByResponse groupByOsMarketVersion(String customerUUID,String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+    public ITAMGrpByResponse groupByOsMarketVersion(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID,userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false,true, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
-        long esTimeElapsed = Duration.between(esStartTime,esEndTime).toMillis();
-        log.info("Time taken to fetch asset data groupByOsMarketVersion from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
+        log.info("Time taken to fetch asset data groupByOsMarketVersion from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         long totalCount = elasticResult.getTotalCount();
@@ -961,22 +967,22 @@ public class DatastoreService {
             }
         }
         cacheContext.stop();
-        Instant cacheEndTime =Instant.now();
-        long cacheTimeElapsed = Duration.between(cacheStartTime,cacheEndTime).toMillis();
-        log.info("Time taken to fetch asset data groupByOsMarketVersion from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
+        Instant cacheEndTime = Instant.now();
+        long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
+        log.info("Time taken to fetch asset data groupByOsMarketVersion from cache for CustomerUUID : " + customerUUID + " is : " + cacheTimeElapsed + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
 
 
-    public ITAMGrpByResponse groupByOsVersion(String customerUUID,String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+    public ITAMGrpByResponse groupByOsVersion(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
         ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
-        long esTimeElapsed = Duration.between(esStartTime,esEndTime).toMillis();
-        log.info("Time taken to fetch asset data groupByOsVersion from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
+        log.info("Time taken to fetch asset data groupByOsVersion from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         long totalCount = elasticResult.getTotalCount();
@@ -1051,8 +1057,8 @@ public class DatastoreService {
 
         cacheContext.stop();
         Instant cacheEndTime = Instant.now();
-        long cacheTimeElapsed = Duration.between(cacheStartTime,cacheEndTime).toMillis();
-        log.info("Time taken to fetch asset data groupByOsVersion from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
+        long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
+        log.info("Time taken to fetch asset data groupByOsVersion from cache for CustomerUUID : " + customerUUID + " is : " + cacheTimeElapsed + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
@@ -1061,11 +1067,11 @@ public class DatastoreService {
     public ITAMGrpByResponse groupByOsEdition(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID,userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
-        long esTimeElapsed = Duration.between(esStartTime,esEndTime).toMillis();
-        log.info("Time taken to fetch asset data groupByOsEdition from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
+        log.info("Time taken to fetch asset data groupByOsEdition from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
@@ -1131,21 +1137,21 @@ public class DatastoreService {
         }
         cacheContext.stop();
         Instant cacheEndTime = Instant.now();
-        long cacheTimeElapsed = Duration.between(cacheStartTime,cacheEndTime).toMillis();
-        log.info("Time taken to fetch asset data groupByOsEdition from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
+        long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
+        log.info("Time taken to fetch asset data groupByOsEdition from cache for CustomerUUID : " + customerUUID + " is : " + cacheTimeElapsed + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
 
 
-    public ITAMGrpByResponse groupByOsCategory(String customerUUID,String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+    public ITAMGrpByResponse groupByOsCategory(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
         ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-        log.info("Time taken to fetch asset data groupByOsCategory from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByOsCategory from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
@@ -1201,7 +1207,7 @@ public class DatastoreService {
         cacaheContext.stop();
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
-        log.info("Time taken to fetch asset data groupByOsCategory from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByOsCategory from cache for CustomerUUID : " + customerUUID + " is : " + cacheTimeElapsed + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
@@ -1213,7 +1219,7 @@ public class DatastoreService {
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-        log.info("Time taken to fetch asset data groupByOsPublisher from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByOsPublisher from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
@@ -1263,20 +1269,20 @@ public class DatastoreService {
         cacheContext.stop();
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
-        log.info("Time taken to fetch asset data groupByOsPublisher from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByOsPublisher from cache for CustomerUUID : " + customerUUID + " is : " + cacheTimeElapsed + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
 
 
-    public ITAMGrpByResponse groupByHwPublisher(String customerUUID,String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
+    public ITAMGrpByResponse groupByHwPublisher(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
         Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID,userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
+        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-        log.info("Time taken to fetch asset data groupByHwPublisher from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByHwPublisher from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
@@ -1325,7 +1331,7 @@ public class DatastoreService {
         cacheContext.stop();
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
-        log.info("Time taken to fetch asset data groupByHwPublisher from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByHwPublisher from cache for CustomerUUID : " + customerUUID + " is : " + cacheTimeElapsed + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
@@ -1337,7 +1343,7 @@ public class DatastoreService {
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-        log.info("Time taken to fetch asset data groupByHwCategory from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByHwCategory from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         itamGrpByResponse.setTotalCount(elasticResult.getTotalCount());
@@ -1394,7 +1400,7 @@ public class DatastoreService {
         cacheContext.stop();
         Instant cacheEndTime = Instant.now();
         long cacheTimeElased = Duration.between(cacheStartTime, cacheEndTime).toMillis();
-        log.info("Time taken to fetch asset data groupByHwCategory from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElased + "ms.");
+        log.info("Time taken to fetch asset data groupByHwCategory from cache for CustomerUUID : " + customerUUID + " is : " + cacheTimeElased + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
@@ -1406,7 +1412,7 @@ public class DatastoreService {
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-        log.info("Time taken to fetch asset data groupByHwProduct from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByHwProduct from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         long totalCount = elasticResult.getTotalCount();
@@ -1479,7 +1485,7 @@ public class DatastoreService {
         cacheContext.stop();
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
-        log.info("Time taken to fetch asset data groupByHwProduct from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByHwProduct from cache for CustomerUUID : " + customerUUID + " is : " + cacheTimeElapsed + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
@@ -1492,7 +1498,7 @@ public class DatastoreService {
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-        log.info("Time taken to fetch asset data groupByHwModel from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByHwModel from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
 
         long totalCount = elasticResult.getTotalCount();
@@ -1569,7 +1575,7 @@ public class DatastoreService {
         cacheContext.stop();
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
-        log.info("Time taken to fetch asset data groupByHwModel from cache for CustomerUUID : " + customerUUID + " is : "  + cacheTimeElapsed + "ms.");
+        log.info("Time taken to fetch asset data groupByHwModel from cache for CustomerUUID : " + customerUUID + " is : " + cacheTimeElapsed + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
         return itamGrpByResponse;
     }
@@ -1642,34 +1648,34 @@ public class DatastoreService {
                     boolean ipv4Found = false;
                     boolean ipv6Found = false;
                     for (PSInterface i : psAssetDetails.getInterfaces()) {
-                        if (!CollectionUtils.isNullOrEmpty(i.getAddress() )) {
+                        if (!CollectionUtils.isNullOrEmpty(i.getAddress())) {
 
-                                for (String addr : i.getAddress()) {
-                                    try {
-                                        if (isIpv4(addr) && !ipv4Found) {
-                                            identificationSection.setIpv4Address(addr);
-                                            ipv4Found = true;
-                                        } else if (isIpv6(addr) && !ipv6Found) {
-                                            identificationSection.setIpv6Address(addr);
-                                            ipv6Found = true;
-                                        }
-                                        if (ipv4Found && ipv6Found) {
-                                            break;
-                                        }
-                                    } catch (UnknownHostException | SecurityException e) {
-                                        log.error("Error while determining type of IP address : [{}]", addr, e);
+                            for (String addr : i.getAddress()) {
+                                try {
+                                    if (isIpv4(addr) && !ipv4Found) {
+                                        identificationSection.setIpv4Address(addr);
+                                        ipv4Found = true;
+                                    } else if (isIpv6(addr) && !ipv6Found) {
+                                        identificationSection.setIpv6Address(addr);
+                                        ipv6Found = true;
                                     }
+                                    if (ipv4Found && ipv6Found) {
+                                        break;
+                                    }
+                                } catch (UnknownHostException | SecurityException e) {
+                                    log.error("Error while determining type of IP address : [{}]", addr, e);
                                 }
+                            }
 
                         }
 
-                        if(i.getIsActive() != null ){
+                        if (i.getIsActive() != null) {
                             identificationSection.setActive(i.getIsActive());
-                        }else{
+                        } else {
                             identificationSection.setActive(true);
                         }
 
-                        if(i.getInactiveTimestamp() != null ){
+                        if (i.getInactiveTimestamp() != null) {
                             identificationSection.setInactiveTimestamp(i.getInactiveTimestamp());
 
                         }
@@ -1683,14 +1689,14 @@ public class DatastoreService {
                 identificationSection.setMacAddress(psAsset.getMacAddress());
                 identificationSection.setNetbiosName(psAsset.getNetbiosName());
                 identificationSection.setAssetId(psAssetDetails.getAssetUUID());
-                }
+            }
 
             AssetSummaryActivitySection assetSummaryActivitySection = new AssetSummaryActivitySection();
             PSInventory inventory = psAssetDetails.getInventory();
             assetSummaryActivitySection.setCreatedOn(inventory != null ? inventory.getCreated() : null);
             assetSummaryActivitySection.setLastCheckedIn(inventory != null ? inventory.getLastUpdated() : null);
             if (psAsset != null) {
-               // assetSummaryActivitySection.setLastSystemBoot(psAsset.getLastBoot());
+                // assetSummaryActivitySection.setLastSystemBoot(psAsset.getLastBoot());
                 assetSummaryActivitySection.setLastUserLogin(psAsset.getLastLoggedOnUser());
             }
 
@@ -1702,15 +1708,15 @@ public class DatastoreService {
                 Set<Long> tgids = psAssetDetails.getTagIds();
                 if (!tgids.isEmpty()) {
 
-                    Set<String>tgIdsString=tgids.stream().map(tgid -> Long.toString(tgid)).collect(Collectors.toSet());
-                    List<String> rawTagData=tagCache.getMultiple(tgIdsString);
+                    Set<String> tgIdsString = tgids.stream().map(tgid -> Long.toString(tgid)).collect(Collectors.toSet());
+                    List<String> rawTagData = tagCache.getMultiple(tgIdsString);
 
-                    if(rawTagData!=null && !rawTagData.isEmpty()){
+                    if (rawTagData != null && !rawTagData.isEmpty()) {
                         for (String tagDataString : rawTagData) {
                             try {
-                                if(tagDataString != null) {
+                                if (tagDataString != null) {
                                     TagDto tagDto = objectMapper.readValue(tagDataString, TagDto.class);
-                                    if(tagDto != null) {
+                                    if (tagDto != null) {
                                         TagInfo tagInfo = new TagInfo();
                                         tagInfo.setTagId(tagDto.getTagId());
                                         tagInfo.setTagName(tagDto.getName());
@@ -1742,6 +1748,7 @@ public class DatastoreService {
 
     /**
      * Determine if the address is ipv4 or ipv6
+     *
      * @param address
      * @return
      * @throws UnknownHostException
@@ -1760,6 +1767,7 @@ public class DatastoreService {
 
     /**
      * Determine if the address is ipv4 or ipv6
+     *
      * @param address
      * @return
      * @throws UnknownHostException
@@ -1862,65 +1870,85 @@ public class DatastoreService {
 
             if (psAssetDetails.getInterfaces() != null) {
                 Set<PSInterface> interfacesSet = psAssetDetails.getInterfaces();
-                for (PSInterface currInterface: interfacesSet) {
+                for (PSInterface currInterface : interfacesSet) {
                     if (!(currInterface.getAddress().equals("External"))) {
                         NetworkInformationInterface networkInformationInterface = new NetworkInformationInterface();
                         boolean isIpv4Found = false;
                         boolean isIpv6Found = false;
 
-                        if(currInterface.getIsActive() != null) {
+                        if (currInterface.getIsActive() != null) {
                             networkInformationInterface.setActive(currInterface.getIsActive());
-                        }else {
+                        } else {
                             networkInformationInterface.setActive(true);
                         }
-                        if( currInterface.getInactiveTimestamp() != null ) {
+                        if (currInterface.getInactiveTimestamp() != null) {
                             networkInformationInterface.setInactiveTimestamp(currInterface.getInactiveTimestamp());
                         }
 
-                        if(currInterface.getReleasedAddress() != null ){
+                        if (currInterface.getReleasedAddress() != null) {
                             networkInformationInterface.setReleasedIpAddresses(currInterface.getReleasedAddress());
                         }
 
                         String currMacAddress = currInterface.getMacAddress();
                         networkInformationInterface.setMacAddress(currMacAddress);
 
-                       AddressTuple ipv4Tuple = currInterface.getCurrentAddressIpV4();
-                       AddressTuple ipv6Tuple = currInterface.getCurrentAddressIpV6();
-                       Map<String,AddressTuple> addressTupleMap = currInterface.getPreviousAddresses();
+                        Map<String, AddressTuple> addressTupleMap = new HashMap<>();
+                        AddressTuple ipv4Tuple = null;
+                        AddressTuple ipv6Tuple = null;
+                        if (currInterface != null) {
+                            ipv4Tuple = currInterface.getCurrentAddressIpV4();
+                            ipv6Tuple = currInterface.getCurrentAddressIpV6();
+                            addressTupleMap = currInterface.getPreviousAddresses();
+                        }
 
-                       List<IpAddressHistory> ipAddressHistoryList = new ArrayList<>();
-                       for(Map.Entry<String, AddressTuple> entry : addressTupleMap.entrySet() ){
-                           AddressTuple addressTuple = entry.getValue();
-                           IpAddressHistory ipAddressHistory = new IpAddressHistory();
+                        List<IpAddressHistory> ipAddressHistoryList = new ArrayList<>();
+                        if (addressTupleMap != null) {
+                            for (Map.Entry<String, AddressTuple> entry : addressTupleMap.entrySet()) {
+                                AddressTuple addressTuple = entry.getValue();
+                                IpAddressHistory ipAddressHistory = new IpAddressHistory();
 
-                           ipAddressHistory.setFirstSeen(addressTuple.getFirstSeen());
-                           ipAddressHistory.setLastSeen(addressTuple.getLastSeen());
-                           ipAddressHistory.setIpAddress(addressTuple.getAddress());
-                           ipAddressHistory.setGatewayIp(addressTuple.getGatewayIp());
+                                ipAddressHistory.setFirstSeen(addressTuple.getFirstSeen());
+                                ipAddressHistory.setLastSeen(addressTuple.getLastSeen());
+                                ipAddressHistory.setIpAddress(addressTuple.getAddress());
+                                ipAddressHistory.setGatewayIp(addressTuple.getGatewayIp());
 
-                           ipAddressHistoryList.add(ipAddressHistory);
-                       }
+                                ipAddressHistoryList.add(ipAddressHistory);
+                            }
+                        }
 
-                       if(ipv4Tuple.getLastSeen() != null && ipv6Tuple.getLastSeen() != null) {
-                           networkInformationInterface.setLastSeen(ipv4Tuple.getLastSeen() > ipv6Tuple.getLastSeen() ? ipv4Tuple.getLastSeen() :  ipv6Tuple.getLastSeen());
-                       }
-                       // if ipv4 adn ipv6 both are null then set ipv4 and ipv6 from previous address field for keep it backward compatible
-                       if(ipv4Tuple.getAddress() == null && ipv6Tuple.getAddress() == null ){
-                           for (String address : currInterface.getAddress()) {
-                               try {
-                                   if (isIpv4(address) && !isIpv4Found) {
-                                       networkInformationInterface.setIpv4Address(address);
-                                   } else if (isIpv6(address) && !isIpv6Found){
-                                       networkInformationInterface.setIpv6Address(address);
-                                   }
-                               } catch (UnknownHostException e) {
-                                   log.error("Error while determining type of IP address : [{}]", address, e);
-                               }
-                           }
-                       }else {
-                           networkInformationInterface.setIpv4Address(ipv4Tuple.getAddress());
-                           networkInformationInterface.setIpv6Address(ipv6Tuple.getAddress());
-                       }
+                        if ((ipv4Tuple != null && ipv4Tuple.getLastSeen() != null) && (ipv6Tuple != null && ipv6Tuple.getLastSeen() != null)) {
+                            networkInformationInterface.setLastSeen(ipv4Tuple.getLastSeen() > ipv6Tuple.getLastSeen() ? ipv4Tuple.getLastSeen() : ipv6Tuple.getLastSeen());
+                        } else if (ipv4Tuple != null && ipv4Tuple.getLastSeen() != null) {
+                            networkInformationInterface.setLastSeen(ipv4Tuple.getLastSeen());
+                        } else if (ipv6Tuple != null && ipv6Tuple.getLastSeen() != null) {
+                            networkInformationInterface.setLastSeen(ipv6Tuple.getLastSeen());
+                        } else {
+                            networkInformationInterface.setLastSeen(currInterface.getTimestamp());
+                        }
+                        // if ipv4 adn ipv6 both are null then set ipv4 and ipv6 from previous address field for keep it backward compatible
+
+                        if (ipv6Tuple != null && ipv6Tuple.getAddress() != null ) {
+                            networkInformationInterface.setIpv6Address(ipv6Tuple.getAddress());
+                            isIpv6Found = true;
+                        }
+                        if (ipv4Tuple != null && ipv4Tuple.getAddress() != null) {
+                            networkInformationInterface.setIpv4Address(ipv4Tuple.getAddress());
+                            isIpv4Found = true;
+                        }
+                        //TODO This can be removed after 1.3 since it will be taken care in mapper side.
+                        if (!isIpv4Found  && ! isIpv6Found) {
+                            for (String address : currInterface.getAddress()) {
+                                try {
+                                    if (isIpv4(address) ) {
+                                        networkInformationInterface.setIpv4Address(address);
+                                    } else if (isIpv6(address)) {
+                                        networkInformationInterface.setIpv6Address(address);
+                                    }
+                                } catch (UnknownHostException e) {
+                                    log.error("Error while determining type of IP address : [{}]", address, e);
+                                }
+                            }
+                        }
 
                         networkInformationInterface.getIpAddressHistoryList().addAll(ipAddressHistoryList);
                         networkInformationInterface.setManufacturer(currInterface.getManufacturer());
@@ -1940,66 +1968,63 @@ public class DatastoreService {
     }
 
 
-
     // Retrieve asset details open ports from cassandra
     public ITAMPSAssetDetailsOpenPorts getITAMPSAssetDetailsOpenPorts(String customerUUID, String filter, String assetUUID, String sort, int pageNumber, int pageSize) throws ITAMDatabaseException {
 
         ITAMPSAssetDetailsOpenPorts itampsAssetDetailsOpenPorts = new ITAMPSAssetDetailsOpenPorts();
 
-        try{
+        try {
 
             elasticSearchService.isValidQQLFilter(filter);
-        Instant esInnerHitsStartTime = Instant.now();
-        Timer.Context esInnerHitsContext = monitoringConfig.getEsInnerHitsOpenPostsTimer().time();
+            Instant esInnerHitsStartTime = Instant.now();
+            Timer.Context esInnerHitsContext = monitoringConfig.getEsInnerHitsOpenPostsTimer().time();
 
-        log.info("Fetching asset details open ports from elasticsearch.");
-        // TODO: Get customerId from customerUUID
-        List<String> filterQueryList = new ArrayList<>();
-        filterQueryList.add("customerUUID:`" + customerUUID + "` AND assetUUID :`" + assetUUID + "`");
-        filterQueryList.add(AbstractElasticService.replaceOpenPortsSummaryTokens(filter));
-        log.debug("Search filter to be sent to QQL : [{}]", filterQueryList);
+            log.info("Fetching asset details open ports from elasticsearch.");
+            // TODO: Get customerId from customerUUID
+            List<String> filterQueryList = new ArrayList<>();
+            filterQueryList.add("customerUUID:`" + customerUUID + "` AND assetUUID :`" + assetUUID + "`");
+            filterQueryList.add(AbstractElasticService.replaceOpenPortsSummaryTokens(filter));
+            log.debug("Search filter to be sent to QQL : [{}]", filterQueryList);
 
-        String searchIndexName = assetESUtils.getIndexNameForCustomer(customerUUID);
-        IndexKey mappingIndex = esConfig.getIndexKeyFromType(esConfig.getEsPSAssetDocumentType());
-        List<ElasticInnerHitsResult> innerHits = innerHitsService.executeInnerHitsQuery(filterQueryList, "openPorts", sort, pageNumber, pageSize, esConfig.getEsPSAssetDocumentType(), null, mappingIndex, CollectionUtils.getArray(searchIndexName));
+            String searchIndexName = assetESUtils.getIndexNameForCustomer(customerUUID);
+            IndexKey mappingIndex = esConfig.getIndexKeyFromType(esConfig.getEsPSAssetDocumentType());
+            List<ElasticInnerHitsResult> innerHits = innerHitsService.executeInnerHitsQuery(filterQueryList, "openPorts", sort, pageNumber, pageSize, esConfig.getEsPSAssetDocumentType(), null, mappingIndex, CollectionUtils.getArray(searchIndexName));
 
-        if (!CollectionUtils.isNullOrEmpty(innerHits)) {
-            List<DestinationPort> ports = new ArrayList<>();
-            for (ElasticInnerHitsResult result : innerHits) {
-                for (ElasticInnerHitsResult innerResult : result.getInnerHits()) {
-                    DestinationPort port = objectMapper.convertValue(innerResult.getSource(), DestinationPort.class);
+            if (!CollectionUtils.isNullOrEmpty(innerHits)) {
+                List<DestinationPort> ports = new ArrayList<>();
+                for (ElasticInnerHitsResult result : innerHits) {
+                    for (ElasticInnerHitsResult innerResult : result.getInnerHits()) {
+                        DestinationPort port = objectMapper.convertValue(innerResult.getSource(), DestinationPort.class);
 
-                    long currentMillis = System.currentTimeMillis();
-                    long millis10DaysBack = currentMillis - (10 * 24 * 60 * 60 * 1000);
-                    ElasticResult portLastDetected = trafficESServiceV2.openPortMaxTSFromTraffic(customerUUID, assetUUID, filter, Long.toString(millis10DaysBack), Long.toString(currentMillis), port);
-                    if (portLastDetected.getGenericCount().get("timestamp") != null) {
-                        port.setDetectedOn(Long.parseLong((String) portLastDetected.getGenericCount().get("timestamp")));
+                        long currentMillis = System.currentTimeMillis();
+                        long millis10DaysBack = currentMillis - (10 * 24 * 60 * 60 * 1000);
+                        ElasticResult portLastDetected = trafficESServiceV2.openPortMaxTSFromTraffic(customerUUID, assetUUID, filter, Long.toString(millis10DaysBack), Long.toString(currentMillis), port);
+                        if (portLastDetected.getGenericCount().get("timestamp") != null) {
+                            port.setDetectedOn(Long.parseLong((String) portLastDetected.getGenericCount().get("timestamp")));
+                        }
+                        ports.add(port);
                     }
-                    ports.add(port);
-                }
                 /* We read total hist from outer result as this is the one that corresponds to an
                  an asset and not the inner hits.
                  In this case, there would be only one outer innerHistResult as there is only one asset in question.
                  */
-                itampsAssetDetailsOpenPorts.setTotalCount(result.getTotalHits());
+                    itampsAssetDetailsOpenPorts.setTotalCount(result.getTotalHits());
+                }
+                itampsAssetDetailsOpenPorts.setOpenPortList(ports);
+            } else {
+                log.info("No PS asset details open ports found.");
             }
-            itampsAssetDetailsOpenPorts.setOpenPortList(ports);
-        } else {
-            log.info("No PS asset details open ports found.");
-        }
 
-        esInnerHitsContext.stop();
-        Instant esInnerHitsEndTime = Instant.now();
-        long esInnerHitsTimeElapsed = Duration.between(esInnerHitsStartTime, esInnerHitsEndTime).toMillis();
-        log.info("Time taken to fetch asset data Open Posts from ES for CustomerUUID : " + customerUUID + " is : "  + esInnerHitsTimeElapsed + "ms.");
-        }catch (Exception e){
+            esInnerHitsContext.stop();
+            Instant esInnerHitsEndTime = Instant.now();
+            long esInnerHitsTimeElapsed = Duration.between(esInnerHitsStartTime, esInnerHitsEndTime).toMillis();
+            log.info("Time taken to fetch asset data Open Posts from ES for CustomerUUID : " + customerUUID + " is : " + esInnerHitsTimeElapsed + "ms.");
+        } catch (Exception e) {
             log.error("Error occurred while fetching the openport details for customer [{}] is ", customerUUID, e);
             throw e;
         }
         return itampsAssetDetailsOpenPorts;
     }
-
-
 
 
     // Retrieve asset details traffic summary from cassandra
@@ -2015,14 +2040,14 @@ public class DatastoreService {
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-        log.info("Time taken to fetch trafffic volume from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
-       // Map<String, List<List>> trafficVolume = parseIngressAndEgress(elasticResult.getData());
-        Map<String, List<List>> trafficVolume = parseIngressAndEgressV2((TrafficSearchResponse)elasticResult);
+        log.info("Time taken to fetch trafffic volume from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
+        // Map<String, List<List>> trafficVolume = parseIngressAndEgress(elasticResult.getData());
+        Map<String, List<List>> trafficVolume = parseIngressAndEgressV2((TrafficSearchResponse) elasticResult);
         return trafficVolume;
     }
 
-    private Map<String,List<List>> parseIngressAndEgress(LinkedList<Map<String, Object>> data) {
-        Map<String,List<List>> trafficVolumeLists = new HashMap<>();
+    private Map<String, List<List>> parseIngressAndEgress(LinkedList<Map<String, Object>> data) {
+        Map<String, List<List>> trafficVolumeLists = new HashMap<>();
         List<TrafficVolume> parsedTrafficVolumeList = new ArrayList<>();
         if (!CollectionUtils.isNullOrEmpty(data)) {
             for (Map<String, Object> doc : data) {
@@ -2036,12 +2061,12 @@ public class DatastoreService {
 
         for (TrafficVolume trafficVolume : parsedTrafficVolumeList) {
 
-            ingressList.add(new ArrayList(){{
+            ingressList.add(new ArrayList() {{
                 add(trafficVolume.getStartTime());
                 add(trafficVolume.getRxBytes());
             }});
 
-            egressList.add(new ArrayList(){{
+            egressList.add(new ArrayList() {{
                 add(trafficVolume.getStartTime());
                 add(trafficVolume.getTxBytes());
             }});
@@ -2053,35 +2078,35 @@ public class DatastoreService {
         return trafficVolumeLists;
     }
 
-    private Map<String,List<List>> parseIngressAndEgressV2(TrafficSearchResponse searchResponse) {
-        Map<String,List<List>> trafficVolumeLists = new HashMap<>();
+    private Map<String, List<List>> parseIngressAndEgressV2(TrafficSearchResponse searchResponse) {
+        Map<String, List<List>> trafficVolumeLists = new HashMap<>();
         List<TrafficVolume> parsedTrafficVolumeList = new ArrayList<>();
         List<List> ingressList = new ArrayList<>();
         List<List> egressList = new ArrayList<>();
-        if(searchResponse.getSearchHits()!=null) {
+        if (searchResponse.getSearchHits() != null) {
 
             if (!ArrayUtils.isEmpty(searchResponse.getSearchHits().getHits())) {
-                SearchHit[] searchHits=searchResponse.getSearchHits().getHits();
+                SearchHit[] searchHits = searchResponse.getSearchHits().getHits();
                 for (SearchHit searchHit : searchHits) {
-                    if(searchHit.getMatchedQueries()!=null && searchHit.getMatchedQueries().length>0){//this would always be source/destination
-                        Object doc=searchHit.getSource();
+                    if (searchHit.getMatchedQueries() != null && searchHit.getMatchedQueries().length > 0) {//this would always be source/destination
+                        Object doc = searchHit.getSource();
                         TrafficVolume trafficVolume = objectMapper.convertValue(doc, TrafficVolume.class);
-                        if(Arrays.asList(searchHit.getMatchedQueries()).contains(Constants.SOURCE_ASSET_QUERY)){
-                            ingressList.add(new ArrayList(){{
+                        if (Arrays.asList(searchHit.getMatchedQueries()).contains(Constants.SOURCE_ASSET_QUERY)) {
+                            ingressList.add(new ArrayList() {{
                                 add(trafficVolume.getStartTime());
                                 add(trafficVolume.getRxBytes());
                             }});
-                            egressList.add(new ArrayList(){{
+                            egressList.add(new ArrayList() {{
                                 add(trafficVolume.getStartTime());
                                 add(trafficVolume.getTxBytes());
                             }});
-                        }else if(Arrays.asList(searchHit.getMatchedQueries()).contains(Constants.DESTINATION_ASSET_QUERY)){
+                        } else if (Arrays.asList(searchHit.getMatchedQueries()).contains(Constants.DESTINATION_ASSET_QUERY)) {
 //                            TrafficESUtilsV2.swapTrafficVolume(trafficVolume);
-                            ingressList.add(new ArrayList(){{
+                            ingressList.add(new ArrayList() {{
                                 add(trafficVolume.getStartTime());
                                 add(trafficVolume.getTxBytes());
                             }});
-                            egressList.add(new ArrayList(){{
+                            egressList.add(new ArrayList() {{
                                 add(trafficVolume.getStartTime());
                                 add(trafficVolume.getRxBytes());
                             }});
@@ -2097,14 +2122,13 @@ public class DatastoreService {
     }
 
     /**
-     *
      * @param customerUUID
      * @param assetUUID
      * @param filter
      * @param startTS
      * @param endTS
      * @return
-     * @throws ITAMDatabaseException     *
+     * @throws ITAMDatabaseException *
      */
     public List<GenericGroupByIdResponseEntry> trafficTable(String customerUUID, String assetUUID, String filter, String startTS, String endTS) throws ITAMDatabaseException {
         List<String> assetUUIDs = readMergeHistoryForAsset(customerUUID, assetUUID);
@@ -2116,7 +2140,7 @@ public class DatastoreService {
         esContext.stop();
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-        log.info("Time taken to fetch traffic Table from ES for CustomerUUID : " + customerUUID + " is : "  + esTimeElapsed + "ms.");
+        log.info("Time taken to fetch traffic Table from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
 
         return responseEntries;
     }
@@ -2150,6 +2174,7 @@ public class DatastoreService {
 
     /**
      * TODO : Set vs list, order, total no. of scanners
+     *
      * @param customerUUID
      * @param assetUUID
      * @return
@@ -2176,10 +2201,10 @@ public class DatastoreService {
                 AddressTuple addressTuple = assetMigrate.getAddress();
                 scannerInfo.setAddress(addressTuple.getAddress());
 
-                Map<String,AddressTuple> addressTupleMap = assetMigrate.getPreviousAddresses();
+                Map<String, AddressTuple> addressTupleMap = assetMigrate.getPreviousAddresses();
 
                 List<IpAddressHistory> ipAddrHistoryList = new ArrayList<>();
-                for(Map.Entry<String, AddressTuple> entry : addressTupleMap.entrySet() ){
+                for (Map.Entry<String, AddressTuple> entry : addressTupleMap.entrySet()) {
                     AddressTuple addressTupleVal = entry.getValue();
                     IpAddressHistory ipAddressHistory = new IpAddressHistory();
 
@@ -2240,7 +2265,7 @@ public class DatastoreService {
         context.stop();
         Instant finishTimeForES = Instant.now();
         long timeElapsedForES = Duration.between(startTimeForES, finishTimeForES).toMillis();
-        log.info("Time taken to fetch asset data groupByHwProductTwoLevel from ES for CustomerUUID : " + customerUUID + " is : "  + timeElapsedForES + "ms.");
+        log.info("Time taken to fetch asset data groupByHwProductTwoLevel from ES for CustomerUUID : " + customerUUID + " is : " + timeElapsedForES + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
         long totalCount = elasticResult.getTotalCount();
         itamGrpByResponse.setTotalCount(totalCount);
@@ -2341,7 +2366,7 @@ public class DatastoreService {
         context2.stop();
         Instant finishTimeForCache = Instant.now();
         long timeElapsedForCache = Duration.between(startTimeForCache, finishTimeForCache).toMillis();
-        log.info("Time taken to fetch asset data groupByHwProductTwoLevel from Cache for CustomerUUID : " + customerUUID + " is : "  + timeElapsedForCache + "ms.");
+        log.info("Time taken to fetch asset data groupByHwProductTwoLevel from Cache for CustomerUUID : " + customerUUID + " is : " + timeElapsedForCache + "ms.");
 
         /*// TODO : Note that we are resetting the bucket count. This is because, while grouping over two attributes,
         // NOTE continued : the bucket count is total no of inner buckets.
@@ -2360,7 +2385,7 @@ public class DatastoreService {
         context.stop();
         Instant finishTimeForES = Instant.now();
         long timeElapsedForES = Duration.between(startTimeForES, finishTimeForES).toMillis();
-        log.info("Time taken to fetch asset data groupByHwModelTwoLevel from ES for CustomerUUID : " + customerUUID + " is : "  + timeElapsedForES + "ms.");
+        log.info("Time taken to fetch asset data groupByHwModelTwoLevel from ES for CustomerUUID : " + customerUUID + " is : " + timeElapsedForES + "ms.");
         ITAMGrpByResponse itamGrpByResponse = new ITAMGrpByResponse();
         long totalCount = elasticResult.getTotalCount();
         itamGrpByResponse.setTotalCount(totalCount);
@@ -2467,7 +2492,7 @@ public class DatastoreService {
         context2.stop();
         Instant finishTimeForCache = Instant.now();
         long timeElapsedForCache = Duration.between(startTimeForCache, finishTimeForCache).toMillis();
-        log.info("Time taken to fetch asset data groupByHwModelTwoLevel from Cache for CustomerUUID : " + customerUUID + " is : "  + timeElapsedForCache + "ms.");
+        log.info("Time taken to fetch asset data groupByHwModelTwoLevel from Cache for CustomerUUID : " + customerUUID + " is : " + timeElapsedForCache + "ms.");
 
         /*// TODO : Note that we are resetting the bucket count. This is because, while grouping over two attributes,
         // NOTE continued : the bucket count is total no of inner buckets.
@@ -2477,9 +2502,9 @@ public class DatastoreService {
         return itamGrpByResponse;
     }
 
-    private ITAMGrpByResponse sortAndPaginationForGrpByOpenPorts(String sort,  ITAMGrpByResponse itamGrpByResponse, Long pageSize, Long pageNumber ){
+    private ITAMGrpByResponse sortAndPaginationForGrpByOpenPorts(String sort, ITAMGrpByResponse itamGrpByResponse, Long pageSize, Long pageNumber) {
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = itamGrpByResponse.getGenericGroupByIdResponseEntries();
-         if (sort != null && !sort.isEmpty()) {
+        if (sort != null && !sort.isEmpty()) {
             LinkedHashMap<String, String> sortParamMap = elasticSearchUtil.convertMultiJsonToMap(sort);
             log.debug("sort parameter map : {}", sortParamMap);
             if (sortParamMap.containsKey("openPort.protocol")) {
@@ -2511,109 +2536,109 @@ public class DatastoreService {
         AssetDetailsForTrafficSummaryResponse assetDetailsForTrafficSummaryResponse = new AssetDetailsForTrafficSummaryResponse();
 
         try {
-           AssetDetails assetDetails =  itamPSAssetCassandraService.getAssetDetailsForTrafficSummary(customerUUID, assetUUID);
-           assetDetailsForTrafficSummaryResponse.setAssetFoundFlag(true);
-           if(assetDetails == null ){
+            AssetDetails assetDetails = itamPSAssetCassandraService.getAssetDetailsForTrafficSummary(customerUUID, assetUUID);
+            assetDetailsForTrafficSummaryResponse.setAssetFoundFlag(true);
+            if (assetDetails == null) {
 
-               ElasticResult elasticResult = itamAssetElasticSearchService.getAssetDetailsForTrafficSummary(customerUUID,assetUUID);
-               LinkedList<Map<String ,Object>> elasticResultMap = elasticResult.getData();
+                ElasticResult elasticResult = itamAssetElasticSearchService.getAssetDetailsForTrafficSummary(customerUUID, assetUUID);
+                LinkedList<Map<String, Object>> elasticResultMap = elasticResult.getData();
 
-               if(elasticResultMap.isEmpty() || elasticResultMap == null) {
+                if (elasticResultMap.isEmpty() || elasticResultMap == null) {
                     assetDetailsForTrafficSummaryResponse.setAssetFoundFlag(false);
-               }else{
+                } else {
 
-                   for (Map<String, Object> esResultEntry : elasticResultMap) {
-                       if (esResultEntry.containsKey("asset")) {
-                           Map<String, Object> assetMap = (Map<String, Object>) esResultEntry.get("asset");
-                           if (assetMap.containsKey("name")) {
-                               assetDetailsForTrafficSummaryResponse.setAssetName((String) assetMap.get("name"));
-                           }
-                           if (assetMap.containsKey("address")) {
-                               assetDetailsForTrafficSummaryResponse.setIpAddress((String) assetMap.get("address"));
-                           }
-                           if (assetMap.containsKey("macAddress")) {
-                               assetDetailsForTrafficSummaryResponse.setMacAddress((String) assetMap.get("macAddress"));
-                           }
-                           if (assetMap.containsKey("lastLoggedOnUser")) {
-                               assetDetailsForTrafficSummaryResponse.setLastLoggedOnUser((String) assetMap.get("lastLoggedOnUser"));
-                           }
-                       }
+                    for (Map<String, Object> esResultEntry : elasticResultMap) {
+                        if (esResultEntry.containsKey("asset")) {
+                            Map<String, Object> assetMap = (Map<String, Object>) esResultEntry.get("asset");
+                            if (assetMap.containsKey("name")) {
+                                assetDetailsForTrafficSummaryResponse.setAssetName((String) assetMap.get("name"));
+                            }
+                            if (assetMap.containsKey("address")) {
+                                assetDetailsForTrafficSummaryResponse.setIpAddress((String) assetMap.get("address"));
+                            }
+                            if (assetMap.containsKey("macAddress")) {
+                                assetDetailsForTrafficSummaryResponse.setMacAddress((String) assetMap.get("macAddress"));
+                            }
+                            if (assetMap.containsKey("lastLoggedOnUser")) {
+                                assetDetailsForTrafficSummaryResponse.setLastLoggedOnUser((String) assetMap.get("lastLoggedOnUser"));
+                            }
+                        }
 
-                       if (esResultEntry.containsKey("lastSeen")) {
-                           assetDetailsForTrafficSummaryResponse.setLastSeen((Long)esResultEntry.get("lastSeen"));
-                       }
+                        if (esResultEntry.containsKey("lastSeen")) {
+                            assetDetailsForTrafficSummaryResponse.setLastSeen((Long) esResultEntry.get("lastSeen"));
+                        }
 
-                       if (esResultEntry.containsKey("hardware")) {
-                           Map<String, Object> hardwareMap = (Map<String, Object>) esResultEntry.get("hardware");
-                           if (hardwareMap.containsKey("category")) {
-                               assetDetailsForTrafficSummaryResponse.setHwCategory((String) hardwareMap.get("category"));
-                           }
-                       if(hardwareMap.containsKey("model")) {
-                           assetDetailsForTrafficSummaryResponse.setHwModel((String)hardwareMap.get("model"));
-                       }
+                        if (esResultEntry.containsKey("hardware")) {
+                            Map<String, Object> hardwareMap = (Map<String, Object>) esResultEntry.get("hardware");
+                            if (hardwareMap.containsKey("category")) {
+                                assetDetailsForTrafficSummaryResponse.setHwCategory((String) hardwareMap.get("category"));
+                            }
+                            if (hardwareMap.containsKey("model")) {
+                                assetDetailsForTrafficSummaryResponse.setHwModel((String) hardwareMap.get("model"));
+                            }
 
-                       }
+                        }
 
-                       if (esResultEntry.containsKey("operatingSystem")) {
-                           Map<String, Object> OsMap = (Map<String, Object>) esResultEntry.get("operatingSystem");
-                           if (OsMap.containsKey("fullName")) {
-                               assetDetailsForTrafficSummaryResponse.setOsFullName((String) OsMap.get("fullName"));
-                           }
-                       }
+                        if (esResultEntry.containsKey("operatingSystem")) {
+                            Map<String, Object> OsMap = (Map<String, Object>) esResultEntry.get("operatingSystem");
+                            if (OsMap.containsKey("fullName")) {
+                                assetDetailsForTrafficSummaryResponse.setOsFullName((String) OsMap.get("fullName"));
+                            }
+                        }
 
-                       if(esResultEntry.containsKey("tagIds")){
-                           //Set<Long> tagIdsSet = (Set<Long>) esResultEntry.get("tagIds");
-                           List<Integer> tagIds =  (List<Integer>)esResultEntry.get("tagIds");
-                           //List<Long>tagIds = (List<Long>) tagIdsMap.get("tagIds");
-                           //List<Long> tagIds = (List<Long>) assetDetails.getTagIds();
-                           Set<Integer> tagIdsSet = new HashSet<>();
+                        if (esResultEntry.containsKey("tagIds")) {
+                            //Set<Long> tagIdsSet = (Set<Long>) esResultEntry.get("tagIds");
+                            List<Integer> tagIds = (List<Integer>) esResultEntry.get("tagIds");
+                            //List<Long>tagIds = (List<Long>) tagIdsMap.get("tagIds");
+                            //List<Long> tagIds = (List<Long>) assetDetails.getTagIds();
+                            Set<Integer> tagIdsSet = new HashSet<>();
 
-                           for(Integer tagId : tagIds){
-                               tagIdsSet.add(tagId);
-                           }
-                           if(tagIdsSet != null || !(tagIdsSet.isEmpty())){
-                               List<TagInfo> tagInfoList = apiUtils.getTagDetailsForTagIds(tagIdsSet);
-                               assetDetailsForTrafficSummaryResponse.setTagDetails(tagInfoList);
-                           }
-                       }
-                   }
-               }
-           }else{
-               PSAsset asset = assetDetails.getAsset();
-               if(asset != null) {
-                   assetDetailsForTrafficSummaryResponse.setAssetName(asset.getName());
-                   assetDetailsForTrafficSummaryResponse.setMacAddress(asset.getMacAddress());
-                   assetDetailsForTrafficSummaryResponse.setIpAddress(asset.getAddress());
-                   assetDetailsForTrafficSummaryResponse.setLastLoggedOnUser(asset.getLastLoggedOnUser());
-               }
+                            for (Integer tagId : tagIds) {
+                                tagIdsSet.add(tagId);
+                            }
+                            if (tagIdsSet != null || !(tagIdsSet.isEmpty())) {
+                                List<TagInfo> tagInfoList = apiUtils.getTagDetailsForTagIds(tagIdsSet);
+                                assetDetailsForTrafficSummaryResponse.setTagDetails(tagInfoList);
+                            }
+                        }
+                    }
+                }
+            } else {
+                PSAsset asset = assetDetails.getAsset();
+                if (asset != null) {
+                    assetDetailsForTrafficSummaryResponse.setAssetName(asset.getName());
+                    assetDetailsForTrafficSummaryResponse.setMacAddress(asset.getMacAddress());
+                    assetDetailsForTrafficSummaryResponse.setIpAddress(asset.getAddress());
+                    assetDetailsForTrafficSummaryResponse.setLastLoggedOnUser(asset.getLastLoggedOnUser());
+                }
 
-               PSHardware hardware = assetDetails.getHardware();
-               if(hardware != null){
-                   assetDetailsForTrafficSummaryResponse.setHwCategory(hardware.getCategory());
-                   assetDetailsForTrafficSummaryResponse.setHwModel(hardware.getModel());
-               }
+                PSHardware hardware = assetDetails.getHardware();
+                if (hardware != null) {
+                    assetDetailsForTrafficSummaryResponse.setHwCategory(hardware.getCategory());
+                    assetDetailsForTrafficSummaryResponse.setHwModel(hardware.getModel());
+                }
 
-               PSOperatingSystem operatingSystem = assetDetails.getOperatingSystem();
-               if(operatingSystem != null){
-                   assetDetailsForTrafficSummaryResponse.setOsFullName(operatingSystem.getFullName());
-               }
-
-
-               if(assetDetails.getTagIds() != null){
-                   List<Long> tagIds = (List<Long>) assetDetails.getTagIds();
-                   Set<Integer> tagIdsSet = new HashSet<>();
-
-                   for(Long tagId : tagIds){
-                       tagIdsSet.add(tagId.intValue());
-                   }
-                   List<TagInfo> tagInfoList = apiUtils.getTagDetailsForTagIds(tagIdsSet);
-                   assetDetailsForTrafficSummaryResponse.setTagDetails(tagInfoList);
-               }
+                PSOperatingSystem operatingSystem = assetDetails.getOperatingSystem();
+                if (operatingSystem != null) {
+                    assetDetailsForTrafficSummaryResponse.setOsFullName(operatingSystem.getFullName());
+                }
 
 
-           }
-        }catch (Exception e){
-            log.error(" Exception occurred while building the response for assetDetails of traffic summary for customer[{}] and asset [{}]",customerUUID,assetUUID, e);
+                if (assetDetails.getTagIds() != null) {
+                    List<Long> tagIds = (List<Long>) assetDetails.getTagIds();
+                    Set<Integer> tagIdsSet = new HashSet<>();
+
+                    for (Long tagId : tagIds) {
+                        tagIdsSet.add(tagId.intValue());
+                    }
+                    List<TagInfo> tagInfoList = apiUtils.getTagDetailsForTagIds(tagIdsSet);
+                    assetDetailsForTrafficSummaryResponse.setTagDetails(tagInfoList);
+                }
+
+
+            }
+        } catch (Exception e) {
+            log.error(" Exception occurred while building the response for assetDetails of traffic summary for customer[{}] and asset [{}]", customerUUID, assetUUID, e);
 
         }
 
