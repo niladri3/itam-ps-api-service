@@ -130,3 +130,12 @@ search:
     interfaces.gatewayAddress: interfaces.gatewayIp
     gatewayAddress: gatewayIp
     tags.name: tagIds.name
+
+hystrix.command.SearchCommand.execution.isolation.thread.timeoutInMilliseconds: 120000
+hystrix.command.SlowScrollableSearchCommand.execution.isolation.thread.timeoutInMilliseconds: 900000
+hystrix.command.ScrollableSearchCommand.execution.isolation.thread.timeoutInMilliseconds: 60000
+hystrix.command.GroupByCommand.execution.isolation.thread.timeoutInMilliseconds: 60000
+hystrix.command.CountCommand.execution.isolation.thread.timeoutInMilliseconds: 60000
+hystrix.threadpool.elasticsearch.coreSize: 30
+hystrix.threadpool.elasticsearch.maxQueueSize: 300
+hystrix.threadpool.elasticsearch.queueSizeRejectionThreshold: 200
