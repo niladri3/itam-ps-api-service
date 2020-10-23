@@ -39,3 +39,29 @@ logging:
   path: /tmp
 
 endpoints.metrics.filter.enabled: false
+
+management:
+  server:
+    port: 58888
+    servlet:
+      context-path: /itam-ps-apiv1
+  security:
+    enabled: false
+  endpoints.web.exposure.include: "*"
+  endpoint:
+    metrics.enabled: true
+    prometheus.enabled: true
+    metrics.export.prometheus.enabled: true
+    health.show-details: always
+  health:
+    binders:
+      enabled: false
+    vault.enabled: true
+    es.enabled: true
+    elasticsearch.enabled: false
+    livenessstate.enabled: true
+    readynessstate.enabled: true
+
+
+prometheus.prefix: itam_ps_api_service
+
