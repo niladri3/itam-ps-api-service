@@ -3,6 +3,7 @@ package com.qualys.itam.psapi.elasticsearch.service;
 import com.google.common.collect.ImmutableMap;
 import com.qualys.elasticsearch.ParsedQuery;
 import com.qualys.elasticsearch.config.IndexKey;
+import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.elasticsearch.exception.ITAMElasticSearchException;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticInnerHitsResult;
 import com.qualys.itam.psapi.elasticsearch.util.ElasticSearchUtil;
@@ -28,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 
 /**
@@ -41,6 +43,9 @@ public class ElasticInnerHitsService extends AbstractElasticService {
 
     @Autowired
     private ElasticSearchUtil elasticSearchUtil;
+
+    @Autowired
+    private ITAMPSApiMonitoringConfig monitoringConfig;
 
     /**
      * Inner Hit Query
@@ -158,7 +163,10 @@ public class ElasticInnerHitsService extends AbstractElasticService {
             } catch (Exception e) {
                 throw new ITAMElasticSearchException("ElasticInnerHits Query execution failed : Unable to generate Builders ", e);
             }
+            long esProcessingStartTime = System.nanoTime();
             SearchResponse searchResponse = searchRequestBuilder.execute().actionGet();
+            long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+            monitoringConfig.getInnerHitEsTimer().record(esProcessingTime, TimeUnit.NANOSECONDS);
             SearchHits searchHits = searchResponse.getHits();
             if (searchHits != null) {
                 SearchHit[] searchHitArray = searchHits.getHits();

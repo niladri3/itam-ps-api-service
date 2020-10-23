@@ -77,6 +77,7 @@ import org.springframework.util.StringUtils;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
@@ -230,13 +231,16 @@ public class ElasticSearchService extends AbstractElasticService {
         SearchResponse searchResponse;
         try {
             Instant startESTime = Instant.now();
+            long esProcessingStartTime = System.nanoTime();
             searchResponse = searchRequestBuilder.execute().actionGet();
+            long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+            monitoringConfig.getTrafficVolumeApiTagEsTimer().record("trafficVolumeApi", esProcessingTime);
             Instant finishESTime = Instant.now();
             long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
             log.info("ES paginationSearch took: " + timeElapsed + "ms.");
             log.debug("ES query returned response : {}", searchResponse); // TODO : check readable?
         } catch (Exception e) {
-            monitoringConfig.getEsReadExceptionMeter().mark();
+            monitoringConfig.getEsExceptionTagCounter().increment("trafficVolumeApi");
             throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
         }
 
@@ -327,13 +331,16 @@ public class ElasticSearchService extends AbstractElasticService {
                 SearchResponse response = null;
                 try {
                     Instant startESTime = Instant.now();
+                    long processingStartTime = System.nanoTime();
                     response = searchRequestBuilder.execute().actionGet();
+                    long processingTime = System.nanoTime() - processingStartTime;
+                    monitoringConfig.getGroupByAssetInfoAndCountApiTagEsTimer().record(String.valueOf(elasticSearchRequest.getGroupByList()),processingTime);
                     Instant finishESTime = Instant.now();
                     long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
                     log.info("ES countQuery took: " + timeElapsed + " ms.");
                     log.debug("ES query returned response : {}", response); // TODO : check readable?
                 } catch (Exception e) {
-                    monitoringConfig.getEsReadExceptionMeter().mark();
+                    monitoringConfig.getEsExceptionTagCounter().increment(String.valueOf(elasticSearchRequest.getGroupByList()));
                     throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
                 }
                 if (!elasticSearchRequest.isNeedNestedTotalCount()) {
@@ -459,13 +466,16 @@ public class ElasticSearchService extends AbstractElasticService {
                 SearchResponse response = null;
                 try {
                     Instant startESTime = Instant.now();
+                    long esProcessingStartTime = System.nanoTime();
                     response = searchRequestBuilder.execute().actionGet();
+                    long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+                    monitoringConfig.getTotalTrafficApiTagEsTimer().record(String.valueOf(elasticSearchRequest.getGroupByList()), esProcessingTime);
                     Instant finishESTime = Instant.now();
                     long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
                     log.info("ES countQueryForDiffAggTypes took: " + timeElapsed + " ms.");
                     log.debug("ES query returned response : {}", response); // TODO : check readable?
                 } catch (Exception e) {
-                    monitoringConfig.getEsReadExceptionMeter().mark();
+                    monitoringConfig.getEsExceptionTagCounter().increment(String.valueOf(elasticSearchRequest.getGroupByList()));
                     throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
                 }
                 if (!elasticSearchRequest.isNeedNestedTotalCount()) {
@@ -559,7 +569,7 @@ public class ElasticSearchService extends AbstractElasticService {
                     response = searchRequestBuilder.execute().actionGet();
                     log.debug("ES query returned response : {}", response); // TODO : check readable?
                 } catch (Exception e) {
-                    monitoringConfig.getEsReadExceptionMeter().mark();
+                    monitoringConfig.getEsExceptionCounter().increment();
                     throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
                 }
                 if (!dateHistogramESRequest.isNeedNestedTotalCount()) {
@@ -1486,12 +1496,15 @@ public class ElasticSearchService extends AbstractElasticService {
         log.info("Firing query : {} " + searchRequestBuilder);
         try {
             Instant startESTime = Instant.now();
+            long processingStartTime = System.nanoTime();
             searchResponse = searchRequestBuilder.execute().get();
+            long processingTime = System.nanoTime() - processingStartTime;
+            monitoringConfig.getItamPsAssetApiEsTimer().record(processingTime, TimeUnit.NANOSECONDS);
             Instant finishESTime = Instant.now();
             long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
             log.info("ES paginationSearchForIds query took: " + timeElapsed + " ms.");
         } catch (Exception e) {
-            monitoringConfig.getEsReadExceptionMeter().mark();
+            monitoringConfig.getEsExceptionCounter().increment();
             throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
         }
 
@@ -1608,13 +1621,16 @@ public class ElasticSearchService extends AbstractElasticService {
             SearchResponse response = null;
             try {
                 Instant startESTime = Instant.now();
+                long processingStartTime = System.nanoTime();
                 response = searchRequestBuilder.execute().actionGet();
+                long processingTime = System.nanoTime() - processingStartTime;
+                monitoringConfig.getGroupByAssetInfoAndCountApiTagEsTimer().record(String.valueOf(elasticSearchRequest.getGroupByList()), processingTime);
                 Instant finishESTime = Instant.now();
                 long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
                 log.info("ES countQueryWithSubAggsOpenPorts took: " + timeElapsed + "ms.");
                 log.debug("ES query returned response : {}", response);
             } catch (Exception e) {
-                monitoringConfig.getEsReadExceptionMeter().mark();
+                monitoringConfig.getEsExceptionTagCounter().increment(String.valueOf(elasticSearchRequest.getGroupByList()));
                 throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
             }
 
@@ -1921,13 +1937,16 @@ public class ElasticSearchService extends AbstractElasticService {
             SearchResponse response = null;
             try {
                 Instant startESTime = Instant.now();
+                long processingStartTime = System.nanoTime();
                 response = searchRequestBuilder.execute().actionGet();
+                long processingTime = System.nanoTime() - processingStartTime;
+                monitoringConfig.getGroupByAssetInfoAndCountApiTagEsTimer().record(String.valueOf(elasticSearchRequest.getGroupByList()), processingTime);
                 Instant finishESTime = Instant.now();
                 long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
                 log.info("ES countQueryWithSubAggs took: " + timeElapsed + "ms for query: " + searchRequestBuilder);
                 log.debug("ES query returned response : {}", response);
             } catch (Exception e) {
-                monitoringConfig.getEsReadExceptionMeter().mark();
+                monitoringConfig.getEsExceptionTagCounter().increment(String.valueOf(elasticSearchRequest.getGroupByList()));
                 throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
             }
 
@@ -2129,11 +2148,15 @@ public class ElasticSearchService extends AbstractElasticService {
             log.info("Firing query : " + searchRequestBuilder);
             SearchResponse searchResponse;
 
+            long esProcessingStartTime = System.nanoTime();
+
             try {
                 searchResponse = searchRequestBuilder.execute().actionGet();
+                long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+                monitoringConfig.getAssetDetailsApiEsTimer().record(esProcessingTime, TimeUnit.NANOSECONDS);
                 log.debug("ES query returned response : {}", searchResponse); // TODO : check readable?
             } catch (Exception e) {
-                monitoringConfig.getEsReadExceptionMeter().mark();
+                monitoringConfig.getEsExceptionCounter().increment();
                 throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
             }
 

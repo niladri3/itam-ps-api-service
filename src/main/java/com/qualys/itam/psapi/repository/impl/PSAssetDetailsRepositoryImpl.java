@@ -32,7 +32,7 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
 
             return  assetDetailsAccessor.getByCustUUIDAndAssetUUID(customerUUID,assetUUID).one();
         } catch (Exception e) {
-            monitoringConfig.getCassandraReadExceptionMeter().mark();
+            monitoringConfig.getCassExceptionTagCounter().increment("getByCustUUIDAndAssetUUID");
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
         }
 
@@ -46,7 +46,7 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
 
             return assetDetailsAccessor.getPSAssetDetailsAssetSummary(customerUUID,assetUUID).one();
         } catch (Exception e) {
-            monitoringConfig.getCassandraReadExceptionMeter().mark();
+            monitoringConfig.getCassExceptionTagCounter().increment("getPSAssetDetailsAssetSummary");
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
         }
     }
@@ -58,7 +58,7 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
 
             return assetDetailsAccessor.getPSAssetDetailsSystemInformation(customerUUID,assetUUId).one();
         } catch (Exception e) {
-            monitoringConfig.getCassandraReadExceptionMeter().mark();
+            monitoringConfig.getCassExceptionTagCounter().increment("getPSAssetDetailsSystemInformation");
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
         }
     }
@@ -70,7 +70,7 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
 
             return assetDetailsAccessor.getPSAssetDetailsNetworkInformation(customerUUID,assetUUID).one();
         } catch (Exception e) {
-            monitoringConfig.getCassandraReadExceptionMeter().mark();
+            monitoringConfig.getCassExceptionTagCounter().increment("getPSAssetDetailsNetworkInformation");
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
         }
     }
@@ -82,7 +82,7 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
 
            return assetDetailsAccessor.getPSAssetMergeHistory(customerUUID,assetUUID).one();
         } catch (Exception e) {
-            monitoringConfig.getCassandraReadExceptionMeter().mark();
+            monitoringConfig.getCassExceptionTagCounter().increment("getPSAssetMergeHistory");
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
         }
     }
@@ -93,7 +93,7 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
 
             return assetDetailsAccessor.getAssetScannerDetails(customerUUID,assetUUID).one();
         } catch (Exception e) {
-            monitoringConfig.getCassandraReadExceptionMeter().mark();
+            monitoringConfig.getCassExceptionTagCounter().increment("getAssetScannerDetails");
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
         }
     }
@@ -154,7 +154,7 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
             return assetDetailsAccessor.getAssetDetailsForTrafficSummary(customerUUID,assetUUID).one();
            // return null;
         } catch (Exception e) {
-            monitoringConfig.getCassandraReadExceptionMeter().mark();
+            monitoringConfig.getCassExceptionTagCounter().increment("getAssetDetailsForTrafficSummary");
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
         }
     }

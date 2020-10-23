@@ -95,18 +95,21 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
         esRequest.setNeedNestedTotalCount(false);
 
         Instant esStartTime = Instant.now();
-        Timer.Context esContext = monitoringConfig.getEsTotalTrafficTimer().time();
+        long esProcessingStartTime = System.nanoTime();
         ElasticResult elasticResultClient = elasticSearchService.countQueryForDiffAggTypes(esRequest, Constants.TRAFFIC_ES_TYPE_V2, trafficIndices.toArray(new String [trafficIndices.size()]));
-
+        long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+        monitoringConfig.getEsProcessingTagTimer().record(String.valueOf(groupByList), esProcessingTime);
         modifiedQuery = replaceTrafficSummaryTokens(filterQuery);
         modifiedQuery = TrafficESUtilsV2.buildSearchFilter(customerUUID, assetUUIDs, modifiedQuery, startTs, endTs,"server");
         modifiedQuery = manipulateTrafficValues(modifiedQuery);
         esRequest.setFilter(modifiedQuery);
         esRequest.setGroupByQueryList(groupByList);
         esRequest.setNeedNestedTotalCount(false);
-
+        long esProcessingStartTime1 = System.nanoTime();
         ElasticResult elasticResultServer = elasticSearchService.countQueryForDiffAggTypes(esRequest, Constants.TRAFFIC_ES_TYPE_V2, trafficIndices.toArray(new String [trafficIndices.size()]));
-        esContext.stop();
+        long esProcessingTime1 = System.nanoTime() - esProcessingStartTime1;
+        monitoringConfig.getEsProcessingTagTimer().record(String.valueOf(groupByList), esProcessingTime1);
+
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
         elasticResultClient =trafficESUtils.aggregatClientServerTraffic(elasticResultClient,elasticResultServer);

@@ -1,10 +1,11 @@
 package com.qualys.itam.psapi.config;
-
-import com.codahale.metrics.Meter;
-import com.codahale.metrics.Timer;
 import com.codahale.metrics.health.HealthCheck;
-import com.qualys.itam.service.monitoring.MonitoringConfig;
-import com.qualys.itam.service.monitoring.MonitoringConstants;
+import com.qualys.itam.service.monitoring.actuator.MonitoringConfig;
+import com.qualys.itam.service.monitoring.actuator.TaggedCounter;
+import com.qualys.itam.service.monitoring.actuator.TaggedTimer;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.Timer;
+import lombok.Data;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Configuration;
@@ -16,218 +17,226 @@ import java.util.SortedMap;
  */
 @Configuration
 @Slf4j
+@Data
 public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
 
-    private static final String SERVICE_SPECIFIC_METRIC_PREFIX = "ps.api";
-    private static final String ASSET_METRIC_PREFIX = "asset";
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "data.meter")
-    @Getter
-    public Meter assetDataMeter;
+    //TagCounter and Counter for API Hit----------------------------------------------------
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "data.timer")
-    @Getter
-    public Timer assetDataTimer;
+    @MetricName(name = "list_api_hit_count")
+    public Counter itamPsAssetApiCounter;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "count.meter")
-    @Getter
-    public Meter assetCountAPIMeter;
+    @MetricName(name = "traffic_volume_api_hit_count", tagName = "groupByAttribute")
+    public TaggedCounter trafficVolumeApiCounter;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "count.timer")
-    @Getter
-    public Timer assetCountAPITimer;
+    @MetricName(name = "traffic_table_api_hit_count")
+    public Counter trafficTableApiCounter;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "groupby.meter")
-    @Getter
-    public Meter assetGroupByMeter;
+    @MetricName(name = "total_traffic_api_hit_count", tagName = "groupByAttribute")
+    public TaggedCounter totalTrafficApiTagCounter;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "groupby.timer")
-    @Getter
-    public Timer assetGroupByTimer;
+    @MetricName(name = "network_information_api_hit_count")
+    public Counter networkInformationAPiCounter;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "data.download.meter")
-    @Getter
-    public Meter assetDataDownloadMeter;
+    @MetricName(name = "passive_scanner_api_hit_count")
+    public Counter passiveScannerApiCounter;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "data.download.timer")
-    @Getter
-    public Timer assetDataDownloadTimer;
+    @MetricName(name = "open_ports_api_hit_count")
+    public Counter openPortsApiCounter;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "groupby.download.meter")
-    @Getter
-    public Meter assetGroupByDownloadMeter;
+    @MetricName(name = "system_information_api_hit_count")
+    public Counter systemInformationApiCounter;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "groupby.download.timer")
-    @Getter
-    public Timer assetGroupByDownloadTimer;
+    @MetricName(name = "asset_summary_api_hit_count")
+    public Counter assetSummaryApiCounter;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "summary.meter")
-    @Getter
-    public Meter assetSummaryAPIMeter;
+    @MetricName(name = "asset_details_api_hit_count")
+    public Counter assetDetailsApiCounter;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "summary.timer")
-    @Getter
-    public Timer assetSummaryAPITimer;
+    @MetricName(name = "count_api_hit_count", tagName = "groupByAttribute")
+    public TaggedCounter countApiCounter;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "systeminfo.meter")
-    @Getter
-    public Meter assetSystemInfoAPIMeter;
+    @MetricName(name = "groupBy_asset_info_api_hit_count", tagName = "groupByAttribute")
+    public TaggedCounter groupByAssetInfoCounter;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "systeminfo.timer")
-    @Getter
-    public Timer assetSystemInfoTimer;
+    @MetricName(name = "submit_feedback_api_count")
+    public Counter submitFeedbackApiCounter;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "networkinfo.meter")
-    @Getter
-    public Meter assetNetworkInfoAPIMeter;
+    @MetricName(name = "view_feedback_details_api_count")
+    public Counter viewFeedbackDetailsApiCounter;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "networkinfo.timer")
-    @Getter
-    public Timer assetNetworkInfoTimer;
+    @MetricName(name = "get_feedback_status_api_count")
+    public Counter getFeedbackStatusApiCounter;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "openports.meter")
-    @Getter
-    public Meter assetOpenPortsAPIMeter;
+    @MetricName(name = "publish_feedback_to_kafka_count")
+    public Counter publishFeedbackToKafkaCounter;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "openports.timer")
-    @Getter
-    public Timer assetOpenPortsAPITimer;
+    @MetricName(name = "download_group_by_asset_info_api_count")
+    public TaggedCounter downloadGroupByAssetInfoApiTagCounter;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "trafficvolume.meter")
-    @Getter
-    public Meter assetTrafficVolumeAPIMeter;
+    @MetricName(name = "download_itam_ps_asset_api_count")
+    public Counter downloadItamPsAssetApiCounter;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "trafficvolume.timer")
-    @Getter
-    public Timer assetTrafficVolumeAPITimer;
+    //TaggedTimer and Timer for API execution Time
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "traffictable.meter")
-    @Getter
-    public Meter assetTrafficTableAPIMeter;
+    @MetricName(name = "execution_time_for_list_api_hit_count")
+    public Timer itamPsAssetApiTimer;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "traffictable.timer")
-    @Getter
-    public Timer assetTrafficTableAPITimer;
+    @MetricName(name = "execution_time_for_traffic_volume_api", tagName = "groupByAttribute")
+    public TaggedTimer trafficVolumeApiTagTimer;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "scannerinfo.meter")
-    @Getter
-    public Meter assetScannerInfoAPIMeter;
+    @MetricName(name = "execution_time_for_traffic_table_api")
+    public Timer trafficTableApiTimer;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "scannerinfo.timer")
-    @Getter
-    public Timer assetScannerInfoAPITimer;
+    @MetricName(name = "execution_time_for_total_traffic_api", tagName = "groupByAttribute")
+    public TaggedTimer totalTrafficApiTagTimer;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + "cassandra" + MonitoringConstants.NAME_SEPARATOR
-            + MonitoringConstants.EXCEPTION_READ + MonitoringConstants.NAME_SEPARATOR + "meter")
-    @Getter
-    public Meter cassandraReadExceptionMeter;
+    @MetricName(name = "execution_time_for_network_information_api")
+    public Timer networkInformationApiTimer;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + "elasticSearch" + MonitoringConstants.NAME_SEPARATOR
-            + MonitoringConstants.EXCEPTION_READ + MonitoringConstants.NAME_SEPARATOR + "meter")
-    @Getter
-    public Meter esReadExceptionMeter;
+    @MetricName(name = "execution_time_for_passive_scanner_api")
+    public Timer passiveScannerApiTimer;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + "cache" + MonitoringConstants.NAME_SEPARATOR
-            + MonitoringConstants.EXCEPTION_READ + MonitoringConstants.NAME_SEPARATOR + "meter")
-    @Getter
-    public Meter cacheReadExceptionMeter;
+    @MetricName(name = "execution_time_for_open_ports_api")
+    public Timer openPortsApiTimer;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "ESItamPSAsset.timer")
-    @Getter
-    public Timer esItamPSAssetTimer;
+    @MetricName(name = "execution_time_for_system_information_api")
+    public Timer systemInformationApiTimer;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "CassItamPSAsset.timer")
-    @Getter
-    public Timer cassItamPSAssetTimer;
+    @MetricName(name = "execution_time_for_asset_summary_api")
+    public Timer assetSummaryApiTimer;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "ESCount.timer")
-    @Getter
-    public Timer esItamPSAssetCountTimer;
+    @MetricName(name = "execution_time_for_asset_details_api")
+    public Timer assetDetailsApiTimer;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "ESGroupByPSAssetInfo.timer")
-    @Getter
-    public Timer esGroupByPSAssetInfoTimer;
+    @MetricName(name = "execution_time_for_count_api", tagName = "groupByAttribute")
+    public TaggedTimer countApiTagTimer;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "CatalogCacheGroupByPSAssetInfo.timer")
-    @Getter
-    public Timer catalogCacheGroupByPSAssetInfoTimer;
+    @MetricName(name = "execution_time_for_groupBy_asset_info_api", tagName = "groupByAttribute")
+    public TaggedTimer groupByAssetInfoTagTimer;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "ESInnerHitsOpenPorts.timer")
-    @Getter
-    public Timer esInnerHitsOpenPostsTimer;
+    @MetricName(name = "execution_time_for_submit_feedback_api_timer")
+    public Timer submitFeedbackApiTimer;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "ESTrafficVolume.timer")
-    @Getter
-    public Timer esTrafficVolumeTimer;
+    @MetricName(name = "execution_time_for_view_feedback_details_api_count")
+    public Timer viewFeedbackDetailsApiTimer;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "ESTrafficTable.timer")
-    @Getter
-    public Timer esTrafficTableTimer;
+    @MetricName(name = "execution_time_for_get_feedback_status_api")
+    public Timer getFeedbackStatusApiTimer;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "CassTrafficTable.timer")
-    @Getter
-    public Timer cassTrafficTableTimer;
+    @MetricName(name = "execution_time_for_download_itam_ps_asset_api")
+    public Timer downloadItamPsAssetApiTimer;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "ESToalTraffic.timer")
-    @Getter
-    public Timer esTotalTrafficTimer;
+    @MetricName(name = "execution_time_for_download_group_by_api")
+    public TaggedTimer downloadGroupByInfoAssetApiTagTimer;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "groupbyopenPorts.timer")
-    @Getter
-    public Timer esAssetGroupByOpenPortsAPITimer;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "feedback.meter")
-    @Getter
-    public Meter assetFeedbackMeter;
+    // Timer and TaggedTimer for ELASTICSEARCH read execution time---------------------------------------------------------------------------
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "assetFeedbackReceived.meter")
-    @Getter
-    public Meter assetFeedbackReceivedMeter;
 
-    @MetricName(MonitoringConstants.METRIC_PREFIX + SERVICE_SPECIFIC_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR
-            + ASSET_METRIC_PREFIX + MonitoringConstants.NAME_SEPARATOR + "assetFeedbackSubmit.meter")
-    @Getter
-    public Meter assetFeedbackSubmitMeter;
+    @MetricName(name = "es_execution_time_for_list_api_hit_count")
+    public Timer itamPsAssetApiEsTimer;
+
+    @MetricName(name = "es_execution_time_for_traffic_volume_api", tagName = "trafficVolumeApi")
+    public TaggedTimer trafficVolumeApiTagEsTimer;
+
+    @MetricName(name = "es_execution_time_for_traffic_table_api")
+    public Timer trafficTableApiEsTimer;
+
+    @MetricName(name = "es_execution_time_for_total_traffic_api", tagName = "groupByAttribute")
+    public TaggedTimer totalTrafficApiTagEsTimer;
+
+
+    @MetricName(name = "es_execution_time_for_open_ports_api")
+    public Timer openPortsApiEsTimer;
+
+
+    @MetricName(name = "es_execution_time_for_asset_details_api")
+    public Timer assetDetailsApiEsTimer;
+
+    @MetricName(name = "es_execution_time_for_groupBy_asset_info_and_count_api", tagName = "groupByAttribute")
+    public TaggedTimer groupByAssetInfoAndCountApiTagEsTimer;
+
+    @MetricName(name = "es_execution_timer_for_inner_hit_method_of_open_port_api")
+    public Timer innerHitEsTimer;
+
+    @MetricName(name = "es_processing_timer_for_inner_hit_method_of_open_port_api")
+    public Timer innerHitEsProcessingTimer;
+
+    @MetricName(name = "es_processing_time_for_traffic_table_api")
+    public Timer esProcessingTimeForTrafficTableTimer;
+
+
+
+
+
+
+    // Timer and TaggedTimer for CASSANDRA read execution time--------------------------------------------------------------
+
+    @MetricName(name = "cassandra_execution_time_for_list_api_hit_count")
+    public Timer itamPsAssetApiCassTimer;
+
+    @MetricName(name = "cassandra_execution_time_for_traffic_volume_api", tagName = "groupByAttribute")
+    public TaggedTimer trafficVolumeApiTagCassTimer;
+
+    @MetricName(name = "cassandra_execution_time_for_traffic_table_api")
+    public Timer trafficTableApiCassTimer;
+
+    @MetricName(name = "cassandra_execution_time_for_total_traffic_api", tagName = "groupByAttribute")
+    public TaggedTimer totalTrafficApiTagCassTimer;
+
+
+    @MetricName(name = "cassandra_execution_time_for_open_ports_api")
+    public Timer openPortsApiCassTimer;
+
+    @MetricName(name = "cassandra_execution_time_for_network_information_api")
+    public Timer networkInformationApiCassTimer;
+
+    @MetricName(name = "cassandra_execution_time_for_passive_scanner_api")
+    public Timer passiveScannerApiCassTimer;
+
+    @MetricName(name = "cassandra_execution_time_for_system_information_api")
+    public Timer systemInformationApiCassTimer;
+
+    @MetricName(name = "cassandra_execution_time_for_asset_summary_api")
+    public Timer assetSummaryApiCassTimer;
+
+    @MetricName(name = "cassandra_execution_time_for_asset_details_api")
+    public Timer assetDetailsApiCassTimer;
+
+    @MetricName(name = "cassandra_execution_time_for_count_api", tagName = "groupByAttribute")
+    public TaggedTimer countApiTagCassTimer;
+
+    @MetricName(name = "cassandra_execution_time_for_groupBy_asset_info_api", tagName = "groupByAttribute")
+    public TaggedTimer groupByAssetInfoTagCassTimer;
+
+
+    // Timer and TaggedTimer for CACHE read execution time--------------------------------------------------------------
+    @MetricName(name = "cache_execution_time_for_group_by_asset_info_api", tagName = "groupByAttribute")
+    public TaggedTimer groupByAssetInfoTagCacheTimer;
+
+    // ES EXCEPTION , CASSANDRA EXCEPTION, CACHE EXCEPTION , Tagged Counter and Counter
+
+    @MetricName(name = "es_execution_exception_tagged_count", tagName = "groupByAttribute")
+    public TaggedCounter esExceptionTagCounter;
+
+    @MetricName(name = "es_execution_exception_count")
+    public Counter esExceptionCounter;
+
+    @MetricName(name = "cass_execution_exception_tagged_count", tagName = "methodName")
+    public TaggedCounter cassExceptionTagCounter;
+
+
+    @MetricName(name = "cache_execution_exception_tagged_count", tagName = "groupByAttribute")
+    public TaggedCounter cacheExceptionTagCounter;
+
+    @MetricName(name = "cache_execution_exception_count")
+    public Counter cacheExceptionCounter;
+
+    // Timer and Tagged Timer of ProcessingTime for ES -----------------------------------------------
+    @MetricName(name = "es_processing_timer", tagName = "groupByAttribute")
+    public TaggedTimer esProcessingTagTimer;
+
 
     public ITAMPSApiMonitoringConfig() {
     }
