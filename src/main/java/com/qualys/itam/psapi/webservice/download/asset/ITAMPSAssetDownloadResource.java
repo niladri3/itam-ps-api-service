@@ -30,6 +30,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 @RestController
 @RequestMapping(value = "/download", produces = {"application/json", "application/vnd.qualys.itam.api.v1.0+json"})
@@ -109,9 +110,8 @@ public class ITAMPSAssetDownloadResource {
         if(pageSize==null)
             pageSize=DEFAULT_PAGE_SIZE;
 
-        Timer.Context context = monitoringConfig.getAssetGroupByDownloadTimer().time();
-
-        monitoringConfig.getAssetGroupByDownloadMeter().mark();
+        monitoringConfig.getDownloadGroupByAssetInfoApiTagCounter().increment(groupByToken);
+        long processingStartTime = System.nanoTime();
 
         try {
             ITAMGrpByResponse itamGrpByResponse = datastoreService.groupByAssetInfo(customerUUID,userUUID, groupByToken, filter, limit, sort, startDate, endDate, pageNumber.longValue(), pageSize.longValue());
@@ -144,7 +144,8 @@ public class ITAMPSAssetDownloadResource {
             log.error("while performing aggregation on operating system name", exception);
             return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
-            context.stop();
+            long processingTime = System.nanoTime() - processingStartTime;
+            monitoringConfig.getDownloadGroupByInfoAssetApiTagTimer().record(groupByToken, processingTime);
         }
     }
 
@@ -190,8 +191,8 @@ public class ITAMPSAssetDownloadResource {
             @RequestParam(name = "startDate", required = false) String startDate,
             @RequestParam(name = "endDate", required = false) String endDate) {
 
-        Timer.Context context = monitoringConfig.getAssetDataDownloadTimer().time();
-        monitoringConfig.getAssetDataDownloadMeter().mark();
+        long processingStartTime = System.nanoTime();
+        monitoringConfig.getDownloadItamPsAssetApiCounter().increment();
 
         try {
             // TODO : Validations?
@@ -257,7 +258,8 @@ public class ITAMPSAssetDownloadResource {
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         } finally {
-            context.stop();
+            long processingTime = System.nanoTime() - processingStartTime;
+            monitoringConfig.getDownloadItamPsAssetApiTimer().record(processingTime, TimeUnit.NANOSECONDS);
         }
     }
 

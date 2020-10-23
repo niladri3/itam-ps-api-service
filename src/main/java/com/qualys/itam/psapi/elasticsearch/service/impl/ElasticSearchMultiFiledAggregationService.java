@@ -31,6 +31,8 @@ import org.springframework.util.StringUtils;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
+
 @Slf4j
 /*
 * created by sbihade on 03/2020
@@ -40,6 +42,9 @@ import java.util.*;
 * */
 @Service("ESMultiFieldAggs")
 public class ElasticSearchMultiFiledAggregationService extends AbstractElasticService implements ElasticSearchAggregationService {
+
+
+
     @Override
     public List<GenericGroupByIdResponseEntry> query(ElasticSearchAggregationRequest elasticSearchRequest, String type, String... indices){
         List<GenericGroupByIdResponseEntry> result = new ArrayList<>();
@@ -68,7 +73,10 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
             SearchResponse response = null;
             try {
                 Instant startESTime = Instant.now();
+                long esProcessingStartTime = System.nanoTime();
                 response = searchRequestBuilder.execute().get();
+                long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+                monitoringConfig.getTrafficTableApiTimer().record(esProcessingTime, TimeUnit.NANOSECONDS);
                 Instant finishESTime = Instant.now();
                 long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
                 log.info("ES query for traffic table aggregations took: " + timeElapsed + " ms.");

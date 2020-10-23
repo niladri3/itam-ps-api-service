@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.qualys.elasticsearch.QueryQqlFactory;
 import com.qualys.elasticsearch.service.ElasticSearchFactory;
 import com.qualys.itam.psapi.config.ElasticSearchConfig;
+import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.config.SearchTokenMapping;
 import com.qualys.itam.psapi.service.Constants;
 import com.qualys.qql.QqlInterpreter;
@@ -41,6 +42,9 @@ public class AbstractElasticService {
 
     @Autowired
     private SearchTokenMapping searchTokenMappingConfig;
+
+    @Autowired
+    protected ITAMPSApiMonitoringConfig monitoringConfig;
 
     /**
      * TODO : Move to ESService?

@@ -94,9 +94,8 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
             esRequest.setNeedNestedTotalCount(false);
 
             Instant esStartTime = Instant.now();
-            Timer.Context esContext = monitoringConfig.getEsTotalTrafficTimer().time();
             elasticResult = elasticSearchService.countQueryForDiffAggTypes(esRequest, Constants.TRAFFIC_ES_TYPE, trafficIndices.toArray(new String[trafficIndices.size()]));
-            esContext.stop();
+
             Instant esEndTime = Instant.now();
             long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
             log.info("Time taken to fetch total traffic from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");

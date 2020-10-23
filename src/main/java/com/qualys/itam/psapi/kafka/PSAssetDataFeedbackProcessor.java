@@ -44,7 +44,7 @@ public class PSAssetDataFeedbackProcessor {
 
                 this.itamKafkaProducer.publish(this.PRODUCER_NAME, assetUUID,
                         parsedString, callback);
-                monitoringConfig.getAssetFeedbackSubmitMeter().mark();
+                monitoringConfig.getPublishFeedbackToKafkaCounter().increment();
                 log.info("Published feedback asset data to topic: [{}] for assetUUID: [{}]", FEEDBACK_TOPIC, assetUUID);
 
             }catch (JsonProcessingException jpe){

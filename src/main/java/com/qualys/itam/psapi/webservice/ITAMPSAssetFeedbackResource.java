@@ -17,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.text.ParseException;
+import java.util.concurrent.TimeUnit;
 
 @RestController
 @Api(value = "APIs for customer feedback", description = "APIs to get ITAM Asset feedback", produces = "application/json"/*, consumes = "application/json"*/)
@@ -43,9 +44,11 @@ public class ITAMPSAssetFeedbackResource {
                                          @RequestBody AssetFeedbackPojo assetFeedbackPojo) throws ParseException {
         AssetFeedbackStatusResponse assetFeedbackStatusResponse = new AssetFeedbackStatusResponse();
 
+        long processingStartTime = System.nanoTime();
+        monitoringConfig.getSubmitFeedbackApiCounter().increment();
        try {
            assetFeedbackPojo.setCustomerUUID(customerUUID);
-           monitoringConfig.getAssetFeedbackReceivedMeter().mark();
+           monitoringConfig.getSubmitFeedbackApiCounter().increment();
            assetFeedbackStatusResponse = assetFeedbackService.submitFeedback(assetUUID, assetFeedbackPojo);
 
            return GenericRESTResponseHandler.generateResponseJSON(assetFeedbackStatusResponse, true);
@@ -56,6 +59,9 @@ public class ITAMPSAssetFeedbackResource {
        }catch (Exception e){
            log.error("error occurred while fetching feedback status for customerUUID [{}] and assetUUID [{}] and error msg [{}]",customerUUID, assetUUID, e);
            return GenericRESTResponseHandler.generateErrorResponseJSON("Error occurred while submitting the feedback ", HttpStatus.INTERNAL_SERVER_ERROR);
+       }finally {
+           long processingTime = System.nanoTime() - processingStartTime;
+           monitoringConfig.getSubmitFeedbackApiTimer().record(processingTime, TimeUnit.NANOSECONDS);
        }
 
     }
@@ -65,6 +71,8 @@ public class ITAMPSAssetFeedbackResource {
     public ResponseEntity viewFeedbackDetails(@RequestHeader(name = "customerUUID") String customerUUID,
                                               @RequestHeader(name = "assetUUID") String assetUUID) {
         AssetFeedbackDetails assetFeedbackDetails = new AssetFeedbackDetails();
+        long processingStartTime = System.nanoTime();
+        monitoringConfig.getViewFeedbackDetailsApiCounter().increment();
         try {
             assetFeedbackDetails = psAssetFeedbackDetailsRepository.getAssetFeedbackDetails(customerUUID, assetUUID);
             if(assetFeedbackDetails == null){
@@ -79,6 +87,9 @@ public class ITAMPSAssetFeedbackResource {
         }catch (Exception e){
             log.error("error occurred while fetching feedback status for customerUUID [{}] and assetUUID [{}] and error msg [{}]",customerUUID, assetUUID, e);
             return GenericRESTResponseHandler.generateErrorResponseJSON("Error occurred while fetching the asset feedback details ", HttpStatus.INTERNAL_SERVER_ERROR);
+        }finally {
+            long processingTime = System.nanoTime() - processingStartTime;
+            monitoringConfig.getViewFeedbackDetailsApiTimer().record(processingTime, TimeUnit.NANOSECONDS);
         }
 
 
@@ -89,6 +100,8 @@ public class ITAMPSAssetFeedbackResource {
                                             @RequestHeader(name = "assetUUID") String assetUUID){
 
         AssetFeedbackStatusResponse assetFeedbackStatusResponse = new AssetFeedbackStatusResponse();
+        long processingStartTime = System.nanoTime();
+        monitoringConfig.getFeedbackStatusApiCounter.increment();
         try {
 
             assetFeedbackStatusResponse = assetFeedbackService.getAssetFeedbackStatus(customerUUID, assetUUID);
@@ -98,6 +111,9 @@ public class ITAMPSAssetFeedbackResource {
         }catch (Exception e){
             log.error("error occurred while fetching feedback status for customerUUID [{}] and assetUUID [{}] and error msg [{}]",customerUUID, assetUUID, e);
             return GenericRESTResponseHandler.generateErrorResponseJSON("error occurred while fetching feedback status for cus" , HttpStatus.INTERNAL_SERVER_ERROR);
+        }finally {
+            long processingTime = System.nanoTime() - processingStartTime;
+            monitoringConfig.getGetFeedbackStatusApiTimer().record(processingTime, TimeUnit.NANOSECONDS);
         }
     }
 

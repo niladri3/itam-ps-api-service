@@ -89,12 +89,6 @@ logging:
     com.codahale.metrics: ERROR
     com.qualys.libraries.dynomite: WARN
 
-graphite:
-  reporting-delay: 60000
-  host: gmon01
-  port: 2003
-  prefix: itamps.itam-ps-api-service
-
 ps.api:
   portal:
     base: http://portal-bo.p09.eng.in03.qualys.com

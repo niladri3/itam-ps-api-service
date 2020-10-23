@@ -49,6 +49,7 @@ import java.net.UnknownHostException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 
@@ -133,9 +134,7 @@ public class DatastoreService {
     // Build a result from the total count and read details.
     public ITAMPSAssetSearchResponse paginationSearch(String customerUUID, String userUUID, String filterQuery, int pageNumber, int pageSize, String sort, String startDate, String endDate) throws ValidationException, ITAMDatabaseException {
         Instant startESTime = Instant.now();
-        Timer.Context context = monitoringConfig.getEsItamPSAssetTimer().time();
         ESAssetIdsSearchResult elasticResult = itamAssetElasticSearchService.paginationSearchForAssetIds(customerUUID, userUUID, filterQuery, pageNumber, pageSize, sort, startDate, endDate);
-        context.stop();
         Instant endESTime = Instant.now();
         long timeElapsedEs = Duration.between(startESTime, endESTime).toMillis();
         log.info("Fetching asset details from ES for customerUUID: " + customerUUID + " took " + timeElapsedEs + "ms.");
@@ -148,7 +147,7 @@ public class DatastoreService {
         List<AssetDetails> psAssetDetailsDTOList = new ArrayList<>();
 
         Instant outerStartCassTime = Instant.now();
-        Timer.Context contextCass = monitoringConfig.getCassItamPSAssetTimer().time();
+        long processingStartTime = System.nanoTime();
         int cassandraMissCount = 0;
         for (String assetUUID : elasticResult.getIds()) {
             log.info("Fetching asset details from cassandra for customer UUID: " + customerUUID + " and assetUUID: " + assetUUID);
@@ -168,7 +167,8 @@ public class DatastoreService {
         if (cassandraMissCount > 0) {
             log.error("[{}] assets could not be found in cassandra.", cassandraMissCount);
         }
-        contextCass.stop();
+        long processingTime = System.nanoTime() - processingStartTime;
+        monitoringConfig.getItamPsAssetApiCassTimer().record(processingTime, TimeUnit.NANOSECONDS);
         Instant outerFinishCassTime = Instant.now();
         long totalCassTimeElapsed = Duration.between(outerStartCassTime, outerFinishCassTime).toMillis();
         log.info("Total time taken to fetch " + elasticResult.getIds().size() + " assets from Cassandra took " + totalCassTimeElapsed + " ms.");
@@ -415,9 +415,8 @@ public class DatastoreService {
                 }
             }
         }
-        Timer.Context context = monitoringConfig.getEsItamPSAssetCountTimer().time();
         ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, esGroupByList, limit, sort, interval, startDate, endDate, false, false, pageNumber, pageSize);
-        context.stop();
+
         LinkedHashMap<String, Long> buckets = (LinkedHashMap<String, Long>) elasticResult.getCount();
 
         // TODO : Revisit for sort order.
@@ -538,9 +537,10 @@ public class DatastoreService {
 
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
         Instant esStartTime = Instant.now();
-        Timer.Context esContext = monitoringConfig.getEsAssetGroupByOpenPortsAPITimer().time();
+        long esProcessingStartTime = System.nanoTime();
         ElasticBiFieldGroupByResult result = itamAssetElasticSearchService.subGrpByForOpenPorts(customerUUID, userUUID, filterQuery, groupByList, sort, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
-        esContext.stop();
+        long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+        monitoringConfig.esProcessingTagTimer.record(String.valueOf(groupByList), esProcessingTime);
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
         log.info("Fetching details for groupByOpenPortsAndProtocol from ES for customerUUID: " + customerUUID + " took " + esTimeElapsed + "ms.");
@@ -785,10 +785,11 @@ public class DatastoreService {
 
     public ITAMGrpByResponse groupByOsName(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, ValidationException, IOException {
         Instant esStartTime = Instant.now();
-        Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
+        long esProcessingStartTime = System.nanoTime();
         // ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         ElasticBiFieldGroupByResult elasticResult = itamAssetElasticSearchService.subGrpByForOSAndHW(customerUUID, userUUID, filterQuery, groupByList, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
-        esContext.stop();
+        long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+        monitoringConfig.getEsProcessingTagTimer().record(String.valueOf(groupByList), esProcessingTime);
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
         log.info("Time taken to fetch asset data groupByOsName from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
@@ -809,7 +810,7 @@ public class DatastoreService {
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
 
         Instant cacheStartTime = Instant.now();
-        Timer.Context cacheContext = monitoringConfig.getCatalogCacheGroupByPSAssetInfoTimer().time();
+        long processingStartTime = System.nanoTime();
 
         for (SubGroupByResponseEntry entry : subGroupByResponseEntries) {
             GenericGroupByIdResponseEntry currRespEntry = null;
@@ -865,8 +866,8 @@ public class DatastoreService {
 
             }
         }
-
-        cacheContext.stop();
+        long processingTime = System.nanoTime() - processingStartTime;
+        monitoringConfig.getGroupByAssetInfoTagCacheTimer().record(String.valueOf(groupByList), processingTime);
         Instant cacheEndTime = Instant.now();
         log.info("Time taken to fetch asset data groupByOsName from Cache for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
@@ -889,9 +890,10 @@ public class DatastoreService {
 
     public ITAMGrpByResponse groupByOsMarketVersion(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
-        Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
+        long esProcessingStartTime = System.nanoTime();
         ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
-        esContext.stop();
+        long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+        monitoringConfig.getEsProcessingTagTimer().record(String.valueOf(groupByList), esProcessingTime);
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
         log.info("Time taken to fetch asset data groupByOsMarketVersion from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
@@ -917,7 +919,7 @@ public class DatastoreService {
             groupByIdResponseList.add(unknownResponseEntry);
         }*/
         Instant cacheStartTime = Instant.now();
-        Timer.Context cacheContext = monitoringConfig.getCatalogCacheGroupByPSAssetInfoTimer().time();
+        long cacheProcessingStartTime = System.nanoTime();
         for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
             SWMktVersion osMarketVerionResult = null;
             GenericGroupByIdResponseEntry currRespEntry = new GenericGroupByIdResponseEntry();
@@ -933,7 +935,7 @@ public class DatastoreService {
 
                     osMarketVerionResult = (SWMktVersion) catalogArtifactCache.get(entry.getKey(), SWMktVersion.class);
                 } catch (ITAMCacheException e) {
-                    monitoringConfig.getCacheReadExceptionMeter().mark();
+                    monitoringConfig.getCacheExceptionTagCounter().increment(String.valueOf(groupByList));
                     log.error("Error while reading OS market version details from catalog cache.");
                     throw e;
                 }
@@ -966,7 +968,8 @@ public class DatastoreService {
                 }
             }
         }
-        cacheContext.stop();
+        long cacheProcessingTime = System.nanoTime() - cacheProcessingStartTime;
+        monitoringConfig.getGroupByAssetInfoTagCacheTimer().record(String.valueOf(groupByList), cacheProcessingTime);
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
         log.info("Time taken to fetch asset data groupByOsMarketVersion from cache for CustomerUUID : " + customerUUID + " is : " + cacheTimeElapsed + "ms.");
@@ -977,9 +980,10 @@ public class DatastoreService {
 
     public ITAMGrpByResponse groupByOsVersion(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
-        Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
+        long esProcessingStatTime = System.nanoTime();
         ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
-        esContext.stop();
+        long esProcessingTime = System.nanoTime() - esProcessingStatTime;
+        monitoringConfig.getEsProcessingTagTimer().record(String.valueOf(groupByList), esProcessingTime);
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
         log.info("Time taken to fetch asset data groupByOsVersion from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
@@ -998,7 +1002,7 @@ public class DatastoreService {
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
 
         Instant cacheStartTime = Instant.now();
-        Timer.Context cacheContext = monitoringConfig.getCatalogCacheGroupByPSAssetInfoTimer().time();
+        long cacheProcessingStartTime = System.nanoTime();
 
         for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
             SWVersion osVersionResult = null;
@@ -1015,7 +1019,7 @@ public class DatastoreService {
                 try {
                     osVersionResult = (SWVersion) catalogArtifactCache.get(entry.getKey(), SWVersion.class);
                 } catch (ITAMCacheException e) {
-                    monitoringConfig.getCacheReadExceptionMeter().mark();
+                    monitoringConfig.getCacheExceptionTagCounter().increment(String.valueOf(groupByList));
                     log.error("Error while reading OS version details from catalog cache.");
                     throw e;
                 }
@@ -1055,7 +1059,8 @@ public class DatastoreService {
             }
         }
 
-        cacheContext.stop();
+        long cacheProcessingTime = System.nanoTime() - cacheProcessingStartTime;
+        monitoringConfig.getGroupByAssetInfoTagCacheTimer().record(String.valueOf(groupByList), cacheProcessingTime);
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
         log.info("Time taken to fetch asset data groupByOsVersion from cache for CustomerUUID : " + customerUUID + " is : " + cacheTimeElapsed + "ms.");
@@ -1066,9 +1071,10 @@ public class DatastoreService {
 
     public ITAMGrpByResponse groupByOsEdition(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
-        Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
+        long esProcessingStartTime = System.nanoTime();
         ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
-        esContext.stop();
+        long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+        monitoringConfig.getEsProcessingTagTimer().record(String.valueOf(groupByList), esProcessingTime);
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
         log.info("Time taken to fetch asset data groupByOsEdition from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
@@ -1086,7 +1092,7 @@ public class DatastoreService {
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
 
         Instant cacheStartTime = Instant.now();
-        Timer.Context cacheContext = monitoringConfig.getCatalogCacheGroupByPSAssetInfoTimer().time();
+        long cacheProcessingStartTime = System.nanoTime();
 
         for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
             SWEdition osEditionResult = null;
@@ -1103,7 +1109,7 @@ public class DatastoreService {
                     osEditionResult = (SWEdition) catalogArtifactCache.get(entry.getKey(), SWEdition.class);
                 } catch (ITAMCacheException e) {
                     log.error(" Error while reading OS edition details from catalog cache.");
-                    monitoringConfig.getCacheReadExceptionMeter().mark();
+
                     throw e;
                 }
                 if (osEditionResult != null) {
@@ -1135,7 +1141,8 @@ public class DatastoreService {
                 }
             }
         }
-        cacheContext.stop();
+        long cacheProcessingTime = System.nanoTime() - cacheProcessingStartTime;
+        monitoringConfig.getGroupByAssetInfoTagCacheTimer().record(String.valueOf(groupByList), cacheProcessingTime);
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
         log.info("Time taken to fetch asset data groupByOsEdition from cache for CustomerUUID : " + customerUUID + " is : " + cacheTimeElapsed + "ms.");
@@ -1146,9 +1153,10 @@ public class DatastoreService {
 
     public ITAMGrpByResponse groupByOsCategory(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
-        Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
+        long esProcessingStartTime = System.nanoTime();
         ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
-        esContext.stop();
+        long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+        monitoringConfig.getEsProcessingTagTimer().record(String.valueOf(groupByList), esProcessingTime);
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
         log.info("Time taken to fetch asset data groupByOsCategory from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
@@ -1166,7 +1174,7 @@ public class DatastoreService {
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
 
         Instant cacheStartTime = Instant.now();
-        Timer.Context cacaheContext = monitoringConfig.getCatalogCacheGroupByPSAssetInfoTimer().time();
+        long cacheProcessingStartTime = System.nanoTime();
 
         for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
             Taxonomy taxonomy = null;
@@ -1182,7 +1190,7 @@ public class DatastoreService {
                     taxonomy = (Taxonomy) catalogArtifactCache.get(entry.getKey(), Taxonomy.class);
                 } catch (ITAMCacheException e) {
                     log.error(" Error while reading OS taxonomy details from catalog cache.");
-                    monitoringConfig.getCacheReadExceptionMeter().mark();
+                    monitoringConfig.getCacheExceptionTagCounter().increment(String.valueOf(groupByList));
                     throw e;
                 }
                 if (taxonomy != null) {
@@ -1204,7 +1212,8 @@ public class DatastoreService {
                 }
             }
         }
-        cacaheContext.stop();
+        long cacheProcessingTime = System.nanoTime() - cacheProcessingStartTime;
+        monitoringConfig.getGroupByAssetInfoTagCacheTimer().record(String.valueOf(groupByList), cacheProcessingTime);
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
         log.info("Time taken to fetch asset data groupByOsCategory from cache for CustomerUUID : " + customerUUID + " is : " + cacheTimeElapsed + "ms.");
@@ -1214,9 +1223,10 @@ public class DatastoreService {
 
     public ITAMGrpByResponse groupByOsPublisher(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
-        Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
+        long esProcessingStartTime = System.nanoTime();
         ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
-        esContext.stop();
+        long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+        monitoringConfig.getEsProcessingTagTimer().record(String.valueOf(groupByList), esProcessingTime);
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
         log.info("Time taken to fetch asset data groupByOsPublisher from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
@@ -1234,7 +1244,7 @@ public class DatastoreService {
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
 
         Instant cacheStartTime = Instant.now();
-        Timer.Context cacheContext = monitoringConfig.getCatalogCacheGroupByPSAssetInfoTimer().time();
+        long cacheProcessingStartTime = System.nanoTime();
 
         for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
             Manufacturer publisher = null;
@@ -1248,7 +1258,7 @@ public class DatastoreService {
                     publisher = (Manufacturer) catalogArtifactCache.get(entry.getKey(), Manufacturer.class);
                 } catch (ITAMCacheException e) {
                     log.error(" Error while reading OS publisher details from catalog cache.");
-                    monitoringConfig.getCacheReadExceptionMeter().mark();
+                    monitoringConfig.getCacheExceptionTagCounter().increment(String.valueOf(groupByList));
                     throw e;
                 }
                 if (publisher != null) {
@@ -1266,7 +1276,8 @@ public class DatastoreService {
             }
         }
 
-        cacheContext.stop();
+        long cacheProcessingTime = System.nanoTime() - cacheProcessingStartTime;
+        monitoringConfig.getGroupByAssetInfoTagCacheTimer().record(String.valueOf(groupByList), cacheProcessingTime);
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
         log.info("Time taken to fetch asset data groupByOsPublisher from cache for CustomerUUID : " + customerUUID + " is : " + cacheTimeElapsed + "ms.");
@@ -1277,9 +1288,10 @@ public class DatastoreService {
 
     public ITAMGrpByResponse groupByHwPublisher(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
-        Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
+        long esProcessingStartTime = System.nanoTime();
         ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
-        esContext.stop();
+        long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+        monitoringConfig.getEsProcessingTagTimer().record(String.valueOf(groupByList), esProcessingTime);
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
         log.info("Time taken to fetch asset data groupByHwPublisher from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
@@ -1297,7 +1309,7 @@ public class DatastoreService {
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
 
         Instant cacheStartTime = Instant.now();
-        Timer.Context cacheContext = monitoringConfig.getCatalogCacheGroupByPSAssetInfoTimer().time();
+        long cacheProcessingStartTime = System.nanoTime();
 
         for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
             Manufacturer publisher = null;
@@ -1311,7 +1323,7 @@ public class DatastoreService {
                     publisher = (Manufacturer) catalogArtifactCache.get(entry.getKey(), Manufacturer.class);
                 } catch (ITAMCacheException e) {
                     log.error(" Error while reading HW Manufacturer details from catalog cache.");
-                    monitoringConfig.getCacheReadExceptionMeter().mark();
+                    monitoringConfig.getCacheExceptionTagCounter().increment(String.valueOf(groupByList));
                     throw e;
                 }
                 if (publisher != null) {
@@ -1328,7 +1340,8 @@ public class DatastoreService {
                 }
             }
         }
-        cacheContext.stop();
+        long cacheProcessingTime = System.nanoTime() - cacheProcessingStartTime;
+        monitoringConfig.getGroupByAssetInfoTagCacheTimer().record(String.valueOf(groupByList), cacheProcessingTime);
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
         log.info("Time taken to fetch asset data groupByHwPublisher from cache for CustomerUUID : " + customerUUID + " is : " + cacheTimeElapsed + "ms.");
@@ -1338,9 +1351,10 @@ public class DatastoreService {
 
     public ITAMGrpByResponse groupByHwCategory(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
-        Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
+        long esProcessingStartTime = System.nanoTime();
         ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
-        esContext.stop();
+        long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+        monitoringConfig.getEsProcessingTagTimer().record(String.valueOf(groupByList), esProcessingTime);
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
         log.info("Time taken to fetch asset data groupByHwCategory from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
@@ -1358,7 +1372,7 @@ public class DatastoreService {
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
 
         Instant cacheStartTime = Instant.now();
-        Timer.Context cacheContext = monitoringConfig.getCatalogCacheGroupByPSAssetInfoTimer().time();
+        long cacheProcessingStartTime = System.nanoTime();
 
         for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
             Taxonomy taxonomy = null;
@@ -1374,7 +1388,7 @@ public class DatastoreService {
                     taxonomy = (Taxonomy) catalogArtifactCache.get(entry.getKey(), Taxonomy.class);
                 } catch (ITAMCacheException e) {
                     log.error(" Error while reading OS taxonomy details from catalog cache.");
-                    monitoringConfig.getCacheReadExceptionMeter().mark();
+                    monitoringConfig.getCacheExceptionTagCounter().increment(String.valueOf(groupByList));
                     throw e;
                 }
                 if (taxonomy != null) {
@@ -1397,7 +1411,8 @@ public class DatastoreService {
             }
         }
 
-        cacheContext.stop();
+        long cacheProcessingTime = System.nanoTime() - cacheProcessingStartTime;
+        monitoringConfig.getGroupByAssetInfoTagCacheTimer().record(String.valueOf(groupByList), cacheProcessingTime);
         Instant cacheEndTime = Instant.now();
         long cacheTimeElased = Duration.between(cacheStartTime, cacheEndTime).toMillis();
         log.info("Time taken to fetch asset data groupByHwCategory from cache for CustomerUUID : " + customerUUID + " is : " + cacheTimeElased + "ms.");
@@ -1407,9 +1422,10 @@ public class DatastoreService {
 
     public ITAMGrpByResponse groupByHwProduct(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
-        Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
+        long esProcessingStartTime = System.nanoTime();
         ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
-        esContext.stop();
+        long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+        monitoringConfig.getEsProcessingTagTimer().record(String.valueOf(groupByList), esProcessingTime);
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
         log.info("Time taken to fetch asset data groupByHwProduct from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
@@ -1428,7 +1444,7 @@ public class DatastoreService {
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
 
         Instant cacheStartTime = Instant.now();
-        Timer.Context cacheContext = monitoringConfig.getCatalogCacheGroupByPSAssetInfoTimer().time();
+        long cacheProcessingStartTime = System.nanoTime();
 
         for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
             HWProduct hwProductResult = null;
@@ -1446,7 +1462,7 @@ public class DatastoreService {
                     hwProductResult = (HWProduct) catalogArtifactCache.get(entry.getKey(), HWProduct.class);
                 } catch (ITAMCacheException e) {
                     log.error(" Error while reading hardware product details from catalog cache.");
-                    monitoringConfig.getCacheReadExceptionMeter().mark();
+                    monitoringConfig.getCacheExceptionTagCounter().increment(String.valueOf(groupByList));
                     throw e;
                 }
                 if (hwProductResult != null) {
@@ -1482,7 +1498,8 @@ public class DatastoreService {
                 }
             }
         }
-        cacheContext.stop();
+        long cacheProcessingTime = System.nanoTime() - cacheProcessingStartTime;
+        monitoringConfig.getGroupByAssetInfoTagCacheTimer().record(String.valueOf(groupByList), cacheProcessingTime);
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
         log.info("Time taken to fetch asset data groupByHwProduct from cache for CustomerUUID : " + customerUUID + " is : " + cacheTimeElapsed + "ms.");
@@ -1493,9 +1510,10 @@ public class DatastoreService {
 
     public ITAMGrpByResponse groupByHwModel(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException {
         Instant esStartTime = Instant.now();
-        Timer.Context esContext = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
+        long esProcessingStartTime = System.nanoTime();
         ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, userUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
-        esContext.stop();
+        long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+        monitoringConfig.getEsProcessingTagTimer().record(String.valueOf(groupByList), esProcessingTime);
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
         log.info("Time taken to fetch asset data groupByHwModel from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
@@ -1514,7 +1532,7 @@ public class DatastoreService {
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
 
         Instant cacheStartTime = Instant.now();
-        Timer.Context cacheContext = monitoringConfig.getCatalogCacheGroupByPSAssetInfoTimer().time();
+        long cacheProcessingStartTime = System.nanoTime();
 
         for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
             HWModel hwModelResult = null;
@@ -1534,7 +1552,7 @@ public class DatastoreService {
                     hwModelResult = (HWModel) catalogArtifactCache.get(entry.getKey(), HWModel.class);
                 } catch (ITAMCacheException e) {
                     log.error(" Error while reading hardware model details from catalog cache.");
-                    monitoringConfig.getCacheReadExceptionMeter().mark();
+                    monitoringConfig.getCacheExceptionTagCounter().increment(String.valueOf(groupByList));
                     throw e;
                 }
                 if (hwModelResult != null) {
@@ -1572,7 +1590,8 @@ public class DatastoreService {
                 }
             }
         }
-        cacheContext.stop();
+        long cacheProcessingTime = System.nanoTime() - cacheProcessingStartTime;
+        monitoringConfig.getGroupByAssetInfoTagCacheTimer().record(String.valueOf(groupByList), cacheProcessingTime);
         Instant cacheEndTime = Instant.now();
         long cacheTimeElapsed = Duration.between(cacheStartTime, cacheEndTime).toMillis();
         log.info("Time taken to fetch asset data groupByHwModel from cache for CustomerUUID : " + customerUUID + " is : " + cacheTimeElapsed + "ms.");
@@ -1598,8 +1617,10 @@ public class DatastoreService {
         log.info("Fetching asset details from cassandra.");
         // TODO: Get customerId from customerUUID
         //Long customerId = Long.parseLong(customerUUID);
+        long cassProcessingStartTime = System.nanoTime();
         AssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsAssetSummary(customerUUID, assetUUID);
-
+        long cassProcessingTime = System.nanoTime();
+        monitoringConfig.getAssetSummaryApiCassTimer().record(cassProcessingTime, TimeUnit.NANOSECONDS);
         if (psAssetDetails == null) {
             log.info("No PS asset details fetched from cassandra.");
         } else {
@@ -1791,8 +1812,10 @@ public class DatastoreService {
         log.info("Fetching asset details system information from cassandra.");
         // TODO: Get customerId from customerUUID
         //Long customerId = Long.parseLong(customerUUID);
+        long cassProcessingStartTime = System.nanoTime();
         AssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsSystemInformation(customerUUID, assetUUID);
-
+        long cassProcessingTime = System.nanoTime() - cassProcessingStartTime;
+        monitoringConfig.getSystemInformationApiCassTimer().record(cassProcessingTime, TimeUnit.NANOSECONDS);
         if (psAssetDetails == null) {
             log.info("No PS asset details system information fetched from cassandra.");
         } else {
@@ -1862,7 +1885,10 @@ public class DatastoreService {
         ITAMPSAssetDetailsNetworkInformation itampsAssetDetailsNetworkInformation = new ITAMPSAssetDetailsNetworkInformation();
 
         log.info("Fetching asset details network information from cassandra.");
+        long cassProcessingStartTime = System.nanoTime();
         AssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsNetworkInformation(customerUUID, assetUUID);
+        long cassProcessingTime = System.nanoTime() - cassProcessingStartTime;
+        monitoringConfig.getSystemInformationApiCassTimer().record(cassProcessingTime, TimeUnit.NANOSECONDS);
         if (psAssetDetails == null) {
             log.info("No PS asset details network information fetched from cassandra.");
         } else {
@@ -1972,12 +1998,11 @@ public class DatastoreService {
     public ITAMPSAssetDetailsOpenPorts getITAMPSAssetDetailsOpenPorts(String customerUUID, String filter, String assetUUID, String sort, int pageNumber, int pageSize) throws ITAMDatabaseException {
 
         ITAMPSAssetDetailsOpenPorts itampsAssetDetailsOpenPorts = new ITAMPSAssetDetailsOpenPorts();
-
+        long esProcessingStartTimer = System.nanoTime();
         try {
 
             elasticSearchService.isValidQQLFilter(filter);
             Instant esInnerHitsStartTime = Instant.now();
-            Timer.Context esInnerHitsContext = monitoringConfig.getEsInnerHitsOpenPostsTimer().time();
 
             log.info("Fetching asset details open ports from elasticsearch.");
             // TODO: Get customerId from customerUUID
@@ -2015,13 +2040,16 @@ public class DatastoreService {
                 log.info("No PS asset details open ports found.");
             }
 
-            esInnerHitsContext.stop();
+
             Instant esInnerHitsEndTime = Instant.now();
             long esInnerHitsTimeElapsed = Duration.between(esInnerHitsStartTime, esInnerHitsEndTime).toMillis();
             log.info("Time taken to fetch asset data Open Posts from ES for CustomerUUID : " + customerUUID + " is : " + esInnerHitsTimeElapsed + "ms.");
         } catch (Exception e) {
             log.error("Error occurred while fetching the openport details for customer [{}] is ", customerUUID, e);
             throw e;
+        }finally {
+            long esProcessingTime = System.nanoTime() - esProcessingStartTimer;
+            monitoringConfig.getInnerHitEsProcessingTimer().record(esProcessingTime, TimeUnit.NANOSECONDS);
         }
         return itampsAssetDetailsOpenPorts;
     }
@@ -2035,12 +2063,14 @@ public class DatastoreService {
         assetUUIDs.add(assetUUID);
 
         Instant esStartTime = Instant.now();
-        Timer.Context esContext = monitoringConfig.getEsTrafficVolumeTimer().time();
+
+        long esProcessingStartTime = System.nanoTime();
         ElasticResult elasticResult = trafficESServiceV2.trafficVolume(customerUUID, assetUUIDs, filter, dateField, groupByList, interval, startTS, endTS);
-        esContext.stop();
+        long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+        monitoringConfig.getEsProcessingTagTimer().record(String.valueOf(groupByList), esProcessingTime);
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
-        log.info("Time taken to fetch trafffic volume from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
+        log.info("Time taken to fetch traffic volume from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
         // Map<String, List<List>> trafficVolume = parseIngressAndEgress(elasticResult.getData());
         Map<String, List<List>> trafficVolume = parseIngressAndEgressV2((TrafficSearchResponse) elasticResult);
         return trafficVolume;
@@ -2135,9 +2165,10 @@ public class DatastoreService {
         // Add active assetUUID
         assetUUIDs.add(assetUUID);
         Instant esStartTime = Instant.now();
-        Timer.Context esContext = monitoringConfig.getEsTrafficTableTimer().time();
+        long esProcessingStartTime = System.nanoTime();
         List<GenericGroupByIdResponseEntry> responseEntries = trafficESServiceV2.trafficTable(customerUUID, assetUUIDs, filter, startTS, endTS);
-        esContext.stop();
+        long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+        monitoringConfig.getEsProcessingTimeForTrafficTableTimer().record(esProcessingTime, TimeUnit.NANOSECONDS);
         Instant esEndTime = Instant.now();
         long esTimeElapsed = Duration.between(esStartTime, esEndTime).toMillis();
         log.info("Time taken to fetch traffic Table from ES for CustomerUUID : " + customerUUID + " is : " + esTimeElapsed + "ms.");
@@ -2182,7 +2213,10 @@ public class DatastoreService {
     public List<PassiveScannerListResponseEntry> getAssetScannerDetails(String customerUUID, String assetUUID) throws ITAMDatabaseException {
         Set<ScannerInfo> scanners = new HashSet<>();
         List<PassiveScannerListResponseEntry> passiveScannerEntries = new ArrayList<>();
+        long esProcessingStartTime = System.nanoTime();
         AssetDetails psAssetDetails = itamPSAssetCassandraService.getAssetScannerDetails(customerUUID, assetUUID);
+        long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+        monitoringConfig.getPassiveScannerApiCassTimer().record(esProcessingTime, TimeUnit.NANOSECONDS);
         // Note : ITAM-1090 : When the API is called for the managed asset's scanner details which is never scanner through passive scanner
         // Note continued : we return.
         if (psAssetDetails == null) {
@@ -2260,9 +2294,10 @@ public class DatastoreService {
         //for logging the time taken for count query
         Instant startTimeForES = Instant.now();
         //For tracking the data fetching time
-        Timer.Context context = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
+        long esProcessingStartTime = System.nanoTime();
         ElasticBiFieldGroupByResult elasticResult = itamAssetElasticSearchService.subGrpByForOSAndHW(customerUUID, userUUID, filterQuery, groupByList, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
-        context.stop();
+        long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+        monitoringConfig.getEsProcessingTagTimer().record(String.valueOf(groupByList), esProcessingTime);
         Instant finishTimeForES = Instant.now();
         long timeElapsedForES = Duration.between(startTimeForES, finishTimeForES).toMillis();
         log.info("Time taken to fetch asset data groupByHwProductTwoLevel from ES for CustomerUUID : " + customerUUID + " is : " + timeElapsedForES + "ms.");
@@ -2282,7 +2317,7 @@ public class DatastoreService {
         //for logging the time taken for count query
         Instant startTimeForCache = Instant.now();
         //For tracking the data fetching time
-        Timer.Context context2 = monitoringConfig.getCatalogCacheGroupByPSAssetInfoTimer().time();
+        long cacheProcessingStartTime = System.nanoTime();
         for (SubGroupByResponseEntry entry : subGroupByResponseEntries) {
             GenericGroupByIdResponseEntry currRespEntry = null;
             String id = (String) entry.getFields();
@@ -2359,11 +2394,14 @@ public class DatastoreService {
                 } catch (ITAMCacheException e) {
                     log.error("Error while reading hardware product or taxonomy details from catalog cache.");
                     throw e;
+                }finally {
+                    long cacheProcessingTime = System.nanoTime();
+                    monitoringConfig.getGroupByAssetInfoTagCacheTimer().record(toString().valueOf(groupByList), esProcessingTime);
                 }
 
             }
         }
-        context2.stop();
+
         Instant finishTimeForCache = Instant.now();
         long timeElapsedForCache = Duration.between(startTimeForCache, finishTimeForCache).toMillis();
         log.info("Time taken to fetch asset data groupByHwProductTwoLevel from Cache for CustomerUUID : " + customerUUID + " is : " + timeElapsedForCache + "ms.");
@@ -2380,9 +2418,10 @@ public class DatastoreService {
     public ITAMGrpByResponse groupByHwModelTwoLevel(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException, ValidationException {
         //for logging the time taken for count query
         Instant startTimeForES = Instant.now();
-        Timer.Context context = monitoringConfig.getEsGroupByPSAssetInfoTimer().time();
+        long esProcessingStartTime = System.nanoTime();
         ElasticBiFieldGroupByResult elasticResult = itamAssetElasticSearchService.subGrpByForOSAndHW(customerUUID, userUUID, filterQuery, groupByList, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
-        context.stop();
+        long esProcessingTime = System.nanoTime() - esProcessingStartTime;
+        monitoringConfig.getEsProcessingTagTimer().record(String.valueOf(groupByList), esProcessingTime);
         Instant finishTimeForES = Instant.now();
         long timeElapsedForES = Duration.between(startTimeForES, finishTimeForES).toMillis();
         log.info("Time taken to fetch asset data groupByHwModelTwoLevel from ES for CustomerUUID : " + customerUUID + " is : " + timeElapsedForES + "ms.");
@@ -2401,7 +2440,7 @@ public class DatastoreService {
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
         //for logging the time taken for count query
         Instant startTimeForCache = Instant.now();
-        Timer.Context context2 = monitoringConfig.getCatalogCacheGroupByPSAssetInfoTimer().time();
+        long cacheProcessingStartTime = System.nanoTime();
         for (SubGroupByResponseEntry entry : subGroupByResponseEntries) {
             GenericGroupByIdResponseEntry currRespEntry = null;
             String id = (String) entry.getFields();
@@ -2485,11 +2524,13 @@ public class DatastoreService {
                 } catch (ITAMCacheException e) {
                     log.error("Error while reading hardware model or taxonomy details from catalog cache.");
                     throw e;
+                }finally {
+                    long cacheProcessingTime = System.nanoTime() - cacheProcessingStartTime;
+                    monitoringConfig.getGroupByAssetInfoTagCacheTimer().record(String.valueOf(groupByList), cacheProcessingTime);
                 }
 
             }
         }
-        context2.stop();
         Instant finishTimeForCache = Instant.now();
         long timeElapsedForCache = Duration.between(startTimeForCache, finishTimeForCache).toMillis();
         log.info("Time taken to fetch asset data groupByHwModelTwoLevel from Cache for CustomerUUID : " + customerUUID + " is : " + timeElapsedForCache + "ms.");
@@ -2536,10 +2577,14 @@ public class DatastoreService {
         AssetDetailsForTrafficSummaryResponse assetDetailsForTrafficSummaryResponse = new AssetDetailsForTrafficSummaryResponse();
 
         try {
+            long cassProcessingStartTime = System.nanoTime();
             AssetDetails assetDetails = itamPSAssetCassandraService.getAssetDetailsForTrafficSummary(customerUUID, assetUUID);
+            long cassProcessingTime = System.nanoTime() - cassProcessingStartTime;
+            monitoringConfig.getAssetDetailsApiCassTimer().record(cassProcessingTime, TimeUnit.NANOSECONDS);
             assetDetailsForTrafficSummaryResponse.setAssetFoundFlag(true);
             if (assetDetails == null) {
 
+                long esProcessingStartTime = System.nanoTime();
                 ElasticResult elasticResult = itamAssetElasticSearchService.getAssetDetailsForTrafficSummary(customerUUID, assetUUID);
                 LinkedList<Map<String, Object>> elasticResultMap = elasticResult.getData();
 
