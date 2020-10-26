@@ -1940,6 +1940,9 @@ public class DatastoreService {
 
                                 ipAddressHistoryList.add(ipAddressHistory);
                             }
+                            // for sorting ipAddressHistoryList
+                            Collections.sort(ipAddressHistoryList, new IpAddressHistoryLastSeenComparator());
+
                         }
 
                         if ((ipv4Tuple != null && ipv4Tuple.getLastSeen() != null) && (ipv6Tuple != null && ipv6Tuple.getLastSeen() != null)) {
@@ -1989,6 +1992,7 @@ public class DatastoreService {
 
             itampsAssetDetailsNetworkInformation.setNetworkInformationInterfaceList(networkInformationInterfaceList);
         }
+
 
         return itampsAssetDetailsNetworkInformation;
     }
@@ -2249,6 +2253,9 @@ public class DatastoreService {
 
                     ipAddrHistoryList.add(ipAddressHistory);
                 }
+
+                //Sorting the ipAddressHistoryList
+                Collections.sort(ipAddrHistoryList, new IpAddressHistoryLastSeenComparator());
 
                 scannerInfo.getIpAddressHistoryList().addAll(ipAddrHistoryList);
 
