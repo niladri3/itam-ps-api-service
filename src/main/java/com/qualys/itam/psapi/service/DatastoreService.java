@@ -1980,10 +1980,18 @@ public class DatastoreService {
                         }
 
                         networkInformationInterface.getIpAddressHistoryList().addAll(ipAddressHistoryList);
-                        networkInformationInterface.setManufacturer(currInterface.getManufacturer());
-                        networkInformationInterface.setMacIntroDate(currInterface.getMacIntroDate());
-                        networkInformationInterface.getGatewayIp().add(String.valueOf(ipv4Tuple.getGatewayIp()));
-                        networkInformationInterface.getGatewayIp().add(String.valueOf(ipv6Tuple.getGatewayIp()));
+                        if(currInterface != null) {
+                            networkInformationInterface.setManufacturer(currInterface.getManufacturer());
+                        }
+                        if(currInterface != null) {
+                            networkInformationInterface.setMacIntroDate(currInterface.getMacIntroDate());
+                        }
+                        if(ipv4Tuple != null) {
+                            networkInformationInterface.getGatewayIp().add(String.valueOf(ipv4Tuple.getGatewayIp()));
+                        }
+                        if(ipv6Tuple != null) {
+                            networkInformationInterface.getGatewayIp().add(String.valueOf(ipv6Tuple.getGatewayIp()));
+                        }
                         networkInformationInterfaceList.add(networkInformationInterface);
 
                     }
