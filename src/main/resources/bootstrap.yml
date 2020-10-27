@@ -40,6 +40,10 @@ logging:
 
 endpoints.metrics.filter.enabled: false
 
+swagger:
+  host: localhost:${server.port}
+  basepath: ${server.servlet.context-path}
+
 management:
   server:
     port: 58888

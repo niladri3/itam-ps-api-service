@@ -40,6 +40,8 @@ JAVAOPTS="-Djava.security.egd=file:/dev/./urandom \
     -Dspring.cloud.vault.application-name=$VAULT_APP_NAME \
     -Dspring.cloud.vault.app-role.role-id=$ROLEID_FILE \
     -Dspring.cloud.vault.app-role.secret-id=$SECRETID_FILE \
+    -Dswagger.host=$K8S_LB_HOST \
+	  -Dswagger.basepath=$K8S_INGRESS_PATH \
     -Dlogging.destination=$LOGSTASH_SERVER \
 	-Dlogging.ringbuffersize=$RING_BUFFER \
 	-Dlogging.file=$FILE_NAME \
