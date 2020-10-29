@@ -402,7 +402,10 @@ public class ElasticSearchService extends AbstractElasticService {
 
                 }
             } else {
+                long processingStartTime = System.nanoTime();
                 SearchResponse response = searchRequestBuilder.execute().actionGet();
+                long processingTime = System.nanoTime() - processingStartTime;
+                monitoringConfig.getGroupByAssetInfoAndCountApiTagEsTimer().record(Constants.UNDERSCORE_BLANK_STR,processingTime);
                 // TODO : if(elasticSearchRequest.isNestedTotalCount())
                 elasticResult.getCount().put(ElasticResult.COUNT, response.getHits().totalHits());
                 // Set total count
