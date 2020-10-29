@@ -98,4 +98,8 @@ public class Constants {
      * Used for assets.
      */
     public static final Number ASSET_BUCKETS_DEFAULT_LIMIT = 100;
+
+    //Metric constants
+
+    public static final String UNDERSCORE_BLANK_STR="_blank";
 }

@@ -241,7 +241,11 @@ public class ITAMPSAssetResource {
             pageSize=DEFAULT_PAGE_SIZE;
 
         long processingStartTime = System.nanoTime();
-        monitoringConfig.getCountApiCounter().increment(groupBy);
+        if(groupBy == null || groupBy == ""){
+            monitoringConfig.getCountApiCounter().increment(Constants.UNDERSCORE_BLANK_STR);
+        }else {
+            monitoringConfig.getCountApiCounter().increment(groupBy);
+        }
         List<String > groupByList = new ArrayList<>();
         try {
             /*
@@ -299,7 +303,13 @@ public class ITAMPSAssetResource {
             }
         } finally {
             long processingTime = System.nanoTime() - processingStartTime;
-            monitoringConfig.getCountApiTagTimer().record(groupBy, processingTime);
+            // Since in thi api group by is optional so it was throwing exception in case of groupBy as null
+            if(groupBy == null || groupBy == ""){
+                monitoringConfig.getCountApiTagTimer().record(Constants.UNDERSCORE_BLANK_STR, processingTime);
+            }else{
+                monitoringConfig.getCountApiTagTimer().record(groupBy, processingTime);
+            }
+
         }
     }
 
@@ -653,7 +663,7 @@ public class ITAMPSAssetResource {
                     dataType = "String", paramType = "query", defaultValue = DEFAULT_TRAFFIC_HISTOGRAM_DATE_FIELD),
             @ApiImplicitParam(
                     name = "groupBy", value = "Traffic data distribution attributes ", required = true,
-                    dataType = "List<String>", paramType = "query"),
+                    dataType = "String", paramType = "query"),
             @ApiImplicitParam(
                     name = "interval", value = "Traffic data distribution interval ",
                     dataType = "String", paramType = "query", defaultValue = DEFAULT_TRAFFIC_HISTOGRAM_INTERVAL),
@@ -777,7 +787,7 @@ public class ITAMPSAssetResource {
                     dataType = "String", paramType = "query"),
             @ApiImplicitParam(
                     name = "groupBy", value = "Traffic data distribution attributes, we can do group by upon rxBytes and txBytes both or either of one for ex: rxBytes,txBytes or rxBytes or txBytes", required = true,
-                    dataType = "List<String>", paramType = "query"),
+                    dataType = "String", paramType = "query"),
             @ApiImplicitParam(
                     name = "startDate", value = "Starting timestamp in the range over which traffic distribution will be calculated.",
                     required = true, dataType = "String", paramType = "query"),
