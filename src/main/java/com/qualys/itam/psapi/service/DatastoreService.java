@@ -1932,11 +1932,12 @@ public class DatastoreService {
                             for (Map.Entry<String, AddressTuple> entry : addressTupleMap.entrySet()) {
                                 AddressTuple addressTuple = entry.getValue();
                                 IpAddressHistory ipAddressHistory = new IpAddressHistory();
-
-                                ipAddressHistory.setFirstSeen(addressTuple.getFirstSeen());
-                                ipAddressHistory.setLastSeen(addressTuple.getLastSeen());
-                                ipAddressHistory.setIpAddress(addressTuple.getAddress());
-                                ipAddressHistory.setGatewayIp(addressTuple.getGatewayIp());
+                                if(addressTuple != null) {
+                                    ipAddressHistory.setFirstSeen(addressTuple.getFirstSeen());
+                                    ipAddressHistory.setLastSeen(addressTuple.getLastSeen());
+                                    ipAddressHistory.setIpAddress(addressTuple.getAddress());
+                                    ipAddressHistory.setGatewayIp(addressTuple.getGatewayIp());
+                                }
 
                                 ipAddressHistoryList.add(ipAddressHistory);
                             }
@@ -2245,21 +2246,26 @@ public class DatastoreService {
                 scannerInfo.setLastSeen(assetMigrate.getLastSeen());
                 scannerInfo.setMacAddress(assetMigrate.getMacAddress());
                 AddressTuple addressTuple = assetMigrate.getAddress();
-                scannerInfo.setAddress(addressTuple.getAddress());
+                if(addressTuple != null) {
+                    scannerInfo.setAddress(addressTuple.getAddress());
+                }
 
                 Map<String, AddressTuple> addressTupleMap = assetMigrate.getPreviousAddresses();
 
                 List<IpAddressHistory> ipAddrHistoryList = new ArrayList<>();
-                for (Map.Entry<String, AddressTuple> entry : addressTupleMap.entrySet()) {
-                    AddressTuple addressTupleVal = entry.getValue();
-                    IpAddressHistory ipAddressHistory = new IpAddressHistory();
+                if(addressTupleMap != null) {
+                    for (Map.Entry<String, AddressTuple> entry : addressTupleMap.entrySet()) {
+                        AddressTuple addressTupleVal = entry.getValue();
+                        IpAddressHistory ipAddressHistory = new IpAddressHistory();
+                        if(addressTupleVal != null) {
+                            ipAddressHistory.setFirstSeen(addressTupleVal.getFirstSeen());
+                            ipAddressHistory.setLastSeen(addressTupleVal.getLastSeen());
+                            ipAddressHistory.setIpAddress(addressTupleVal.getAddress());
+                            ipAddressHistory.setGatewayIp(addressTupleVal.getGatewayIp());
+                        }
 
-                    ipAddressHistory.setFirstSeen(addressTupleVal.getFirstSeen());
-                    ipAddressHistory.setLastSeen(addressTupleVal.getLastSeen());
-                    ipAddressHistory.setIpAddress(addressTupleVal.getAddress());
-                    ipAddressHistory.setGatewayIp(addressTupleVal.getGatewayIp());
-
-                    ipAddrHistoryList.add(ipAddressHistory);
+                        ipAddrHistoryList.add(ipAddressHistory);
+                    }
                 }
 
                 //Sorting the ipAddressHistoryList
