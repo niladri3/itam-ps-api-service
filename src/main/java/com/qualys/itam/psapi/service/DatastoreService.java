@@ -1988,10 +1988,10 @@ public class DatastoreService {
                             networkInformationInterface.setMacIntroDate(currInterface.getMacIntroDate());
                         }
                         if(ipv4Tuple != null) {
-                            networkInformationInterface.getGatewayIp().add(String.valueOf(ipv4Tuple.getGatewayIp()));
+                            networkInformationInterface.getGatewayIp().addAll(ipv4Tuple.getGatewayIp());
                         }
                         if(ipv6Tuple != null) {
-                            networkInformationInterface.getGatewayIp().add(String.valueOf(ipv6Tuple.getGatewayIp()));
+                            networkInformationInterface.getGatewayIp().addAll(ipv6Tuple.getGatewayIp());
                         }
                         networkInformationInterfaceList.add(networkInformationInterface);
 
