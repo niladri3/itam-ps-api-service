@@ -1619,7 +1619,7 @@ public class DatastoreService {
         //Long customerId = Long.parseLong(customerUUID);
         long cassProcessingStartTime = System.nanoTime();
         AssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsAssetSummary(customerUUID, assetUUID);
-        long cassProcessingTime = System.nanoTime();
+        long cassProcessingTime = System.nanoTime() - cassProcessingStartTime;
         monitoringConfig.getAssetSummaryApiCassTimer().record(cassProcessingTime, TimeUnit.NANOSECONDS);
         if (psAssetDetails == null) {
             log.info("No PS asset details fetched from cassandra.");
@@ -1888,7 +1888,7 @@ public class DatastoreService {
         long cassProcessingStartTime = System.nanoTime();
         AssetDetails psAssetDetails = itamPSAssetCassandraService.getPSAssetDetailsNetworkInformation(customerUUID, assetUUID);
         long cassProcessingTime = System.nanoTime() - cassProcessingStartTime;
-        monitoringConfig.getSystemInformationApiCassTimer().record(cassProcessingTime, TimeUnit.NANOSECONDS);
+        monitoringConfig.getNetworkInformationApiCassTimer().record(cassProcessingTime, TimeUnit.NANOSECONDS);
         if (psAssetDetails == null) {
             log.info("No PS asset details network information fetched from cassandra.");
         } else {
@@ -1992,6 +1992,11 @@ public class DatastoreService {
                         }
                         if(ipv6Tuple != null) {
                             networkInformationInterface.getGatewayIp().addAll(ipv6Tuple.getGatewayIp());
+                        }
+
+                        PSInventory psInventory = psAssetDetails.getInventory();
+                        if(psInventory != null){
+                            networkInformationInterface.setScannerName(psInventory.getScannerName());
                         }
                         networkInformationInterfaceList.add(networkInformationInterface);
 
