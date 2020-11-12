@@ -48,7 +48,6 @@ public class ITAMPSAssetFeedbackResource {
         monitoringConfig.getSubmitFeedbackApiCounter().increment();
        try {
            assetFeedbackPojo.setCustomerUUID(customerUUID);
-           monitoringConfig.getSubmitFeedbackApiCounter().increment();
            assetFeedbackStatusResponse = assetFeedbackService.submitFeedback(assetUUID, assetFeedbackPojo);
 
            return GenericRESTResponseHandler.generateResponseJSON(assetFeedbackStatusResponse, true);

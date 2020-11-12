@@ -71,7 +71,7 @@ public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
     @MetricName(name = "publish_feedback_to_kafka_count")
     public Counter publishFeedbackToKafkaCounter;
 
-    @MetricName(name = "download_group_by_asset_info_api_count")
+    @MetricName(name = "download_group_by_asset_info_api_count", tagName= "groupByAttribute")
     public TaggedCounter downloadGroupByAssetInfoApiTagCounter;
 
     @MetricName(name = "download_itam_ps_asset_api_count")
@@ -127,7 +127,7 @@ public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
     @MetricName(name = "execution_time_for_download_itam_ps_asset_api")
     public Timer downloadItamPsAssetApiTimer;
 
-    @MetricName(name = "execution_time_for_download_group_by_api")
+    @MetricName(name = "execution_time_for_download_group_by_api", tagName = "groupByAttribute")
     public TaggedTimer downloadGroupByInfoAssetApiTagTimer;
 
 

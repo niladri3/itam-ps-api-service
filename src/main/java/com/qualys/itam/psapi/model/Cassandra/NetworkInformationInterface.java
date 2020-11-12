@@ -19,6 +19,9 @@ public class NetworkInformationInterface {
     @JsonProperty
     private String macAddress;
 
+    @JsonProperty
+    private String scannerName;
+
 //    @JsonProperty
 //    @Deprecated
 //    private Set<String> ipv4Address;

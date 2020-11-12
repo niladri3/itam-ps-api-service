@@ -76,7 +76,7 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
                 long esProcessingStartTime = System.nanoTime();
                 response = searchRequestBuilder.execute().get();
                 long esProcessingTime = System.nanoTime() - esProcessingStartTime;
-                monitoringConfig.getTrafficTableApiTimer().record(esProcessingTime, TimeUnit.NANOSECONDS);
+                monitoringConfig.getTrafficTableApiEsTimer().record(esProcessingTime, TimeUnit.NANOSECONDS);
                 Instant finishESTime = Instant.now();
                 long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
                 log.info("ES query for traffic table aggregations took: " + timeElapsed + " ms.");
