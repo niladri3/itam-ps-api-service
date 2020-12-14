@@ -2,7 +2,7 @@ route:
   routes:
     - match:
         service: "itam-ps-api-service"
-      receiver: itamps-default
+      receiver: itam-ps-api-service-default
       unique_name: 'itam-ps-api-service'
   group_interval: 2h
   repeat_interval: 5h
