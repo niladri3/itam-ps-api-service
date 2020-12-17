@@ -55,7 +55,7 @@
         <antlr.version>4.5</antlr.version>
         <consul.version>2.2.4.RELEASE</consul.version>
         <cloud.vault.version>2.2.4.RELEASE</cloud.vault.version>
-        <platform-kafka-version>3.0.0.0-7</platform-kafka-version>
+        <platform-kafka-version>3.1.0.0-4</platform-kafka-version>
         <graphite.version>3.2.4</graphite.version>
         <aqui.config.release.basedir>config</aqui.config.release.basedir>
     </properties>
@@ -69,6 +69,10 @@
                 <exclusion>
                     <groupId>io.dropwizard.metrics</groupId>
                     <artifactId>*</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.orbitz.consul</groupId>
+                    <artifactId>consul-client</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
@@ -103,6 +107,10 @@
                     <groupId>org.slf4j</groupId>
                     <artifactId>slf4j-log4j12</artifactId>
                 </exclusion>
+                <!--<exclusion>
+                    <groupId>com.orbitz.consul</groupId>
+                    <artifactId>consul-client</artifactId>
+                </exclusion>-->
             </exclusions>
         </dependency>
 
