@@ -26,7 +26,7 @@ groups:
           for: 5m
           labels:
             severity: warning
-            service: "Cassandra Exception in itam-ps-api-service"
+            service: "itam-ps-api-service"
           annotations:
             summary: "Cassandra Exception in itam-ps-api-service"
             description: "Exception Occurred while fetching record from Cassandra in itam-ps-api-service {{ $value }}"
