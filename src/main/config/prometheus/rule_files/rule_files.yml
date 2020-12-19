@@ -12,32 +12,32 @@ groups:
           description: "Exception Occurred while Execution of ES in itam-ps-api-service {{ $value }}"
 
       - alert: CacheExecutionExceptionAlert
-          expr: cache_execution_exception_count_total > 0
-          for: 5m
-          labels:
-            severity: warning
-            service: "itam-ps-api-service"
-          annotations:
-            summary: "Cache Exception in itam-ps-api-service"
-            description: "Exception Occurred while fetching record from Cache in itam-ps-api-service {{ $value }}"
+        expr: cache_execution_exception_count_total > 0
+        for: 5m
+        labels:
+          severity: warning
+          service: "itam-ps-api-service"
+        annotations:
+          summary: "Cache Exception in itam-ps-api-service"
+          description: "Exception Occurred while fetching record from Cache in itam-ps-api-service {{ $value }}"
 
       - alert: CassandraQueryExecutionExceptionAlert
-          expr: cass_execution_exception_tagged_count_total > 0
-          for: 5m
-          labels:
-            severity: warning
-            service: "itam-ps-api-service"
-          annotations:
-            summary: "Cassandra Exception in itam-ps-api-service"
-            description: "Exception Occurred while fetching record from Cassandra in itam-ps-api-service {{ $value }}"
+        expr: cass_execution_exception_tagged_count_total > 0
+        for: 5m
+        labels:
+          severity: warning
+          service: "itam-ps-api-service"
+        annotations:
+          summary: "Cassandra Exception in itam-ps-api-service"
+          description: "Exception Occurred while fetching record from Cassandra in itam-ps-api-service {{ $value }}"
 
       - alert: itam-ps-api-service-Down-On-K8s-Alert
-          expr: sum(up{instance=~".+",kubernetes_namespace="itam_ps",service="itam-ps-api-service"}) <= 0
-          for: 15m
-          labels:
-            service: itam-ps-api-service
-            severity: critical
-          annotations:
-            description: 'Required no. of replicas of itam-ps-api-service are not running on K8s cluster. Total running replicas: {{ $value }}'
-            summary: "Required no. of replicas of itam-ps-api-service are not running".
+        expr: sum(up{instance=~".+",kubernetes_namespace="itam_ps",service="itam-ps-api-service"}) <= 0
+        for: 15m
+        labels:
+          service: "itam-ps-api-service"
+          severity: critical
+        annotations:
+          description: "Required no. of replicas of itam-ps-api-service are not running on K8s cluster. Total running replicas: {{ $value }}"
+          summary: "Required no. of replicas of itam-ps-api-service are not running"
 
