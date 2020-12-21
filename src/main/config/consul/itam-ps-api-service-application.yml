@@ -75,7 +75,7 @@ logging:
   destination: 10.44.26.52:54001
   ringbuffersize: 16384
   file: application.json
-  path: /var/log
+  path: /var/log/app
   level:
     com.qualys.itam: INFO
     org.elasticsearch.transport: ERROR
