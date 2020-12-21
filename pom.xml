@@ -55,7 +55,7 @@
         <antlr.version>4.5</antlr.version>
         <consul.version>2.2.4.RELEASE</consul.version>
         <cloud.vault.version>2.2.4.RELEASE</cloud.vault.version>
-        <platform-kafka-version>3.0.0.0-7</platform-kafka-version>
+        <platform-kafka-version>3.1.0.0-4</platform-kafka-version>
         <graphite.version>3.2.4</graphite.version>
         <aqui.config.release.basedir>config</aqui.config.release.basedir>
     </properties>
@@ -69,6 +69,10 @@
                 <exclusion>
                     <groupId>io.dropwizard.metrics</groupId>
                     <artifactId>*</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.orbitz.consul</groupId>
+                    <artifactId>consul-client</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
@@ -503,7 +507,7 @@
             <plugin>
                 <groupId>com.qualys.aqui.config</groupId>
                 <artifactId>config-release-maven-plugin</artifactId>
-                <version>0.4.0.0-33</version>
+                <version>0.5.0.0-22</version>
                 <configuration>
                     <baseDir>src/main/config</baseDir>
                     <moduleName>itamps-api-service</moduleName>
@@ -525,6 +529,21 @@
                     <grafana>
                         <namespace>itam-ps-api-service</namespace>
                     </grafana>
+                    <prometheus>
+                        <namespace>itam-ps-api-service</namespace>
+                        <sync>
+                            <enabled>true</enabled>
+                            <deleteModeEnabled>true</deleteModeEnabled>
+                        </sync>
+                    </prometheus>
+                    <alertmanager>
+                        <namespace>itam-ps-api-service</namespace>
+                        <sync>
+                            <enabled>true</enabled>
+                            <deleteModeEnabled>true</deleteModeEnabled>
+                        </sync>
+                    </alertmanager>
+
                 </configuration>
                 <executions>
                     <execution>
@@ -532,6 +551,8 @@
                         <goals>
                             <goal>consul</goal>
                             <goal>grafana</goal>
+                            <goal>prometheus</goal>
+                            <goal>alertmanager</goal>
                         </goals>
                     </execution>
                 </executions>
