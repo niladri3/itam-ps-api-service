@@ -13,7 +13,9 @@ spring:
       port: 80
       discovery:
         tags: itam-ps-api-service
-        enabled: true
+        enabled: false
+        catalogServicesWatch:
+          enabled: false
       config:
         enabled: true
         format: files
