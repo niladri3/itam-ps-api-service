@@ -43,7 +43,7 @@ groups:
 
       - alert: itam-ps-api-service-HighHeapUsage
         expr: sum (jvm_memory_used_bytes{area="heap",kubernetes_namespace="itamps",service="itam-ps-api-service"}) by(instance)/
-          sum (jvm_memory_max_bytes{area="heap",kubernetes_namespace="itamps",service="itam-ps-api-service"}) by(instance)  * 100>=30
+          sum (jvm_memory_max_bytes{area="heap",kubernetes_namespace="itamps",service="itam-ps-api-service"}) by(instance)  * 100>=70
         for: 1m
         labels:
           severity: critical
@@ -52,7 +52,7 @@ groups:
           summary: "High heap usage = {{ humanize $value }}% for the instance of itam-ps-api-service running on {{ $labels.instance }}"
 
       - alert: itam-ps-api-service-HighSystemCPUUsage
-        expr: sum (system_cpu_usage{kubernetes_namespace="itamps",service="itam-ps-api-service"}) by(instance) * 100 >=10
+        expr: sum (system_cpu_usage{kubernetes_namespace="itamps",service="itam-ps-api-service"}) by(instance) * 100 >=70
         for: 5m
         labels:
           severity: critical
