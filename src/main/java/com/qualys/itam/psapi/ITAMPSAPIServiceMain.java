@@ -10,7 +10,6 @@ import com.qualys.itam.ps.common.cache.config.PSCacheApplicationStarter;
 import com.qualys.itam.ps.datastore.ITAMDatastoreApplicationStarter;
 import com.qualys.itam.psapi.config.ITAMPSApiConfiguration;
 import com.qualys.itam.service.config.ServiceApplicationStarter;
-import kafka.server.KafkaConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpEntity;
 import org.apache.http.client.methods.CloseableHttpResponse;
