@@ -1946,7 +1946,11 @@ public class DatastoreService {
 
                         }
 
-                        networkInformationInterface.setDnsServer(ipv4Tuple.getDnsServer() == null ? ipv6Tuple.getDnsServer() : ipv4Tuple.getDnsServer());
+                        if(ipv4Tuple != null && ipv4Tuple.getDnsServer() != null) {
+                            networkInformationInterface.setDnsServer(ipv4Tuple.getDnsServer());
+                        }else if(ipv6Tuple != null && ipv6Tuple.getDnsServer() != null){
+                            networkInformationInterface.setDnsServer(ipv6Tuple.getDnsServer());
+                        }
                         if ((ipv4Tuple != null && ipv4Tuple.getLastSeen() != null) && (ipv6Tuple != null && ipv6Tuple.getLastSeen() != null)) {
                             networkInformationInterface.setLastSeen(ipv4Tuple.getLastSeen() > ipv6Tuple.getLastSeen() ? ipv4Tuple.getLastSeen() : ipv6Tuple.getLastSeen());
 
