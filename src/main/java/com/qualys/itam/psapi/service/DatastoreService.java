@@ -1946,8 +1946,10 @@ public class DatastoreService {
 
                         }
 
+                        networkInformationInterface.setDnsServer(ipv4Tuple.getDnsServer() == null ? ipv6Tuple.getDnsServer() : ipv4Tuple.getDnsServer());
                         if ((ipv4Tuple != null && ipv4Tuple.getLastSeen() != null) && (ipv6Tuple != null && ipv6Tuple.getLastSeen() != null)) {
                             networkInformationInterface.setLastSeen(ipv4Tuple.getLastSeen() > ipv6Tuple.getLastSeen() ? ipv4Tuple.getLastSeen() : ipv6Tuple.getLastSeen());
+
                         } else if (ipv4Tuple != null && ipv4Tuple.getLastSeen() != null) {
                             networkInformationInterface.setLastSeen(ipv4Tuple.getLastSeen());
                         } else if (ipv6Tuple != null && ipv6Tuple.getLastSeen() != null) {
@@ -1998,6 +2000,10 @@ public class DatastoreService {
                         if(psInventory != null){
                             networkInformationInterface.setScannerName(psInventory.getScannerName());
                         }
+
+                        //Set<PSInterface> interfaces = psAssetDetails.getInterfaces();
+                        //currInterface.
+
                         networkInformationInterfaceList.add(networkInformationInterface);
 
                     }
