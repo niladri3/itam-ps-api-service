@@ -36,7 +36,7 @@ public class VaultConfig {
                     configurer.add(secretPath);
                 }
 
-                configurer.registerDefaultGenericSecretBackends(false);
+                configurer.registerDefaultKeyValueSecretBackends(false);
                 configurer.registerDefaultDiscoveredSecretBackends(true);
             }
         };
