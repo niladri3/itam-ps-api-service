@@ -516,6 +516,10 @@
                     </consul>
                     <grafana>
                         <namespace>itam-ps-api-service</namespace>
+                        <sync>
+                            <enabled>true</enabled>
+                            <deleteModeEnabled>true</deleteModeEnabled>
+                        </sync>
                     </grafana>
                     <prometheus>
                         <namespace>itam-ps-api-service</namespace>
