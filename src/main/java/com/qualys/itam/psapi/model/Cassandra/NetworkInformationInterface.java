@@ -34,7 +34,7 @@ public class NetworkInformationInterface {
     private Set<String> gatewayIp = new HashSet<>();
 
     @JsonProperty
-    private String dnsServer;
+    private Set<String> dnsServer = new HashSet<>();
 
     @JsonProperty
     private Long inactiveTimestamp;
