@@ -1958,8 +1958,6 @@ public class DatastoreService {
                             networkInformationInterface.setLastSeen(ipv4Tuple.getLastSeen());
                         } else if (ipv6Tuple != null && ipv6Tuple.getLastSeen() != null) {
                             networkInformationInterface.setLastSeen(ipv6Tuple.getLastSeen());
-                        } else {
-                            networkInformationInterface.setLastSeen(currInterface.getTimestamp());
                         }
                         // if ipv4 adn ipv6 both are null then set ipv4 and ipv6 from previous address field for keep it backward compatible
 
