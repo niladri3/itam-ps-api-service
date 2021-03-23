@@ -1,6 +1,6 @@
 package com.qualys.itam.psapi.elasticsearch.service;
 
-import com.qualys.elasticsearch.config.IndexKey;
+import com.qualys.elasticsearch.config.IndexSearchKey;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticSearchAggregationRequest;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
 import org.elasticsearch.action.search.SearchResponse;
@@ -14,7 +14,7 @@ import java.util.List;
 @Service
 public interface ElasticSearchAggregationService {
     List<GenericGroupByIdResponseEntry> query(ElasticSearchAggregationRequest elasticSearchRequest, String type, String... indices);
-    List<AbstractAggregationBuilder> buildAggregations(ElasticSearchAggregationRequest elasticSearchRequest,IndexKey indexName);
+    List<AbstractAggregationBuilder> buildAggregations(ElasticSearchAggregationRequest elasticSearchRequest, IndexSearchKey indexName);
     List<GenericGroupByIdResponseEntry> readAggregationResult(ElasticSearchAggregationRequest elasticSearchRequest, SearchResponse response);
     default TermsAggregationBuilder getMultiFieldTermsAggregationBuilder(String aggName, String scriptString) {
         TermsAggregationBuilder terms = AggregationBuilders

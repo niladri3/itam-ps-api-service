@@ -131,12 +131,13 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
         }};
         List<GroupByQuery> groupByQueryList=new ArrayList<>();
         GroupByQuery groupByQuery=new GroupByQuery();
-        groupByQuery.setGroupByField("txBytes");
+       /* groupByQuery.setGroupByField("txBytes");
+        groupByQuery.setGroupByFields();
         groupByQuery.setOperation(GroupBYOperation.SUM.toString());
         groupByQueryList.add(groupByQuery);
         groupByQuery=new GroupByQuery();
         groupByQuery.setGroupByField("rxBytes");
-        groupByQuery.setOperation(GroupBYOperation.SUM.toString());
+        groupByQuery.setOperation(GroupBYOperation.SUM.toString());*/
         groupByQueryList.add(groupByQuery);
         esRequest.setGroupByQueryList(groupByQueryList);
         esRequest.setGroupByList(groupByTokenList);
@@ -245,8 +246,8 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
                         + (!StringUtils.isEmpty(port.getService())? " and detectedService : `" + port.getService() + "`" : " and detectedService is null");
         List<GroupByQuery> grpQueryList = new ArrayList<>();
         GroupByQuery query = new GroupByQuery();
-        query.setGroupByField("startTime");
-        query.setOperation("MAX");
+        /*query.setGroupByField("startTime");
+        query.setOperation("MAX");*/
         grpQueryList.add(query);
 
 

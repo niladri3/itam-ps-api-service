@@ -1,12 +1,8 @@
 package com.qualys.itam.psapi.config;
-
-//import com.esotericsoftware.minlog.Log;
-
-import com.google.common.base.Optional;
 import com.google.common.collect.ImmutableMap;
 import com.qualys.elasticsearch.config.EntityConfig;
-import com.qualys.elasticsearch.config.IndexKey;
-import com.qualys.elasticsearch.config.IndexOneToMany;
+import com.qualys.elasticsearch.config.EntityOneToMany;
+import com.qualys.elasticsearch.config.IndexSearchKey;
 import com.qualys.elasticsearch.service.ElasticSearchFactory;
 import com.qualys.itam.datastore.cassandra.exception.ITAMDatabaseException;
 import com.qualys.itam.datastore.elasticsearch.config.ElasticSearchConfiguration;
@@ -14,33 +10,17 @@ import com.qualys.itam.psapi.exception.RetriableException;
 import lombok.Data;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.conn.ssl.NoopHostnameVerifier;
-import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.ssl.SSLContexts;
-import org.apache.http.ssl.TrustStrategy;
 import org.elasticsearch.client.Client;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
-import org.springframework.http.client.support.BasicAuthorizationInterceptor;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.retry.RetryPolicy;
 import org.springframework.retry.backoff.ExponentialBackOffPolicy;
 import org.springframework.retry.policy.ExceptionClassifierRetryPolicy;
 import org.springframework.retry.policy.SimpleRetryPolicy;
 import org.springframework.retry.support.RetryTemplate;
-import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.PostConstruct;
-import javax.net.ssl.SSLContext;
-import java.security.KeyManagementException;
-import java.security.KeyStoreException;
-import java.security.NoSuchAlgorithmException;
-import java.security.cert.CertificateException;
-import java.security.cert.X509Certificate;
 import java.util.*;
 
 @Data
@@ -152,7 +132,7 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     private static final String TRAFFIC_ES_TYPE = "pstraffic";
     private static final String TRAFFIC_ES_TYPE_V2 = "traffic";
 
-    private HashMap<String, IndexKey> indexKeyMap = new HashMap<>();
+    private HashMap<String, IndexSearchKey> indexKeyMap = new HashMap<>();
 
     private Map<String, String> artifacts = new LinkedHashMap<>();
 
@@ -163,48 +143,16 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
 
     @PostConstruct
     public void initializeIndexKeyMap() {
-        indexKeyMap.put(esIndexDocumentType, IndexKey.of(esIndexName, esIndexDocumentType, Optional.absent(), esIndexName, esIndexName));
+        indexKeyMap.put(esIndexDocumentType, IndexSearchKey.ofIndex(esIndexName, esIndexDocumentType,esIndexDocumentType));
 
-        indexKeyMap.put(TAG_ES_TYPE, IndexKey.of(TAG_ES_INDEX, TAG_ES_TYPE, Optional.absent(), TAG_ES_INDEX, TAG_ES_INDEX));
+        indexKeyMap.put(TAG_ES_TYPE, IndexSearchKey.ofIndex (TAG_ES_INDEX, TAG_ES_TYPE, TAG_ES_TYPE));
 
-        indexKeyMap.put(TRAFFIC_ES_TYPE, IndexKey.of(esTrafficStaticIndexName, TRAFFIC_ES_TYPE, Optional.absent(), esTrafficStaticIndexName, esTrafficStaticIndexName));
+       // indexKeyMap.put(TRAFFIC_ES_TYPE, IndexSearchKey.ofIndex(esTrafficStaticIndexName, TRAFFIC_ES_TYPE,esTrafficStaticIndexName));
         //Index for traffic version 2
-        indexKeyMap.put(TRAFFIC_ES_TYPE_V2, IndexKey.of(esTrafficStaticIndexNameV2, TRAFFIC_ES_TYPE_V2, Optional.absent(), esTrafficStaticIndexNameV2, esTrafficStaticIndexNameV2));
+        indexKeyMap.put(TRAFFIC_ES_TYPE_V2, IndexSearchKey.ofIndex(esTrafficStaticIndexNameV2, TRAFFIC_ES_TYPE_V2,TRAFFIC_ES_TYPE_V2));
 
     }
 
-/*
-
-    @Bean
-    @Primary
-    @Singleton
-    public Client client() {
-        if (elasticsearchClusterName == null) {
-            log.error("Error while elasticsearch client bootstrap failed.Cluster name not available.");
-            // TODO : Revisit : Should it be ELASTIC_NODE_NOT_AVAILABLE_EXCEPTION?
-            throw new ElasticsearchConfigurationException(ElasticSearchErrorCode.ELASTIC_CONFIGURATION_EXCEPTION, "Unable to connect to elasticsearch servers using http port " + elasticsearchHttpPort);
-        }
-
-        Settings.Builder settingsBuilder = Settings.builder();
-        settingsBuilder.put("cluster.name", elasticsearchClusterName);
-        settingsBuilder.put("client.transport.ping_timeout", transportPingTimeout);
-        settingsBuilder.put("client.transport.nodes_sampler_interval", transportNodeSamplerInterval);
-        TransportClient client = new PreBuiltTransportClient(settingsBuilder.build());
-
-        for (String host : elasticsearchHosts.split(",")) {
-            String[] pairs = host.split(":");
-            int port = pairs.length == 2 ? Integer.valueOf(pairs[1]) : 9300;
-            try {
-                client.addTransportAddress(new InetSocketTransportAddress(InetAddress.getByName(pairs[0]), port));
-            } catch (UnknownHostException e) {
-                throw new ElasticsearchConfigurationException(ElasticSearchErrorCode.ELASTIC_CONFIGURATION_EXCEPTION,
-                        "Error in connecting to Elasticsearch " + host, e);
-            }
-        }
-
-        return client;
-    }
-*/
 
     @Bean(name = "elasticRetryTemplate")
     public RetryTemplate retryTemplate() {
@@ -230,18 +178,6 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         return template;
     }
 
-    /*@Bean
-    public ElasticSearchFactory elasticSearchFactory() {
-        Client client = client();
-        ElasticSearchFactory.ElasticSearchFactoryBuilder builder = ElasticSearchFactory.builder();
-        builder.client(client);
-        KeyResolvers keyResolvers = new KeyResolvers();
-        keyResolvers.addKeyResolver(esPSAssetStaticIndexName, Pair.of(esPSAssetStaticIndexName, esPSAssetDocumentType));
-        keyResolvers.addKeyResolver(esTrafficStaticIndexName, Pair.of(esTrafficStaticIndexName, Constants.TRAFFIC_ES_TYPE));
-        builder.keyResolvers(keyResolvers);
-        ElasticSearchFactory esFactory = builder.build();
-        return esFactory;
-    }*/
 
     public QQLParserContext qqlParserContext(String enityType) {
         Map<String, Object> ctx = new HashMap<>();
@@ -253,21 +189,22 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     }
 
     @Bean
-    public ElasticSearchFactory elasticSearchFactory() throws ITAMDatabaseException {
+    public ElasticSearchFactory elasticSearchFactory() throws  ITAMDatabaseException {
         log.info("Initializing Elasticsearch factory");
         Client client = this.client();
         ElasticSearchFactory.ElasticSearchFactoryBuilder builder = ElasticSearchFactory.builder();
         builder.client(client);
-        Map<String, IndexKey> indexKeyMap = new HashMap<>();
+        Map<String, IndexSearchKey> indexKeyMap = new HashMap<>();
         List<EntityConfig> configList = new ArrayList<>();
         EntityConfig reconAssetIndex = new EntityConfig(esIndexDocumentType);
         EntityConfig tagindex = new EntityConfig(TAG_ES_TYPE);
 
-        reconAssetIndex.addEntityOneToMany(new IndexOneToMany.IndexOneToManyBuilder().oneToMany("tagIds").to(TAG_ES_TYPE).build());
+        reconAssetIndex.addEntityOneToMany(new EntityOneToMany.EntityOneToManyBuilder().oneToMany("tagIds").to(TAG_ES_TYPE).build());
         configList.add(reconAssetIndex);
         configList.add(tagindex);
 
-        configList.add(new EntityConfig(TRAFFIC_ES_TYPE));
+        //configList.add(new EntityConfig(TRAFFIC_ES_TYPE));
+        configList.add(new EntityConfig(TRAFFIC_ES_TYPE_V2));
 
         /*configList.add(new EntityConfig(SWMAPPING_ES_TYPE));
         configList.add(new EntityConfig(HWMAPPING_ES_TYPE));
@@ -281,7 +218,7 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     }
 
 
-    @Bean
+   /* @Bean
     public RestTemplate restTemplate() throws KeyStoreException, NoSuchAlgorithmException, KeyManagementException {
         TrustStrategy acceptingTrustStrategy = new TrustStrategy() {
             @Override
@@ -298,10 +235,10 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         restTemplate.getInterceptors().add(new BasicAuthorizationInterceptor(this.portalBOUserName, this.password));
         restTemplate.setMessageConverters(Arrays.asList(new MappingJackson2HttpMessageConverter()));
         return restTemplate;
-    }
+    }*/
 
 
-    public IndexKey getIndexKeyFromType(String type) {
+    public IndexSearchKey getIndexKeyFromType(String type) {
         return indexKeyMap.get(type);
     }
 

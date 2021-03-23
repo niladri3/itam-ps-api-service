@@ -1,7 +1,7 @@
 package com.qualys.itam.psapi.elasticsearch.service.impl;
 
 import com.qualys.elasticsearch.ParsedQuery;
-import com.qualys.elasticsearch.config.IndexKey;
+import com.qualys.elasticsearch.config.IndexSearchKey;
 import com.qualys.elasticsearch.schema.Field;
 import com.qualys.elasticsearch.search.GroupByQuery;
 import com.qualys.itam.psapi.elasticsearch.ElasticConstants;
@@ -54,7 +54,7 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
             if (type != null) {
                 searchRequestBuilder.setTypes(type);
             }
-            IndexKey mappingIndex = esConfig.getIndexKeyFromType(type);
+            IndexSearchKey mappingIndex = esConfig.getIndexKeyFromType(type);
 
             if (elasticSearchRequest.getFilter() != null) {
                 QqlInterpreter qqlInterpreter = getQQLInterpreter();
@@ -105,7 +105,7 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
     }
 
     @Override
-    public List<AbstractAggregationBuilder> buildAggregations(ElasticSearchAggregationRequest elasticSearchRequest, IndexKey indexName) {
+    public List<AbstractAggregationBuilder> buildAggregations(ElasticSearchAggregationRequest elasticSearchRequest, IndexSearchKey indexName) {
         List<AbstractAggregationBuilder> aggregationBuilderList = new ArrayList<>(1);
         TermsAggregationBuilder termsAggregationBuilder=null;
         StringBuilder scriptBuilder=new StringBuilder();
@@ -119,7 +119,8 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
                     Field groupByField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByFieldStr);
                     String groupByFieldType=groupByField.type();
                     if (ElasticConstants.TEXT_STR.equalsIgnoreCase(groupByFieldType)) {
-                        Field currGroupByTokenKeywordField = elasticSearchFactory.getSchemaMetaDataManager().getType(indexName).fields().get(groupByField.fullName() + ".keyword");
+                        //Field currGroupByTokenKeywordField = elasticSearchFactory.getSchemaMetaDataManager().getType(indexName).fields().get(groupByField.fullName() + ".keyword");
+                        Field currGroupByTokenKeywordField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByField.fullName() + ".keyword");
                         if (currGroupByTokenKeywordField != null) {
                             if (ElasticConstants.KEYWORD_STRING.equalsIgnoreCase(currGroupByTokenKeywordField.type())) {
                                 groupByFeildToken = groupByFeildToken + ".keyword";
@@ -140,15 +141,20 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
         termsAggregationBuilder.size(esConfig.getGroupByListPageTermsMaxSize());
         if(elasticSearchRequest.getGroupByQueryList()!=null && elasticSearchRequest.getGroupByQueryList().size()>0){
             for(GroupByQuery groupByQuery:elasticSearchRequest.getGroupByQueryList()){
-                SumAggregationBuilder sumAggregationBuilder=null;
-                switch (groupByQuery.getOperation()){
-                    case "SUM" :
-                        sumAggregationBuilder = AggregationBuilders.sum(groupByQuery.getGroupByField()).field(groupByQuery.getGroupByField());
-                        break;
-                    //Note: as of now only added support of SUM agg, can add as needed
-                    default :  throw new ITAMElasticSearchException("Operation not yet supported." + groupByQuery.getOperation());
+                for( GroupByQuery.GroupByField groupByField : groupByQuery.getGroupByFields()) {
+                    SumAggregationBuilder sumAggregationBuilder = null;
+                    switch (groupByField.getGroupOperation().getTokenValues()) {
+                       /* case "SUM":
+                            //sumAggregationBuilder = AggregationBuilders.sum(groupByQuery.getGroupByField()).field(groupByQuery.getGroupByField());
+                            sumAggregationBuilder = AggregationBuilders.sum(groupByQuery.getGroupByFields().get(0).getFieldName()).field(groupByQuery.getGroupByFields().get(0).getFieldName());
+                            break;
+                        //Note: as of now only added support of SUM agg, can add as needed
+                        default:
+                            throw new ITAMElasticSearchException("Operation not yet supported." + groupByQuery.getGroupByFields().get(0).getGroupOperation());*/
+                    }
+                    termsAggregationBuilder.subAggregation(sumAggregationBuilder);
                 }
-                termsAggregationBuilder.subAggregation(sumAggregationBuilder);
+
             }
             aggregationBuilderList.add(termsAggregationBuilder);
         }
@@ -187,7 +193,7 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
                     }
                     Long total=0L;
                     for(GroupByQuery groupByQuery: elasticSearchRequest.getGroupByQueryList()){
-                        switch (groupByQuery.getOperation()) {
+                        /*switch (groupByQuery.getOperation()) {
                             case "SUM" :
                                 Sum first = (Sum) bucket.getAggregations().get(groupByQuery.getGroupByField());
                                 fieldMap.put(getAggregationBucketFieldName(elasticSearchRequest.getCustomAggregationBucketMapping(),
@@ -196,7 +202,7 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
                                 break;
                             //Note: as of now only added support of SUM agg, can add as needed
                             default :  throw new ITAMElasticSearchException("Operation not yet supported." + groupByQuery.getOperation());
-                        }
+                        }*/
                     }
                     fieldMap.put("total", "" + Long.valueOf(total));
                     if(elasticSearchRequest.getCustomAggregationBucket()!=null && elasticSearchRequest.getCustomAggregationBucket().size()>0){

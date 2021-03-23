@@ -170,16 +170,18 @@ public class TrafficESUtilsV2 {
         customerQueryBuilder.boost(1);
 
         BoolQueryBuilder finalBoolQueryBuilderWithTimestamp=QueryBuilders.boolQuery();
-        finalBoolQueryBuilderWithTimestamp.minimumShouldMatch(2).boost(1).adjustPureNegative(true).disableCoord(false);
-
+        //finalBoolQueryBuilderWithTimestamp.minimumShouldMatch(2).boost(1).adjustPureNegative(true).disableCoord(false);
+        finalBoolQueryBuilderWithTimestamp.minimumShouldMatch(2).boost(1).adjustPureNegative(true);
         BoolQueryBuilder finalBoolQueryBuilder=QueryBuilders.boolQuery();
-        finalBoolQueryBuilder.minimumShouldMatch(2).boost(1).adjustPureNegative(true).disableCoord(false);
+        //finalBoolQueryBuilder.minimumShouldMatch(2).boost(1).adjustPureNegative(true).disableCoord(false);
+        finalBoolQueryBuilder.minimumShouldMatch(2).boost(1).adjustPureNegative(true);
 
 
         finalBoolQueryBuilder.should(customerQueryBuilder);
 
         BoolQueryBuilder sourceOrDestBoolQueryBuilder=QueryBuilders.boolQuery();
-        sourceOrDestBoolQueryBuilder.minimumShouldMatch(1).boost(1).adjustPureNegative(true).disableCoord(false);
+        //sourceOrDestBoolQueryBuilder.minimumShouldMatch(1).boost(1).adjustPureNegative(true).disableCoord(false);
+        sourceOrDestBoolQueryBuilder.minimumShouldMatch(1).boost(1).adjustPureNegative(true);
 
 
         sourceOrDestBoolQueryBuilder.should(destAssetQueryBuilder);
