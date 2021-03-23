@@ -215,6 +215,10 @@
                     <groupId>org.elasticsearch</groupId>
                     <artifactId>elasticsearch</artifactId>
                 </exclusion>
+                <exclusion>
+                    <groupId>com.qualys.platform</groupId>
+                    <artifactId>libraries-kafka</artifactId>
+                </exclusion>
             </exclusions>
         </dependency>
 
