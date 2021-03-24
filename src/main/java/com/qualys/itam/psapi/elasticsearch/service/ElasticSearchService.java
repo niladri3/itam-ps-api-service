@@ -294,7 +294,7 @@ public class ElasticSearchService extends AbstractElasticService {
                 searchRequestBuilder.setTypes(type);
             }
 
-            IndexSearchKey mappingIndex = IndexSearchKey.ofIndex(esConfig.getEsIndexName(), esConfig.getEsIndexDocumentType(), esConfig.getEsIndexName());
+            IndexSearchKey mappingIndex = IndexSearchKey.ofIndex(esConfig.getEsIndexName(), esConfig.getEsIndexDocumentType(), esConfig.getEsIndexDocumentType());
 
             if (elasticSearchRequest.getFilter() != null) {
 
@@ -896,7 +896,6 @@ public class ElasticSearchService extends AbstractElasticService {
             }
 
             //Find out if the current groupByString is part of a nested document
-
             currGroupByTokenField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByStr);
             log.info("Index name is [{}] and group by field is [{}] and current group by token field is [{}]",indexName,groupByStr, currGroupByTokenField);
             boolean isNested = currGroupByTokenField.isNested();
