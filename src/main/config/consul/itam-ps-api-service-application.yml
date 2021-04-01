@@ -8,7 +8,7 @@ server:
   context-path: /itam-ps-apiv1
   servlet:
       context-path: /itam-ps-apiv1
-      
+
 itam:
   kafka.config.loc: http://${spring.cloud.consul.host}/v1/kv/${spring.cloud.consul.config.prefix}/master/kafka-client.yml?raw
 
@@ -17,8 +17,14 @@ elasticsearch:
   port: 50140
   client.transport.ping_timeout: 10s
   client.transport.nodes_sampler_interval: 10s
+  client:
+    username: admin
+    password: admin
+    compatibility: V5
+  auth:
+    enabled: true
   cluster:
-    name: qelsitam_eng_sjc01_p10
+    name: elsitam_eng_sjc01_p10
     
   index:
     name: itam-ps-idx1-v1
