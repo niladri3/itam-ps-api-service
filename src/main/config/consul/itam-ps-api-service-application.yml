@@ -24,7 +24,7 @@ elasticsearch:
   auth:
     enabled: true
   cluster:
-    name: elsitam_eng_sjc01_p10
+    name: qelsitam_eng_sjc01_p10
     
   index:
     name: itam-ps-idx1-v1
