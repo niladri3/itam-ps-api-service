@@ -2,7 +2,7 @@ package com.qualys.itam.psapi.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Optional;
-import com.qualys.elasticsearch.config.IndexKey;
+import com.qualys.elasticsearch.config.IndexSearchKey;
 import com.qualys.itam.ps.datastore.provider.PSCustomerIndexProvider;
 import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticPaginationRequest;
@@ -575,7 +575,7 @@ public class ITAMAssetElasticSearchService {
 
         elasticSearchService.isValidQQLFilter(filter);
         String esIndexName = psCustomerIndexProvider.getCustomerIndexName(customerUUID);
-        IndexKey mappingIndex = IndexKey.of(esConfig.getEsIndexName(), esConfig.getEsIndexDocumentType(), Optional.absent());
+        IndexSearchKey mappingIndex = IndexSearchKey.ofIndex(esConfig.getEsIndexName(), esConfig.getEsIndexDocumentType());
 
         // Add customerId filter
         StringBuilder queryBuilder = new StringBuilder();
@@ -654,7 +654,7 @@ public class ITAMAssetElasticSearchService {
         ElasticSearchRequest elasticSearchRequest = new ElasticSearchRequest();
         elasticSearchService.isValidQQLFilter(filter);
         String esIndexName = psCustomerIndexProvider.getCustomerIndexName(customerUUID);
-        IndexKey mappingIndex = IndexKey.of(esConfig.getEsIndexName(), esConfig.getEsIndexDocumentType(), Optional.absent());
+        IndexSearchKey mappingIndex = IndexSearchKey.ofIndex(esConfig.getEsIndexName(), esConfig.getEsIndexDocumentType());
 
         // Add customerId filter
         StringBuilder queryBuilder = new StringBuilder();
@@ -692,7 +692,7 @@ public class ITAMAssetElasticSearchService {
         ElasticSearchRequest elasticSearchRequest = new ElasticSearchRequest();
 
         String esIndexName = psCustomerIndexProvider.getCustomerIndexName(customerUUID);
-        IndexKey mappingIndex = IndexKey.of(esConfig.getEsIndexName(), esConfig.getEsIndexDocumentType(), Optional.absent());
+        IndexSearchKey mappingIndex = IndexSearchKey.ofIndex(esConfig.getEsIndexName(), esConfig.getEsIndexDocumentType());
         StringBuilder queryBuilder = new StringBuilder();
         queryBuilder.append(IS_VISIBLE_DELETED_INVENTORIED_FILTER_FOR_ASSETS).append(" AND ");
 

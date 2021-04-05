@@ -207,8 +207,8 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         modifiedQuery = replaceTrafficSummaryTokens(modifiedQuery);
         List<GroupByQuery> grpQueryList = new ArrayList<>();
         GroupByQuery query = new GroupByQuery();
-        query.setGroupByField("timestamp");
-        query.setOperation("MAX");
+      /*  query.setGroupByField("timestamp");
+        query.setOperation("MAX");*/
         grpQueryList.add(query);
 
 

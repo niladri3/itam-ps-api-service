@@ -2,7 +2,7 @@ package com.qualys.itam.psapi.elasticsearch.service;
 
 import com.google.common.collect.ImmutableMap;
 import com.qualys.elasticsearch.ParsedQuery;
-import com.qualys.elasticsearch.config.IndexKey;
+import com.qualys.elasticsearch.config.IndexSearchKey;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.elasticsearch.exception.ITAMElasticSearchException;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticInnerHitsResult;
@@ -13,6 +13,7 @@ import org.apache.lucene.search.join.ScoreMode;
 import org.elasticsearch.action.search.SearchRequestBuilder;
 import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.action.support.IndicesOptions;
+import org.elasticsearch.common.document.DocumentField;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.InnerHitBuilder;
 import org.elasticsearch.index.query.QueryBuilder;
@@ -87,7 +88,7 @@ public class ElasticInnerHitsService extends AbstractElasticService {
      * @throws ITAMElasticSearchException
      */
 
-    public List<ElasticInnerHitsResult> executeInnerHitsQuery(List<String> filterQueryList, String nestingLevel, String sortParam, int pageNumber, int pageSize, String type, List<String> docValues, IndexKey mappingIndex, String... indices) throws ITAMElasticSearchException {
+    public List<ElasticInnerHitsResult> executeInnerHitsQuery(List<String> filterQueryList, String nestingLevel, String sortParam, int pageNumber, int pageSize, String type, List<String> docValues, IndexSearchKey mappingIndex, String... indices) throws ITAMElasticSearchException {
         return executeInnerHitsQuery(filterQueryList, nestingLevel, sortParam, false, pageNumber, pageSize, pageSize, type, docValues, mappingIndex, indices);
     }
 
@@ -135,7 +136,7 @@ public class ElasticInnerHitsService extends AbstractElasticService {
      * @throws ITAMElasticSearchException
      */
 
-    private List<ElasticInnerHitsResult> executeInnerHitsQuery(List<String> filterQueryList, String nestingLevel, String sortParam, boolean sourceFetchFlag, int pageNumber, int pageSize, int innerHitSize, String type, List<String> docValues, IndexKey mappingIndex, String... indices) throws ITAMElasticSearchException {
+    private List<ElasticInnerHitsResult> executeInnerHitsQuery(List<String> filterQueryList, String nestingLevel, String sortParam, boolean sourceFetchFlag, int pageNumber, int pageSize, int innerHitSize, String type, List<String> docValues, IndexSearchKey mappingIndex, String... indices) throws ITAMElasticSearchException {
         List<ElasticInnerHitsResult> elasticInnerHitsResultsList = null;
         try {
             if (StringUtils.isEmpty(nestingLevel))
@@ -185,10 +186,10 @@ public class ElasticInnerHitsService extends AbstractElasticService {
         List<ElasticInnerHitsResult> elasticInnerHitsResultList = new ArrayList<>();
         for (SearchHit searchHit : searchHitArray) {
             ElasticInnerHitsResult elasticInnerHitsResult = new ElasticInnerHitsResult();
-            elasticInnerHitsResult.setSource(searchHit.getSource());
-            // TODO : Remove hard-coding
-            if (searchHit.getField("software.id") != null) {
-                SearchHitField searchHitField = searchHit.getField("software.id");
+            elasticInnerHitsResult.setSource(searchHit.getSourceAsMap());
+            // TODO : Remove hard-coding and Changed Filed name to Doc type for removing compilation
+            if (searchHit.field("software.id") != null) {
+                SearchHitField searchHitField = searchHit.field("software.id");
                 elasticInnerHitsResult.setId(searchHitField.getValue());
 //                System.out.println("searchHitField.getValue() : " + searchHitField.getValue());
             }
@@ -221,7 +222,7 @@ public class ElasticInnerHitsService extends AbstractElasticService {
         return path;
     }
 
-    private QueryBuilder generateBuilders(IndexKey indexName, List<String> filterQueryList, QqlInterpreter queryInterpreter, int level, String[] path, Map<String, SortBuilder> sortBuilders, int offset, int innerHitSize, List<String> docValues) {
+    private QueryBuilder generateBuilders(IndexSearchKey indexName, List<String> filterQueryList, QqlInterpreter queryInterpreter, int level, String[] path, Map<String, SortBuilder> sortBuilders, int offset, int innerHitSize, List<String> docValues) {
         try {
             if (level == 0) {
                 if (filterQueryList == null || filterQueryList.size() < level || StringUtils.isEmpty(filterQueryList.get(level)))
@@ -298,7 +299,7 @@ public class ElasticInnerHitsService extends AbstractElasticService {
         }
     }
 
-    private BoolQueryBuilder getBuilderFromQQL(IndexKey mappingIndex, QqlInterpreter queryInterpreter, List<String> filterQueryList, int level) {
+    private BoolQueryBuilder getBuilderFromQQL(IndexSearchKey mappingIndex, QqlInterpreter queryInterpreter, List<String> filterQueryList, int level) {
         try {
             List<BoolQueryBuilder> builders = (List) ((ParsedQuery) queryInterpreter.parse(filterQueryList.get(level), esConfig.qqlParserContext(esConfig.getEsPSAssetDocumentType()).getCtx())).factory().call();
             if (!(builders.get(0) instanceof BoolQueryBuilder)) {

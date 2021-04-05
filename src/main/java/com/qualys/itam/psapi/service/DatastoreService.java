@@ -2,7 +2,7 @@ package com.qualys.itam.psapi.service;
 
 import com.codahale.metrics.Timer;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.qualys.elasticsearch.config.IndexKey;
+import com.qualys.elasticsearch.config.IndexSearchKey;
 import com.qualys.elasticsearch.search.GroupByQuery;
 import com.qualys.itam.cache.caches.CatalogArtifactCache;
 import com.qualys.itam.cache.caches.TagCache;
@@ -2038,7 +2038,7 @@ public class DatastoreService {
             log.debug("Search filter to be sent to QQL : [{}]", filterQueryList);
 
             String searchIndexName = assetESUtils.getIndexNameForCustomer(customerUUID);
-            IndexKey mappingIndex = esConfig.getIndexKeyFromType(esConfig.getEsPSAssetDocumentType());
+            IndexSearchKey mappingIndex = esConfig.getIndexKeyFromType(esConfig.getEsPSAssetDocumentType());
             List<ElasticInnerHitsResult> innerHits = innerHitsService.executeInnerHitsQuery(filterQueryList, "openPorts", sort, pageNumber, pageSize, esConfig.getEsPSAssetDocumentType(), null, mappingIndex, CollectionUtils.getArray(searchIndexName));
 
             if (!CollectionUtils.isNullOrEmpty(innerHits)) {
@@ -2145,7 +2145,7 @@ public class DatastoreService {
                 SearchHit[] searchHits = searchResponse.getSearchHits().getHits();
                 for (SearchHit searchHit : searchHits) {
                     if (searchHit.getMatchedQueries() != null && searchHit.getMatchedQueries().length > 0) {//this would always be source/destination
-                        Object doc = searchHit.getSource();
+                        Object doc = searchHit.getSourceAsMap();
                         TrafficVolume trafficVolume = objectMapper.convertValue(doc, TrafficVolume.class);
                         if (Arrays.asList(searchHit.getMatchedQueries()).contains(Constants.SOURCE_ASSET_QUERY)) {
                             ingressList.add(new ArrayList() {{
@@ -2222,11 +2222,18 @@ public class DatastoreService {
         List<GroupByQuery> grpQueryList = new ArrayList<>();
         for (String grp : groupByList) {
             GroupByQuery query = new GroupByQuery();
-            query.setGroupByField(grp);
-            query.setOperation("SUM");
+            //TODO NEW LIBRARY CHANGES FOR COMPATIBILITY NEED TO VERIFY
+            List<GroupByQuery.GroupByField> groupByQueryList = new ArrayList<>();
+            GroupByQuery.GroupByField queryGField = new GroupByQuery.GroupByField();
+            queryGField.setFieldName(grp);
+            GroupByQuery.GroupOperation sum =  GroupByQuery.GroupOperation.SUM;
+            queryGField.setGroupOperation(sum);
+            groupByQueryList.add(queryGField);
+            query.setGroupByFields(groupByQueryList);
             grpQueryList.add(query);
         }
         return trafficESServiceV2.countQueryForDiffAggTypes(customerId, assetUUIDs, filterQuery, grpQueryList, startTs, endTs);
+
     }
 
     /**
