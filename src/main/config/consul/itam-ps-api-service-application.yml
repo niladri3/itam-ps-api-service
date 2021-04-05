@@ -4,7 +4,7 @@ spring:
 
 
 server:
-  port: 59999
+  port: 58888
   context-path: /itam-ps-apiv1
   servlet:
       context-path: /itam-ps-apiv1
