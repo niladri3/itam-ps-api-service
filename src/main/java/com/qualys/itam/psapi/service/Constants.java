@@ -72,6 +72,7 @@ public class Constants {
         put("openPorts.detectedService", "openPorts.detectedService");
         put("openPorts.description", "openPorts.description");
         put("openPorts.firstFound", "openPorts.timestamp");
+        put("openPorts.lastFound", "openPorts.timestamp");
     }};
 
     public static Map<String, String> portsTrafficTokens = new HashMap<String, String>(){{
