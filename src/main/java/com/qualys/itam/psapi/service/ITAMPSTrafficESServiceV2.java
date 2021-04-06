@@ -138,6 +138,23 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
         groupByQuery=new GroupByQuery();
         groupByQuery.setGroupByField("rxBytes");
         groupByQuery.setOperation(GroupBYOperation.SUM.toString());*/
+
+        List<GroupByQuery.GroupByField> groupByQueryFieldList = new ArrayList<>();
+
+        GroupByQuery.GroupByField queryGField = new GroupByQuery.GroupByField();
+        queryGField.setFieldName("txBytes");
+        GroupByQuery.GroupOperation sum =  GroupByQuery.GroupOperation.SUM;
+        queryGField.setGroupOperation(sum);
+
+        GroupByQuery.GroupByField queryGField2 = new GroupByQuery.GroupByField();
+        queryGField2.setFieldName("rxBytes");
+        GroupByQuery.GroupOperation sum2 =  GroupByQuery.GroupOperation.SUM;
+        queryGField2.setGroupOperation(sum2);
+
+        groupByQueryFieldList.add(queryGField);
+        groupByQueryFieldList.add(queryGField2);
+        groupByQuery.setGroupByFields(groupByQueryFieldList);
+
         groupByQueryList.add(groupByQuery);
         esRequest.setGroupByQueryList(groupByQueryList);
         esRequest.setGroupByList(groupByTokenList);
@@ -248,6 +265,15 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
         GroupByQuery query = new GroupByQuery();
         /*query.setGroupByField("startTime");
         query.setOperation("MAX");*/
+        List<GroupByQuery.GroupByField> groupByQueryList = new ArrayList<>();
+        GroupByQuery.GroupByField queryGField = new GroupByQuery.GroupByField();
+        queryGField.setFieldName("startTime");
+        GroupByQuery.GroupOperation sum =  GroupByQuery.GroupOperation.MAX;
+        queryGField.setGroupOperation(sum);
+        groupByQueryList.add(queryGField);
+        query.setGroupByFields(groupByQueryList);
+
+
         grpQueryList.add(query);
 
 

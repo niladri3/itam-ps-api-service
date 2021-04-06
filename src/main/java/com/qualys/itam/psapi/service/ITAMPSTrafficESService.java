@@ -209,6 +209,13 @@ public class ITAMPSTrafficESService extends AbstractElasticService {
         GroupByQuery query = new GroupByQuery();
       /*  query.setGroupByField("timestamp");
         query.setOperation("MAX");*/
+        List<GroupByQuery.GroupByField> groupByQueryList = new ArrayList<>();
+        GroupByQuery.GroupByField queryGField = new GroupByQuery.GroupByField();
+        queryGField.setFieldName("timestamp");
+        GroupByQuery.GroupOperation sum =  GroupByQuery.GroupOperation.MAX;
+        queryGField.setGroupOperation(sum);
+        groupByQueryList.add(queryGField);
+        query.setGroupByFields(groupByQueryList);
         grpQueryList.add(query);
 
 
