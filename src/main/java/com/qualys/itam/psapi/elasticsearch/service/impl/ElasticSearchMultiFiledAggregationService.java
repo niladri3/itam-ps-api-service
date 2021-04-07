@@ -22,7 +22,7 @@ import org.elasticsearch.search.aggregations.Aggregation;
 import org.elasticsearch.search.aggregations.AggregationBuilders;
 import org.elasticsearch.search.aggregations.bucket.terms.Terms;
 import org.elasticsearch.search.aggregations.bucket.terms.TermsAggregationBuilder;
-import org.elasticsearch.search.aggregations.metrics.sum.Sum;
+import com.qualys.itam.psapi.service.GroupBYOperation;
 import org.elasticsearch.search.aggregations.metrics.sum.SumAggregationBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -32,6 +32,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+
+import static com.qualys.itam.psapi.service.GroupBYOperation.SUM;
 
 @Slf4j
 /*
@@ -143,14 +145,16 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
             for(GroupByQuery groupByQuery:elasticSearchRequest.getGroupByQueryList()){
                 for( GroupByQuery.GroupByField groupByField : groupByQuery.getGroupByFields()) {
                     SumAggregationBuilder sumAggregationBuilder = null;
-                    switch (groupByField.getGroupOperation().getTokenValues()) {
-                       /* case "SUM":
+                    switch (groupByField.getGroupOperation()) {
+                        case SUM:
                             //sumAggregationBuilder = AggregationBuilders.sum(groupByQuery.getGroupByField()).field(groupByQuery.getGroupByField());
-                            sumAggregationBuilder = AggregationBuilders.sum(groupByQuery.getGroupByFields().get(0).getFieldName()).field(groupByQuery.getGroupByFields().get(0).getFieldName());
+                           // sumAggregationBuilder = AggregationBuilders.sum(groupByQuery.getGroupByFields().get(0).getFieldName()).field(groupByQuery.getGroupByFields().get(0).getFieldName());
+                            sumAggregationBuilder = AggregationBuilders.sum(groupByField.getFieldName()).field(groupByField.getFieldName());
+
                             break;
                         //Note: as of now only added support of SUM agg, can add as needed
                         default:
-                            throw new ITAMElasticSearchException("Operation not yet supported." + groupByQuery.getGroupByFields().get(0).getGroupOperation());*/
+                            throw new ITAMElasticSearchException("Operation not yet supported." + groupByQuery.getGroupByFields().get(0).getGroupOperation());
                     }
                     termsAggregationBuilder.subAggregation(sumAggregationBuilder);
                 }
