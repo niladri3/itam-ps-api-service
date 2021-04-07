@@ -23,6 +23,7 @@ import org.elasticsearch.search.aggregations.AggregationBuilders;
 import org.elasticsearch.search.aggregations.bucket.terms.Terms;
 import org.elasticsearch.search.aggregations.bucket.terms.TermsAggregationBuilder;
 import com.qualys.itam.psapi.service.GroupBYOperation;
+import org.elasticsearch.search.aggregations.metrics.sum.Sum;
 import org.elasticsearch.search.aggregations.metrics.sum.SumAggregationBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -197,16 +198,19 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
                     }
                     Long total=0L;
                     for(GroupByQuery groupByQuery: elasticSearchRequest.getGroupByQueryList()){
-                        /*switch (groupByQuery.getOperation()) {
-                            case "SUM" :
-                                Sum first = (Sum) bucket.getAggregations().get(groupByQuery.getGroupByField());
-                                fieldMap.put(getAggregationBucketFieldName(elasticSearchRequest.getCustomAggregationBucketMapping(),
-                                        groupByQuery.getGroupByField()), "" + Double.valueOf(first.getValue()).longValue());
-                                total=total+Double.valueOf(first.getValue()).longValue();//TODO : Remove this, start using totalBytes instead
-                                break;
-                            //Note: as of now only added support of SUM agg, can add as needed
-                            default :  throw new ITAMElasticSearchException("Operation not yet supported." + groupByQuery.getOperation());
-                        }*/
+                        for(int i = 0; i < groupByQuery.getGroupByFields().size(); i ++) {
+                            switch (groupByQuery.getGroupByFields().get(i).getGroupOperation()) {
+                                case SUM:
+                                    Sum first = (Sum) bucket.getAggregations().get(groupByQuery.getGroupByFields().get(i).getFieldName());
+                                    fieldMap.put(getAggregationBucketFieldName(elasticSearchRequest.getCustomAggregationBucketMapping(),
+                                            groupByQuery.getGroupByFields().get(i).getFieldName()), "" + Double.valueOf(first.getValue()).longValue());
+                                    total = total + Double.valueOf(first.getValue()).longValue();//TODO : Remove this, start using totalBytes instead
+                                    break;
+                                //Note: as of now only added support of SUM agg, can add as needed
+                                default:
+                                    throw new ITAMElasticSearchException("Operation not yet supported." + groupByQuery.getGroupByFields().get(i).getGroupOperation());
+                            }
+                        }
                     }
                     fieldMap.put("total", "" + Long.valueOf(total));
                     if(elasticSearchRequest.getCustomAggregationBucket()!=null && elasticSearchRequest.getCustomAggregationBucket().size()>0){
