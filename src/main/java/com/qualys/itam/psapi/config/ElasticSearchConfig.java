@@ -126,6 +126,9 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     @Value("${itam.ps.es.delete.traffic.index.cron:0 0 0 * * ?}")
     private String esTrafficIndexDeletionCronExp;
 
+    @Value("${elasticsearch.freeSearchToken:all_fields}")
+    protected String freeSearchToken;
+
     public static final String TAG_ES_TYPE = "tag";
     public static final String TAG_CUSTOMERUUID_FIELD = "customerUuid";
     private static final String TAG_ES_INDEX = "itam-tag-idx1-v1";
@@ -197,6 +200,7 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         Map<String, IndexSearchKey> indexKeyMap = new HashMap<>();
         List<EntityConfig> configList = new ArrayList<>();
         EntityConfig reconAssetIndex = new EntityConfig(esIndexDocumentType);
+        reconAssetIndex.setDefaultSearchField(freeSearchToken);
         EntityConfig tagindex = new EntityConfig(TAG_ES_TYPE);
 
         reconAssetIndex.addEntityOneToMany(new EntityOneToMany.EntityOneToManyBuilder().oneToMany("tagIds").to(TAG_ES_TYPE).build());
