@@ -21,3 +21,20 @@ kafka.topic.producers:
     request.timeout.ms: 30000
     max.in.flight.requests.per.connection: 10
     buffer.memory: 524288000
+  - name: itam-ps-indexing
+    topic: itam-ps-indexing
+    client.id: itam-ps-indexing-ps-api
+    key.serializer: org.apache.kafka.common.serialization.StringSerializer
+    value.serializer: org.apache.kafka.common.serialization.StringSerializer
+    compression.type: snappy
+    retries: 100
+    retry.backoff.ms: 100
+    batch.size: 9000000
+    linger.ms: 10
+    max.block.ms: 5000
+    max.request.size: 21071520
+    receive.buffer.bytes: 32768
+    send.buffer.bytes: 16777216
+    request.timeout.ms: 300000
+    max.in.flight.requests.per.connection: 10
+    buffer.memory: 524288000

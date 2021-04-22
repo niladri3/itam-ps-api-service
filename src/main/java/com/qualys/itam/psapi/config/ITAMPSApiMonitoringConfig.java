@@ -237,7 +237,10 @@ public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
     @MetricName(name = "es_processing_timer", tagName = "groupByAttribute")
     public TaggedTimer esProcessingTagTimer;
 
-
+    @MetricName(name = "asset_indexing_events_dropped_total")
+    public Counter droppedMessagesIndexingTopic;
+    @MetricName(name = "asset_indexing_events_total")
+    public Counter sentMessagesIndexingTopic;
     public ITAMPSApiMonitoringConfig() {
     }
     private SortedMap<String, HealthCheck.Result> results;

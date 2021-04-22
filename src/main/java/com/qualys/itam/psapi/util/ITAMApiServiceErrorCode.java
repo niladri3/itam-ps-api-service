@@ -12,6 +12,11 @@ public class ITAMApiServiceErrorCode extends ErrorCode {
     public static ITAMApiServiceErrorCode FAILED_TO_EXECUTE_FIND_BY_ID_QUERY = new ITAMApiServiceErrorCode("1102", "Failed to execute query for find by id. {}");
     public static ITAMApiServiceErrorCode FAILED_TO_EXECUTE_COUNT_QUERY = new ITAMApiServiceErrorCode("1103", "Failed to execute count query. {}");
     public static ITAMApiServiceErrorCode FAILED_TO_EXECUTE_TAG_SCOPE_PORTAL_API = new ITAMApiServiceErrorCode("1104", "Failed to execute portal API for getting scoped tags. {}");
+    public static ITAMApiServiceErrorCode FAILED_TO_EXECUTE_AGMS_USER_NETWORK_LIST_API = new ITAMApiServiceErrorCode("1105", "Failed to execute AGMS Network list API. {}, {} {}. AGMS Error: {}");
+    public static ITAMApiServiceErrorCode FAILED_TO_EXECUTE_AGMS_USER_AG_API = new ITAMApiServiceErrorCode("1106", "Failed to execute AGMS User Asset Group API.  {}, {} {}. AGMS Error: {}");
+    public static ITAMApiServiceErrorCode FAILED_TO_EXECUTE_AGMS_IP_COUNT_API = new ITAMApiServiceErrorCode("1107", "Failed to execute AGMS IP Count API.  {}, {} {}. AGMS Error: {}");
+    public static ITAMApiServiceErrorCode FAILED_TO_EXECUTE_AGMS_ADD_IP_API = new ITAMApiServiceErrorCode("1108", "Failed to execute AGMS Add IP API.  {}, {} {}. AGMS Error: {}");
+    public static ITAMApiServiceErrorCode FAILED_TO_QUERY_DB_FOR_ACTIVATION = new ITAMApiServiceErrorCode("1109", "Failed to query db for fetching asset specific details for activation {}");
 
 
 }

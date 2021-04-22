@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 
 @Data
 @Configuration
@@ -26,6 +27,7 @@ public class ElasticServiceConfiguration {
     ElasticSearchFactory elasticSearchFactory;
 
     @Bean
+    @Primary
     public ObjectMapper getObjectMapper() {
         ObjectMapper mapper=new ObjectMapper();
         mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES,false);

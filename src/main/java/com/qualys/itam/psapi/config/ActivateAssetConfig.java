@@ -1,0 +1,49 @@
+package com.qualys.itam.psapi.config;
+
+import com.qualys.itam.kafka.producer.callback.ITAMKafkaProducerCallback;
+import lombok.Data;
+import lombok.Getter;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.DependsOn;
+import org.springframework.context.annotation.Scope;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@Configuration
+@Data
+public class ActivateAssetConfig {
+
+    @Getter
+    @Value("${itam.ps.api.agms.base:http://qagmsweb01.p04.eng.sjc01.qualys.com:50845/agms/1.0/}")
+    private String agmsBaseUrl;
+    @Getter
+    @Value("${itam.ps.api.agms.networklist.limit:100}")
+    private Integer networkListLimit;
+    @Getter
+    @Value("${itam.ps.api.agms.assetgroup.limit:100}")
+    private Integer assetGroupLimit;
+    public static final String  NETWORK_LIST_API="/user/networklist";
+    public static final String  AG_LIST_API="/user/assetgroups";
+    public static final String  IP_COUNT_INFO="/asset/ipCountInfo";
+    public static final String  ADD_IP_API="/asset";
+    ITAMPSApiMonitoringConfig monitoringConfig;
+    public ActivateAssetConfig(@Autowired ITAMPSApiMonitoringConfig monitoringConfig){
+        this.monitoringConfig=monitoringConfig;
+    }
+    public static final Map<String,String> MODULE_NAME_MAPPING=new HashMap(){{
+        put("SCA","SECURECONFIG");
+        put("VM","VM+SCANNER");//TODO: is it correct to have + here? this is done
+        put("PC","PC+SCANNER");// since %20 (Space) doesn't work for AGMS API
+        put("CERTVIEW","CERT_VIEW");
+    }};
+    @Bean("ITAMKafkaProducerCallbackMeterIndexing")
+    @Scope("prototype")
+    public ITAMKafkaProducerCallback callback(){
+        return new ITAMKafkaProducerCallback(monitoringConfig.getSentMessagesIndexingTopic(),monitoringConfig.getDroppedMessagesIndexingTopic());
+    }
+}
+
