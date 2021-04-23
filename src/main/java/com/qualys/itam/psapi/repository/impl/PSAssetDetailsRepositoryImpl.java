@@ -175,6 +175,17 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
         }
     }
     @Override
+    public AssetDetails getAssetActivationDetails(String customerUUID, String assetUUID) throws ITAMCassandraException{
+        try {
+            return assetDetailsAccessor.getAssetActivationDetails(customerUUID,assetUUID).one();
+            // return null;
+        } catch (Exception e) {
+            monitoringConfig.getCassExceptionTagCounter().increment("getAssetDetailsForTrafficSummary");
+            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
+        }
+    }
+
+    @Override
     public Update.Where where(){
         return update(assetDetailsTableName).where(eq(partitionKeys[0],bindMarker()))
                 .and(eq(partitionKeys[1],bindMarker()));

@@ -84,7 +84,8 @@ public class AssetActivationServiceImpl implements AssetActivationService {
     }
     @Override
     public AssetActivationDetails getAssetActivationDetails(String customerUUID, String assetUUID,
-                                      int subscriptionId, int userId,List<String> assignedModules) {
+                                      int subscriptionId, int userId,
+                                      String userRole, List<String> assignedModules) {
        AssetActivationDetails assetActivationDetails=new AssetActivationDetails();
        assetActivationDetails.setNetworks(this.getNetworksForUsers(subscriptionId,userId));
         this.populateAddressTobeActivated(assetActivationDetails,customerUUID,assetUUID);
@@ -92,7 +93,8 @@ public class AssetActivationServiceImpl implements AssetActivationService {
        Network defaultNetwork=assetActivationDetails.getNetworks().get(0);
        assetActivationDetails.setDefaultNetwork(defaultNetwork);
 
-       assetActivationDetails.setAssetGroup(this.getAssignedAssetGroups(subscriptionId,userId,defaultNetwork.getId()));
+       assetActivationDetails.setAssetGroup(this.getAssignedAssetGroups(subscriptionId,userId,userRole,
+               defaultNetwork.getId()));
 
        this.populateModuleWideIPCount(assetActivationDetails,subscriptionId,
                userId,assignedModules);
@@ -119,18 +121,21 @@ public class AssetActivationServiceImpl implements AssetActivationService {
     }
 
     @Override
-    public List<AssetGroup> getAssignedAssetGroups(int subscriptionId, int userId, int networkId) {
-
-        List<AssetGroupResponse> assetGroupResponse= agmsHelperService.getAssignedAssetGroups(subscriptionId,userId,networkId);
-        List<AssetGroup> assetGroups=new ArrayList<>();
-        if(!CollectionUtils.isEmpty(assetGroupResponse)){
+    public List<AssetGroup> getAssignedAssetGroups(int subscriptionId, int userId,
+                                                   String userRole,int networkId) {
+        if(ActivateAssetConfig.MANAGER_ROLE.equalsIgnoreCase(userRole))
+            return null;
+        List<AssetGroupResponse> assetGroupResponse = agmsHelperService.getAssignedAssetGroups(subscriptionId, userId, networkId);
+        List<AssetGroup> assetGroups = new ArrayList<>();
+        if (!CollectionUtils.isEmpty(assetGroupResponse)) {
             for (AssetGroupResponse groupResponse : assetGroupResponse) {
-                AssetGroup assetGroup=new AssetGroup();
+                AssetGroup assetGroup = new AssetGroup();
                 assetGroup.setId(groupResponse.getAssetGroupId());
                 assetGroup.setName(groupResponse.getName());
                 assetGroups.add(assetGroup);
             }
         }
+
         return assetGroups;
     }
 
@@ -155,11 +160,16 @@ public class AssetActivationServiceImpl implements AssetActivationService {
 
     @Override
     public AddIPResponse addIPsToModules(String customerUUID, String assetUUID, int subscriptionId,
-                                          int userId, int networkId, int assetGroupId,
+                                          int userId,String userRole, int networkId, int assetGroupId,
                                           String ips, List<String> modules, List<String> trackingMethods) {
         AddIPResponse response;
+        List<String> internalModules=new ArrayList<>();
+        for(String module: modules){
+            internalModules.add(ActivateAssetConfig.MODULE_NAME_MAPPING.get(module));
+        }
         try {
-            response  = agmsHelperService.addIp(subscriptionId, userId, networkId, assetGroupId, ips, modules, trackingMethods);
+            response  = agmsHelperService.addIp(subscriptionId, userId,userRole,networkId, assetGroupId, ips,
+                    internalModules, trackingMethods);
         }catch (ServiceException e){
             throw e;
         }
@@ -171,7 +181,7 @@ public class AssetActivationServiceImpl implements AssetActivationService {
         List<String> activatedIps=Arrays.asList(ips.split(",").clone());
 
         this.saveAssetIPActivationMapping(customerUUID,assetUUID, activatedIps);
-
+        //store modules which are can satisfy token as is. Either module or internal module.
         this.updateAssetActivationDetails(customerUUID,assetUUID,modules,activatedIps);
 
         return response;
@@ -258,15 +268,26 @@ public class AssetActivationServiceImpl implements AssetActivationService {
     public void updateAssetActivationDetails(String customerUUID,String assetUUID,List<String> activatedForModules,List<String> activatedIps){
 
         try {
+             Set<String> activatedForModulesTmp= new HashSet(activatedForModules);
+            Set<String> activatedIpsTmp=new HashSet<>(activatedIps);
+            AssetDetails assetDetails=assetDetailsRepository.getAssetActivationDetails(customerUUID,assetUUID);
+            if(assetDetails!=null){
+                if(!CollectionUtils.isEmpty(assetDetails.getActivatedIps())){
+                    activatedIpsTmp.addAll(assetDetails.getActivatedIps());
+                }
+                if(!CollectionUtils.isEmpty(assetDetails.getActivatedForModules())){
+                    activatedForModulesTmp.addAll(assetDetails.getActivatedForModules());
+                }
+            }
             BatchStatement batchStatement = new BatchStatement();
             batchStatement.add(assetDetailsRepository.preparedStatementMap.get(PSAssetDetailsRepository.Queries.UPDATE_ACTIVATED_MODULES)
                     .bind().setString(assetDetailsRepository.partitionKeys[0], customerUUID)
                     .setString(assetDetailsRepository.partitionKeys[1], assetUUID)
-                    .setSet("activatedformodules", new HashSet(activatedForModules)));
+                    .setSet("activatedformodules", activatedForModulesTmp));
             batchStatement.add(assetDetailsRepository.preparedStatementMap.get(PSAssetDetailsRepository.Queries.UPDATE_ACTIVATED_IPS)
                     .bind().setString(assetDetailsRepository.partitionKeys[0], customerUUID)
                     .setString(assetDetailsRepository.partitionKeys[1], assetUUID)
-                    .setSet("activatedips", new HashSet(activatedIps)));
+                    .setSet("activatedips", activatedIpsTmp));
             Futures.addCallback(session.executeAsync(batchStatement), new CassandraFutureCallback("ASSET_ACTIVATION",
                     customerUUID, assetUUID), MoreExecutors.directExecutor());
         }catch (Exception e){

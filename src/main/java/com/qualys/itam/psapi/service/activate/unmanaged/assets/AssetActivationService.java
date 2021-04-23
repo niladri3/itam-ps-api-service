@@ -19,7 +19,8 @@ public interface AssetActivationService {
     *
     * */
     AssetActivationDetails getAssetActivationDetails(String customerUUID, String assetUUID,
-                                                int subscriptionId, int userId,List<String> assignedModules);
+                                                int subscriptionId, int userId,String userRole,
+                                                     List<String> assignedModules);
     /*
     * This methods fetches all available networks for an user by calling AGMS
     *  /user/networklist API.
@@ -30,7 +31,7 @@ public interface AssetActivationService {
     * /user/assetgroup get API.
     *
     * */
-    List<AssetGroup> getAssignedAssetGroups(int subscriptionId, int userId,
+    List<AssetGroup> getAssignedAssetGroups(int subscriptionId, int userId,String userRole,
                                             int networkId);
     /*
      * This methods reads asset related data from DB required for populating activation of unmanaged
@@ -49,6 +50,7 @@ public interface AssetActivationService {
     *
     * */
     AddIPResponse addIPsToModules(String customerUUID, String assetUUID,
-                                  int subscriptionId, int userId, int networkId, int assetGroupId,
+                                  int subscriptionId, int userId, String userRole,
+                                  int networkId, int assetGroupId,
                                   String ips, List<String> modules, List<String> trackingMethods);
 }

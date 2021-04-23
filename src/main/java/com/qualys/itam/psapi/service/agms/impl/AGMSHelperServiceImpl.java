@@ -144,7 +144,7 @@ public class AGMSHelperServiceImpl implements AGMSHelperService {
     }
 
     @Override
-    public AddIPResponse addIp(int subscriptionId, int userId, int networkId, int assetGroupId,
+    public AddIPResponse addIp(int subscriptionId, int userId, String userRole,int networkId, int assetGroupId,
                                 String ips, List<String> modules, List<String> trackingMethods) {
         HttpHeaders headers = new HttpHeaders();
         headers.add("Content-Type", MediaType.APPLICATION_JSON.toString());
@@ -155,7 +155,8 @@ public class AGMSHelperServiceImpl implements AGMSHelperService {
         jsonObject.put("subscriptionId", subscriptionId);
         jsonObject.put("userId", userId);
         jsonObject.put("networkId", networkId);
-        jsonObject.put("assetGroupId", assetGroupId);
+        if(!ActivateAssetConfig.MANAGER_ROLE.equalsIgnoreCase(userRole))
+            jsonObject.put("assetGroupId", assetGroupId);
         jsonObject.put("ips",ips);
         jsonObject.put("modules",modules);
         jsonObject.put("trackingTypes",trackingMethods);

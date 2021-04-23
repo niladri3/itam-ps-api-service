@@ -36,6 +36,6 @@ public interface AGMSHelperService {
      * /asset API.
      *
      * */
-    AddIPResponse addIp(int subscriptionId, int userId, int networkId, int assetGroupId,
+    AddIPResponse addIp(int subscriptionId, int userId, String userRole,int networkId, int assetGroupId,
                         String ips, List<String> modules, List<String> trackingMethods);
 }

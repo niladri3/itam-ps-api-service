@@ -26,6 +26,7 @@ public class ActivateAssetConfig {
     @Getter
     @Value("${itam.ps.api.agms.assetgroup.limit:100}")
     private Integer assetGroupLimit;
+    public static final String MANAGER_ROLE="MANAGER";
     public static final String  NETWORK_LIST_API="/user/networklist";
     public static final String  AG_LIST_API="/user/assetgroups";
     public static final String  IP_COUNT_INFO="/asset/ipCountInfo";

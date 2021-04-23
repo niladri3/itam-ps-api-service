@@ -34,6 +34,7 @@ public interface PSAssetDetailsRepository  {
     */
 
     AssetDetails getAssetDetailsForTrafficSummary(String customerUUID, String assetUUID) throws ITAMCassandraException;
+    AssetDetails getAssetActivationDetails(String customerUUID, String assetUUID) throws ITAMCassandraException;
     String assetDetailsTableName="ps_asset_details";
     String[] partitionKeys={"customerUUID","assetUUID"};
     Map<Queries, PreparedStatement> preparedStatementMap=new EnumMap(Queries.class);
