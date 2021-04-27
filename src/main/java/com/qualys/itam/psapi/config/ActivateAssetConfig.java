@@ -41,6 +41,15 @@ public class ActivateAssetConfig {
         put("PC","PC+SCANNER");// since %20 (Space) doesn't work for AGMS API
         put("CERTVIEW","CERT_VIEW");
     }};
+    public static final Map<String,String> REVERSE_MODULE_NAME_MAPPING=new HashMap(){{
+        put("SECURECONFIG","SCA");
+        put("SCA","SCA");
+        put("VM SCANNER","VM");//TODO: is it correct to have + here? this is done
+        put("VM","VM");
+        put("PC SCANNER","PC");// since %20 (Space) doesn't work for AGMS API
+        put("PC","PC");
+        put("CERT_VIEW","CERTVIEW");
+    }};
     @Bean("ITAMKafkaProducerCallbackMeterIndexing")
     @Scope("prototype")
     public ITAMKafkaProducerCallback callback(){

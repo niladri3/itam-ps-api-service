@@ -12,13 +12,17 @@ import org.json.simple.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.AsyncResult;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.Future;
 
 import static com.qualys.itam.psapi.util.ITAMApiServiceErrorCode.*;
 
@@ -106,7 +110,8 @@ public class AGMSHelperServiceImpl implements AGMSHelperService {
     }
 
     @Override
-    public ModuleIPCountResponse.Response getAssetIPCount(int subscriptionId, int userId, String moduleName) {
+    @Async("fetchModuleWiseIPCount")
+    public Future<List<ModuleIPCountResponse.Response>> getAssetIPCount(int subscriptionId, int userId, Set<String> modules) {
         HttpHeaders headers = new HttpHeaders();
         headers.add("Content-Type", MediaType.APPLICATION_JSON.toString());
         headers.add("Accept", MediaType.APPLICATION_JSON.toString());
@@ -115,7 +120,7 @@ public class AGMSHelperServiceImpl implements AGMSHelperService {
         UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(endPoint)
                 .queryParam("subscriptionId", subscriptionId)
                 .queryParam("userId", userId)
-                .queryParam("moduleName",moduleName)
+                .queryParam("moduleName",modules)
                 .queryParam("requestId", UUID.randomUUID().toString())
                 .encode();
 
@@ -123,11 +128,11 @@ public class AGMSHelperServiceImpl implements AGMSHelperService {
         try {
             responseEntity = restTemplate.exchange(uriBuilder.toUriString(), HttpMethod.GET, httpEntity,ModuleIPCountResponse.class);
             if (responseEntity!=null && responseEntity.getStatusCode() == HttpStatus.OK) {
-                log.info("Successfully fetched asset ip count for subscriptionId:[{}],userId:[{}]",
-                        subscriptionId,userId);
+                log.info("Successfully fetched asset ip count for subscriptionId:[{}],userId:[{}],module:[{}]",
+                        subscriptionId,userId,modules);
             } else {
-                log.error("Error while calling asset ip count for subscriptionId:[{}],userId:[{}]",
-                        subscriptionId,userId,
+                log.error("Error while calling asset ip count for subscriptionId:[{}],userId:[{}],module:[{}]",
+                        subscriptionId,userId,modules,
                         responseEntity!=null?responseEntity.getStatusCode():responseEntity);
                 throw new ServiceException(FAILED_TO_EXECUTE_AGMS_IP_COUNT_API,
                         "Error while calling asset group api for subscriptionId:{}, userId:{}: {}",
@@ -140,7 +145,7 @@ public class AGMSHelperServiceImpl implements AGMSHelperService {
                     "Error while calling asset group api for subscriptionId:{}, userId:{}: {}",
                     subscriptionId,userId,e.getMessage());
         }
-        return responseEntity.getBody().getCountResponseList().get(0);
+        return new AsyncResult(responseEntity.getBody().getCountResponseList());
     }
 
     @Override

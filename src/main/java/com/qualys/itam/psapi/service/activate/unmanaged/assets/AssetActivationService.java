@@ -6,10 +6,12 @@ import com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetActivationD
 import com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetGroup;
 import com.qualys.itam.psapi.response.activate.unmanaged.assets.Network;
 import com.qualys.itam.psapi.response.agms.AddIPResponse;
+import com.qualys.itam.psapi.response.agms.ModuleIPCountResponse;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public interface AssetActivationService {
     /*
@@ -44,7 +46,7 @@ public interface AssetActivationService {
     * This methods fetches available IP Count for a module my calling AGMS's
     * /asset/ipCountInfo API
     * */
-    Integer getIPCountForModule(int subscriptionId, int userId,String module);
+    List<ModuleIPCountResponse.Response> getIPCountForModule(int subscriptionId, int userId, Set<String> module);
     /*
     * This methods calls ADD IP to Module API from AGMS
     *

@@ -11,10 +11,7 @@ import com.qualys.itam.kafka.producer.callback.ITAMKafkaProducerCallback;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetActivationResponse;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetIPActivationMapping;
-import com.qualys.itam.ps.common.schema.datastax.udts.AddressTuple;
 import com.qualys.itam.ps.common.schema.datastax.udts.AssetMigrate;
-import com.qualys.itam.ps.common.schema.datastax.udts.PSAsset;
-import com.qualys.itam.ps.common.schema.datastax.udts.PSInterface;
 import com.qualys.itam.ps.common.schema.es.AssetDocument;
 import com.qualys.itam.ps.datastore.config.PSElasticSearchIndexingServiceClient;
 import com.qualys.itam.ps.datastore.provider.PSCustomerIndexProvider;
@@ -29,24 +26,25 @@ import com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetGroup;
 import com.qualys.itam.psapi.response.activate.unmanaged.assets.Network;
 import com.qualys.itam.psapi.response.agms.AddIPResponse;
 import com.qualys.itam.psapi.response.agms.AssetGroupResponse;
+import com.qualys.itam.psapi.response.agms.ModuleIPCountResponse;
 import com.qualys.itam.psapi.response.agms.NetworkResponse;
 import com.qualys.itam.psapi.service.activate.unmanaged.assets.AssetActivationService;
 import com.qualys.itam.psapi.service.agms.AGMSHelperService;
 import com.qualys.itam.psapi.util.ITAMApiServiceErrorCode;
 import com.qualys.itam.service.config.ApplicationContextProvider;
 import lombok.extern.slf4j.Slf4j;
-import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.util.*;
+import java.util.concurrent.ExecutionException;
 
 import static com.datastax.driver.core.querybuilder.QueryBuilder.bindMarker;
 import static com.datastax.driver.core.querybuilder.QueryBuilder.set;
+import static com.qualys.itam.psapi.util.ITAMApiServiceErrorCode.FAILED_TO_EXECUTE_AGMS_IP_COUNT_API;
 
 @Service
 @Slf4j
@@ -92,14 +90,14 @@ public class AssetActivationServiceImpl implements AssetActivationService {
        //TODO: change this, set default network reported with asset.
        Network defaultNetwork=assetActivationDetails.getNetworks().get(0);
        assetActivationDetails.setDefaultNetwork(defaultNetwork);
-
-       assetActivationDetails.setAssetGroup(this.getAssignedAssetGroups(subscriptionId,userId,userRole,
+       if(!ActivateAssetConfig.MANAGER_ROLE.equalsIgnoreCase(userRole))
+           assetActivationDetails.setAssetGroup(this.getAssignedAssetGroups(subscriptionId,userId,userRole,
                defaultNetwork.getId()));
 
-       this.populateModuleWideIPCount(assetActivationDetails,subscriptionId,
+       this.populateModuleWiseIPCount(assetActivationDetails,subscriptionId,
                userId,assignedModules);
        //assetActivationDetails.setAvailableActivationModules(AssetActivationDetails.getACTIVATION_MODULES());
-       assetActivationDetails.setAvailableTrackingMethods(AssetActivationDetails.getTRACKING_METHODS());
+       assetActivationDetails.setAvailableTrackingMethods(AssetActivationDetails.TRACKING_METHODS);
        assetActivationDetails.setDefaultTrackingMethod(assetActivationDetails.getAvailableTrackingMethods().get(0));
        return assetActivationDetails;
     }
@@ -123,8 +121,6 @@ public class AssetActivationServiceImpl implements AssetActivationService {
     @Override
     public List<AssetGroup> getAssignedAssetGroups(int subscriptionId, int userId,
                                                    String userRole,int networkId) {
-        if(ActivateAssetConfig.MANAGER_ROLE.equalsIgnoreCase(userRole))
-            return null;
         List<AssetGroupResponse> assetGroupResponse = agmsHelperService.getAssignedAssetGroups(subscriptionId, userId, networkId);
         List<AssetGroup> assetGroups = new ArrayList<>();
         if (!CollectionUtils.isEmpty(assetGroupResponse)) {
@@ -154,8 +150,22 @@ public class AssetActivationServiceImpl implements AssetActivationService {
     }
 
     @Override
-    public Integer getIPCountForModule(int subscriptionId, int userId, String module) {
-       return agmsHelperService.getAssetIPCount(subscriptionId,userId,module).getRemainingIPCount();
+    public List<ModuleIPCountResponse.Response> getIPCountForModule(int subscriptionId, int userId, Set<String> modules) {
+        try {
+            return agmsHelperService.getAssetIPCount(subscriptionId,userId,modules).get();
+        } catch (InterruptedException e) {
+            log.error("Error while calling AGMS IP Count API for subscriptionId:[{}],userId:[{}], module:[{}]",
+                    subscriptionId,userId,modules,e);
+            throw new ServiceException(FAILED_TO_EXECUTE_AGMS_IP_COUNT_API,
+                    "Error while calling asset group api for subscriptionId:{}, userId:{}: {}",
+                    subscriptionId,userId,e.getMessage());
+        } catch (ExecutionException e) {
+            log.error("Error while calling AGMS IP Count API for subscriptionId:[{}],userId:[{}], module:[{}]",
+                    subscriptionId,userId,modules,e);
+            throw new ServiceException(FAILED_TO_EXECUTE_AGMS_IP_COUNT_API,
+                    "Error while calling asset group api for subscriptionId:{}, userId:{}: {}",
+                    subscriptionId,userId,e.getMessage());
+        }
     }
 
     @Override
@@ -187,14 +197,26 @@ public class AssetActivationServiceImpl implements AssetActivationService {
         return response;
     }
 
-    public void populateModuleWideIPCount(AssetActivationDetails assetActivationDetails,
-                                          int subscriptionId, int userId,List<String> assignedModules){
+    public void populateModuleWiseIPCount(AssetActivationDetails assetActivationDetails,
+                                          int subscriptionId, int userId, List<String> assignedModules){
         Map<String,Integer> modulesIpCount=new HashMap<>();
+        Set<String> modules=new HashSet<>();
         if(!CollectionUtils.isEmpty(assignedModules)){
             assignedModules.forEach(assignedModule ->{
-                modulesIpCount.put(assignedModule,this.getIPCountForModule(subscriptionId,userId,
-                        ActivateAssetConfig.MODULE_NAME_MAPPING.get(assignedModule)));
+                modules.add(ActivateAssetConfig.MODULE_NAME_MAPPING.get(assignedModule));
             });
+        }
+        if(!CollectionUtils.isEmpty(modules)){
+            List<ModuleIPCountResponse.Response> responseList= this.getIPCountForModule(subscriptionId,userId,
+                    modules);
+            if(!CollectionUtils.isEmpty(responseList)){
+                for (ModuleIPCountResponse.Response response : responseList) {
+                    modulesIpCount.put(ActivateAssetConfig.REVERSE_MODULE_NAME_MAPPING.get(response.getModuleName()),
+                            response.getRemainingIPCount());
+                }
+
+            }
+
         }
         assetActivationDetails.setModulesIpCount(modulesIpCount);
     }

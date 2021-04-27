@@ -7,6 +7,9 @@ import com.qualys.itam.psapi.response.agms.NetworkResponse;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.Future;
+
 /*
 * @author: sbihade
 * 04/15/2021
@@ -30,7 +33,7 @@ public interface AGMSHelperService {
      * /asset/ipCountInfo get API.
      *
      * */
-    ModuleIPCountResponse.Response getAssetIPCount(int subscriptionId, int userId, String moduleName);
+    Future<List<ModuleIPCountResponse.Response>> getAssetIPCount(int subscriptionId, int userId, Set<String> modules);
     /*
      * This methods add ips to modules using AGMS
      * /asset API.

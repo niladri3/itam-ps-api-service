@@ -35,8 +35,7 @@ public class AssetActivationDetails {
     List<String> availableTrackingMethods;
 
     String defaultTrackingMethod;
-    @Getter
-    private static final List<String> TRACKING_METHODS=new ArrayList(){{
+    public static final List<String> TRACKING_METHODS=new ArrayList(){{
         add("IP");
         add("DNS");
         add("NETBIOS");
