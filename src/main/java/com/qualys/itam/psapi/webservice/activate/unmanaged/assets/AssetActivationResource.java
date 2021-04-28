@@ -4,13 +4,12 @@ import com.qualys.itam.psapi.config.ActivateAssetConfig;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.model.elasticsearch.ITAMPSAssetSearchResult;
 import com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetActivationDetails;
+import com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetIPWrapper;
+import com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetInfo;
 import com.qualys.itam.psapi.service.activate.unmanaged.assets.AssetActivationService;
 import com.qualys.itam.psapi.util.GenericRESTResponseHandler;
 import com.qualys.itam.psapi.util.ITAMApiServiceErrorCode;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -39,8 +38,8 @@ public class AssetActivationResource {
                     name = "customerUUID", value = "Customer UUID", required = true,
                     dataType = "String", paramType = "header"),
             @ApiImplicitParam(
-                    name = "assetUUID", value = "Asset UUID",required = true,
-                    dataType = "String", paramType = "header"),
+                    name = "assetUUIDs", value = "Asset UUIDs",required = true,
+                    dataType = "String", paramType = "header",allowMultiple = true),
             @ApiImplicitParam(
                     name = "subscriptionId",required = true,
                     dataType = "int", paramType = "header"),
@@ -58,7 +57,7 @@ public class AssetActivationResource {
     @ResponseBody
     public ResponseEntity getAssetActivationDetails(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestHeader(name = "assetUUID") String assetUUID,
+            @RequestHeader(name = "assetUUIDs") List<String> assetUUIDs,
             @RequestHeader(name = "subscriptionId") Integer subscriptionId,
             @RequestHeader(name = "userId") Integer userId,
             @RequestParam(name = "userRole") String userRole,
@@ -66,7 +65,7 @@ public class AssetActivationResource {
         ResponseEntity responseEntity;
     try {
 
-        responseEntity= GenericRESTResponseHandler.generateResponseJSON(assetActivationService.getAssetActivationDetails(customerUUID, assetUUID,
+        responseEntity= GenericRESTResponseHandler.generateResponseJSON(assetActivationService.getAssetActivationDetails(customerUUID, assetUUIDs,
                 subscriptionId, userId, userRole,assignedModules), null, false);
     }catch (Exception e){
         log.error(e.getMessage());
@@ -111,14 +110,14 @@ public class AssetActivationResource {
     }
     @ApiOperation(value = "POST API for adding ip to modules/ activating unmanaged asset ", produces = "application/json",
             response = AssetActivationDetails.class,
-            notes = "POST API for adding ip to modules/ activating unmanaged asset")
+            notes = "POST API for adding ip to modules/ activating unmanaged asset",consumes ="application/json" )
     @ApiImplicitParams({
             @ApiImplicitParam(
                     name = "customerUUID", value = "Customer UUID", required = true,
                     dataType = "String", paramType = "header"),
             @ApiImplicitParam(
-                    name = "assetUUID", value = "Asset UUID",required = true,
-                    dataType = "String", paramType = "header"),
+                    name = "assetIPWrapperList", value = "Asset Details",required = true,
+                    dataType = "AssetIPWrapper", paramType = "body",allowMultiple = true),
             @ApiImplicitParam(
                     name = "subscriptionId",required = true,
                     dataType = "int", paramType = "header"),
@@ -135,9 +134,6 @@ public class AssetActivationResource {
                     name = "assetGroupId",defaultValue = "-1",
                     dataType = "int", paramType = "query"),
             @ApiImplicitParam(
-                    name = "ips", value = "ips",required = true,
-                    dataType = "string", paramType = "query"),
-            @ApiImplicitParam(
                     name = "modules", value = "modules",required = true,
                     dataType = "string", paramType = "query",example = "VM,PC,SCA,etc",allowMultiple = true),
             @ApiImplicitParam(
@@ -148,23 +144,21 @@ public class AssetActivationResource {
     @ResponseBody
     public ResponseEntity addIptoModules(
             @RequestHeader(name = "customerUUID") String customerUUID,
-            @RequestHeader(name = "assetUUID") String assetUUID,
+            @RequestBody List<AssetIPWrapper> assetIPWrapperList,
             @RequestHeader(name = "subscriptionId") Integer subscriptionId,
             @RequestHeader(name = "userId") Integer userId,
             @RequestParam(name = "userRole") String userRole,
             @RequestParam(name = "networkId") Integer networkId,
             @RequestParam(name = "assetGroupId") Integer assetGroupId,
-            @RequestParam(name = "ips") String ips,
             @RequestParam(name = "modules") List<String> modules,
             @RequestParam(name = "trackingMethods") List<String> trackingMethods) {
         ResponseEntity responseEntity;
         try {
-            //TODO; test this validation.
             if(!ActivateAssetConfig.MANAGER_ROLE.equalsIgnoreCase(userRole) && assetGroupId==-1)
                 throw new ServiceException(ITAMApiServiceErrorCode.VALIDATION_FAILED_ADD_IP_API, userRole);
             responseEntity= GenericRESTResponseHandler.generateResponseJSON(assetActivationService.
-                    addIPsToModules(customerUUID, assetUUID,
-                    subscriptionId, userId, userRole,networkId,assetGroupId,ips,modules,trackingMethods), null, false);
+                    addIPsToModules(customerUUID, assetIPWrapperList,
+                    subscriptionId, userId, userRole,networkId,assetGroupId,modules,trackingMethods), null, false);
         }catch (Exception e){
             log.error(e.getMessage());
             responseEntity= GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);

@@ -10,7 +10,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.Scope;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Configuration
@@ -50,6 +52,28 @@ public class ActivateAssetConfig {
         put("PC","PC");
         put("CERT_VIEW","CERTVIEW");
     }};
+     public enum TRACKING_METHODS{
+         IP ("IP"),
+         DNS ("DNS"),
+         NETBIOS ("NETBIOS"),
+         QAGENT ("QAGENT"),
+         EC2 ("EC2");
+         private String trackingMethodName;
+         TRACKING_METHODS(String name){
+             this.trackingMethodName=name;
+         }
+         public String toString() {
+             return this.trackingMethodName;
+         }
+         public static List<String> getValues(){
+             List<String> values=new ArrayList<>();
+             for (TRACKING_METHODS value : TRACKING_METHODS.values()) {
+                 values.add(value.trackingMethodName);
+             }
+             return values;
+         }
+     }
+
     @Bean("ITAMKafkaProducerCallbackMeterIndexing")
     @Scope("prototype")
     public ITAMKafkaProducerCallback callback(){

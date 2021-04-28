@@ -2,9 +2,7 @@ package com.qualys.itam.psapi.service.activate.unmanaged.assets;
 
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
 import com.qualys.itam.psapi.exception.ITAMDatabaseException;
-import com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetActivationDetails;
-import com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetGroup;
-import com.qualys.itam.psapi.response.activate.unmanaged.assets.Network;
+import com.qualys.itam.psapi.response.activate.unmanaged.assets.*;
 import com.qualys.itam.psapi.response.agms.AddIPResponse;
 import com.qualys.itam.psapi.response.agms.ModuleIPCountResponse;
 import org.springframework.http.ResponseEntity;
@@ -20,7 +18,7 @@ public interface AssetActivationService {
     * object of AssetActivationDetails
     *
     * */
-    AssetActivationDetails getAssetActivationDetails(String customerUUID, String assetUUID,
+    AssetActivationDetails getAssetActivationDetails(String customerUUID, List<String> assetUUIDs,
                                                 int subscriptionId, int userId,String userRole,
                                                      List<String> assignedModules);
     /*
@@ -51,8 +49,8 @@ public interface AssetActivationService {
     * This methods calls ADD IP to Module API from AGMS
     *
     * */
-    AddIPResponse addIPsToModules(String customerUUID, String assetUUID,
+    AddIPResponse addIPsToModules(String customerUUID, List<AssetIPWrapper> assetDetailsList,
                                   int subscriptionId, int userId, String userRole,
                                   int networkId, int assetGroupId,
-                                  String ips, List<String> modules, List<String> trackingMethods);
+                                  List<String> modules, List<String> trackingMethods);
 }

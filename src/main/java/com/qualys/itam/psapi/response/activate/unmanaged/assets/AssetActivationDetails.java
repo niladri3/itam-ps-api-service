@@ -1,11 +1,9 @@
 package com.qualys.itam.psapi.response.activate.unmanaged.assets;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.qualys.itam.psapi.model.RecentAddress;
 import lombok.*;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -13,15 +11,11 @@ import java.util.Map;
 @Data
 public class AssetActivationDetails {
 
-    List<RecentAddress> activeIps;
-
-    RecentAddress mostRecentIp;
-
-    Network defaultNetwork;
+    List<AssetInfo> assetDetails=new ArrayList<>();
 
     List<Network> networks;
 
-    List<AssetGroup> assetGroup;
+    List<AssetGroup> assetGroups;
 
     Map<String,Integer> modulesIpCount;
 //    @Getter
@@ -35,13 +29,7 @@ public class AssetActivationDetails {
     List<String> availableTrackingMethods;
 
     String defaultTrackingMethod;
-    public static final List<String> TRACKING_METHODS=new ArrayList(){{
-        add("IP");
-        add("DNS");
-        add("NETBIOS");
-        add("QAGENT");
-        add("EC2");
-    }};
+
 
 
 }

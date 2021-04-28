@@ -21,9 +21,7 @@ import com.qualys.itam.psapi.exception.ITAMDatabaseException;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.model.RecentAddress;
 import com.qualys.itam.psapi.repository.PSAssetDetailsRepository;
-import com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetActivationDetails;
-import com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetGroup;
-import com.qualys.itam.psapi.response.activate.unmanaged.assets.Network;
+import com.qualys.itam.psapi.response.activate.unmanaged.assets.*;
 import com.qualys.itam.psapi.response.agms.AddIPResponse;
 import com.qualys.itam.psapi.response.agms.AssetGroupResponse;
 import com.qualys.itam.psapi.response.agms.ModuleIPCountResponse;
@@ -81,24 +79,28 @@ public class AssetActivationServiceImpl implements AssetActivationService {
         this.objectMapper=objectMapper;
     }
     @Override
-    public AssetActivationDetails getAssetActivationDetails(String customerUUID, String assetUUID,
+    public AssetActivationDetails getAssetActivationDetails(String customerUUID, List<String> assetUUIDs,
                                       int subscriptionId, int userId,
                                       String userRole, List<String> assignedModules) {
        AssetActivationDetails assetActivationDetails=new AssetActivationDetails();
        assetActivationDetails.setNetworks(this.getNetworksForUsers(subscriptionId,userId));
-        this.populateAddressTobeActivated(assetActivationDetails,customerUUID,assetUUID);
+        this.populateAddressTobeActivated(assetActivationDetails,customerUUID,assetUUIDs);
        //TODO: change this, set default network reported with asset.
        Network defaultNetwork=assetActivationDetails.getNetworks().get(0);
-       assetActivationDetails.setDefaultNetwork(defaultNetwork);
+//       assetActivationDetails.setDefaultNetwork(defaultNetwork);
        if(!ActivateAssetConfig.MANAGER_ROLE.equalsIgnoreCase(userRole))
-           assetActivationDetails.setAssetGroup(this.getAssignedAssetGroups(subscriptionId,userId,userRole,
+           assetActivationDetails.setAssetGroups(this.getAssignedAssetGroups(subscriptionId,userId,userRole,
                defaultNetwork.getId()));
 
        this.populateModuleWiseIPCount(assetActivationDetails,subscriptionId,
                userId,assignedModules);
        //assetActivationDetails.setAvailableActivationModules(AssetActivationDetails.getACTIVATION_MODULES());
-       assetActivationDetails.setAvailableTrackingMethods(AssetActivationDetails.TRACKING_METHODS);
-       assetActivationDetails.setDefaultTrackingMethod(assetActivationDetails.getAvailableTrackingMethods().get(0));
+       assetActivationDetails.setAvailableTrackingMethods(ActivateAssetConfig.TRACKING_METHODS.getValues());
+       if(assetUUIDs!=null && assetUUIDs.size()>1)
+        assetActivationDetails.setDefaultTrackingMethod(ActivateAssetConfig.TRACKING_METHODS.IP.toString());
+       else
+           assetActivationDetails.setDefaultTrackingMethod(this.getDefaultTrackingMethodForAsset
+                   (assetActivationDetails.getAssetDetails().get(0)));
        return assetActivationDetails;
     }
     @Override
@@ -169,31 +171,40 @@ public class AssetActivationServiceImpl implements AssetActivationService {
     }
 
     @Override
-    public AddIPResponse addIPsToModules(String customerUUID, String assetUUID, int subscriptionId,
-                                          int userId,String userRole, int networkId, int assetGroupId,
-                                          String ips, List<String> modules, List<String> trackingMethods) {
+    public AddIPResponse addIPsToModules(String customerUUID, List<AssetIPWrapper> assetDetailsList, int subscriptionId,
+                                         int userId, String userRole, int networkId, int assetGroupId,
+                                         List<String> modules, List<String> trackingMethods) {
         AddIPResponse response;
         List<String> internalModules=new ArrayList<>();
         for(String module: modules){
             internalModules.add(ActivateAssetConfig.MODULE_NAME_MAPPING.get(module));
         }
+        StringBuilder ips=new StringBuilder();
+        int ipCount=0;
+        for(AssetIPWrapper assetInfo:assetDetailsList) {
+            for(String ip:assetInfo.getIps()){
+                if(StringUtils.hasLength(ip)) {
+                    if(ipCount>0)ips.append(",");
+                    ++ipCount;
+                    ips.append(ip);
+                }
+            }
+        }
+
         try {
-            response  = agmsHelperService.addIp(subscriptionId, userId,userRole,networkId, assetGroupId, ips,
+            response  = agmsHelperService.addIp(subscriptionId, userId,userRole,networkId, assetGroupId, ips.toString(),
                     internalModules, trackingMethods);
         }catch (ServiceException e){
             throw e;
         }
-        //Save response in DB
-        this.saveActivationResponse(customerUUID,assetUUID,response);
+        for(AssetIPWrapper assetInfo:assetDetailsList) {
+            //Save response in DB
+            this.saveActivationResponse(customerUUID, assetInfo.getAssetUUID(), response);
 
-        //TODO: range of IPs would not work here for e.g 10.1.1.0-10.1.1-10 , this first needs to be
-        //TODO: expanded and need to store the 10 IPs separately?
-        List<String> activatedIps=Arrays.asList(ips.split(",").clone());
-
-        this.saveAssetIPActivationMapping(customerUUID,assetUUID, activatedIps);
-        //store modules which are can satisfy token as is. Either module or internal module.
-        this.updateAssetActivationDetails(customerUUID,assetUUID,modules,activatedIps);
-
+            this.saveAssetIPActivationMapping(customerUUID, assetInfo.getAssetUUID(), assetInfo.getIps());
+            //store modules which are can satisfy token as is. Either module or internal module.
+            this.updateAssetActivationDetails(customerUUID, assetInfo.getAssetUUID(), modules, assetInfo.getIps());
+        }
         return response;
     }
 
@@ -221,39 +232,48 @@ public class AssetActivationServiceImpl implements AssetActivationService {
         assetActivationDetails.setModulesIpCount(modulesIpCount);
     }
     public void populateAddressTobeActivated(AssetActivationDetails assetActivationDetails,
-                                             String customerUUID, String assetUUID){
+                                             String customerUUID, List<String> assetUUIDs){
         //TODO: read network info too
         AssetDetails assetDetails;
-        try {
-            assetDetails=this.getAssetSpecificDetailsForActivation(customerUUID,assetUUID);
-        } catch (ITAMDatabaseException e) {
-            throw new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_QUERY_DB_FOR_ACTIVATION,
-                    "Database exception while querying db for fetching asset specific details for activation " +
-                            "of asset customeruuid:[{}],assetuuid:[{}]",customerUUID,assetUUID);
-        }
-        if(assetDetails==null){
-            log.error("Fatal, asset details not found for activation " +
-                    "of asset customeruuid:[{}],assetuuid:[{}]",customerUUID,assetUUID);
-            throw new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_QUERY_DB_FOR_ACTIVATION,"Fatal, asset details not found for activation " +
-                    "of asset customeruuid:[{}],assetuuid:[{}]",customerUUID,assetUUID);
-        }
-        SortedMap<RecentAddress,RecentAddress> recentIps=new TreeMap();
-        if(!CollectionUtils.isEmpty(assetDetails.getAssetMigrateHistory())){
-            //TODO: should we fitler IPv6, since not supported by ML Scanner
-            for (AssetMigrate sensor : assetDetails.getAssetMigrateHistory()) {
-                if(sensor.getAddress()!=null && StringUtils.hasLength(sensor.getAddress().getAddress())) {
-                    RecentAddress recentAddress=new RecentAddress();
-                    recentAddress.setAddress(sensor.getAddress().getAddress());
-                    recentAddress.setLastseen(sensor.getAddress().getLastSeen());
-                    recentAddress.setSensorName(sensor.getScannerName());
-                    recentAddress.setSensorLocation(sensor.getLocation());
-                    recentIps.put(recentAddress, recentAddress);
+        for(String assetUUID: assetUUIDs) {
+            AssetInfo assetInfo=new AssetInfo();
+            assetInfo.setAssetUUID(assetUUID);
+            try {
+                assetDetails = this.getAssetSpecificDetailsForActivation(customerUUID, assetUUID);
+            } catch (ITAMDatabaseException e) {
+                throw new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_QUERY_DB_FOR_ACTIVATION,
+                        "Database exception while querying db for fetching asset specific details for activation " +
+                                "of asset customeruuid:[{}],assetuuid:[{}]", customerUUID, assetUUID);
+            }
+            if (assetDetails == null) {
+                log.error("Fatal, asset details not found for activation " +
+                        "of asset customeruuid:[{}],assetuuid:[{}]", customerUUID, assetUUID);
+                throw new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_QUERY_DB_FOR_ACTIVATION, "Fatal, asset details not found for activation " +
+                        "of asset customeruuid:[{}],assetuuid:[{}]", customerUUID, assetUUID);
+            }
+            SortedMap<RecentAddress, RecentAddress> recentIps = new TreeMap();
+            if (!CollectionUtils.isEmpty(assetDetails.getAssetMigrateHistory())) {
+                //Note: should we filter IPv6, since not supported by ML Scanner
+                for (AssetMigrate sensor : assetDetails.getAssetMigrateHistory()) {
+                    if (sensor.getAddress() != null && StringUtils.hasLength(sensor.getAddress().getAddress())) {
+                        RecentAddress recentAddress = new RecentAddress();
+                        recentAddress.setAddress(sensor.getAddress().getAddress());
+                        recentAddress.setLastseen(sensor.getAddress().getLastSeen());
+                        recentAddress.setSensorName(sensor.getScannerName());
+                        recentAddress.setSensorLocation(sensor.getLocation());
+                        recentIps.put(recentAddress, recentAddress);
+                    }
                 }
             }
-        }
-        if(!CollectionUtils.isEmpty(recentIps)){
-            assetActivationDetails.setActiveIps((new ArrayList(recentIps.values())));
-            assetActivationDetails.setMostRecentIp(assetActivationDetails.getActiveIps().get(0));
+            if (!CollectionUtils.isEmpty(recentIps)) {
+                assetInfo.setActiveIps((new ArrayList(recentIps.values())));
+                assetInfo.setMostRecentIp(assetInfo.getActiveIps().get(0));//fist ip is most recent
+            }
+            if(assetDetails.getAsset()!=null && StringUtils.hasLength(assetDetails.getAsset().getName()))
+                assetInfo.setIsHostNamePresent(true);
+            else
+                assetInfo.setIsHostNamePresent(false);
+            assetActivationDetails.getAssetDetails().add(assetInfo);
         }
     }
     public void saveActivationResponse(String customerUUID,String assetUUID,AddIPResponse response){
@@ -329,5 +349,10 @@ public class AssetActivationServiceImpl implements AssetActivationService {
         this.indexingClient.publishUpdateEvent(customerIndexProvider.getCustomerIndexName(customerUUID),
                 indexingClient.getAssetDocumentType(),assetDocument,
                 assetUUID,objectMapper,callback);
+    }
+    public String getDefaultTrackingMethodForAsset(AssetInfo assetInfo){
+        if(assetInfo.getIsHostNamePresent()!=null && assetInfo.getIsHostNamePresent())
+            return ActivateAssetConfig.TRACKING_METHODS.DNS.toString();
+        return ActivateAssetConfig.TRACKING_METHODS.IP.toString();
     }
 }
