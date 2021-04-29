@@ -6,6 +6,7 @@ import com.qualys.itam.psapi.model.elasticsearch.ITAMPSAssetSearchResult;
 import com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetActivationDetails;
 import com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetIPWrapper;
 import com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetInfo;
+import com.qualys.itam.psapi.service.activate.unmanaged.assets.ActivationAPIValidator;
 import com.qualys.itam.psapi.service.activate.unmanaged.assets.AssetActivationService;
 import com.qualys.itam.psapi.util.GenericRESTResponseHandler;
 import com.qualys.itam.psapi.util.ITAMApiServiceErrorCode;
@@ -26,9 +27,12 @@ public class AssetActivationResource {
 
 
     AssetActivationService assetActivationService;
-
-    public AssetActivationResource(@Autowired AssetActivationService assetActivationService){
+    ActivationAPIValidator validator;
+    public AssetActivationResource(@Autowired AssetActivationService assetActivationService,
+                                   @Autowired  ActivationAPIValidator validator){
         this.assetActivationService=assetActivationService;
+        this.validator=validator;
+
     }
     @ApiOperation(value = "Get API for fetching required details for unmanaged asset activation ", produces = "application/json",
             response = AssetActivationDetails.class,
@@ -58,17 +62,19 @@ public class AssetActivationResource {
     public ResponseEntity getAssetActivationDetails(
             @RequestHeader(name = "customerUUID") String customerUUID,
             @RequestHeader(name = "assetUUIDs") List<String> assetUUIDs,
-            @RequestHeader(name = "subscriptionId") Integer subscriptionId,
-            @RequestHeader(name = "userId") Integer userId,
+            @RequestHeader(name = "subscriptionId") Long subscriptionId,
+            @RequestHeader(name = "userId") Long userId,
             @RequestParam(name = "userRole") String userRole,
             @RequestParam(name = "assignedModules") List<String> assignedModules) {
         ResponseEntity responseEntity;
     try {
-
-        responseEntity= GenericRESTResponseHandler.generateResponseJSON(assetActivationService.getAssetActivationDetails(customerUUID, assetUUIDs,
+        responseEntity= validator.validateAssetActivationDetailsAPIRequest(customerUUID,assetUUIDs,subscriptionId,
+                userId,userRole,assignedModules);
+        if(responseEntity==null)
+            responseEntity= GenericRESTResponseHandler.generateResponseJSON(assetActivationService.getAssetActivationDetails(customerUUID, assetUUIDs,
                 subscriptionId, userId, userRole,assignedModules), null, false);
     }catch (Exception e){
-        log.error(e.getMessage());
+        log.error("Failed, something went wrong while processing the request for /activationdetails,",e);
         responseEntity= GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
     }
     return responseEntity;
@@ -93,10 +99,10 @@ public class AssetActivationResource {
     @RequestMapping(value = "/assetgroups", method = RequestMethod.GET)
     @ResponseBody
     public ResponseEntity getAssignedAGByNetwork(
-            @RequestHeader(name = "subscriptionId") Integer subscriptionId,
-            @RequestHeader(name = "userId") Integer userId,
+            @RequestHeader(name = "subscriptionId") Long subscriptionId,
+            @RequestHeader(name = "userId") Long userId,
             @RequestParam(name = "userRole") String userRole,
-            @RequestParam(name = "networkId") Integer networkId) {
+            @RequestParam(name = "networkId") Long networkId) {
         ResponseEntity responseEntity;
         try {
 
@@ -145,25 +151,28 @@ public class AssetActivationResource {
     public ResponseEntity addIptoModules(
             @RequestHeader(name = "customerUUID") String customerUUID,
             @RequestBody List<AssetIPWrapper> assetIPWrapperList,
-            @RequestHeader(name = "subscriptionId") Integer subscriptionId,
-            @RequestHeader(name = "userId") Integer userId,
+            @RequestHeader(name = "subscriptionId") Long subscriptionId,
+            @RequestHeader(name = "userId") Long userId,
             @RequestParam(name = "userRole") String userRole,
-            @RequestParam(name = "networkId") Integer networkId,
-            @RequestParam(name = "assetGroupId") Integer assetGroupId,
+            @RequestParam(name = "networkId") Long networkId,
+            @RequestParam(name = "assetGroupId") Long assetGroupId,
             @RequestParam(name = "modules") List<String> modules,
             @RequestParam(name = "trackingMethods") List<String> trackingMethods) {
         ResponseEntity responseEntity;
         try {
-            if(!ActivateAssetConfig.MANAGER_ROLE.equalsIgnoreCase(userRole) && assetGroupId==-1)
-                throw new ServiceException(ITAMApiServiceErrorCode.VALIDATION_FAILED_ADD_IP_API, userRole);
-            responseEntity= GenericRESTResponseHandler.generateResponseJSON(assetActivationService.
-                    addIPsToModules(customerUUID, assetIPWrapperList,
-                    subscriptionId, userId, userRole,networkId,assetGroupId,modules,trackingMethods), null, false);
+            responseEntity= validator.validateAddIPAPIRequest(customerUUID, assetIPWrapperList,
+                    subscriptionId, userId, userRole, networkId, assetGroupId, modules, trackingMethods);
+            if(responseEntity==null) {
+                if (!ActivateAssetConfig.MANAGER_ROLE.equalsIgnoreCase(userRole) && assetGroupId == -1)
+                    throw new ServiceException(ITAMApiServiceErrorCode.VALIDATION_FAILED_ADD_IP_API, userRole);
+                responseEntity = GenericRESTResponseHandler.generateResponseJSON(assetActivationService.
+                        addIPsToModules(customerUUID, assetIPWrapperList,
+                                subscriptionId, userId, userRole, networkId, assetGroupId, modules, trackingMethods), null, false);
+            }
         }catch (Exception e){
             log.error(e.getMessage());
             responseEntity= GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
         return responseEntity;
     }
-
 }

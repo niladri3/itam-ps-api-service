@@ -16,7 +16,7 @@ public class NetworkResponse {
     protected List<Network> items;
     @Data
      public static class Network{
-        int networkId;
+        Long networkId;
         String name;
     }
 

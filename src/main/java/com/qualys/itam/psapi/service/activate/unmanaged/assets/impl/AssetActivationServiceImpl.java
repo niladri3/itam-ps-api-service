@@ -40,8 +40,7 @@ import org.springframework.util.StringUtils;
 import java.util.*;
 import java.util.concurrent.ExecutionException;
 
-import static com.datastax.driver.core.querybuilder.QueryBuilder.bindMarker;
-import static com.datastax.driver.core.querybuilder.QueryBuilder.set;
+import static com.datastax.driver.core.querybuilder.QueryBuilder.*;
 import static com.qualys.itam.psapi.util.ITAMApiServiceErrorCode.FAILED_TO_EXECUTE_AGMS_IP_COUNT_API;
 
 @Service
@@ -80,17 +79,19 @@ public class AssetActivationServiceImpl implements AssetActivationService {
     }
     @Override
     public AssetActivationDetails getAssetActivationDetails(String customerUUID, List<String> assetUUIDs,
-                                      int subscriptionId, int userId,
+                                                            Long subscriptionId, Long userId,
                                       String userRole, List<String> assignedModules) {
        AssetActivationDetails assetActivationDetails=new AssetActivationDetails();
        assetActivationDetails.setNetworks(this.getNetworksForUsers(subscriptionId,userId));
-        this.populateAddressTobeActivated(assetActivationDetails,customerUUID,assetUUIDs);
-       //TODO: change this, set default network reported with asset.
-       Network defaultNetwork=assetActivationDetails.getNetworks().get(0);
-//       assetActivationDetails.setDefaultNetwork(defaultNetwork);
+        Set<Network> discoveredNetworks= this.populateAddressTobeActivated(assetActivationDetails,
+                customerUUID,assetUUIDs);
+       //figure out the default network
+        Network defaultNetwork=this.getDefaultNetworkForAssets(discoveredNetworks,
+                assetActivationDetails.getNetworks());
+        assetActivationDetails.setDefaultNetwork(defaultNetwork);
        if(!ActivateAssetConfig.MANAGER_ROLE.equalsIgnoreCase(userRole))
            assetActivationDetails.setAssetGroups(this.getAssignedAssetGroups(subscriptionId,userId,userRole,
-               defaultNetwork.getId()));
+                   defaultNetwork.getId()));
 
        this.populateModuleWiseIPCount(assetActivationDetails,subscriptionId,
                userId,assignedModules);
@@ -104,15 +105,16 @@ public class AssetActivationServiceImpl implements AssetActivationService {
        return assetActivationDetails;
     }
     @Override
-    public List<Network> getNetworksForUsers(int subscriptionId, int userId) {
+    public Set<Network> getNetworksForUsers(Long subscriptionId, Long userId) {
         NetworkResponse networkResponse=agmsHelperService.getNetworksForUsers(subscriptionId,userId);
-        List<Network> networks=new ArrayList<>();
+        Set<Network> networks=new HashSet<>();
         if(networkResponse!=null){
             if(!CollectionUtils.isEmpty(networkResponse.getItems())){
                for(NetworkResponse.Network n:networkResponse.getItems()){
                    Network network=new Network();
                    network.setId(n.getNetworkId());
                    network.setName(n.getName());
+                   network.setAssigned(true);
                    networks.add(network);
                }
             }
@@ -121,8 +123,8 @@ public class AssetActivationServiceImpl implements AssetActivationService {
     }
 
     @Override
-    public List<AssetGroup> getAssignedAssetGroups(int subscriptionId, int userId,
-                                                   String userRole,int networkId) {
+    public List<AssetGroup> getAssignedAssetGroups(Long subscriptionId, Long userId,
+                                                   String userRole,Long networkId) {
         List<AssetGroupResponse> assetGroupResponse = agmsHelperService.getAssignedAssetGroups(subscriptionId, userId, networkId);
         List<AssetGroup> assetGroups = new ArrayList<>();
         if (!CollectionUtils.isEmpty(assetGroupResponse)) {
@@ -152,7 +154,7 @@ public class AssetActivationServiceImpl implements AssetActivationService {
     }
 
     @Override
-    public List<ModuleIPCountResponse.Response> getIPCountForModule(int subscriptionId, int userId, Set<String> modules) {
+    public List<ModuleIPCountResponse.Response> getIPCountForModule(Long subscriptionId, Long userId, Set<String> modules) {
         try {
             return agmsHelperService.getAssetIPCount(subscriptionId,userId,modules).get();
         } catch (InterruptedException e) {
@@ -171,8 +173,8 @@ public class AssetActivationServiceImpl implements AssetActivationService {
     }
 
     @Override
-    public AddIPResponse addIPsToModules(String customerUUID, List<AssetIPWrapper> assetDetailsList, int subscriptionId,
-                                         int userId, String userRole, int networkId, int assetGroupId,
+    public AddIPResponse addIPsToModules(String customerUUID, List<AssetIPWrapper> assetDetailsList, Long subscriptionId,
+                                         Long userId, String userRole, Long networkId, Long assetGroupId,
                                          List<String> modules, List<String> trackingMethods) {
         AddIPResponse response;
         List<String> internalModules=new ArrayList<>();
@@ -209,7 +211,7 @@ public class AssetActivationServiceImpl implements AssetActivationService {
     }
 
     public void populateModuleWiseIPCount(AssetActivationDetails assetActivationDetails,
-                                          int subscriptionId, int userId, List<String> assignedModules){
+                                          Long subscriptionId, Long userId, List<String> assignedModules){
         Map<String,Integer> modulesIpCount=new HashMap<>();
         Set<String> modules=new HashSet<>();
         if(!CollectionUtils.isEmpty(assignedModules)){
@@ -231,9 +233,9 @@ public class AssetActivationServiceImpl implements AssetActivationService {
         }
         assetActivationDetails.setModulesIpCount(modulesIpCount);
     }
-    public void populateAddressTobeActivated(AssetActivationDetails assetActivationDetails,
+    public Set<Network> populateAddressTobeActivated(AssetActivationDetails assetActivationDetails,
                                              String customerUUID, List<String> assetUUIDs){
-        //TODO: read network info too
+        Set<Network> networks=new HashSet();
         AssetDetails assetDetails;
         for(String assetUUID: assetUUIDs) {
             AssetInfo assetInfo=new AssetInfo();
@@ -243,14 +245,15 @@ public class AssetActivationServiceImpl implements AssetActivationService {
             } catch (ITAMDatabaseException e) {
                 throw new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_QUERY_DB_FOR_ACTIVATION,
                         "Database exception while querying db for fetching asset specific details for activation " +
-                                "of asset customeruuid:[{}],assetuuid:[{}]", customerUUID, assetUUID);
+                                "of asset customeruuid:{},assetuuid:{}", customerUUID, assetUUID,e.getMessage());
             }
             if (assetDetails == null) {
                 log.error("Fatal, asset details not found for activation " +
                         "of asset customeruuid:[{}],assetuuid:[{}]", customerUUID, assetUUID);
                 throw new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_QUERY_DB_FOR_ACTIVATION, "Fatal, asset details not found for activation " +
-                        "of asset customeruuid:[{}],assetuuid:[{}]", customerUUID, assetUUID);
+                        "of asset customeruuid:{},assetuuid:{}", customerUUID, assetUUID);
             }
+            Network discoveredNetwork=null;
             SortedMap<RecentAddress, RecentAddress> recentIps = new TreeMap();
             if (!CollectionUtils.isEmpty(assetDetails.getAssetMigrateHistory())) {
                 //Note: should we filter IPv6, since not supported by ML Scanner
@@ -262,6 +265,13 @@ public class AssetActivationServiceImpl implements AssetActivationService {
                         recentAddress.setSensorName(sensor.getScannerName());
                         recentAddress.setSensorLocation(sensor.getLocation());
                         recentIps.put(recentAddress, recentAddress);
+                        if(sensor.getAddress().getNetworkId()!=null ) {
+                            discoveredNetwork = new Network();
+                            discoveredNetwork.setAssigned(false);
+                            discoveredNetwork.setId(sensor.getAddress().getNetworkId());
+                            discoveredNetwork.setName(sensor.getAddress().getNetworkName());
+                            networks.add(discoveredNetwork);
+                        }
                     }
                 }
             }
@@ -275,6 +285,7 @@ public class AssetActivationServiceImpl implements AssetActivationService {
                 assetInfo.setIsHostNamePresent(false);
             assetActivationDetails.getAssetDetails().add(assetInfo);
         }
+        return networks;
     }
     public void saveActivationResponse(String customerUUID,String assetUUID,AddIPResponse response){
         AssetActivationResponse assetActivationResponse=new AssetActivationResponse();
@@ -354,5 +365,16 @@ public class AssetActivationServiceImpl implements AssetActivationService {
         if(assetInfo.getIsHostNamePresent()!=null && assetInfo.getIsHostNamePresent())
             return ActivateAssetConfig.TRACKING_METHODS.DNS.toString();
         return ActivateAssetConfig.TRACKING_METHODS.IP.toString();
+    }
+    public Network getDefaultNetworkForAssets(Set<Network> discoveredNetworks,Set<Network> assignedNetworks){
+        Network defaultNetwork=null;
+      if(!CollectionUtils.isEmpty(discoveredNetworks)) {
+          for (Network network : discoveredNetworks) {
+              boolean isAAssignedNetwork = !assignedNetworks.add(network);
+              if (isAAssignedNetwork)
+                  defaultNetwork = network;
+          }
+      }
+       return defaultNetwork==null?(new ArrayList<Network>(assignedNetworks).get(0)):defaultNetwork;
     }
 }

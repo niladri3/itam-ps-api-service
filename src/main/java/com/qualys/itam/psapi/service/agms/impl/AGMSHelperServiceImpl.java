@@ -37,7 +37,7 @@ public class AGMSHelperServiceImpl implements AGMSHelperService {
         this.activateAssetConfig=activateAssetConfig;
     }
     @Override
-    public NetworkResponse getNetworksForUsers(int subscriptionId, int userId) {
+    public NetworkResponse getNetworksForUsers(Long subscriptionId, Long userId) {
         HttpHeaders headers = new HttpHeaders();
         headers.add("Content-Type", MediaType.APPLICATION_JSON.toString());
         headers.add("Accept", MediaType.APPLICATION_JSON.toString());
@@ -73,7 +73,7 @@ public class AGMSHelperServiceImpl implements AGMSHelperService {
     }
 
     @Override
-    public List<AssetGroupResponse> getAssignedAssetGroups(int subscriptionId, int userId, int networkId) {
+    public List<AssetGroupResponse> getAssignedAssetGroups(Long subscriptionId, Long userId, Long networkId) {
         HttpHeaders headers = new HttpHeaders();
         headers.add("Content-Type", MediaType.APPLICATION_JSON.toString());
         headers.add("Accept", MediaType.APPLICATION_JSON.toString());
@@ -111,7 +111,7 @@ public class AGMSHelperServiceImpl implements AGMSHelperService {
 
     @Override
     @Async("fetchModuleWiseIPCount")
-    public Future<List<ModuleIPCountResponse.Response>> getAssetIPCount(int subscriptionId, int userId, Set<String> modules) {
+    public Future<List<ModuleIPCountResponse.Response>> getAssetIPCount(Long subscriptionId, Long userId, Set<String> modules) {
         HttpHeaders headers = new HttpHeaders();
         headers.add("Content-Type", MediaType.APPLICATION_JSON.toString());
         headers.add("Accept", MediaType.APPLICATION_JSON.toString());
@@ -149,7 +149,7 @@ public class AGMSHelperServiceImpl implements AGMSHelperService {
     }
 
     @Override
-    public AddIPResponse addIp(int subscriptionId, int userId, String userRole,int networkId, int assetGroupId,
+    public AddIPResponse addIp(Long subscriptionId, Long userId, String userRole,Long networkId, Long assetGroupId,
                                 String ips, List<String> modules, List<String> trackingMethods) {
         HttpHeaders headers = new HttpHeaders();
         headers.add("Content-Type", MediaType.APPLICATION_JSON.toString());

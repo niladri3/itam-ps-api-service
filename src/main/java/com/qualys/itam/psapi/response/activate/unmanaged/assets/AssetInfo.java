@@ -16,6 +16,4 @@ public class AssetInfo {
     String assetUUID;
     List<RecentAddress> activeIps;
     RecentAddress mostRecentIp;
-    Network defaultNetwork;
-
 }

@@ -20,25 +20,25 @@ public interface AGMSHelperService {
      * This methods fetches all available networks for an user by calling AGMS
      *  /user/networklist API.
      * */
-    NetworkResponse getNetworksForUsers(int subscriptionId, int userId);
+    NetworkResponse getNetworksForUsers(Long subscriptionId, Long userId);
     /*
      * This methods fetches assigned asset groups to an user by calling AGMS's
      * /user/assetgroup get API.
      *
      * */
-    List<AssetGroupResponse> getAssignedAssetGroups(int subscriptionId, int userId,
-                                                    int networkId);
+    List<AssetGroupResponse> getAssignedAssetGroups(Long subscriptionId, Long userId,
+                                                    Long networkId);
     /*
      * This methods fetches ip count for modules by calling AGMS's
      * /asset/ipCountInfo get API.
      *
      * */
-    Future<List<ModuleIPCountResponse.Response>> getAssetIPCount(int subscriptionId, int userId, Set<String> modules);
+    Future<List<ModuleIPCountResponse.Response>> getAssetIPCount(Long subscriptionId, Long userId, Set<String> modules);
     /*
      * This methods add ips to modules using AGMS
      * /asset API.
      *
      * */
-    AddIPResponse addIp(int subscriptionId, int userId, String userRole,int networkId, int assetGroupId,
+    AddIPResponse addIp(Long subscriptionId, Long userId, String userRole,Long networkId, Long assetGroupId,
                         String ips, List<String> modules, List<String> trackingMethods);
 }

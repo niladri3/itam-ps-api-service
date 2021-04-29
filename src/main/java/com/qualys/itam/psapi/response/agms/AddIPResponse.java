@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class AddIPResponse {
-    int jobId;
-    int  subscriptionId;
-    int userId;
+    Long jobId;
+    Long  subscriptionId;
+    Long userId;
 }

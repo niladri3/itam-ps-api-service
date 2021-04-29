@@ -6,6 +6,7 @@ import lombok.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
@@ -13,8 +14,8 @@ public class AssetActivationDetails {
 
     List<AssetInfo> assetDetails=new ArrayList<>();
 
-    List<Network> networks;
-
+    Set<Network> networks;
+    Network defaultNetwork;
     List<AssetGroup> assetGroups;
 
     Map<String,Integer> modulesIpCount;

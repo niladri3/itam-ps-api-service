@@ -19,20 +19,20 @@ public interface AssetActivationService {
     *
     * */
     AssetActivationDetails getAssetActivationDetails(String customerUUID, List<String> assetUUIDs,
-                                                int subscriptionId, int userId,String userRole,
+                                                Long subscriptionId, Long userId,String userRole,
                                                      List<String> assignedModules);
     /*
     * This methods fetches all available networks for an user by calling AGMS
     *  /user/networklist API.
     * */
-    List<Network> getNetworksForUsers(int subscriptionId, int userId);
+    Set<Network> getNetworksForUsers(Long subscriptionId, Long userId);
     /*
     * This methods fetches assigned asset groups to an user by calling AGMS's
     * /user/assetgroup get API.
     *
     * */
-    List<AssetGroup> getAssignedAssetGroups(int subscriptionId, int userId,String userRole,
-                                            int networkId);
+    List<AssetGroup> getAssignedAssetGroups(Long subscriptionId, Long userId,String userRole,
+                                            Long networkId);
     /*
      * This methods reads asset related data from DB required for populating activation of unmanaged
      * asset form. for,eg, Ips,sensor name,etc.
@@ -44,13 +44,13 @@ public interface AssetActivationService {
     * This methods fetches available IP Count for a module my calling AGMS's
     * /asset/ipCountInfo API
     * */
-    List<ModuleIPCountResponse.Response> getIPCountForModule(int subscriptionId, int userId, Set<String> module);
+    List<ModuleIPCountResponse.Response> getIPCountForModule(Long subscriptionId, Long userId, Set<String> module);
     /*
     * This methods calls ADD IP to Module API from AGMS
     *
     * */
     AddIPResponse addIPsToModules(String customerUUID, List<AssetIPWrapper> assetDetailsList,
-                                  int subscriptionId, int userId, String userRole,
-                                  int networkId, int assetGroupId,
+                                  Long subscriptionId, Long userId, String userRole,
+                                  Long networkId, Long assetGroupId,
                                   List<String> modules, List<String> trackingMethods);
 }

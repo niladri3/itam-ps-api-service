@@ -107,7 +107,7 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
     public AssetDetails getAssetScannerDetails(String customerUUID, String assetUUID) throws ITAMCassandraException {
         try {
 
-            return assetDetailsAccessor.getAssetScannerDetails(customerUUID,assetUUID).one();
+            return assetDetailsAccessor.getNetworkInformationForAssetActivation(customerUUID,assetUUID).one();
         } catch (Exception e) {
             monitoringConfig.getCassExceptionTagCounter().increment("getAssetScannerDetails");
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
