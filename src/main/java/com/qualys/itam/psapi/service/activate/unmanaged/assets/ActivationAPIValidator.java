@@ -60,7 +60,7 @@ public class ActivationAPIValidator {
             return GenericRESTResponseHandler.generateErrorResponseJSON("userRole is a required field",
                     HttpStatus.INTERNAL_SERVER_ERROR);
         if(!validateRequireField(networkId))
-            return GenericRESTResponseHandler.generateErrorResponseJSON("userRole is a required field",
+            return GenericRESTResponseHandler.generateErrorResponseJSON("networkId is a required field",
                     HttpStatus.INTERNAL_SERVER_ERROR);
         if(!validateRequireField(modules))
             return GenericRESTResponseHandler.generateErrorResponseJSON("assignedModules is a required field",
@@ -73,7 +73,22 @@ public class ActivationAPIValidator {
                     HttpStatus.INTERNAL_SERVER_ERROR);
         return null;
     }
-
+    public ResponseEntity validateAGAPIRequest(Long subscriptionId, Long userId,String userRole,
+                                               Long networkId){
+        if(!validateRequireField(subscriptionId))
+            return GenericRESTResponseHandler.generateErrorResponseJSON("subscriptionId is a required field",
+                    HttpStatus.INTERNAL_SERVER_ERROR);
+        if(!validateRequireField(userId))
+            return GenericRESTResponseHandler.generateErrorResponseJSON("userId is a required field",
+                    HttpStatus.INTERNAL_SERVER_ERROR);
+        if(!validateRequireField(userRole))
+            return GenericRESTResponseHandler.generateErrorResponseJSON("userRole is a required field",
+                    HttpStatus.INTERNAL_SERVER_ERROR);
+        if(!validateRequireField(networkId))
+            return GenericRESTResponseHandler.generateErrorResponseJSON("networkId is a required field",
+                    HttpStatus.INTERNAL_SERVER_ERROR);
+        return null;
+    }
     public boolean validateRequireField(String field){
         if(StringUtils.hasLength(field)){
             return true;

@@ -105,8 +105,9 @@ public class AssetActivationResource {
             @RequestParam(name = "networkId") Long networkId) {
         ResponseEntity responseEntity;
         try {
-
-            responseEntity= GenericRESTResponseHandler.generateResponseJSON(assetActivationService.getAssignedAssetGroups(
+            responseEntity=validator.validateAGAPIRequest(subscriptionId, userId,userRole,networkId);
+            if(responseEntity==null)
+                responseEntity= GenericRESTResponseHandler.generateResponseJSON(assetActivationService.getAssignedAssetGroups(
                     subscriptionId, userId,userRole,networkId), null, false);
         }catch (Exception e){
             log.error(e.getMessage());
