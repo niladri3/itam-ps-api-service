@@ -18,7 +18,7 @@ public class AssetActivationDetails {
     Network defaultNetwork;
     List<AssetGroup> assetGroups;
 
-    Map<String,Integer> modulesIpCount;
+    List<SubscriptionInfo> modulesIpCount;
 //    @Getter
 //    private static final Map<String,String> ACTIVATION_MODULES=new HashMap(){{
 //        put("VM SCANNER","Vulnerability Management");

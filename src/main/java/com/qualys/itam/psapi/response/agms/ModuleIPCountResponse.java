@@ -31,6 +31,14 @@ public class ModuleIPCountResponse {
             int totalIpsInSubscription=this.ipsInSubscription+ipsInSubscriptionInternal+ipsInSubscriptionExternal;
             return totalIpsPurchased-totalIpsInSubscription;
         }
+        public int getTotalIpCount(){
+            int totalIpsPurchased=ipsPurchased+ipsPurchasedInternal+ipsPurchasedExternal;
+            return totalIpsPurchased;
+        }
+        public int getIpsInUse(){
+            int totalIpsInSubscription=this.ipsInSubscription+ipsInSubscriptionInternal+ipsInSubscriptionExternal;
+            return totalIpsInSubscription;
+        }
     }
 
 

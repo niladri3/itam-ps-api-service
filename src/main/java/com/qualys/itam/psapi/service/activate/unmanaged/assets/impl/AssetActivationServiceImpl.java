@@ -212,26 +212,28 @@ public class AssetActivationServiceImpl implements AssetActivationService {
 
     public void populateModuleWiseIPCount(AssetActivationDetails assetActivationDetails,
                                           Long subscriptionId, Long userId, List<String> assignedModules){
-        Map<String,Integer> modulesIpCount=new HashMap<>();
         Set<String> modules=new HashSet<>();
         if(!CollectionUtils.isEmpty(assignedModules)){
             assignedModules.forEach(assignedModule ->{
                 modules.add(ActivateAssetConfig.MODULE_NAME_MAPPING.get(assignedModule));
             });
         }
+        List<SubscriptionInfo> subscriptionInfos=new ArrayList<>();
         if(!CollectionUtils.isEmpty(modules)){
             List<ModuleIPCountResponse.Response> responseList= this.getIPCountForModule(subscriptionId,userId,
                     modules);
             if(!CollectionUtils.isEmpty(responseList)){
                 for (ModuleIPCountResponse.Response response : responseList) {
-                    modulesIpCount.put(ActivateAssetConfig.REVERSE_MODULE_NAME_MAPPING.get(response.getModuleName()),
-                            response.getRemainingIPCount());
+                    SubscriptionInfo subscriptionInfo=new SubscriptionInfo();
+                    subscriptionInfo.setModule(ActivateAssetConfig.REVERSE_MODULE_NAME_MAPPING.get(response.getModuleName()));
+                    subscriptionInfo.setTotalIpsPurchased(response.getTotalIpCount());
+                    subscriptionInfo.setIpsInSubscription(response.getIpsInUse());
+                    subscriptionInfos.add(subscriptionInfo);
                 }
-
             }
 
         }
-        assetActivationDetails.setModulesIpCount(modulesIpCount);
+        assetActivationDetails.setModulesIpCount(subscriptionInfos);
     }
     public Set<Network> populateAddressTobeActivated(AssetActivationDetails assetActivationDetails,
                                              String customerUUID, List<String> assetUUIDs){

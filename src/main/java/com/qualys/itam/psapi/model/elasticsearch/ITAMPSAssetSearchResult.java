@@ -9,6 +9,7 @@ import lombok.*;
 
 import java.io.Serializable;
 import java.util.List;
+import java.util.Set;
 
 @JsonDeserialize(using = AssetESResultDeserializer.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -48,6 +49,10 @@ public class ITAMPSAssetSearchResult implements Serializable {
 
     @JsonProperty("inventory")
     private InventoryInfo inventory;
+    @JsonProperty
+    private Set<String> activatedForModules;
+    @JsonProperty
+    private Set<String> activatedIps;
 
 }
 
