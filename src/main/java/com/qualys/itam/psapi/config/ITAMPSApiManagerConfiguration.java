@@ -15,7 +15,6 @@ public class ITAMPSApiManagerConfiguration {
     @Autowired
     private ManagerFactory_For_ITAM_PS managerFactory_for_itam_ps;
 
-
     @Bean
     public PSAssetDetails_Manager getPSAssetDetailsManager() {
         return this.managerFactory_for_itam_ps.forPSAssetDetails();
@@ -25,8 +24,6 @@ public class ITAMPSApiManagerConfiguration {
     public AssetFeedbackDetails_Manager getPSAssetFeedbackDetailsManager() {
         return this.managerFactory_for_itam_ps.forAssetFeedbackDetails();
     }
-
-
 
     @Bean
     public PSTraffic_Manager getPSTrafficManager() {

@@ -34,9 +34,7 @@ public class TrafficESUtilsV2 {
     private static String esTrafficIndexNamePrefix = "itam-traffic-*";
 
     private static final String TRAFFIC_AS_CLIENT="traffic.type:[`']?client['`]?";
-//    private static final String TRAFFIC_AS_CLIENT="\\b(AND |OR |NOT |)\\btraffic.type:[`\\\"']?client['\\\"`]?";
-//    private static final String TRAFFIC_AS_SERVER="\\b(AND |OR |NOT |)\\btraffic.type:[`\\\"']?server['\\\"`]?";
-    private static final String TRAFFIC_AS_SERVER="traffic.type:[`']?server['`]?";
+  private static final String TRAFFIC_AS_SERVER="traffic.type:[`']?server['`]?";
     private static final String TRAFFIC_TYPE_TOKEN="traffic.type";
     private static final String RX_BYTES="rxBytes";
     private static final String TX_BYTES="txBytes";
@@ -53,17 +51,6 @@ public class TrafficESUtilsV2 {
         String esTrafficIndexNamePrefix = psCustomerIndexProvider.getCustomerTrafficIndexNameV2(customerUUID);
         Set<String> indices = new HashSet<>();
         List<String> indicesV2 = new ArrayList<>();
-        /*LocalDate startDate = LocalDate.parse(startDateString);
-        LocalDate endDate = LocalDate.parse(endDateString);
-        indices.add(esTrafficIndexNamePrefix.replace("*",startDate.toString()));
-        while (startDate.isBefore(endDate)) {
-            startDate = startDate.plusDays(1);
-            indices.add(esTrafficIndexNamePrefix.replace("*",startDate.toString()));
-        }
-        indices.add(esTrafficIndexNamePrefix.replace("*",endDate.toString()));
-
-        return new ArrayList<>(indices);*/
-
         try {
             SimpleDateFormat sf = new SimpleDateFormat("yyyy-MM-dd");
 
@@ -76,7 +63,6 @@ public class TrafficESUtilsV2 {
                 cal.add(Calendar.DATE, 1);
                 startDate = cal.getTime();
                 String srtStartDate = sf.format(startDate);
-                // indices.add(trafficNamePrefix + srtStartDate + Constants.HYPHEN + "v2");
                 indicesV2.add(esTrafficIndexNamePrefix.replace("*", srtStartDate));
                 startDate = sf.parse(srtStartDate);
             }
@@ -137,27 +123,6 @@ public class TrafficESUtilsV2 {
         return modifiedQueryBuilder.toString();
     }
     public static QueryBuilder buildNamedQuery(String customerUUID, List<String> assetUUIDs, String filterQuery,String startTs, String endTs) {
-     /*   String timeStampFilter = buildTimestampFilter(startTs, endTs);
-        StringBuilder modifiedQueryBuilder = new StringBuilder();
-
-        String customerFilter="customerUUID:`" + customerUUID + "` ";
-        String sourceAssetFilter = "sourceAsset.assetUUID : " + assetUUIDs;
-        String destinationAssetFilter = "destinationAsset.assetUUID : " + assetUUIDs;
-        StringBuilder defaultFilter=new StringBuilder("( "+ customerFilter +" AND ( "+sourceAssetFilter +" OR " + destinationAssetFilter+ " ) AND "+ timeStampFilter +" )");
-        modifiedQueryBuilder.append(defaultFilter);
-        if(!StringUtils.isEmpty(filterQuery) && filterQuery.contains(TRAFFIC_TYPE_TOKEN)) {
-            modifiedQueryBuilder.append(" AND (").append(filterQuery).append(")");
-            Matcher clientTrafficMatcher= trafficTypeClientPattern.matcher(modifiedQueryBuilder);
-            Matcher serverTrafficMatcher= trafficTypeServerPattern.matcher(modifiedQueryBuilder);
-            if (clientTrafficMatcher.find()) {
-                modifiedQueryBuilder =new StringBuilder(trafficTypeClientPattern.matcher(modifiedQueryBuilder).replaceAll(sourceAssetFilter));//replace token for traffic.type
-            } else if (serverTrafficMatcher.find()) {
-                modifiedQueryBuilder =new StringBuilder(trafficTypeServerPattern.matcher(modifiedQueryBuilder).replaceAll(destinationAssetFilter));//replace token for traffic.type
-            }
-        }else if(!StringUtils.isEmpty(filterQuery)){
-            modifiedQueryBuilder.append(" AND (").append(filterQuery).append(")");
-        }
-        return modifiedQueryBuilder.toString();*/
 
         QueryBuilder sourceAssetQueryBuilder=QueryBuilders.termsQuery("sourceAsset.assetUUID",assetUUIDs);
         QueryBuilder destAssetQueryBuilder=QueryBuilders.termsQuery("destinationAsset.assetUUID",assetUUIDs);
@@ -170,20 +135,12 @@ public class TrafficESUtilsV2 {
         customerQueryBuilder.boost(1);
 
         BoolQueryBuilder finalBoolQueryBuilderWithTimestamp=QueryBuilders.boolQuery();
-        //finalBoolQueryBuilderWithTimestamp.minimumShouldMatch(2).boost(1).adjustPureNegative(true).disableCoord(false);
         finalBoolQueryBuilderWithTimestamp.minimumShouldMatch(2).boost(1).adjustPureNegative(true);
         BoolQueryBuilder finalBoolQueryBuilder=QueryBuilders.boolQuery();
-        //finalBoolQueryBuilder.minimumShouldMatch(2).boost(1).adjustPureNegative(true).disableCoord(false);
         finalBoolQueryBuilder.minimumShouldMatch(2).boost(1).adjustPureNegative(true);
-
-
         finalBoolQueryBuilder.should(customerQueryBuilder);
-
         BoolQueryBuilder sourceOrDestBoolQueryBuilder=QueryBuilders.boolQuery();
-        //sourceOrDestBoolQueryBuilder.minimumShouldMatch(1).boost(1).adjustPureNegative(true).disableCoord(false);
         sourceOrDestBoolQueryBuilder.minimumShouldMatch(1).boost(1).adjustPureNegative(true);
-
-
         sourceOrDestBoolQueryBuilder.should(destAssetQueryBuilder);
         sourceOrDestBoolQueryBuilder.should(sourceAssetQueryBuilder);
 
@@ -212,7 +169,6 @@ public class TrafficESUtilsV2 {
         String timeStampFilter = "";
         if (!StringUtils.isEmpty(formattedStartDate) && !StringUtils.isEmpty(formattedEndDate)) {
             timeStampFilter = "(startTime>=" + formattedStartDate + ") AND (endTime<=" + formattedEndDate +")";
-//            timeStampFilter = " startTime: [" + formattedStartDate + ".." + formattedEndDate + "]";
         } else if (!StringUtils.isEmpty(formattedStartDate) && StringUtils.isEmpty(formattedEndDate)) {
             timeStampFilter = " startTime >=" + formattedStartDate;
         } else if (StringUtils.isEmpty(formattedStartDate) && !StringUtils.isEmpty(formattedEndDate)) {

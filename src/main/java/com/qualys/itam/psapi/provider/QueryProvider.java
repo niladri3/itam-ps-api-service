@@ -32,16 +32,9 @@ public class QueryProvider {
         return new TagCustomerUUIDFilterProvider(customerUuid);
     }
 
-    /*public String getScopedQuery(String customerUuid, String userUuid, String filter) throws ServiceException {
-        StringBuilder query = new StringBuilder();
-        query.append(getScopedQuery(customerUuid, userUuid));
-        query.append(filter == null || filter.trim().isEmpty() ? "" : MessageFormat.format(QUERY_FILTER, filter));
-        return query.toString();
-    }*/
 
     public String getScopedQuery(String modifiableQuery , String customerUuid, String userUuid) throws ServiceException {
         StringBuilder query = new StringBuilder(modifiableQuery);
-        //query.append(MessageFormat.format(QUERY_TEMPLATE, customerUuid));
         if (config.isDisableTagScoping() || UserScopedTagsResponse.ALL_ACCESS.equalsIgnoreCase(userUuid) || userUuid == null) {
             return query.toString();
         }

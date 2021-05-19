@@ -1,6 +1,5 @@
 package com.qualys.itam.psapi.repository.impl;
 
-import com.qualys.itam.datastore.cassandra.repository.impl.CassandraCRUDRepositoryImpl;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetFeedbackDetails;
 import com.qualys.itam.ps.datastore.accessors.FeedbackDetailsAccessor;
 import com.qualys.itam.psapi.cassandra.code.CassandraErrorCode;

@@ -17,12 +17,6 @@ public class IPInterface {
     @JsonProperty
     private String hostname;
 
-    /*@JsonProperty
-    private String addressIpV4;
-
-    @JsonProperty
-    private String addressIpV6;*/
-
     @JsonProperty(value = "address")
     private Set<String> ipAddresses;
 

@@ -166,7 +166,6 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
 
         indexKeyMap.put(TAG_ES_TYPE, IndexSearchKey.ofIndex (TAG_ES_INDEX, TAG_ES_TYPE, TAG_ES_TYPE));
 
-       // indexKeyMap.put(TRAFFIC_ES_TYPE, IndexSearchKey.ofIndex(esTrafficStaticIndexName, TRAFFIC_ES_TYPE,esTrafficStaticIndexName));
         //Index for traffic version 2
         indexKeyMap.put(TRAFFIC_ES_TYPE_V2, IndexSearchKey.ofIndex(esTrafficStaticIndexNameV2, TRAFFIC_ES_TYPE_V2,TRAFFIC_ES_TYPE_V2));
 
@@ -223,13 +222,7 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         configList.add(reconAssetIndex);
         configList.add(tagindex);
 
-        //configList.add(new EntityConfig(TRAFFIC_ES_TYPE));
         configList.add(new EntityConfig(TRAFFIC_ES_TYPE_V2));
-
-        /*configList.add(new EntityConfig(SWMAPPING_ES_TYPE));
-        configList.add(new EntityConfig(HWMAPPING_ES_TYPE));
-        configList.add(new EntityConfig(OSMAPPING_ES_TYPE));*/
-
 
         builder.configList(configList);
         ElasticSearchFactory esFactory = builder.build();

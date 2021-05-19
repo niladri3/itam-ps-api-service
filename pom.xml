@@ -16,42 +16,24 @@
     <version>${application.version}-${release.number}</version>
     <!--<packaging>war</packaging>-->
 
-
     <properties>
-
         <!-- Project Level Properties-->
         <application.version>1.0.0</application.version>
         <release.number>SNAPSHOT</release.number>
         <java.version>1.8</java.version>
-
         <!-- Docker Image Properties -->
         <docker.image.prefix>art-hq.intranet.qualys.com:5001/qualys/</docker.image.prefix>
-        <!-- <docker.image.prefix>qualys</docker.image.prefix> -->
-
         <!-- Platform experimental libraries-es Properties -->
         <libraries-es.version>3.1.0-7</libraries-es.version>
-
         <itam.pscommon.version>1.0.0.0-SNAPSHOT</itam.pscommon.version>
         <itam.common.version>1.3.2.0</itam.common.version>
-
-
-        <!-- Other Required Properties-->
-        <!-- <consul.version>1.1.2.RELEASE</consul.version> -->
-
-        <!-- <elasticsearch.version>5.1.1</elasticsearch.version> -->
-        <!--<elasticsearch.version>5.5.0</elasticsearch.version>-->
-        <!--<qql-elasticsearch.version>1.0.13.1</qql-elasticsearch.version>-->
-        <!-- <qql-elasticsearch.version>1.1.0.2</qql-elasticsearch.version> -->
-        <!--<swagger-version>2.8.0</swagger-version>-->
         <swagger-version>2.9.2</swagger-version>
 
         <!--Cassandra Dependency Properties-->
         <achilles.version>6.0.1</achilles.version>
         <cassandra-driver>3.6.0</cassandra-driver>
-
         <jacoco.version>0.7.9</jacoco.version>
         <jacoco.codecoverage.ratio>0.1</jacoco.codecoverage.ratio>
-
         <antlr.version>4.5</antlr.version>
         <consul.version>3.0.1</consul.version>
         <cloud.vault.version>3.0.1</cloud.vault.version>
@@ -60,11 +42,6 @@
     </properties>
 
     <dependencies>
-        <!--<dependency>
-            <groupId>org.springframework.data</groupId>
-            <artifactId>spring-data-elasticsearch</artifactId>
-            <version>4.1.4</version>
-        </dependency>-->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-bootstrap</artifactId>
@@ -95,12 +72,6 @@
             <artifactId>itam-ps-schema</artifactId>
             <version>${itam.pscommon.version}</version>
             <exclusions>
-                <!--
-                <exclusion>
-                    <groupId>ch.qos.logback</groupId>
-                    <artifactId>logback-classic</artifactId>
-                </exclusion>
-                -->
                 <exclusion>
                     <groupId>org.slf4j</groupId>
                     <artifactId>slf4j-log4j12</artifactId>
@@ -120,12 +91,6 @@
             <artifactId>itam-ps-cache</artifactId>
             <version>${itam.pscommon.version}</version>
             <exclusions>
-                <!--
-                <exclusion>
-                    <groupId>ch.qos.logback</groupId>
-                    <artifactId>logback-classic</artifactId>
-                </exclusion>
-                -->
                 <exclusion>
                     <groupId>org.slf4j</groupId>
                     <artifactId>slf4j-log4j12</artifactId>
@@ -153,12 +118,6 @@
             <artifactId>itam-ps-datastore</artifactId>
             <version>${itam.pscommon.version}</version>
             <exclusions>
-                <!--
-                <exclusion>
-                    <groupId>ch.qos.logback</groupId>
-                    <artifactId>logback-classic</artifactId>
-                </exclusion>
-                -->
                 <exclusion>
                     <groupId>org.slf4j</groupId>
                     <artifactId>slf4j-log4j12</artifactId>
@@ -190,12 +149,6 @@
                     <groupId>com.github.noraui</groupId>
                     <artifactId>ojdbc7</artifactId>
                 </exclusion>
-<!--
-                <exclusion>
-                    <groupId>com.thoughtworks.xstream</groupId>
-                    <artifactId>xstream</artifactId>
-                </exclusion>
--->
             </exclusions>
         </dependency>
         <dependency>
@@ -221,34 +174,6 @@
                 </exclusion>
             </exclusions>
         </dependency>
-
-
-        <!--
-        <dependency>
-            <groupId>org.antlr</groupId>
-            <artifactId>antlr4</artifactId>
-            <version>${antlr.version}</version>
-        </dependency>
-        -->
-
-
-       <!-- <dependency>
-            <groupId>org.elasticsearch</groupId>
-            <artifactId>elasticsearch</artifactId>
-            <version>${elasticsearch.version}</version>
-        </dependency>-->
-<!--        <dependency>-->
-<!--            <groupId>org.elasticsearch.client</groupId>-->
-<!--            <artifactId>transport</artifactId>-->
-<!--            <version>${elasticsearch.version}</version>-->
-<!--            <exclusions>-->
-<!--                &lt;!&ndash;<exclusion>&ndash;&gt;-->
-<!--                    &lt;!&ndash;<groupId>org.elasticsearch.plugin</groupId>&ndash;&gt;-->
-<!--                    &lt;!&ndash;<artifactId>transport-netty3-client</artifactId>&ndash;&gt;-->
-<!--                    &lt;!&ndash;&lt;!&ndash;<version>3.10.6.Final</version>&ndash;&gt;&ndash;&gt;-->
-<!--                &lt;!&ndash;</exclusion>&ndash;&gt;-->
-<!--            </exclusions>-->
-<!--        </dependency>-->
         <dependency>
             <groupId>info.archinnov</groupId>
             <artifactId>achilles-core</artifactId>
@@ -357,26 +282,11 @@
     <build>
         <plugins>
 
-                        <plugin>
-                            <groupId>org.cyclonedx</groupId>
-                            <artifactId>cyclonedx-maven-plugin</artifactId>
-                            <version>2.2.0</version>
-                        </plugin>
-
-            <!--
             <plugin>
-                <groupId>org.antlr</groupId>
-                <artifactId>antlr4-maven-plugin</artifactId>
-                <version>${antlr.version}</version>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>antlr4</goal>
-                        </goals>
-                    </execution>
-                </executions>
+                <groupId>org.cyclonedx</groupId>
+                <artifactId>cyclonedx-maven-plugin</artifactId>
+                <version>2.2.0</version>
             </plugin>
-            -->
             <plugin>
                 <groupId>com.spotify</groupId>
                 <artifactId>docker-maven-plugin</artifactId>
@@ -408,8 +318,10 @@
                     <target>${java.version}</target>
                     <useIncrementalCompilation>false</useIncrementalCompilation>
                     <annotationProcessors>
-                        <annotationProcessor>lombok.launch.AnnotationProcessorHider$AnnotationProcessor</annotationProcessor>
-                        <annotationProcessor>info.archinnov.achilles.internals.apt.processors.meta.AchillesProcessor</annotationProcessor>
+                        <annotationProcessor>lombok.launch.AnnotationProcessorHider$AnnotationProcessor
+                        </annotationProcessor>
+                        <annotationProcessor>info.archinnov.achilles.internals.apt.processors.meta.AchillesProcessor
+                        </annotationProcessor>
                     </annotationProcessors>
                 </configuration>
             </plugin>
@@ -493,19 +405,6 @@
                         <nonFilteredFileExtension>gif</nonFilteredFileExtension>
                         <nonFilteredFileExtension>jsp</nonFilteredFileExtension>
                     </nonFilteredFileExtensions>
-                    <!--<webResources>
-                        <resource>
-                            <directory>src/main/webapp/</directory>
-                            <targetPath>WEB-INF</targetPath>
-                            <filtering>true</filtering>
-                            <includes>
-                                <include>**/*.xml</include>
-                            </includes>
-
-
-
-                        </resource>
-                    </webResources>-->
                 </configuration>
             </plugin>
 

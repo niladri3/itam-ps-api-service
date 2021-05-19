@@ -37,8 +37,6 @@ public class SwaggerConfig {
         return new Docket(DocumentationType.SWAGGER_2)
                 .select()
                 .apis(RequestHandlerSelectors.basePackage("com.qualys.itam.psapi.webservice"))
-//                .paths(PathSelectors.any())
-//                .build().apiInfo(apiInfo());
                 .build()
                 .apiInfo(apiInfo())
                 .host(swaggerHost)

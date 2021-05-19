@@ -22,14 +22,6 @@ public class NetworkInformationInterface {
     @JsonProperty
     private String scannerName;
 
-//    @JsonProperty
-//    @Deprecated
-//    private Set<String> ipv4Address;
-//
-//    @Deprecated
-//    @JsonProperty
-//    private Set<String> ipv6Address;
-
     @JsonProperty
     private Set<String> gatewayIp = new HashSet<>();
 

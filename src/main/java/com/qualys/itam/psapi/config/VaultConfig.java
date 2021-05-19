@@ -26,16 +26,9 @@ public class VaultConfig {
         return new VaultConfigurer() {
             @Override
             public void addSecretBackends(SecretBackendConfigurer configurer) {
-
-                /*if(authentication.equalsIgnoreCase("TOKEN")) {
-                    configurer.registerDefaultGenericSecretBackends(true);
-                    configurer.registerDefaultDiscoveredSecretBackends(false);
-                    return;
-                }*/
                 for (String secretPath : secretPaths) {
                     configurer.add(secretPath);
                 }
-
                 configurer.registerDefaultKeyValueSecretBackends(false);
                 configurer.registerDefaultDiscoveredSecretBackends(true);
             }

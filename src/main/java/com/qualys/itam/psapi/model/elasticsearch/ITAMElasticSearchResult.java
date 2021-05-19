@@ -25,9 +25,6 @@ public class ITAMElasticSearchResult implements Serializable{
     @JsonProperty
     private Asset asset;
 
-    //@JsonProperty
-    //private Service service;
-
     @JsonProperty
     private OperatingSystem operatingSystem;
 

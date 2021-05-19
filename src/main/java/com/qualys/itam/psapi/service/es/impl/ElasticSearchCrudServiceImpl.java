@@ -73,21 +73,6 @@ public class ElasticSearchCrudServiceImpl implements ElasticSearchCrudService {
         }
         return indexNames.toArray(new String[indexNames.size()]);
     }
-//    boolean validateTrafficIndex(String ... indexNames){
-//        boolean isValidIndex=true;
-//        try {
-//            if (indexNames != null) {
-//                for (String indexName : indexNames) {
-//                    if (!trafficIndexPatternV1.matcher(indexName).matches() && !trafficIndexPatternV2.matcher(indexName).matches()) {
-//                        isValidIndex = false;
-//                        break;
-//                    }
-//                }
-//            }
-//        }catch (Exception e){
-//            log.error("Error while validating traffic indices:[{}] for deletion",indexNames,e);
-//        }
-//        return isValidIndex;
-//    }
+
 }
 
