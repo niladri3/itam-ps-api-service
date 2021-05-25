@@ -20,18 +20,18 @@ spring:
         enabled: true
         format: files
         fail-fast: true
-        default-context: master/itam-ps-api-service-application
+        default-context: pod-04/itam-ps-api-service-application
         prefix: itamps-api-service
     vault:
-      host: vault02.p10.eng.sjc01.qualys.com
-      port: 50520
+      host: qvault.p04.eng.sjc01.qualys.com
+      port: 443
       scheme: https
       authentication: APPROLE
       token: e1192958-d139-e794-2c0a-c85476cdb7e1
-      application-name: database_secret/cassdb/itamps_dml_user
+      application-name: "database_secret/cassdb/itamps_dml_user,database_secret/portalapi/itamps_portal_bo_user,database_secret/elasticsearch/itamps_es_admin"
       app-role:
-        role-id: 1ef568eb-b7f1-1afd-76d9-a3e9d280657e
-        secret-id: e5ea2ab1-5f8f-d956-2203-e66f4eadb242
+        role-id: 841bc4a2-a3c3-73d1-40e3-edc648a321e5
+        secret-id: cb42a7f0-3527-d787-7f0a-520823aece90
 
 logging:
   destination: 10.44.26.52:54001
