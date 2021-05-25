@@ -2264,10 +2264,15 @@ public class DatastoreService {
                 scannerInfo.setLocation(assetMigrate.getLocation());
                 scannerInfo.setFirstSeen(assetMigrate.getFirstSeen());
                 scannerInfo.setLastSeen(assetMigrate.getLastSeen());
-                scannerInfo.setMacAddress(assetMigrate.getMacAddress());
+                //TODO
+                /*//"-" has been put if asset has address and mac null. so for 1.3.0 CA pod. passive sensor tab was breaking due to
+                check was missin on ui. so provided alternative fix need o remove from future releases.*/
+                scannerInfo.setMacAddress(assetMigrate.getMacAddress() != null ? assetMigrate.getMacAddress() : "-");
                 AddressTuple addressTuple = assetMigrate.getAddress();
                 if(addressTuple != null) {
-                    scannerInfo.setAddress(addressTuple.getAddress());
+                    scannerInfo.setAddress(addressTuple.getAddress() != null ? addressTuple.getAddress() : "-");
+                }else {
+                    scannerInfo.setAddress("-");
                 }
 
                 Map<String, AddressTuple> addressTupleMap = assetMigrate.getPreviousAddresses();
@@ -2280,8 +2285,10 @@ public class DatastoreService {
                         if(addressTupleVal != null) {
                             ipAddressHistory.setFirstSeen(addressTupleVal.getFirstSeen());
                             ipAddressHistory.setLastSeen(addressTupleVal.getLastSeen());
-                            ipAddressHistory.setIpAddress(addressTupleVal.getAddress());
+                            ipAddressHistory.setIpAddress(addressTuple.getAddress() != null ? addressTuple.getAddress() : "-");
                             ipAddressHistory.setGatewayIp(addressTupleVal.getGatewayIp());
+                        }else {
+                            ipAddressHistory.setIpAddress("-");
                         }
 
                         ipAddrHistoryList.add(ipAddressHistory);
