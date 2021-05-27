@@ -2,7 +2,7 @@ groups:
   - name: ITAMPS Alerts
     rules:
       - alert: EsExecutionExceptionAlert
-        expr: es_execution_exception_count_total > 0
+        expr: es_execution_exception_count_total > 5
         for: 5m
         labels:
           severity: warning
@@ -12,7 +12,7 @@ groups:
           description: "Exception Occurred while Execution of ES in itam-ps-api-service {{ $value }}"
 
       - alert: CacheExecutionExceptionAlert
-        expr: cache_execution_exception_count_total > 0
+        expr: cache_execution_exception_count_total > 5
         for: 5m
         labels:
           severity: warning
@@ -22,7 +22,7 @@ groups:
           description: "Exception Occurred while fetching record from Cache in itam-ps-api-service {{ $value }}"
 
       - alert: CassandraQueryExecutionExceptionAlert
-        expr: cass_execution_exception_tagged_count_total > 0
+        expr: cass_execution_exception_tagged_count_total > 5
         for: 5m
         labels:
           severity: warning
