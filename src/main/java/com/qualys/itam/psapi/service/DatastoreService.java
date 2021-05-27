@@ -2285,7 +2285,7 @@ public class DatastoreService {
                         if(addressTupleVal != null) {
                             ipAddressHistory.setFirstSeen(addressTupleVal.getFirstSeen());
                             ipAddressHistory.setLastSeen(addressTupleVal.getLastSeen());
-                            ipAddressHistory.setIpAddress(addressTuple.getAddress() != null ? addressTuple.getAddress() : "-");
+                            ipAddressHistory.setIpAddress(addressTupleVal.getAddress() != null ? addressTupleVal.getAddress() : "-");
                             ipAddressHistory.setGatewayIp(addressTupleVal.getGatewayIp());
                         }else {
                             ipAddressHistory.setIpAddress("-");
