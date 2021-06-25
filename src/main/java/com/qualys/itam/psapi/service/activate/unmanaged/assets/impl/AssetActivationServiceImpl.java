@@ -42,6 +42,7 @@ import java.util.concurrent.ExecutionException;
 
 import static com.datastax.driver.core.querybuilder.QueryBuilder.*;
 import static com.qualys.itam.psapi.util.ITAMApiServiceErrorCode.FAILED_TO_EXECUTE_AGMS_IP_COUNT_API;
+import static com.qualys.itam.psapi.util.ITAMApiServiceErrorCode.NO_NETWORK_ASSIGNED;
 
 @Service
 @Slf4j
@@ -83,6 +84,8 @@ public class AssetActivationServiceImpl implements AssetActivationService {
                                       String userRole, List<String> assignedModules) {
        AssetActivationDetails assetActivationDetails=new AssetActivationDetails();
        assetActivationDetails.setNetworks(this.getNetworksForUsers(subscriptionId,userId));
+       if(CollectionUtils.isEmpty(assetActivationDetails.getNetworks()))
+           throw new ServiceException(NO_NETWORK_ASSIGNED,"",subscriptionId,userId);
         Set<Network> discoveredNetworks= this.populateAddressTobeActivated(assetActivationDetails,
                 customerUUID,assetUUIDs);
        //figure out the default network

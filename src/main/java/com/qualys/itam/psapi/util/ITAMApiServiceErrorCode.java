@@ -18,6 +18,7 @@ public class ITAMApiServiceErrorCode extends ErrorCode {
     public static ITAMApiServiceErrorCode FAILED_TO_EXECUTE_AGMS_ADD_IP_API = new ITAMApiServiceErrorCode("1108", "Failed to execute AGMS Add IP API.  {}, {} {}. AGMS Error: {}");
     public static ITAMApiServiceErrorCode FAILED_TO_QUERY_DB_FOR_ACTIVATION = new ITAMApiServiceErrorCode("1109", "Failed to query db for fetching asset specific details for activation {}, {} {}");
     public static ITAMApiServiceErrorCode VALIDATION_FAILED_ADD_IP_API=new ITAMApiServiceErrorCode("1110", "Asset Group is required for user role {}");
+    public static ITAMApiServiceErrorCode NO_NETWORK_ASSIGNED=new ITAMApiServiceErrorCode("1111","No network is assigned to the user {}");
 
 
 }

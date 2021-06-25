@@ -20,7 +20,7 @@ import java.util.Map;
 public class ActivateAssetConfig {
 
     @Getter
-    @Value("${itam.ps.api.agms.base:http://qagmsweb01.p04.eng.sjc01.qualys.com:50845/agms/1.0/}")
+    @Value("${itam.ps.api.agms.base:http://qagmsweb01.p09.eng.in03.qualys.com:50845/agms/1.0/}")
     private String agmsBaseUrl;
     @Getter
     @Value("${itam.ps.api.agms.networklist.limit:100}")
