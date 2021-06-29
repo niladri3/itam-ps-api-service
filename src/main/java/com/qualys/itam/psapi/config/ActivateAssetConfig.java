@@ -45,8 +45,8 @@ public class ActivateAssetConfig {
     }};
     public static final Map<String,String> MODULE_NAME_MAPPING_ADD_IP_API=new HashMap(){{
         put("SCA","SECURECONFIG");
-        put("VM","VM");
-        put("PC","PC");
+        put("VM","VM SCANNER");
+        put("PC","PC SCANNER");
         put("CERTVIEW","CERT_VIEW");
     }};
     public static final Map<String,String> REVERSE_MODULE_NAME_MAPPING=new HashMap(){{
