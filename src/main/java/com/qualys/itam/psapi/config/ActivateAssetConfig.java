@@ -37,10 +37,16 @@ public class ActivateAssetConfig {
     public ActivateAssetConfig(@Autowired ITAMPSApiMonitoringConfig monitoringConfig){
         this.monitoringConfig=monitoringConfig;
     }
-    public static final Map<String,String> MODULE_NAME_MAPPING=new HashMap(){{
+    public static final Map<String,String> MODULE_NAME_MAPPING_IP_COUNT_INFO_API=new HashMap(){{
         put("SCA","SECURECONFIG");
-        put("VM","VM+SCANNER");//TODO: is it correct to have + here? this is done
-        put("PC","PC+SCANNER");// since %20 (Space) doesn't work for AGMS API
+        put("VM","VM+SCANNER");
+        put("PC","PC+SCANNER");
+        put("CERTVIEW","CERT_VIEW");
+    }};
+    public static final Map<String,String> MODULE_NAME_MAPPING_ADD_IP_API=new HashMap(){{
+        put("SCA","SECURECONFIG");
+        put("VM","VM");
+        put("PC","PC");
         put("CERTVIEW","CERT_VIEW");
     }};
     public static final Map<String,String> REVERSE_MODULE_NAME_MAPPING=new HashMap(){{

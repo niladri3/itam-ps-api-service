@@ -182,7 +182,7 @@ public class AssetActivationServiceImpl implements AssetActivationService {
         AddIPResponse response;
         List<String> internalModules=new ArrayList<>();
         for(String module: modules){
-            internalModules.add(ActivateAssetConfig.MODULE_NAME_MAPPING.get(module));
+            internalModules.add(ActivateAssetConfig.MODULE_NAME_MAPPING_ADD_IP_API.get(module));
         }
         StringBuilder ips=new StringBuilder();
         int ipCount=0;
@@ -218,7 +218,7 @@ public class AssetActivationServiceImpl implements AssetActivationService {
         Set<String> modules=new HashSet<>();
         if(!CollectionUtils.isEmpty(assignedModules)){
             assignedModules.forEach(assignedModule ->{
-                modules.add(ActivateAssetConfig.MODULE_NAME_MAPPING.get(assignedModule));
+                modules.add(ActivateAssetConfig.MODULE_NAME_MAPPING_IP_COUNT_INFO_API.get(assignedModule));
             });
         }
         List<SubscriptionInfo> subscriptionInfos=new ArrayList<>();
