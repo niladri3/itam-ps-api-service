@@ -1,4 +1,6 @@
 package com.qualys.itam.psapi.config;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.ImmutableMap;
 import com.qualys.elasticsearch.config.EntityConfig;
 import com.qualys.elasticsearch.config.EntityOneToMany;
@@ -257,6 +259,12 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         return restTemplate;
     }
 
+    @Bean("ObjectMapperNonNull")
+    public ObjectMapper getObjectMapperNonNull(){
+        ObjectMapper mapper= new ObjectMapper();
+        mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        return  mapper;
+    }
 
 
     public IndexSearchKey getIndexKeyFromType(String type) {

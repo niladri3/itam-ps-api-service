@@ -330,6 +330,11 @@ public class DatastoreService {
 
             // set lastLogon
             itamPsAssetSearchResult.setLastLogon(asset.getLastLoggedOnUser());
+
+            //set asset activation info
+            itamPsAssetSearchResult.setActivatedForModules(psAssetDetailsDTO.getActivatedForModules());
+            itamPsAssetSearchResult.setActivatedIps(psAssetDetailsDTO.getActivatedIps());
+
         }
 
 

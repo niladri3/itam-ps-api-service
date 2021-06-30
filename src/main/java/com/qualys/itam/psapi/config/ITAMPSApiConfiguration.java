@@ -1,12 +1,9 @@
 package com.qualys.itam.psapi.config;
 
-import com.qualys.itam.kafka.producer.callback.ITAMKafkaProducerCallback;
-import jdk.nashorn.internal.objects.annotations.Getter;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.Setter;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;

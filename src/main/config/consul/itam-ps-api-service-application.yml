@@ -11,6 +11,14 @@ server:
 
 itam:
   kafka.config.loc: http://${spring.cloud.consul.host}/v1/kv/${spring.cloud.consul.config.prefix}/master/kafka-client.yml?raw
+  ps:
+    api:
+      agms:
+        base: http://qagmsweb01.p04.eng.sjc01.qualys.com:50845/agms/1.0/
+        networklist:
+          limit: 100
+        assetgroup:
+          limit: 100
 
 elasticsearch:
   hosts: elsdataitam01:50140,elsdataitam02:50140,elsdataitam03:50140,elsdataitam04:50140,elsdataitam05:50140
