@@ -53,8 +53,8 @@
         <jacoco.codecoverage.ratio>0.1</jacoco.codecoverage.ratio>
 
         <antlr.version>4.5</antlr.version>
-        <consul.version>3.0.1</consul.version>
-        <cloud.vault.version>3.0.1</cloud.vault.version>
+        <consul.version>3.0.3</consul.version>
+        <cloud.vault.version>3.0.3</cloud.vault.version>
         <graphite.version>3.2.4</graphite.version>
         <aqui.config.release.basedir>config</aqui.config.release.basedir>
     </properties>
