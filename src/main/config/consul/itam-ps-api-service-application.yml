@@ -29,7 +29,7 @@ elasticsearch:
   client:
     username: admin
     password: admin
-    compatibility: V5
+    compatibility: V7
   auth:
     enabled: true
   cluster:
