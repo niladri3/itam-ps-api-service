@@ -18,14 +18,14 @@
 
     <properties>
         <!-- Project Level Properties-->
-        <application.version>1.0.0.0</application.version>
+        <application.version>1.4.0.0</application.version>
         <release.number>SNAPSHOT</release.number>
         <java.version>1.8</java.version>
         <!-- Docker Image Properties -->
         <docker.image.prefix>art-hq.intranet.qualys.com:5001/qualys/</docker.image.prefix>
         <!-- Platform experimental libraries-es Properties -->
         <libraries-es.version>3.1.0-7</libraries-es.version>
-        <itam.pscommon.version>1.0.0.0-SNAPSHOT</itam.pscommon.version>
+        <itam.pscommon.version>1.4.0.0</itam.pscommon.version>
         <itam.common.version>1.3.2.0</itam.common.version>
         <swagger-version>2.9.2</swagger-version>
 
