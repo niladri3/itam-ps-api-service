@@ -29,6 +29,5 @@ public class DownloadAssetResponse {
     private AssetActivity activity;
     @JsonProperty("scannerApplianceId")
     private String leid;
-    //@JsonProperty("tag")
-    //private List<TagInfo> tag;
+
 }

@@ -114,61 +114,11 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
         }
     }
 
-    /*
-    @Override
-    public List<PSTraffic> getPSAssetDetailsTraffic(long customerId, String leid, String leAssetId) throws ITAMCassandraException {
-        try {
-            return this.psTrafficManager.dsl().select()
-                    .timestamp()
-                    .rxBytes()
-                    .txBytes()
-                    .fromBaseTable().where()
-                    .customerId().Eq(customerId).leId().Eq(leid).leAssetId().Eq(leAssetId).orderByTimestampDescending().limit(20).getList();
-        } catch (Exception e) {
-            //monitoringConfig.getCassandraReadExceptionMeter().mark();
-            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
-        }
-    }
-
-    @Override
-    public PSAssetDetails getPSAssetDetailsDestPortServicesTrafficLatest(long customerId, String leid, String leAssetId) throws ITAMCassandraException {
-        try {
-            return this.psAssetDetailsManager.dsl().select()
-                    .rxBytes()
-                    .txBytes()
-                    .destPorts()
-                    .fromBaseTable().where()
-                    .customerId().Eq(customerId).leId().Eq(leid).leAssetId().Eq(leAssetId).getOne();
-        } catch (Exception e) {
-            //monitoringConfig.getCassandraReadExceptionMeter().mark();
-            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
-        }
-    }
-
-    @Override
-    public PSTraffic getPSAssetDetailsDestPortServicesTrafficForTimeStamp(long customerId, String leid, String leAssetId, Long timestamp) throws ITAMCassandraException {
-        try {
-            return this.psTrafficManager.dsl().select()
-                    .rxBytes()
-                    .txBytes()
-                    .destPorts()
-                    .fromBaseTable().where()
-                    .customerId().Eq(customerId).leId().Eq(leid).leAssetId().Eq(leAssetId).timestamp().Eq(timestamp).getOne();
-        } catch (Exception e) {
-            //monitoringConfig.getCassandraReadExceptionMeter().mark();
-            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
-        }
-    }
-    */
 
     @Override
     public AssetDetails getAssetDetailsForTrafficSummary(String customerUUID, String assetUUID) throws ITAMCassandraException {
         try {
-
-            /*return assetDetailsAccessor.getAssetScannerDetails(customerUUID,assetUUID).one();*/
-
             return assetDetailsAccessor.getAssetDetailsForTrafficSummary(customerUUID,assetUUID).one();
-           // return null;
         } catch (Exception e) {
             monitoringConfig.getCassExceptionTagCounter().increment("getAssetDetailsForTrafficSummary");
             throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);

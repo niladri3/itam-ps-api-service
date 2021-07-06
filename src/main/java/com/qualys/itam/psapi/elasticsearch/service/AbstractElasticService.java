@@ -164,10 +164,6 @@ public class AbstractElasticService {
     public String appendQryCondForOperatingSystemLinuxSearch(String modifiedFilterQuery , String filterQuery ){
 
         if(filterQuery != null) {
-
-               /*if(filterQryArr.length == 2){
-                   filterQuery = filterQryArr[0].trim() + ":" +filterQryArr[1].trim();
-               }*/
             String qryCondStr = "";
             if (filterQuery.contains("operatingSystem:linux")) {
                 qryCondStr = "(operatingSystem.fullName:linux OR operatingSystem.product:linux OR  operatingSystem.category:linux )";
@@ -210,7 +206,6 @@ public class AbstractElasticService {
 
         String andSplitArr[] = filter.split(regex);
         int confidenceFilterCount=0;
-        // System.out.print(str);
         for(String tempFiltStr : andSplitArr){
             String colonSplitArr[] = tempFiltStr.split(":");
             if(colonSplitArr.length > 1) {
@@ -225,10 +220,7 @@ public class AbstractElasticService {
                 }else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.STAR_ARTIFACT_VALUES.contains(filterValueStr) && andSplitArr.length == 1){
                     finalFilt=" operatingSystem is null ";
                     filter = filter + " OR "+finalFilt;
-                }/*else if(filterKeyStr.equals("operatingSystem.typingConfidence") && Constants.STAR_ARTIFACT_VALUES.contains(filterValueStr) && andSplitArr.length > 1){
-                    finalFilt=" operatingSystem is null ";
-                    filter = filter.replace(tempFiltStr,finalFilt);
-                }*/
+                }
                 if(filterKeyStr.equals("operatingSystem.typingConfidence")) {
                     confidenceFilterCount++;
                 }

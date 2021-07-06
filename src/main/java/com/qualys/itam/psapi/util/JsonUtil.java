@@ -59,16 +59,6 @@ public class JsonUtil {
         }
     }
 
-    /*
-    public static <T> T convertInputStreamToType(InputStream is, TypeReference typeReference) {
-        try {
-            return objectMapper.readValue(is, typeReference);
-        } catch (Exception e) {
-            throw new ServiceException(ITAMConfigCommonErrorCode.UNABLE_TO_PARSE_JSON_FILE, e);
-        }
-    }
-    */
-
     /**
      * @param incomingResponse
      * @param attributesToFetch

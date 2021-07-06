@@ -22,12 +22,6 @@ public class ITAMKafkaFeedbackProducerCallback extends ProducerCallback {
     @Autowired
     private AssetFeedbackUtils assetFeedbackUtils;
 
-    /*Meter meter;
-    @Autowired
-    public ITAMKafkaFeedbackProducerCallback(Meter meter) {
-        this.meter = meter;
-    }*/
-
     String assetUUID;
 
     public ITAMKafkaFeedbackProducerCallback(String assetUUID){

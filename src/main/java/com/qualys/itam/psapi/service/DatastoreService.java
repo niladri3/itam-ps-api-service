@@ -99,35 +99,6 @@ public class DatastoreService {
     ElasticSearchService elasticSearchService;
 
 
-    /*
-    // Get list of aset ids and total count from elastic search
-    // Retrieve asset details and other details from cassandra
-    // Build a result from the total count and read details.
-    public ITAMPSAssetSearchResponse paginationSearch(String customerUUID, String filterQuery, int pageNumber, int pageSize, String sort, String startDate, String endDate) throws ValidationException, ITAMDatabaseException {
-        ElasticResult elasticResult = itamAssetElasticSearchService.paginationSearch(customerUUID, filterQuery, pageNumber, pageSize, sort, startDate, endDate);
-
-        ITAMPSAssetSearchResponse itamPSAssetSearchResponse = new ITAMPSAssetSearchResponse();
-        itamPSAssetSearchResponse.setTotalCount(elasticResult.getTotalCount());
-        log.info("Total no. of matching assets found in ES : {}", elasticResult.getTotalCount());
-
-        LinkedList<ITAMPSAssetSearchResult> itamPSAssetSearchResultList = new LinkedList<ITAMPSAssetSearchResult>();
-
-        for (Map<String, Object> esAssetResultMap: elasticResult.getData()) {
-            //com.qualys.itam.api.model.elasticsearch.ITAMElasticSearchResult pojo = objectMapper.convertValue(esAssetResultMap, com.qualys.itam.api.model.elasticsearch.ITAMElasticSearchResult.class);
-            ITAMPSAssetSearchResult pojo = objectMapper.convertValue(esAssetResultMap, ITAMPSAssetSearchResult.class);
-            itamPSAssetSearchResultList.add(pojo);
-        }
-
-        if (itamPSAssetSearchResultList.size() > 0) {
-            itamPSAssetSearchResponse.setItamPSAssetSearchResults(itamPSAssetSearchResultList);
-        } else {
-            log.debug("No matching assets found");
-            itamPSAssetSearchResponse.setItamPSAssetSearchResults(new ArrayList<>());
-        }
-
-        return itamPSAssetSearchResponse;
-    }
-    */
 
     // Get list of aset ids and total count from elastic search
     // Retrieve asset details and other details from cassandra
@@ -274,27 +245,10 @@ public class DatastoreService {
         if (asset != null) {
 
             assetInfo.setName(asset.getName());
-
             itamPsAssetSearchResult.setAsset(assetInfo);
-
-            // set TagInfo
-            // List<TagInfo> tagInfos = new ArrayList<>();
-            /* // Tags is disabled for now
-            if (asset.getTags() != null) {
-                for (Tag tag : asset.getTags()) {
-                    TagInfo tagInfo = new TagInfo();
-                    tagInfo.setTagId(tag.getId());
-                    tagInfo.setTagName(tag.getName());
-                    // TODO : Colour and
-                    tagInfos.add(tagInfo);
-                }
-            }
-            */
 
             List<TagInfo> tagInfos = new ArrayList<>();
             if (psAssetDetailsDTO.getTagIds() != null) {
-
-
                 Set<Long> tgids = psAssetDetailsDTO.getTagIds();
                 if (!tgids.isEmpty()) {
 
@@ -473,24 +427,6 @@ public class DatastoreService {
             log.error("Error while adding new bucket Unidentified for os typing confidence", e);
         }
     }
-    /*
-    public Map<String, Long> countQuery(String customerUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String interval, String startDate, String endDate) throws ServiceException {
-        log.info("Processing count request for passive scan assets.");
-        ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, interval, startDate, endDate, false);
-
-        LinkedHashMap<String, Long> buckets = (LinkedHashMap<String, Long>) elasticResult.getCount();
-
-        if (buckets.containsKey(Constants.NA_ARTIFACT_VALUE)) {
-            long naCount = buckets.remove(Constants.NA_ARTIFACT_VALUE);
-            buckets.put(Constants.EMPTY_ARTIFACT_VALUE, naCount);
-        }
-
-        elasticResult.setCount(buckets);
-
-        return elasticResult.getCount();
-    }
-    */
-
 
     private ITAMGrpByResponse formattedCountQuery(String customerUUID, String userUUID, List<String> groupByList, String filterQuery, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException {
         // Translate the groupBy list into list of equivalent ES attributes.
@@ -536,9 +472,6 @@ public class DatastoreService {
     }
 
     private ITAMGrpByResponse formattedCountQueryOpenPort(String customerUUID, String userUUID, List<String> groupByList, String groupByToken, String filterQuery, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ValidationException {
-        /*List<String> groupByList = new ArrayList<>();
-        groupByList.add("openPorts.port");
-        groupByList.add("openPorts.protocol");*/
 
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
         Instant esStartTime = Instant.now();
@@ -578,31 +511,6 @@ public class DatastoreService {
         }
 
         itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
-
-       /* if (sort != null && !sort.isEmpty()) {
-            LinkedHashMap<String, String> sortParamMap = elasticSearchUtil.convertMultiJsonToMap(sort);
-            log.debug("sort parameter map : {}", sortParamMap);
-            if (sortParamMap.containsKey("openPort.protocol")) {
-                Collections.sort(groupByIdResponseList, new Comparator<GenericGroupByIdResponseEntry>() {
-                    @Override
-                    public int compare(GenericGroupByIdResponseEntry o1, GenericGroupByIdResponseEntry o2) {
-                        if (Constants.ASC.equalsIgnoreCase(sortParamMap.get("openPort.protocol"))) {
-                            return ((LinkedHashMap<String, String>) (o1.getFields())).get("openPort.protocol").compareTo(((LinkedHashMap<String, String>) (o2.getFields())).get("openPort.protocol"));
-                        } else {
-                            return ((LinkedHashMap<String, String>) (o2.getFields())).get("openPort.protocol").compareTo(((LinkedHashMap<String, String>) (o1.getFields())).get("openPort.protocol"));
-                        }
-                    }
-                });
-            }
-        }
-
-        itamGrpByResponse.setGenericGroupByIdResponseEntries(groupByIdResponseList);
-
-        if (pageSize > 0 && pageSize.longValue() < itamGrpByResponse.getBucketCount()) {
-            itamGrpByResponse = getPaginatedResultForOpenPorts(pageNumber, pageSize, itamGrpByResponse);
-        }*/
-
-
         return itamGrpByResponse;
     }
 
@@ -655,12 +563,10 @@ public class DatastoreService {
         } else if (groupByToken.equals("hardware.product")) {
             groupBy.add("hardware.categoryId");
             groupBy.add("hardware.productId");
-            //itamGrpByResponse = groupByHwProduct(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
             itamGrpByResponse = groupByHwProductTwoLevel(customerUUID, userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("hardware.model")) {
             groupBy.add("hardware.categoryId");
             groupBy.add("hardware.modelId");
-            // itamGrpByResponse = groupByHwModel(customerUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
             itamGrpByResponse = groupByHwModelTwoLevel(customerUUID, userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("hardware.category")) {
             groupBy.add("hardware.categoryId");
@@ -669,7 +575,6 @@ public class DatastoreService {
             groupBy.add("hardware.manufacturerId");
             itamGrpByResponse = groupByHwPublisher(customerUUID, userUUID, filterQuery, groupBy, limit, sort, startDate, endDate, pageNumber, pageSize);
         } else if (groupByToken.equals("openPorts.port")) {
-            //groupBy.add("openPort.port");
             groupBy.add("openPorts.port");
             groupBy.add("openPorts.protocol");
             itamGrpByResponse = formattedCountQueryOpenPort(customerUUID, userUUID, groupBy, groupByToken, filterQuery, limit, sort, startDate, endDate, pageNumber, pageSize);
@@ -791,7 +696,6 @@ public class DatastoreService {
     public ITAMGrpByResponse groupByOsName(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, ValidationException, IOException {
         Instant esStartTime = Instant.now();
         long esProcessingStartTime = System.nanoTime();
-        // ElasticResult elasticResult = itamAssetElasticSearchService.countQuery(customerUUID, filterQuery, groupByList, limit, sort, null, startDate, endDate, false, true, pageNumber, pageSize);
         ElasticBiFieldGroupByResult elasticResult = itamAssetElasticSearchService.subGrpByForOSAndHW(customerUUID, userUUID, filterQuery, groupByList, startDate, endDate, false, GroupByType.COUNT.name(), GroupByType.COUNT.name(), limit, pageNumber, pageSize);
         long esProcessingTime = System.nanoTime() - esProcessingStartTime;
         monitoringConfig.getEsProcessingTagTimer().record(String.valueOf(groupByList), esProcessingTime);
@@ -805,7 +709,6 @@ public class DatastoreService {
         long bucketCount = elasticResult.getBucketCount();
         itamGrpByResponse.setBucketCount(bucketCount);
 
-        //Map<String, Long> idFieldWithCountMap = elasticResult.getCount();
         List<SubGroupByResponseEntry> subGroupByResponseEntries = elasticResult.getCount();
 
         /* Iterate through the ids in idFieldWithCountMap
@@ -915,14 +818,6 @@ public class DatastoreService {
         The value for the key is a json object that needs to be de-serialized to that specific artifact DTO.
          */
         List<GenericGroupByIdResponseEntry> groupByIdResponseList = new ArrayList<GenericGroupByIdResponseEntry>();
-        // Handle unmapped os.
-        /*GenericGroupByIdResponseEntry unknownResponseEntry = buildUnknownGroupByEntry(idFieldWithCountMap, "operatingSystem.category",
-                "operatingSystem.publisher",
-                "operatingSystem.name",
-                "operatingSystem.marketVersion");
-        if (unknownResponseEntry != null) {
-            groupByIdResponseList.add(unknownResponseEntry);
-        }*/
         Instant cacheStartTime = Instant.now();
         long cacheProcessingStartTime = System.nanoTime();
         for (Map.Entry<String, Long> entry : idFieldWithCountMap.entrySet()) {
@@ -2427,19 +2322,6 @@ public class DatastoreService {
                                     // Since we are doing bi-field group by, push category into the response, manufacturer as identified and the product as empty value
                                     // But this one has issue, because product happens to be null and not empty. So decided against doing it.
                                     log.info("groupByHwProductTwoLevel - HW Product Id: " + productId + " is not found in Cache.");
-                                    /*
-                                    LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
-                                    currGroupByEntryFields.put("hardware.category1", categoryLevel1);
-                                    currGroupByEntryFields.put("hardware.category2", categoryLevel2);
-                                    currGroupByEntryFields.put("hardware.manufacturer", Constants.UNIDENTIFIED_ARTIFACT_VALUE);
-                                    currGroupByEntryFields.put("hardware.product", Constants.EMPTY_ARTIFACT_VALUE);
-                                    currGroupByEntryFields.put("hardware.category", category);
-                                    long currGroupByEntryCount = productEntry.getCount();
-                                    currRespEntry = new GenericGroupByIdResponseEntry();
-                                    currRespEntry.setCount(currGroupByEntryCount);
-                                    currRespEntry.setFields(currGroupByEntryFields);
-                                    groupByIdResponseList.add(currRespEntry);
-                                    */
                                 }
                             }
                         }
@@ -2556,20 +2438,7 @@ public class DatastoreService {
                                     // Since we are doing bi-field group by, push category into the response, manufacturer as identified and the product and model as empty values.
                                     // But this one has issue, because product and model happens to be null and not empty. So decided against doing it.
                                     log.info("groupByHwModelTwoLevel - HW Model Id: " + modelId + " is not found in Cache.");
-                                    /*
-                                    LinkedHashMap<String, String> currGroupByEntryFields = new LinkedHashMap<>();
-                                    currGroupByEntryFields.put("hardware.category1", categoryLevel1);
-                                    currGroupByEntryFields.put("hardware.category2", categoryLevel2);
-                                    currGroupByEntryFields.put("hardware.manufacturer", Constants.UNIDENTIFIED_ARTIFACT_VALUE);
-                                    currGroupByEntryFields.put("hardware.product", Constants.EMPTY_ARTIFACT_VALUE);
-                                    currGroupByEntryFields.put("hardware.model", Constants.EMPTY_ARTIFACT_VALUE);
-                                    currGroupByEntryFields.put("hardware.category", category);
-                                    long currGroupByEntryCount = modelEntry.getCount();
-                                    currRespEntry = new GenericGroupByIdResponseEntry();
-                                    currRespEntry.setCount(currGroupByEntryCount);
-                                    currRespEntry.setFields(currGroupByEntryFields);
-                                    groupByIdResponseList.add(currRespEntry);
-                                    */
+
                                 }
                             }
                         }
@@ -2685,10 +2554,7 @@ public class DatastoreService {
                         }
 
                         if (esResultEntry.containsKey("tagIds")) {
-                            //Set<Long> tagIdsSet = (Set<Long>) esResultEntry.get("tagIds");
                             List<Integer> tagIds = (List<Integer>) esResultEntry.get("tagIds");
-                            //List<Long>tagIds = (List<Long>) tagIdsMap.get("tagIds");
-                            //List<Long> tagIds = (List<Long>) assetDetails.getTagIds();
                             Set<Integer> tagIdsSet = new HashSet<>();
 
                             for (Integer tagId : tagIds) {

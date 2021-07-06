@@ -29,8 +29,6 @@ public class ITAMPSAssetSearchResult implements Serializable {
     @JsonProperty
     private PSAssetInfo asset;
 
-    //@JsonProperty
-    //private Service service;
 
     @JsonProperty
     private OSInfo operatingSystem;

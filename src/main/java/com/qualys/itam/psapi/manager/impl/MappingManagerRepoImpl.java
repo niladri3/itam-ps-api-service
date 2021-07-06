@@ -26,13 +26,6 @@ public class MappingManagerRepoImpl implements MappingManagerRepo {
         return (AssetDetailsAccessor)mappingManager.createAccessor(AssetDetailsAccessor.class);
     }
 
-   /* @Override
-    @Bean
-    @Qualifier("TrafficDetailsAccessor")
-    public TrafficDetailsAccessor getTrafficDetailsAccessor(){
-        return mappingManager.createAccessor(TrafficDetailsAccessor.class);
-    }
-*/
     @Override
     @Bean
     @Qualifier("FeedbackDetailsAccessor")

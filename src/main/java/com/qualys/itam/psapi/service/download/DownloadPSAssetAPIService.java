@@ -264,14 +264,12 @@ public class DownloadPSAssetAPIService {
 
     private GenericGroupByIdResponseEntry buildUnknownGroupByEntry(long count, String... fieldNames) {
         GenericGroupByIdResponseEntry unknownResponseEntry = null;
-        /*if (idFieldWithCountMap.containsKey(SchemaConstants.UNKNOWN_ID)) {*/
         unknownResponseEntry = new GenericGroupByIdResponseEntry();
         LinkedHashMap<String, String> currGroupByEntryFields = buildUnknownFields(fieldNames);
 
         unknownResponseEntry.setFields(currGroupByEntryFields);
         unknownResponseEntry.setCount(count);
-            /*idFieldWithCountMap.remove(Constants.UNKNOWN_ID);*/
-        /*}*/
+
         return unknownResponseEntry;
     }
 

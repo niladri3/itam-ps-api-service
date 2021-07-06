@@ -110,13 +110,6 @@ public class ITAMAssetElasticSearchService {
                 elasticPaginationRequest.setFilter(modifiedFilterQuery);
             }
 
-            // TODO : Validate sort param?
-            /*
-            sort parameter looks like [{"activity":"asc"}] or [{"activity":"desc"}] for sorting by the right most column on activity
-            if (sort.equals("activity")) {
-                sort = "[{\"inventory.lastUpdated\":\"desc\"}]";
-            }
-            */
             if (sort == null || sort.isEmpty()) {
                 // Note : Default sorting : last scanned dates for asset in descending order.
                 //sort = "[{\"activity.lastScanDate\":\"desc\"}]";
@@ -163,9 +156,7 @@ public class ITAMAssetElasticSearchService {
             elasticPaginationRequest.setSortParam(sort);
 
             return elasticSearchService.paginationSearch(elasticPaginationRequest, esConfig.getEsPSAssetDocumentType(), esConfig.getEsPSAssetStaticIndexName(),null,null, CollectionUtils.getArray(esConfig.getEsPSAssetStaticIndexName()));
-        } /*catch (ElasticIndexException ie) {
-            throw new ElasticsearchException(ElasticsearchErrorCode.ELASTIC_NODE_NOT_AVAILABLE_EXCEPTION, ie);
-        } */ catch (Exception ex) {
+        } catch (Exception ex) {
             ServiceException se = new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_EXECUTE_SEARCH_QUERY, ex);
             se.setMessageParams(ex.getMessage());
             throw se;
@@ -200,10 +191,8 @@ public class ITAMAssetElasticSearchService {
                 filterQuery = filterStringBuilder.substring(0,filterStringBuilder.length()-1);
 
                 queryBuilder.append("customerUUID: `" + customerUUID + "` AND (" + filterQuery + ")" + lastUpdatedDateFilter);
-                //queryBuilder.append(filterQuery + " AND customerUUID: " + customerUUID + lastUpdatedDateFilter);
             } else {
                 queryBuilder.append("customerUUID: `" + customerUUID + "`" + lastUpdatedDateFilter);
-                //queryBuilder.append("customerUUID: " + customerUUID + lastUpdatedDateFilter);
             }
             String modifiedFilterQuery = queryBuilder.toString();
            String finalModifiedFilterQuery = queryProvider.getScopedQuery(modifiedFilterQuery, customerUUID,userUUID);
@@ -265,9 +254,7 @@ public class ITAMAssetElasticSearchService {
             ESAssetIdsSearchResult esAssetIdsSearchResult = elasticSearchService.paginationSearchForIds(customerUUID,elasticPaginationRequest, esConfig.getEsPSAssetDocumentType(), esConfig.getEsPSAssetStaticIndexName(), CollectionUtils.getArray(searchIndexName));
             esAssetIdsSearchResult.setCustomerId(customerUUID);
             return esAssetIdsSearchResult;
-        } /*catch (ElasticIndexException ie) {
-            throw new ElasticsearchException(ElasticsearchErrorCode.ELASTIC_NODE_NOT_AVAILABLE_EXCEPTION, ie);
-        } */ catch (Exception ex) {
+        }  catch (Exception ex) {
             ServiceException se = new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_EXECUTE_SEARCH_QUERY, ex);
             se.setMessageParams(ex.getMessage());
             log.error("Error occurred",ex.getMessage());
@@ -432,17 +419,8 @@ public class ITAMAssetElasticSearchService {
                         elasticResult = getPaginatedResultWithoutBuckets(pageNumber, pageSize, elasticResult);
                     }
                 }
-
-               /* sortMap = elasticSearchUtil.convertMultiJsonToMap(sort);
-                if ( (sortMap.containsKey(Constants.COUNT)) || ((groupByList.size() > 0) && (sortMap.containsKey(groupByList.get(0)))) ) {
-                    if (pageSize > 0 && pageSize.longValue() < elasticResult.getBucketCount()) {
-                        elasticResult = getPaginatedResult(pageNumber, pageSize, elasticResult);
-                    }
-                }*/
             }
-        } /*catch (ElasticIndexException ie) {
-            throw new ElasticsearchException(ElasticsearchErrorCode.ELASTIC_NODE_NOT_AVAILABLE_EXCEPTION, ie);
-        } */ catch (Exception e) {
+        } catch (Exception e) {
             ServiceException se = new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_EXECUTE_COUNT_QUERY, e);
             se.setMessageParams(e.getMessage());
             throw se;
@@ -474,13 +452,6 @@ public class ITAMAssetElasticSearchService {
         LinkedHashMap filteredMap = new LinkedHashMap<>(elasticResult.getCount());
         filteredMap.keySet().retainAll(filteredKeys);
 
-        /*
-        return ElasticResult.builder()
-                .bucketCount(elasticResult.getCount().size())
-                .count(filteredMap)
-                .totalCount(elasticResult.getTotalCount() - (naCount + emptyCount))
-                .build();
-                */
         return ElasticResult.builder()
                 .bucketCount(elasticResult.getCount().size())
                 .count(filteredMap)
@@ -488,23 +459,6 @@ public class ITAMAssetElasticSearchService {
                 .build();
     }
 
-
-   /* public ElasticResult getPaginatedResult(Long pageNumber, Long pageSize, ElasticResult elasticResult) {
-        if (pageNumber.longValue() < 0)
-            return elasticResult;
-
-        //Filtering bucket keys based on the pagination parameters
-        List<String> filteredKeys = new ArrayList<>(elasticResult.getCount().keySet().stream().skip(pageNumber * pageSize).limit((pageSize)).collect(Collectors.toList()));
-        //Getting paginated count map based on filtered keys
-        LinkedHashMap filteredMap = new LinkedHashMap<>(elasticResult.getCount());
-        filteredMap.keySet().retainAll(filteredKeys);
-
-        return ElasticResult.builder()
-                .bucketCount(elasticResult.getBucketCount())
-                .count(filteredMap)
-                .totalCount(elasticResult.getTotalCount())
-                .build();
-    }*/
 
     public ElasticResult getPaginatedResult(Long pageNumber, Long pageSize, ElasticResult elasticResult) {
         // This method gets called only for the group bys that needs need bucket count
@@ -520,47 +474,14 @@ public class ITAMAssetElasticSearchService {
             Fixing this , filtering buckets with empty/NA value from fetched buckets.
             -- Decision was made later on to not filter out NA/Empty buckets
          */
-       //Long naCount = elasticResult.getCount().get(Constants.NA_ARTIFACT_VALUE)==null?0L:elasticResult.getCount().get(Constants.NA_ARTIFACT_VALUE);
-        //Long emptyCount = elasticResult.getCount().get(Constants.EMPTY_ARTIFACT_VALUE)==null?0L:elasticResult.getCount().get(Constants.EMPTY_ARTIFACT_VALUE);
-        //Long zeroCount = elasticResult.getCount().get(Constants.ZERO_ARTIFACT_VALUE)==null?0L:elasticResult.getCount().get(Constants.ZERO_ARTIFACT_VALUE);
+
         //Filtering bucket keys based on the pagination parameters
 
-        //List<String> filteredKeys = new ArrayList<>(elasticResult.getCount().keySet().stream().filter(x -> !Constants.EMPTY_ARTIFACT_VALUE.equals(x) && !Constants.NA_ARTIFACT_VALUE.equals(x)).skip(pageNumber * pageSize).limit((pageSize)).collect(Collectors.toList()));
         List<String> filteredKeys = new ArrayList<>(elasticResult.getCount().keySet().stream().skip(pageNumber * pageSize).limit((pageSize)).collect(Collectors.toList()));
 
         //Getting paginated count map based on filtered keys
         LinkedHashMap filteredMap = new LinkedHashMap<>(elasticResult.getCount());
         filteredMap.keySet().retainAll(filteredKeys);
-
-        /*
-        Long currentBucketCount = elasticResult.getBucketCount();
-        Long currentTotalCount = elasticResult.getTotalCount();
-        if (naCount > 0) {
-            currentBucketCount--;
-            currentTotalCount = currentTotalCount - naCount;
-        }
-        if (emptyCount > 0) {
-            currentBucketCount--;
-            currentTotalCount = currentTotalCount - emptyCount;
-        }
-        if (zeroCount > 0) {
-            currentBucketCount--;
-            currentTotalCount = currentTotalCount - zeroCount;
-        }
-
-        return ElasticResult.builder()
-                .bucketCount(currentBucketCount)
-                .count(filteredMap)
-                .totalCount(currentTotalCount)
-                .build();
-        */
-        /*
-        return ElasticResult.builder()
-                .bucketCount(naCount > 0 ? emptyCount > 0 ? elasticResult.getBucketCount() - 2 : elasticResult.getBucketCount() - 1 : emptyCount > 0 ? elasticResult.getBucketCount() - 1 : elasticResult.getBucketCount())
-                .count(filteredMap)
-                .totalCount(elasticResult.getTotalCount() - (naCount + emptyCount))
-                .build();
-                */
         return ElasticResult.builder()
                 .bucketCount(elasticResult.getBucketCount())
                 .count(filteredMap)
