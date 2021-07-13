@@ -138,7 +138,7 @@ public class AssetActivationResource {
                     name = "networkId",required = true,
                     dataType = "int", paramType = "query"),
             @ApiImplicitParam(
-                    name = "assetGroupId",defaultValue = "-1",
+                    name = "assetGroupId",
                     dataType = "int", paramType = "query"),
             @ApiImplicitParam(
                     name = "modules", value = "modules",required = true,
@@ -156,7 +156,7 @@ public class AssetActivationResource {
             @RequestHeader(name = "userId") Long userId,
             @RequestParam(name = "userRole") String userRole,
             @RequestParam(name = "networkId") Long networkId,
-            @RequestParam(name = "assetGroupId") Long assetGroupId,
+            @RequestParam(required = false,name = "assetGroupId") Long assetGroupId,
             @RequestParam(name = "modules") List<String> modules,
             @RequestParam(name = "trackingMethods") List<String> trackingMethods) {
         ResponseEntity responseEntity;
