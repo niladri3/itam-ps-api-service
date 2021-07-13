@@ -139,6 +139,7 @@ search:
     interfaces.gatewayAddress: interfaces.gatewayIp
     gatewayAddress: gatewayIp
     tags.name: tagIds.name
+    asset.activatedForModules: activatedForModules
 
 hystrix.command.SearchCommand.execution.isolation.thread.timeoutInMilliseconds: 120000
 hystrix.command.SlowScrollableSearchCommand.execution.isolation.thread.timeoutInMilliseconds: 900000
