@@ -59,7 +59,7 @@ public class ActivationAPIValidator {
         if(!validateRequireField(userRole))
             return GenericRESTResponseHandler.generateErrorResponseJSON("userRole is a required field",
                     HttpStatus.INTERNAL_SERVER_ERROR);
-        if((validateRequireField(userRole) && !"Manager".equals(userRole)) && !validateRequireField(assetGroupId))
+        if((validateRequireField(userRole) && !"Manager".equalsIgnoreCase(userRole)) && !validateRequireField(assetGroupId))
             return GenericRESTResponseHandler.generateErrorResponseJSON("assetGroupId is a required Non-Manager role",
                     HttpStatus.INTERNAL_SERVER_ERROR);
         if(!validateRequireField(networkId))
