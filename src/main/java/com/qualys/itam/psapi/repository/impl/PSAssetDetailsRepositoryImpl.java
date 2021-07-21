@@ -9,7 +9,9 @@ import com.qualys.itam.ps.datastore.accessors.AssetDetailsAccessor;
 import com.qualys.itam.psapi.cassandra.code.CassandraErrorCode;
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
+import com.qualys.itam.psapi.exception.ITAMDatabaseException;
 import com.qualys.itam.psapi.repository.PSAssetDetailsRepository;
+
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -114,6 +116,19 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
         }
     }
 
+    @Override
+    public AssetDetails getAssetAttributes(String customerUUID, String assetUUID) throws ITAMCassandraException {
+
+        try{
+           AssetDetails assetDetails = assetDetailsAccessor.getAssetAttributes(customerUUID,assetUUID).one();
+
+            //return  new AssetDetails();
+            return assetDetails;
+
+        }catch (Exception c){
+            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, c);
+        }
+    }
 
     @Override
     public AssetDetails getAssetDetailsForTrafficSummary(String customerUUID, String assetUUID) throws ITAMCassandraException {
