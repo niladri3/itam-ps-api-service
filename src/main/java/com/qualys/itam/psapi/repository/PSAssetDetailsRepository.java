@@ -33,6 +33,8 @@ public interface PSAssetDetailsRepository  {
     PSTraffic getPSAssetDetailsDestPortServicesTrafficForTimeStamp(long customerId, String leid, String leAssetId, Long timestamp) throws ITAMDatabaseException;
     */
 
+    AssetDetails getAssetAttributes(String customerUUID, String assetUUID) throws ITAMCassandraException;
+
     AssetDetails getAssetDetailsForTrafficSummary(String customerUUID, String assetUUID) throws ITAMCassandraException;
     AssetDetails getAssetActivationDetails(String customerUUID, String assetUUID) throws ITAMCassandraException;
     String assetDetailsTableName="ps_asset_details";

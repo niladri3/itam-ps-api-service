@@ -1,6 +1,7 @@
 package com.qualys.itam.psapi.cassandra.service;
 
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
+import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.exception.ITAMDatabaseException;
 import com.qualys.itam.psapi.repository.PSAssetDetailsRepository;
 import com.qualys.itam.service.config.ApplicationContextProvider;
@@ -45,5 +46,10 @@ public class ITAMAssetCassandraService {
     public AssetDetails getAssetDetailsForTrafficSummary(String customerUUID, String assetUUID) throws ITAMDatabaseException {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
                 .getAssetDetailsForTrafficSummary(customerUUID, assetUUID);
+    }
+
+    public AssetDetails getAssetAttributes(String customerUUID, String assetUUID) throws ITAMCassandraException {
+        return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
+                .getAssetAttributes(customerUUID,assetUUID);
     }
 }
