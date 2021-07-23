@@ -43,7 +43,7 @@
         <!--<qql-elasticsearch.version>1.0.13.1</qql-elasticsearch.version>-->
         <!-- <qql-elasticsearch.version>1.1.0.2</qql-elasticsearch.version> -->
         <!--<swagger-version>2.8.0</swagger-version>-->
-        <swagger-version>2.9.2</swagger-version>
+        <swagger-version>3.0.0</swagger-version>
 
         <!--Cassandra Dependency Properties-->
         <achilles.version>6.0.1</achilles.version>
@@ -254,14 +254,10 @@
             <artifactId>achilles-core</artifactId>
             <version>${achilles.version}</version>
         </dependency>
+
         <dependency>
             <groupId>io.springfox</groupId>
-            <artifactId>springfox-swagger2</artifactId>
-            <version>${swagger-version}</version>
-        </dependency>
-        <dependency>
-            <groupId>io.springfox</groupId>
-            <artifactId>springfox-swagger-ui</artifactId>
+            <artifactId>springfox-boot-starter</artifactId>
             <version>${swagger-version}</version>
         </dependency>
 
