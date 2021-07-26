@@ -1,5 +1,6 @@
 package com.qualys.itam.psapi.config;
 
+import org.assertj.core.error.ShouldBeRelativePath;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -8,7 +9,6 @@ import springfox.documentation.builders.PathSelectors;
 import springfox.documentation.builders.RequestHandlerSelectors;
 import springfox.documentation.service.ApiInfo;
 import springfox.documentation.spi.DocumentationType;
-import springfox.documentation.spring.web.paths.RelativePathProvider;
 import springfox.documentation.spring.web.plugins.Docket;
 import springfox.documentation.swagger2.annotations.EnableSwagger2;
 
@@ -16,7 +16,6 @@ import javax.servlet.ServletContext;
 //import springfox.documentation.service.Contact;
 
 @Configuration
-@EnableSwagger2
 public class SwaggerConfig {
 
     private final ServletContext servletContext;
@@ -33,19 +32,27 @@ public class SwaggerConfig {
     }
 
     @Bean
-    public Docket api() {
+    /*public Docket api() {
         return new Docket(DocumentationType.SWAGGER_2)
                 .select()
                 .apis(RequestHandlerSelectors.basePackage("com.qualys.itam.psapi.webservice"))
                 .build()
                 .apiInfo(apiInfo())
                 .host(swaggerHost)
-                .pathProvider(new RelativePathProvider(servletContext) {
+                .pathProvider(new ShouldBeRelativePath(servletContext) {
                     @Override
                     public String getApplicationBasePath() {
                         return swaggerBasePath;
                     }
                 });
+    }*/
+
+    public Docket apiDocket() {
+        return new Docket(DocumentationType.SWAGGER_2)
+                .select()
+                .apis(RequestHandlerSelectors.any())
+                .paths(PathSelectors.any())
+                .build();
     }
 
     private ApiInfo apiInfo() {
