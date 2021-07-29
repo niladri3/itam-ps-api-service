@@ -95,12 +95,10 @@
             <artifactId>itam-ps-schema</artifactId>
             <version>${itam.pscommon.version}</version>
             <exclusions>
-                <!--
                 <exclusion>
-                    <groupId>ch.qos.logback</groupId>
-                    <artifactId>logback-classic</artifactId>
+                    <groupId> org.apache.commons</groupId>
+                    <artifactId>commons-compress</artifactId>
                 </exclusion>
-                -->
                 <exclusion>
                     <groupId>org.slf4j</groupId>
                     <artifactId>slf4j-log4j12</artifactId>
@@ -190,12 +188,10 @@
                     <groupId>com.github.noraui</groupId>
                     <artifactId>ojdbc7</artifactId>
                 </exclusion>
-<!--
                 <exclusion>
                     <groupId>com.thoughtworks.xstream</groupId>
                     <artifactId>xstream</artifactId>
                 </exclusion>
--->
             </exclusions>
         </dependency>
         <dependency>
@@ -352,12 +348,13 @@
 
     <build>
         <plugins>
-
-                        <plugin>
+               <!--  This is the plugin to create bom.xml,
+                 it should be commented here while code is pushed -->
+                        <!--<plugin>
                             <groupId>org.cyclonedx</groupId>
                             <artifactId>cyclonedx-maven-plugin</artifactId>
                             <version>2.2.0</version>
-                        </plugin>
+                        </plugin>-->
 
             <!--
             <plugin>
