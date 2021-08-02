@@ -17,12 +17,16 @@
     <!--<packaging>war</packaging>-->
 
     <properties>
+
         <!-- Project Level Properties-->
         <application.version>1.4.0.0</application.version>
         <release.number>SNAPSHOT</release.number>
         <java.version>1.8</java.version>
+
         <!-- Docker Image Properties -->
         <docker.image.prefix>art-hq.intranet.qualys.com:5001/qualys/</docker.image.prefix>
+        <!-- <docker.image.prefix>qualys</docker.image.prefix> -->
+
         <!-- Platform experimental libraries-es Properties -->
         <libraries-es.version>3.1.0-7</libraries-es.version>
         <itam.pscommon.version>1.4.0.0</itam.pscommon.version>
@@ -81,6 +85,10 @@
             <artifactId>itam-ps-schema</artifactId>
             <version>${itam.pscommon.version}</version>
             <exclusions>
+                <exclusion>
+                    <groupId> org.apache.commons</groupId>
+                    <artifactId>commons-compress</artifactId>
+                </exclusion>
                 <exclusion>
                     <groupId>org.slf4j</groupId>
                     <artifactId>slf4j-log4j12</artifactId>
@@ -157,6 +165,10 @@
                 <exclusion>
                     <groupId>com.github.noraui</groupId>
                     <artifactId>ojdbc7</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.thoughtworks.xstream</groupId>
+                    <artifactId>xstream</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
@@ -287,11 +299,31 @@
     <build>
         <plugins>
 
-            <plugin>
+            <!--<plugin>
                 <groupId>org.cyclonedx</groupId>
                 <artifactId>cyclonedx-maven-plugin</artifactId>
-                <version>2.2.0</version>
-            </plugin>
+                <version>2.2.0</version>-->
+               <!--  This is the plugin to create bom.xml,
+                 it should be commented here while code is pushed -->
+                        <!--<plugin>
+                            <groupId>org.cyclonedx</groupId>
+                            <artifactId>cyclonedx-maven-plugin</artifactId>
+                            <version>2.2.0</version>
+                        </plugin>-->
+
+            <!--
+            <plugin>
+                <groupId>org.antlr</groupId>
+                <artifactId>antlr4-maven-plugin</artifactId>
+                <version>${antlr.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>antlr4</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>-->
             <plugin>
                 <groupId>com.spotify</groupId>
                 <artifactId>docker-maven-plugin</artifactId>
@@ -323,10 +355,8 @@
                     <target>${java.version}</target>
                     <useIncrementalCompilation>false</useIncrementalCompilation>
                     <annotationProcessors>
-                        <annotationProcessor>lombok.launch.AnnotationProcessorHider$AnnotationProcessor
-                        </annotationProcessor>
-                        <annotationProcessor>info.archinnov.achilles.internals.apt.processors.meta.AchillesProcessor
-                        </annotationProcessor>
+                        <annotationProcessor>lombok.launch.AnnotationProcessorHider$AnnotationProcessor</annotationProcessor>
+                        <annotationProcessor>info.archinnov.achilles.internals.apt.processors.meta.AchillesProcessor</annotationProcessor>
                     </annotationProcessors>
                 </configuration>
             </plugin>
