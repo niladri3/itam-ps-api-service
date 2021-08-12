@@ -12,6 +12,7 @@ import com.qualys.itam.ps.common.schema.datastax.tables.AssetActivationResponse;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetIPActivationMapping;
 import com.qualys.itam.ps.common.schema.datastax.udts.AssetMigrate;
+import com.qualys.itam.ps.common.schema.datastax.udts.PSInterface;
 import com.qualys.itam.ps.common.schema.es.AssetDocument;
 import com.qualys.itam.ps.datastore.config.PSElasticSearchIndexingServiceClient;
 import com.qualys.itam.ps.datastore.provider.PSCustomerIndexProvider;
@@ -239,7 +240,7 @@ public class AssetActivationServiceImpl implements AssetActivationService {
         assetActivationDetails.setModulesIpCount(subscriptionInfos);
     }
     public Set<Network> populateAddressTobeActivated(AssetActivationDetails assetActivationDetails,
-                                             String customerUUID, List<String> assetUUIDs){
+                                                     String customerUUID, List<String> assetUUIDs){
         Set<Network> networks=new HashSet();
         AssetDetails assetDetails;
         for(String assetUUID: assetUUIDs) {
@@ -258,24 +259,41 @@ public class AssetActivationServiceImpl implements AssetActivationService {
                 throw new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_QUERY_DB_FOR_ACTIVATION, "Fatal, asset details not found for activation " +
                         "of asset customeruuid:{},assetuuid:{}", customerUUID, assetUUID);
             }
+            String defaultScannerName=null;
+            String defaultScannerLocation=null;
+            Map<String,AssetMigrate> sensorMap=new HashMap<>();//sensor by mac address or ip
+            for (AssetMigrate sensor : assetDetails.getAssetMigrateHistory()) {
+                if(sensor!=null && (sensor.getMacAddress()!=null || sensor.getAddress()!=null)) {
+                    defaultScannerName=sensor.getScannerName();
+                    defaultScannerLocation=sensor.getLocation();
+                    sensorMap.put(sensor.getMacAddress()==null?(sensor.getAddress().getAddress()):
+                            sensor.getMacAddress(),sensor);
+                }
+            }
+
             Network discoveredNetwork=null;
             SortedMap<RecentAddress, RecentAddress> recentIps = new TreeMap();
-            if (!CollectionUtils.isEmpty(assetDetails.getAssetMigrateHistory())) {
-                //Note: should we filter IPv6, since not supported by ML Scanner
-                for (AssetMigrate sensor : assetDetails.getAssetMigrateHistory()) {
-                    if (sensor.getAddress() != null && StringUtils.hasLength(sensor.getAddress().getAddress())) {
-                        RecentAddress recentAddress = new RecentAddress();
-                        recentAddress.setAddress(sensor.getAddress().getAddress());
-                        recentAddress.setLastseen(sensor.getAddress().getLastSeen());
-                        recentAddress.setSensorName(sensor.getScannerName());
-                        recentAddress.setSensorLocation(sensor.getLocation());
-                        recentIps.put(recentAddress, recentAddress);
-                        if(sensor.getAddress().getNetworkId()!=null ) {
-                            discoveredNetwork = new Network();
-                            discoveredNetwork.setAssigned(false);
-                            discoveredNetwork.setId(sensor.getAddress().getNetworkId());
-                            discoveredNetwork.setName(sensor.getAddress().getNetworkName());
-                            networks.add(discoveredNetwork);
+            //Note: filter IPv6, since not supported by ML Scanner
+            if (!CollectionUtils.isEmpty(assetDetails.getInterfaces())) {
+                for(PSInterface psInterface: assetDetails.getInterfaces()){
+                    if (psInterface.getAddress() != null && !CollectionUtils.isEmpty(psInterface.getAddress())) {
+                        if(psInterface.getCurrentAddressIpV4()!=null &&
+                                StringUtils.hasLength(psInterface.getCurrentAddressIpV4().getAddress())) {
+                            RecentAddress recentAddress = new RecentAddress();
+                            recentAddress.setAddress(psInterface.getCurrentAddressIpV4().getAddress());
+                            recentAddress.setLastseen(psInterface.getCurrentAddressIpV4().getLastSeen());
+                            AssetMigrate sensorInfo=sensorMap.get(psInterface.getMacAddress()==null?
+                                    psInterface.getCurrentAddressIpV4().getAddress():psInterface.getMacAddress());
+                            recentAddress.setSensorName(sensorInfo!=null?sensorInfo.getScannerName():defaultScannerName);
+                            recentAddress.setSensorLocation(sensorInfo!=null?sensorInfo.getLocation():defaultScannerLocation);
+                            recentIps.put(recentAddress, recentAddress);
+                            if(psInterface.getCurrentAddressIpV4().getNetworkId()!=null ) {
+                                discoveredNetwork = new Network();
+                                discoveredNetwork.setAssigned(false);
+                                discoveredNetwork.setId(psInterface.getCurrentAddressIpV4().getNetworkId());
+                                discoveredNetwork.setName(psInterface.getCurrentAddressIpV4().getNetworkName());
+                                networks.add(discoveredNetwork);
+                            }
                         }
                     }
                 }
