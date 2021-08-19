@@ -18,42 +18,33 @@ import javax.servlet.ServletContext;
 @Configuration
 public class SwaggerConfig {
 
-    private final ServletContext servletContext;
-
     @Value("${swagger.host}")
     private String swaggerHost;
 
-    @Value("${swagger.basepath}")
-    private String swaggerBasePath;
 
-    @Autowired
+
+/*    @Autowired
     public SwaggerConfig(ServletContext servletContext) {
         this.servletContext = servletContext;
-    }
+    }*/
 
     @Bean
-    /*public Docket api() {
+    public Docket api() {
         return new Docket(DocumentationType.SWAGGER_2)
                 .select()
                 .apis(RequestHandlerSelectors.basePackage("com.qualys.itam.psapi.webservice"))
                 .build()
                 .apiInfo(apiInfo())
-                .host(swaggerHost)
-                .pathProvider(new ShouldBeRelativePath(servletContext) {
-                    @Override
-                    public String getApplicationBasePath() {
-                        return swaggerBasePath;
-                    }
-                });
-    }*/
+                .host(swaggerHost);
+    }
 
-    public Docket apiDocket() {
+   /* public Docket apiDocket() {
         return new Docket(DocumentationType.SWAGGER_2)
                 .select()
                 .apis(RequestHandlerSelectors.any())
                 .paths(PathSelectors.any())
                 .build();
-    }
+    }*/
 
     private ApiInfo apiInfo() {
         ApiInfo apiInfo = new ApiInfo(
