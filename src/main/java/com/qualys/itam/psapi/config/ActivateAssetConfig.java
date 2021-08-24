@@ -41,12 +41,14 @@ public class ActivateAssetConfig {
         put("SCA","SECURECONFIG");
         put("VM","VM+SCANNER");
         put("PC","PC+SCANNER");
+        put("PC_SCA","PC+SCANNER");
         put("CERTVIEW","CERT_VIEW");
     }};
     public static final Map<String,String> MODULE_NAME_MAPPING_ADD_IP_API=new HashMap(){{
         put("SCA","SECURECONFIG");
         put("VM","VM SCANNER");
         put("PC","PC SCANNER");
+        put("PC_SCA","PC SCANNER");
         put("CERTVIEW","CERT_VIEW");
     }};
     public static final Map<String,String> REVERSE_MODULE_NAME_MAPPING=new HashMap(){{
@@ -55,7 +57,7 @@ public class ActivateAssetConfig {
         put("VM SCANNER","VM");//TODO: is it correct to have + here? this is done
         put("VM","VM");
         put("PC SCANNER","PC");// since %20 (Space) doesn't work for AGMS API
-        put("PC","PC");
+        put("PC_SCA","PC");
         put("CERT_VIEW","CERTVIEW");
     }};
      public enum TRACKING_METHODS{
