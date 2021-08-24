@@ -189,7 +189,7 @@ public class AGMSHelperServiceImpl implements AGMSHelperService {
         }catch (RestClientException e){
             log.error("Error while calling add IPs to Module API for subscriptionId:[{}],userId:[{}]",
                     subscriptionId,userId,e);
-            throw new ServiceException(FAILED_TO_EXECUTE_AGMS_IP_COUNT_API,
+            throw new ServiceException(FAILED_TO_EXECUTE_AGMS_ADD_IP_API,
                     "Error while calling add IPs to Module API for subscriptionId:{}, userId:{}: {}",
                     subscriptionId,userId,e.getMessage());
         }

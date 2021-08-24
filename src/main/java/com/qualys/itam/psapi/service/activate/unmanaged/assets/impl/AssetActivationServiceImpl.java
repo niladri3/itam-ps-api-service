@@ -181,9 +181,13 @@ public class AssetActivationServiceImpl implements AssetActivationService {
                                          Long userId, String userRole, Long networkId, Long assetGroupId,
                                          List<String> modules, List<String> trackingMethods) {
         AddIPResponse response;
-        List<String> internalModules=new ArrayList<>();
+        List<String> agmsModules=new ArrayList<>();
+        Set<String> searchTokenModules=new HashSet<>();
         for(String module: modules){
-            internalModules.add(ActivateAssetConfig.MODULE_NAME_MAPPING_ADD_IP_API.get(module));
+            agmsModules.add(ActivateAssetConfig.MODULE_NAME_MAPPING_ADD_IP_API.get(module));
+        }
+        for(String module:modules){
+            searchTokenModules.add(ActivateAssetConfig.REVERSE_MODULE_NAME_MAPPING.getOrDefault(module,module));
         }
         StringBuilder ips=new StringBuilder();
         int ipCount=0;
@@ -199,7 +203,7 @@ public class AssetActivationServiceImpl implements AssetActivationService {
 
         try {
             response  = agmsHelperService.addIp(subscriptionId, userId,userRole,networkId, assetGroupId, ips.toString(),
-                    internalModules, trackingMethods);
+                    agmsModules, trackingMethods);
         }catch (ServiceException e){
             throw e;
         }
@@ -208,8 +212,8 @@ public class AssetActivationServiceImpl implements AssetActivationService {
             this.saveActivationResponse(customerUUID, assetInfo.getAssetUUID(), response);
 
             this.saveAssetIPActivationMapping(customerUUID, assetInfo.getAssetUUID(), assetInfo.getIps());
-            //store modules which are can satisfy token as is. Either module or internal module.
-            this.updateAssetActivationDetails(customerUUID, assetInfo.getAssetUUID(), modules, assetInfo.getIps());
+            //store modules which can satisfy token as is. Either module or internal module.
+            this.updateAssetActivationDetails(customerUUID, assetInfo.getAssetUUID(), searchTokenModules, assetInfo.getIps());
         }
         return response;
     }
@@ -229,7 +233,7 @@ public class AssetActivationServiceImpl implements AssetActivationService {
             if(!CollectionUtils.isEmpty(responseList)){
                 for (ModuleIPCountResponse.Response response : responseList) {
                     SubscriptionInfo subscriptionInfo=new SubscriptionInfo();
-                    subscriptionInfo.setModule(ActivateAssetConfig.REVERSE_MODULE_NAME_MAPPING.get(response.getModuleName()));
+                    subscriptionInfo.setModule(ActivateAssetConfig.REVERSE_MODULE_NAME_MAPPING.getOrDefault(response.getModuleName(),response.getModuleName()));
                     subscriptionInfo.setTotalIpsPurchased(response.getTotalIpCount());
                     subscriptionInfo.setIpsInSubscription(response.getIpsInUse());
                     subscriptionInfos.add(subscriptionInfo);
@@ -341,10 +345,9 @@ public class AssetActivationServiceImpl implements AssetActivationService {
             }
         }
     }
-    public void updateAssetActivationDetails(String customerUUID,String assetUUID,List<String> activatedForModules,List<String> activatedIps){
+    public void updateAssetActivationDetails(String customerUUID,String assetUUID,Set<String> activatedForModules,List<String> activatedIps){
 
         try {
-             Set<String> activatedForModulesTmp= new HashSet(activatedForModules);
             Set<String> activatedIpsTmp=new HashSet<>(activatedIps);
             AssetDetails assetDetails=assetDetailsRepository.getAssetActivationDetails(customerUUID,assetUUID);
             if(assetDetails!=null){
@@ -352,14 +355,14 @@ public class AssetActivationServiceImpl implements AssetActivationService {
                     activatedIpsTmp.addAll(assetDetails.getActivatedIps());
                 }
                 if(!CollectionUtils.isEmpty(assetDetails.getActivatedForModules())){
-                    activatedForModulesTmp.addAll(assetDetails.getActivatedForModules());
+                    activatedForModules.addAll(assetDetails.getActivatedForModules());
                 }
             }
             BatchStatement batchStatement = new BatchStatement();
             batchStatement.add(assetDetailsRepository.preparedStatementMap.get(PSAssetDetailsRepository.Queries.UPDATE_ACTIVATED_MODULES)
                     .bind().setString(assetDetailsRepository.partitionKeys[0], customerUUID)
                     .setString(assetDetailsRepository.partitionKeys[1], assetUUID)
-                    .setSet("activatedformodules", activatedForModulesTmp));
+                    .setSet("activatedformodules", activatedForModules));
             batchStatement.add(assetDetailsRepository.preparedStatementMap.get(PSAssetDetailsRepository.Queries.UPDATE_ACTIVATED_IPS)
                     .bind().setString(assetDetailsRepository.partitionKeys[0], customerUUID)
                     .setString(assetDetailsRepository.partitionKeys[1], assetUUID)
@@ -372,13 +375,13 @@ public class AssetActivationServiceImpl implements AssetActivationService {
         }
         this.publishAssetUpdatesToIndexing(customerUUID,assetUUID,activatedForModules);
     }
-    public void publishAssetUpdatesToIndexing(String customerUUID,String assetUUID,List<String> activatedForModules){
+    public void publishAssetUpdatesToIndexing(String customerUUID,String assetUUID,Set<String> activatedForModules){
         ITAMKafkaProducerCallback callback= ApplicationContextProvider.getApplicationContext().getBean("ITAMKafkaProducerCallbackMeterIndexing",
                 ITAMKafkaProducerCallback.class);
         AssetDocument assetDocument=new AssetDocument();
         assetDocument.setCustomerUUID(customerUUID);
         assetDocument.setAssetUUID(assetUUID);
-        assetDocument.setActivatedForModules(new HashSet<>(activatedForModules));
+        assetDocument.setActivatedForModules(activatedForModules);
 
         this.indexingClient.publishUpdateEvent(customerIndexProvider.getCustomerIndexName(customerUUID),
                 indexingClient.getAssetDocumentType(),assetDocument,
