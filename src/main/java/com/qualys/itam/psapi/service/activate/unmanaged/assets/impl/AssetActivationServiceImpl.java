@@ -229,7 +229,7 @@ public class AssetActivationServiceImpl implements AssetActivationService {
             if(!CollectionUtils.isEmpty(responseList)){
                 for (ModuleIPCountResponse.Response response : responseList) {
                     SubscriptionInfo subscriptionInfo=new SubscriptionInfo();
-                    subscriptionInfo.setModule(ActivateAssetConfig.REVERSE_MODULE_NAME_MAPPING.get(response.getModuleName()));
+                    subscriptionInfo.setModule(ActivateAssetConfig.REVERSE_MODULE_NAME_MAPPING.getOrDefault(response.getModuleName(),response.getModuleName()));
                     subscriptionInfo.setTotalIpsPurchased(response.getTotalIpCount());
                     subscriptionInfo.setIpsInSubscription(response.getIpsInUse());
                     subscriptionInfos.add(subscriptionInfo);

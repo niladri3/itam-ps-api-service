@@ -58,6 +58,7 @@ public class ActivateAssetConfig {
         put("VM","VM");
         put("PC SCANNER","PC");// since %20 (Space) doesn't work for AGMS API
         put("PC_SCA","PC");
+        put("PC","PC");
         put("CERT_VIEW","CERTVIEW");
     }};
      public enum TRACKING_METHODS{
