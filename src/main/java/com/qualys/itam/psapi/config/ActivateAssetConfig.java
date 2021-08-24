@@ -63,9 +63,7 @@ public class ActivateAssetConfig {
      public enum TRACKING_METHODS{
          IP ("IP"),
          DNS ("DNS"),
-         NETBIOS ("NETBIOS"),
-         QAGENT ("QAGENT"),
-         EC2 ("EC2");
+         NETBIOS ("NETBIOS");
          private String trackingMethodName;
          TRACKING_METHODS(String name){
              this.trackingMethodName=name;
