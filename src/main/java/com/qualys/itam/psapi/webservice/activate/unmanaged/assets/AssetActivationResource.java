@@ -1,6 +1,7 @@
 package com.qualys.itam.psapi.webservice.activate.unmanaged.assets;
 
 import com.qualys.itam.psapi.config.ActivateAssetConfig;
+import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.model.elasticsearch.ITAMPSAssetSearchResult;
 import com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetActivationDetails;
@@ -30,12 +31,16 @@ public class AssetActivationResource {
     AssetActivationService assetActivationService;
     ActivationAPIValidator validator;
     AGMSApiUtil agmsApiUtil;
+
+    ITAMPSApiMonitoringConfig monitoringConfig;
     public AssetActivationResource(@Autowired AssetActivationService assetActivationService,
                                    @Autowired  ActivationAPIValidator validator,
-                                   @Autowired AGMSApiUtil agmsApiUtil){
+                                   @Autowired AGMSApiUtil agmsApiUtil,
+                                   @Autowired ITAMPSApiMonitoringConfig monitoringConfig){
         this.assetActivationService=assetActivationService;
         this.validator=validator;
         this.agmsApiUtil=agmsApiUtil;
+        this.monitoringConfig=monitoringConfig;
 
     }
     @ApiOperation(value = "Get API for fetching required details for unmanaged asset activation ", produces = "application/json",
@@ -177,11 +182,14 @@ public class AssetActivationResource {
                 responseEntity = GenericRESTResponseHandler.generateResponseJSON(assetActivationService.
                         addIPsToModules(customerUUID, assetIPWrapperList,
                                 subscriptionId, userId, userRole, networkId, assetGroupId, modules, trackingMethods), null, false);
+                monitoringConfig.totalNumberOfAssetsActivated.increment();
             }
         }catch (ServiceException e){
+            monitoringConfig.totalNumberOfAssetsActivationFailed.increment();
             log.error(e.getMessage());
             responseEntity= GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }catch (Exception e){
+            monitoringConfig.totalNumberOfAssetsActivationFailed.increment();
             responseEntity= GenericRESTResponseHandler.generateErrorResponseJSON(agmsApiUtil.getAGMSErrorText(e), HttpStatus.INTERNAL_SERVER_ERROR);
         }
         return responseEntity;
