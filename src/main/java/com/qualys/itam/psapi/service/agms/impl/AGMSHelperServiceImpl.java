@@ -58,16 +58,13 @@ public class AGMSHelperServiceImpl implements AGMSHelperService {
             } else {
                 log.error("Error while calling network list api for subscriptionId:[{}], userId:[{}] ",
                         subscriptionId,userId,responseEntity!=null?responseEntity.getStatusCode():responseEntity);
-                throw new ServiceException(FAILED_TO_EXECUTE_AGMS_USER_NETWORK_LIST_API,
-                        "Error while calling network list api for subscriptionId, userId",
-                        subscriptionId,userId,responseEntity!=null
-                        ?responseEntity.getStatusCode().toString():"");
+                throw new ServiceException(FAILED_TO_EXECUTE_AGMS_USER_NETWORK_LIST_API
+                        ,responseEntity!=null
+                        ?responseEntity.getBody().toString():"");
             }
         }catch (RestClientException e){
             log.error("Error while calling network list api for subscriptionId:[{}], userId:[{}]",subscriptionId,userId,e);
-            throw new ServiceException(FAILED_TO_EXECUTE_AGMS_USER_NETWORK_LIST_API,
-                    "Error while calling network list api for subscriptionId, userId",
-                    subscriptionId,userId,e.getMessage());
+            throw e;
         }
         return responseEntity.getBody();
     }
@@ -96,15 +93,12 @@ public class AGMSHelperServiceImpl implements AGMSHelperService {
                         subscriptionId,userId,networkId,
                         responseEntity!=null?responseEntity.getStatusCode():responseEntity);
                 throw new ServiceException(FAILED_TO_EXECUTE_AGMS_USER_AG_API,
-                        "Error while calling asset group api for subscriptionId:[{}], userId:[{}]: {}",
-                        subscriptionId,userId,responseEntity!=null?responseEntity.getStatusCode():responseEntity);
+                       responseEntity!=null?responseEntity.getBody():responseEntity);
             }
         }catch (RestClientException e){
             log.error("Error while calling asset group api for subscriptionId:[{}], userId:[{}],networkid:[{}]",
                     subscriptionId,userId,networkId,e);
-            throw new ServiceException(FAILED_TO_EXECUTE_AGMS_USER_AG_API,
-                    "Error while calling asset group api for subscriptionId:[{}], userId:[{}]: {}",
-                    subscriptionId,userId,e.getMessage());
+            throw e;
         }
         return responseEntity.getBody();
     }
@@ -135,15 +129,12 @@ public class AGMSHelperServiceImpl implements AGMSHelperService {
                         subscriptionId,userId,modules,
                         responseEntity!=null?responseEntity.getStatusCode():responseEntity);
                 throw new ServiceException(FAILED_TO_EXECUTE_AGMS_IP_COUNT_API,
-                        "Error while calling asset group api for subscriptionId:{}, userId:{}: {}",
-                        subscriptionId,userId,responseEntity!=null?responseEntity.getStatusCode():responseEntity);
+                       responseEntity!=null?responseEntity.getBody():responseEntity);
             }
         }catch (RestClientException e){
             log.error("Error while calling asset ip count for subscriptionId:[{}],userId:[{}]",
                     subscriptionId,userId,e);
-            throw new ServiceException(FAILED_TO_EXECUTE_AGMS_IP_COUNT_API,
-                    "Error while calling asset group api for subscriptionId:{}, userId:{}: {}",
-                    subscriptionId,userId,e.getMessage());
+            throw e;
         }
         return new AsyncResult(responseEntity.getBody().getCountResponseList());
     }
@@ -182,16 +173,13 @@ public class AGMSHelperServiceImpl implements AGMSHelperService {
                         subscriptionId,userId,
                         responseEntity!=null?responseEntity.getStatusCode():responseEntity);
                 throw new ServiceException(FAILED_TO_EXECUTE_AGMS_ADD_IP_API,
-                        "Error while calling add IPs to Module API for subscriptionId:{}, userId:{}: {}",
-                        subscriptionId,userId,responseEntity!=null?responseEntity.getStatusCode()
+                         responseEntity!=null?responseEntity.getBody()
                         :responseEntity);
             }
         }catch (RestClientException e){
             log.error("Error while calling add IPs to Module API for subscriptionId:[{}],userId:[{}]",
                     subscriptionId,userId,e);
-            throw new ServiceException(FAILED_TO_EXECUTE_AGMS_ADD_IP_API,
-                    "Error while calling add IPs to Module API for subscriptionId:{}, userId:{}: {}",
-                    subscriptionId,userId,e.getMessage());
+            throw e;
         }
         return responseEntity.getBody();
     }
