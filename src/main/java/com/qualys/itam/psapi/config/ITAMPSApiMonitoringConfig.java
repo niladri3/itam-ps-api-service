@@ -241,6 +241,10 @@ public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
     public Counter droppedMessagesIndexingTopic;
     @MetricName(name = "asset_indexing_events_total")
     public Counter sentMessagesIndexingTopic;
+    @MetricName(name = "asset_activated_total")
+    public Counter totalNumberOfAssetsActivated;
+    @MetricName(name = "asset_activated_failed_total")
+    public Counter totalNumberOfAssetsActivationFailed;
     public ITAMPSApiMonitoringConfig() {
     }
     private SortedMap<String, HealthCheck.Result> results;

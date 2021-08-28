@@ -253,15 +253,15 @@ public class AssetActivationServiceImpl implements AssetActivationService {
             try {
                 assetDetails = this.getAssetSpecificDetailsForActivation(customerUUID, assetUUID);
             } catch (ITAMDatabaseException e) {
-                throw new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_QUERY_DB_FOR_ACTIVATION,
-                        "Database exception while querying db for fetching asset specific details for activation " +
-                                "of asset customeruuid:{},assetuuid:{}", customerUUID, assetUUID,e.getMessage());
+                log.error("Database exception while querying db for fetching asset specific details for activation of" +
+                                "asset customeruuid:[{}],assetuuid:[{}]",
+                        customerUUID, assetUUID);
+                throw new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_QUERY_DB_FOR_ACTIVATION);
             }
             if (assetDetails == null) {
                 log.error("Fatal, asset details not found for activation " +
                         "of asset customeruuid:[{}],assetuuid:[{}]", customerUUID, assetUUID);
-                throw new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_QUERY_DB_FOR_ACTIVATION, "Fatal, asset details not found for activation " +
-                        "of asset customeruuid:{},assetuuid:{}", customerUUID, assetUUID);
+                throw new ServiceException(ITAMApiServiceErrorCode.ASSET_NOT_FOUND);
             }
             String defaultScannerName=null;
             String defaultScannerLocation=null;
