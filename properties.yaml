@@ -1,0 +1,20 @@
+### Tools #####
+maven: apache-maven-3.6.3
+jdk: JDK_8
+build-additional-args: -DskipTests=true
+#build-additional-args: -Drelease.number="${BUILD_ID}"
+
+### Source code properties ###
+signtools-checkout: true
+
+#### Project properties ###
+project-name: itam-ps-api-service
+image-path: qualys/itam/itam-ps-api-service
+artifacts-to-archive: target/itam-ps-api-service*.jar
+is-instrumentation-enabled: false
+
+
+## Notification Properties ##
+
+email-notifications: sbihade@qualys.com
+teams-webhook-url: https://qualys.webhook.office.com/webhookb2/fb013c9c-125f-4fed-940f-0403fcaceb2e@81a9ef9a-9a98-4b00-886a-895a603bc029/IncomingWebhook/1d8267aff251406ba66d2f0b8cd9cc86/8769138b-5890-4644-ab24-5826018693e4
