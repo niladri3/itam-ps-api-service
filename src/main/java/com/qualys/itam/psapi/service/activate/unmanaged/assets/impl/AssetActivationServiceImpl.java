@@ -11,6 +11,7 @@ import com.qualys.itam.kafka.producer.callback.ITAMKafkaProducerCallback;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetActivationResponse;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetIPActivationMapping;
+import com.qualys.itam.ps.common.schema.datastax.udts.AddressTuple;
 import com.qualys.itam.ps.common.schema.datastax.udts.AssetMigrate;
 import com.qualys.itam.ps.common.schema.datastax.udts.PSInterface;
 import com.qualys.itam.ps.common.schema.es.AssetDocument;
@@ -275,28 +276,26 @@ public class AssetActivationServiceImpl implements AssetActivationService {
                 }
             }
 
-            Network discoveredNetwork=null;
             SortedMap<RecentAddress, RecentAddress> recentIps = new TreeMap();
-            //Note: filter IPv6, since not supported by ML Scanner
             if (!CollectionUtils.isEmpty(assetDetails.getInterfaces())) {
                 for(PSInterface psInterface: assetDetails.getInterfaces()){
                     if (psInterface.getAddress() != null && !CollectionUtils.isEmpty(psInterface.getAddress())) {
-                        if(psInterface.getCurrentAddressIpV4()!=null &&
-                                StringUtils.hasLength(psInterface.getCurrentAddressIpV4().getAddress())) {
-                            RecentAddress recentAddress = new RecentAddress();
-                            recentAddress.setAddress(psInterface.getCurrentAddressIpV4().getAddress());
-                            recentAddress.setLastseen(psInterface.getCurrentAddressIpV4().getLastSeen());
-                            AssetMigrate sensorInfo=sensorMap.get(psInterface.getMacAddress()==null?
-                                    psInterface.getCurrentAddressIpV4().getAddress():psInterface.getMacAddress());
-                            recentAddress.setSensorName(sensorInfo!=null?sensorInfo.getScannerName():defaultScannerName);
-                            recentAddress.setSensorLocation(sensorInfo!=null?sensorInfo.getLocation():defaultScannerLocation);
-                            recentIps.put(recentAddress, recentAddress);
-                            if(psInterface.getCurrentAddressIpV4().getNetworkId()!=null ) {
-                                discoveredNetwork = new Network();
-                                discoveredNetwork.setAssigned(false);
-                                discoveredNetwork.setId(psInterface.getCurrentAddressIpV4().getNetworkId());
-                                discoveredNetwork.setName(psInterface.getCurrentAddressIpV4().getNetworkName());
-                                networks.add(discoveredNetwork);
+                        this.populateNetworkAddresses(psInterface.getCurrentAddressIpV4(),recentIps,
+                                defaultScannerName,defaultScannerLocation,sensorMap,psInterface.getMacAddress(),
+                                networks);
+                        this.populateNetworkAddresses(psInterface.getCurrentAddressIpV6(),recentIps,
+                                defaultScannerName,defaultScannerLocation,sensorMap,psInterface.getMacAddress(),networks);
+                        if(psInterface.getPreviousAddresses()!=null &&
+                                !CollectionUtils.isEmpty(psInterface.getPreviousAddresses())) {
+                            for (Map.Entry<String, AddressTuple> addressTupleEntry :
+                                    psInterface.getPreviousAddresses().entrySet()) {
+                                if (addressTupleEntry != null &&
+                                        StringUtils.hasLength(addressTupleEntry.getValue().getAddress()) &&
+                                        (addressTupleEntry.getValue().getIsReleased() == null ||
+                                                !addressTupleEntry.getValue().getIsReleased())) {
+                                    this.populateNetworkAddresses(addressTupleEntry.getValue(),recentIps,
+                                            defaultScannerName,defaultScannerLocation,sensorMap,psInterface.getMacAddress(),networks);
+                                }
                             }
                         }
                     }
@@ -402,5 +401,30 @@ public class AssetActivationServiceImpl implements AssetActivationService {
           }
       }
        return defaultNetwork==null?(new ArrayList<Network>(assignedNetworks).get(0)):defaultNetwork;
+    }
+    public void populateNetworkAddresses(AddressTuple addressTuple,
+                                         SortedMap<RecentAddress, RecentAddress> recentIps,
+                                         String defaultScannerName,String defaultScannerLocation,
+                                         Map<String,AssetMigrate> sensorMap,String macAddress,
+                                         Set<Network> networks){
+        if(addressTuple!=null &&
+                StringUtils.hasLength(addressTuple.getAddress())) {
+            RecentAddress recentAddress = new RecentAddress();
+            recentAddress.setAddress(addressTuple.getAddress());
+            recentAddress.setLastseen(addressTuple.getLastSeen());
+            AssetMigrate sensorInfo = sensorMap.get(macAddress == null ?
+                    addressTuple.getAddress() : macAddress);
+            recentAddress.setSensorName(sensorInfo != null ? sensorInfo.getScannerName() : defaultScannerName);
+            recentAddress.setSensorLocation(sensorInfo != null ? sensorInfo.getLocation() : defaultScannerLocation);
+            recentIps.put(recentAddress, recentAddress);
+            if (addressTuple.getNetworkId() != null) {
+                Network discoveredNetwork = new Network();
+                discoveredNetwork.setAssigned(false);
+                discoveredNetwork.setId(addressTuple.getNetworkId());
+                discoveredNetwork.setName(addressTuple.getNetworkName());
+                networks.add(discoveredNetwork);
+            }
+
+        }
     }
 }
