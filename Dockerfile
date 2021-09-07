@@ -15,7 +15,7 @@ It is responsible for providing the APIs needed to access the ITAM Passive scan 
 
 #Build Time arguments
 #----------------------------------
-ARG SERVICE_JAR=itam-ps-api-service-*.jar
+ARG SERVICE_JAR=./target/itam-ps-api-service-*.jar
 ARG STARTUP_SCRIPT=run_itam_ps_api_service.sh
 ARG CONFIG_FILE=0
 ARG CONFIG_DIR=/tmp/config/
