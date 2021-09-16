@@ -2,8 +2,8 @@ groups:
   - name: ITAMPS Alerts
     rules:
       - alert: EsExecutionExceptionAlert
-        expr: es_execution_exception_count_total > 5
-        for: 5m
+        expr: sum(increase(es_execution_exception_count_total[15m]))>=5
+        for: 15m
         labels:
           severity: warning
           service: "itam-ps-api-service"
@@ -12,8 +12,8 @@ groups:
           description: "Exception Occurred while Execution of ES in itam-ps-api-service {{ $value }}"
 
       - alert: CacheExecutionExceptionAlert
-        expr: cache_execution_exception_count_total > 5
-        for: 5m
+        expr: sum(increase(cache_execution_exception_count_total[15m]))>=5
+        for: 15m
         labels:
           severity: warning
           service: "itam-ps-api-service"
@@ -22,8 +22,8 @@ groups:
           description: "Exception Occurred while fetching record from Cache in itam-ps-api-service {{ $value }}"
 
       - alert: CassandraQueryExecutionExceptionAlert
-        expr: cass_execution_exception_tagged_count_total > 5
-        for: 5m
+        expr: sum(increase(cass_execution_exception_tagged_count_total[15m]))>=5
+        for: 15m
         labels:
           severity: warning
           service: "itam-ps-api-service"
@@ -53,10 +53,20 @@ groups:
 
       - alert: itam-ps-api-service-HighSystemCPUUsage
         expr: sum (system_cpu_usage{kubernetes_namespace="itamps",service="itam-ps-api-service"}) by(instance) * 100 >=70
-        for: 5m
+        for: 15m
         labels:
           severity: critical
           service: "itam-ps-api-service"
         annotations:
           summary: "High System CPU usage = {{ $value | printf \"%.2f\"  }}% for an instance of itam-ps-api-service running on {{ $labels.instance }}"
+
+      - alert: PortalBOApiFailedException
+        expr: sum(increase(portal_bo_api_execution_exception_count[15m]))>=5
+        for: 15m
+        labels:
+          severity: critical
+          service: "itam-ps-api-service"
+        annotations:
+          summary: "Portal BO Api call Exception in itam-ps-api-service"
+          description: "Exception Occurred while calling the portal BO Api from itam-ps-api-service {{ $value }}"
 

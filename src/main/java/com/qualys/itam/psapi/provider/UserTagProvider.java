@@ -2,6 +2,7 @@ package com.qualys.itam.psapi.provider;
 import com.qualys.itam.cache.config.CacheConfiguration;
 import com.qualys.itam.psapi.cache.UserTagCache;
 import com.qualys.itam.psapi.config.ElasticSearchConfig;
+import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.exception.RetriableException;
 import com.qualys.itam.psapi.exception.ServiceException;
 import lombok.extern.slf4j.Slf4j;
@@ -45,6 +46,9 @@ public class UserTagProvider {
 
     @Autowired
     RestTemplate restTemplate;
+
+    @Autowired
+    ITAMPSApiMonitoringConfig monitoringConfig;
 
     public String getScopedTags(String customerUuid, String userUuid) {
         String tags = String.valueOf(NO_TAGS_ASSIGNED_FILTER_NO_ACCESS);
@@ -92,6 +96,7 @@ public class UserTagProvider {
             scopedTagResponse = this.restTemplate.exchange(url, HttpMethod.GET, httpEntity, UserScopedTagsResponse.class);
             log.info("Response from portal is [{}]", scopedTagResponse);
         } catch (RestClientException e) {
+            monitoringConfig.getPortalBoApiExecExcepionCount().increment();
             log.error("Error while calling Scoped Tags API to fetch scopedTags URL : [{}", url, e);
             throw new ServiceException(FAILED_TO_EXECUTE_TAG_SCOPE_PORTAL_API, "Error in calling Scoped Tags API for customerUuid : " + customerUuid + " userUuid : " + userUuid + " with error : " + e.getMessage());
         }
