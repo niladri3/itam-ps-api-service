@@ -48,7 +48,7 @@ public class UserTagProvider {
     RestTemplate restTemplate;
 
     @Autowired
-    ITAMPSApiMonitoringConfig monitoringConfig;
+    private ITAMPSApiMonitoringConfig monitoringConfig;
 
     public String getScopedTags(String customerUuid, String userUuid) {
         String tags = String.valueOf(NO_TAGS_ASSIGNED_FILTER_NO_ACCESS);
