@@ -3,7 +3,7 @@ groups:
     rules:
       - alert: EsExecutionExceptionAlert
         expr: sum(increase(es_execution_exception_count_total[15m]))>=5
-        for: 15m
+        for: 5m
         labels:
           severity: warning
           service: "itam-ps-api-service"
@@ -13,7 +13,7 @@ groups:
 
       - alert: CacheExecutionExceptionAlert
         expr: sum(increase(cache_execution_exception_count_total[15m]))>=5
-        for: 15m
+        for: 5m
         labels:
           severity: warning
           service: "itam-ps-api-service"
@@ -23,7 +23,7 @@ groups:
 
       - alert: CassandraQueryExecutionExceptionAlert
         expr: sum(increase(cass_execution_exception_tagged_count_total[15m]))>=5
-        for: 15m
+        for: 5m
         labels:
           severity: warning
           service: "itam-ps-api-service"
@@ -53,7 +53,7 @@ groups:
 
       - alert: itam-ps-api-service-HighSystemCPUUsage
         expr: sum (system_cpu_usage{kubernetes_namespace="itamps",service="itam-ps-api-service"}) by(instance) * 100 >=70
-        for: 15m
+        for: 5m
         labels:
           severity: critical
           service: "itam-ps-api-service"
@@ -61,8 +61,8 @@ groups:
           summary: "High System CPU usage = {{ $value | printf \"%.2f\"  }}% for an instance of itam-ps-api-service running on {{ $labels.instance }}"
 
       - alert: PortalBOApiFailedException
-        expr: sum(increase(portal_bo_api_execution_exception_count[15m]))>=5
-        for: 15m
+        expr: sum(increase(portal_bo_api_execution_exception_count[2m]))>=1
+        for: 1m
         labels:
           severity: critical
           service: "itam-ps-api-service"
