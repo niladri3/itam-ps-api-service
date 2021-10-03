@@ -2,7 +2,7 @@ groups:
   - name: ITAMPS Alerts
     rules:
       - alert: EsExecutionExceptionAlert
-        expr: sum(increase(es_execution_exception_count_total[15m]))>=5
+        expr: es_execution_exception_count_total >=5
         for: 5m
         labels:
           severity: warning
@@ -61,8 +61,8 @@ groups:
           summary: "High System CPU usage = {{ $value | printf \"%.2f\"  }}% for an instance of itam-ps-api-service running on {{ $labels.instance }}"
 
       - alert: PortalBOApiFailedException
-        expr: sum(increase(portal_bo_api_execution_exception_count[2m]))>=1
-        for: 1m
+        expr: portal_bo_api_execution_exception_count_total >=5
+        for: 5m
         labels:
           severity: critical
           service: "itam-ps-api-service"
