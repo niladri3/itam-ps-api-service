@@ -2,4 +2,4 @@ receivers:
   - name: itam-ps-api-service-default
     unique_name: 'itam-ps-api-service-default'
     email_configs:
-      - to: nsingh@qualys.com,sbihade@qualys.com,dkumar@qualys.com,rdara@qualys.com,dupadhye@qualys.com,noc.ops@qualys.com,mkishore@qualys.com,sbande@qualys.com,nisingh@qualys.com,ps-qa@qualys.com
+      - to: nsingh@qualys.com,sbihade@qualys.com,dkumar@qualys.com,rdara@qualys.com,dupadhye@qualys.com,noc.ops@qualys.com,mkishore@qualys.com,sbande@qualys.com,ps-qa@qualys.comnsingh@qualys.com,sbihade@qualys.com,dkumar@qualys.com,rdara@qualys.com,dupadhye@qualys.com,noc.ops@qualys.com,mkishore@qualys.com,sbande@qualys.com,ps-qa@qualys.com

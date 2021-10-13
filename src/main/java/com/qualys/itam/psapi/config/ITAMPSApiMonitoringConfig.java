@@ -233,6 +233,10 @@ public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
     @MetricName(name = "cache_execution_exception_count")
     public Counter cacheExceptionCounter;
 
+    //Portal API Service exception
+    @MetricName(name = "portal_bo_api_execution_exception_count")
+    public Counter portalBoApiExecExcepionCount;
+
     // Timer and Tagged Timer of ProcessingTime for ES -----------------------------------------------
     @MetricName(name = "es_processing_timer", tagName = "groupByAttribute")
     public TaggedTimer esProcessingTagTimer;
