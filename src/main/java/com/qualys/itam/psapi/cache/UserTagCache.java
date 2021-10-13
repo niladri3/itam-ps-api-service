@@ -3,6 +3,7 @@ package com.qualys.itam.psapi.cache;
 import com.qualys.itam.cache.caches.KeyValueCache;
 import com.qualys.itam.cache.config.CacheConfiguration;
 import com.qualys.libraries.dynomite.client.DynomiteClient;
+import com.qualys.platform.client.commands.Command;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -24,8 +25,8 @@ public class UserTagCache extends KeyValueCache {
     private final String USER_SCOPED_TAG_PREFIX = APP_PREFIX + CACHE_KEY_SEPARATOR + "USER_TAG" + CACHE_KEY_SEPARATOR;
 
     @Autowired
-    public UserTagCache(DynomiteClient dynomiteClient, CacheConfiguration cacheConfiguration) {
-        super(dynomiteClient, cacheConfiguration);
+    public UserTagCache(Command command, CacheConfiguration cacheConfiguration) {
+        super(command, cacheConfiguration);
     }
     
     @Override
