@@ -1,23 +1,27 @@
 topology:
-    - rackName: rack01
-      isLocalRack: true
-      dynomitePort: 50172
-      hosts:
-          - hostname: qredis01.p09.eng.in03.qualys.com
-            token: 2147483647
-          - hostname: qredis03.p09.eng.in03.qualys.com
-            token: 4294967294
-    - rackName: rack02
-      dynomitePort: 50172
-      hosts:
-          - hostname: qredis02.p09.eng.in03.qualys.com
-            token: 2147483647
-          - hostname: qredis04.p09.eng.in03.qualys.com
-            token: 4294967294
+  - rackName: rack01
+    isLocalRack: true
+    dynomitePort: 50172
+    hosts:
+      - hostname: qredis01
+        token: 1431655765
+      - hostname: qredis03
+        token: 2863311530
+      - hostname: qredis05
+        token: 4294967295
+  - rackName: rack02
+    dynomitePort: 50172
+    hosts:
+      - hostname: qredis02
+        token: 1431655765
+      - hostname: qredis04
+        token: 2863311530
+      - hostname: qredis06
+        token: 4294967295
 
 configuration:
   appName: "itam"
-  clusterName: "itam-cluster"
+  clusterName: "itam_ps_api_cluster"
   maxConnsPerHost: 2
   maxTimeoutWhenExhausted: 20000
   maxFailoverCount: 3
@@ -33,8 +37,12 @@ configuration:
   metrics:
     reportingIntervalSecs: 60
     reporters:
-      - type: GRAPHITE
-        name: itam
-        reportingIntervalSecs: 60
-        prefix: itam/dynomite
-        address: gmonrelay:2003
+      - type: PROMETHEUS
+        name: itamps
+        prefix: itam_ps_api_service
+# flag to switch old dynomite and new native cluster, make true to switch to native cluster
+#default value is false
+redisClusterEnable: false
+
+redisCluster:
+  clientName: itam_ps_api_cluster
