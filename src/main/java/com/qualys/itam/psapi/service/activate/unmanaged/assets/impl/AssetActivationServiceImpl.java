@@ -380,7 +380,7 @@ public class AssetActivationServiceImpl implements AssetActivationService {
         AssetDocument assetDocument=new AssetDocument();
         assetDocument.setCustomerUUID(customerUUID);
         assetDocument.setAssetUUID(assetUUID);
-        assetDocument.setActivatedForModules(activatedForModules);
+       // assetDocument.setActivatedForModules(activatedForModules);
 
         this.indexingClient.publishUpdateEvent(customerIndexProvider.getCustomerIndexName(customerUUID),
                 indexingClient.getAssetDocumentType(),assetDocument,

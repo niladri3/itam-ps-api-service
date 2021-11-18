@@ -1,9 +1,6 @@
 package com.qualys.itam.psapi;
 
 import com.qualys.itam.cache.config.CacheApplicationStarter;
-import com.qualys.itam.datastore.cassandra.provider.CloudViewCustomerProvider;
-import com.qualys.itam.datastore.cassandra.provider.CustomerIndexProvider;
-import com.qualys.itam.datastore.cassandra.provider.CustomerProvider;
 import com.qualys.itam.kafka.config.ApplicationStarter;
 import com.qualys.itam.kafka.config.KafkaInitializer;
 import com.qualys.itam.ps.common.cache.config.PSCacheApplicationStarter;
@@ -16,7 +13,6 @@ import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -35,8 +31,7 @@ import java.io.FileOutputStream;
 @EnableConfigurationProperties
 @SpringBootApplication
 @ComponentScan(basePackages = { "com.qualys" },
-        excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, value ={CustomerProvider.class, CloudViewCustomerProvider.class,
-                CustomerIndexProvider.class,CacheApplicationStarter.class, ServiceApplicationStarter.class, PSCacheApplicationStarter.class,
+        excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, value ={CacheApplicationStarter.class, ServiceApplicationStarter.class, PSCacheApplicationStarter.class,
                 ITAMDatastoreApplicationStarter.class,ApplicationStarter.class}))
 public class ITAMPSAPIServiceMain {
 
