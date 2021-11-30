@@ -19,8 +19,8 @@
     <properties>
 
         <!-- Project Level Properties-->
-        <application.version>1.0.0.0</application.version>
-        <release.number>SNAPSHOT</release.number>
+        <application.version>0.1.0.0</application.version>
+        <release.number>RELEASE</release.number>
         <java.version>1.8</java.version>
 
         <!-- Docker Image Properties -->
@@ -29,7 +29,7 @@
 
         <!-- Platform experimental libraries-es Properties -->
         <libraries-es.version>3.1.0-7</libraries-es.version>
-        <itam.pscommon.version>1.0.0.0-SNAPSHOT</itam.pscommon.version>
+        <itam.pscommon.version>0.1.0.0</itam.pscommon.version>
         <itam.common.version>0.1.0.0</itam.common.version>
 
         <!-- Other Required Properties-->
