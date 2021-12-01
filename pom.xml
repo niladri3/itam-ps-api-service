@@ -87,6 +87,11 @@
             <version>${consul.version}</version>
         </dependency>
         <dependency>
+            <groupId>org.hibernate.validator</groupId>
+            <artifactId>hibernate-validator</artifactId>
+            <version>6.1.7.Final</version>
+        </dependency>
+        <dependency>
             <groupId>com.qualys.itam.ps-common</groupId>
             <artifactId>itam-ps-schema</artifactId>
             <version>${itam.pscommon.version}</version>
