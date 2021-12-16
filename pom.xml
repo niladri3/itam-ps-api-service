@@ -332,11 +332,11 @@
         <plugins>
                <!--  This is the plugin to create bom.xml,
                  it should be commented here while code is pushed -->
-                        <plugin>
+                        <!--<plugin>
                             <groupId>org.cyclonedx</groupId>
                             <artifactId>cyclonedx-maven-plugin</artifactId>
                             <version>2.2.0</version>
-                        </plugin>
+                        </plugin>-->
 
             <!--
             <plugin>
