@@ -45,6 +45,7 @@ elasticsearch:
     static.index.name: itam-ps-idx1-v1
     index.prefix: itam-ps-idx1-v1
     type: psreconciledasset
+    scrollFetchCount: 9999
       
 
 spring-retry:
@@ -112,7 +113,13 @@ ps.api:
   portal:
     base: http://portal-bo.p09.eng.in03.qualys.com
     endpoint:
-      getScopedTags: ${ps.api.portal.base}/portal-backoffice/rest/user/getScopedTags/  
+      getScopedTags: ${ps.api.portal.base}/portal-backoffice/rest/user/getScopedTags/
+      create_system_tag: ${ps.api.portal.base}/portal-backoffice/rest/tags/process/systemRootTag
+  customer:
+    migration:
+      status:
+        ttl: 15768000
+    threadcount: 5
 
 # Spring Multipart configuration
 spring.servlet.multipart.enabled: false

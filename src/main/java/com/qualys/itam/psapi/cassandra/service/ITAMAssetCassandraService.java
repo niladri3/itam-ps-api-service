@@ -52,4 +52,9 @@ public class ITAMAssetCassandraService {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
                 .getAssetAttributes(customerUUID,assetUUID);
     }
+
+    public AssetDetails getAssetDetailsForMigration(String customerUUID, String assetUUID) throws ITAMCassandraException {
+        return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
+                .getAssetAttributes(customerUUID,assetUUID);
+    }
 }

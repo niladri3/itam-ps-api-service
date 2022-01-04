@@ -2,6 +2,7 @@ package com.qualys.itam.psapi.webservice;
 
 import com.codahale.metrics.Timer;
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
+import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.service.ElasticSearchService;
@@ -12,6 +13,7 @@ import com.qualys.itam.psapi.model.Cassandra.*;
 import com.qualys.itam.psapi.model.elasticsearch.ITAMPSAssetSearchResult;
 import com.qualys.itam.psapi.model.elasticsearch.ScannerInfo;
 import com.qualys.itam.psapi.response.*;
+import com.qualys.itam.psapi.response.migration.MigrationResponse;
 import com.qualys.itam.psapi.service.Constants;
 import com.qualys.itam.psapi.service.DatastoreService;
 import com.qualys.itam.psapi.util.CollectionUtils;
@@ -53,6 +55,9 @@ public class ITAMPSAssetResource {
 
     @Autowired
     ElasticSearchService elasticSearchService;
+
+    @Autowired
+    ElasticSearchConfig esConfig;
 
     private static final String COUNT = "count";
     private static final String BUCKET_COUNT = "bucket-count";
@@ -929,6 +934,46 @@ public class ITAMPSAssetResource {
 
 
         return GenericRESTResponseHandler.generateResponseJSON(assetDetailsForTrafficSummaryResponse,false);
+
+    }
+
+    /*@ApiOperation(value = "Get customerUUID from ES and then fetch details from Cassandra for those assets then write on topic", produces = "application/json", response = Set.class,
+            notes = "This API operation is used to get assetUUID and then fetch details for those assets and publish to kafka topic for ITAM PS data migration to GRC ")
+    @ApiImplicitParams({
+            @ApiImplicitParam(
+                    name = "customerUUID", value = "Customer UUID", required = true,
+                    dataType = "List<String>", paramType = "header")
+    })*/
+
+    @RequestMapping(value = "/initiatemigrationtogrc", method = RequestMethod.GET)
+    public ResponseEntity initiateMigrationForGRC(@RequestHeader("customerUUIDs") List<String> customerUUIDs){
+
+        try{
+            int startPage = 0;
+            int pageLimit = esConfig.getEsQueryScrollSize();
+            for( String customerUUID : customerUUIDs) {
+                log.info("Customer migration started for the customer [{}] ", customerUUID);
+                ITAMPSAssetSearchResponse ITAMPSAssetSearchResponse = datastoreService.initiateMigrationOfAssetsToGRC(customerUUID, null, null, startPage, pageLimit, null, esConfig.getStartDate(), esConfig.getEndDate());
+                log.debug("Details for customerUUID is ", ITAMPSAssetSearchResponse);
+            }
+
+
+        }catch (Exception e){
+             log.error("Error occurred while migrating ITAM PS data to GRC ", e);
+            return new ResponseEntity("Migration is Failed",HttpStatus.BAD_REQUEST);
+        }
+
+        return new ResponseEntity("Migration is successful", HttpStatus.OK);
+    }
+
+    @RequestMapping(value = "/fetchmigrationstatus", method = RequestMethod.GET)
+    public ResponseEntity getMigrationStatus(@RequestHeader("customerUUID") String customerUUID){
+        MigrationResponse migrationResponse = new MigrationResponse();
+        String status = datastoreService.fetchMigrationStatusFromCache(customerUUID);
+
+        migrationResponse.setResponse(status);
+
+        return GenericRESTResponseHandler.generateResponseJSON(migrationResponse,false);
     }
 
 }
