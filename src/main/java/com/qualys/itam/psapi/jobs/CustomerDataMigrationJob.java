@@ -40,7 +40,6 @@ public class CustomerDataMigrationJob extends ITAMJob {
         try {
 
             for (Object ele : migratedDataBatchedList) {
-                log.info("Element is [{}] " , ele);
                 try {
                     customerAssetMigrationService.initiateMigrationToGRC(customerUUID, ele.toString());
                 }catch (Exception e){

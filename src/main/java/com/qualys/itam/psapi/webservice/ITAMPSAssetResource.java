@@ -953,14 +953,17 @@ public class ITAMPSAssetResource {
             int pageLimit = esConfig.getEsQueryScrollSize();
             for( String customerUUID : customerUUIDs) {
                 log.info("Customer migration started for the customer [{}] ", customerUUID);
-                ITAMPSAssetSearchResponse ITAMPSAssetSearchResponse = datastoreService.initiateMigrationOfAssetsToGRC(customerUUID, null, null, startPage, pageLimit, null, esConfig.getStartDate(), esConfig.getEndDate());
-                log.debug("Details for customerUUID is ", ITAMPSAssetSearchResponse);
+                ITAMPSAssetSearchResponse itampsAssetSearchResponse = datastoreService.initiateMigrationOfAssetsToGRC(customerUUID, null, null, startPage, pageLimit, null, esConfig.getStartDate(), esConfig.getEndDate());
+                if(itampsAssetSearchResponse != null) {
+                    log.debug("Details for customerUUID is [{}] and asset count is ", itampsAssetSearchResponse, itampsAssetSearchResponse.getTotalCount());
+                }
             }
 
-
         }catch (Exception e){
+            MigrationResponse migrationResponse = new MigrationResponse();
              log.error("Error occurred while migrating ITAM PS data to GRC ", e);
-            return new ResponseEntity("Migration is Failed",HttpStatus.BAD_REQUEST);
+            migrationResponse.setResponse("Migration Failed due to internal error ");
+             return GenericRESTResponseHandler.generateResponseJSON(migrationResponse,false);
         }
 
         return new ResponseEntity("Migration is successful", HttpStatus.OK);

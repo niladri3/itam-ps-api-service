@@ -39,14 +39,17 @@ public class CustomerAssetMigrationService {
 
     public String initiateMigrationToGRC(String customerUUID, String assetUUID) throws ITAMCassandraException {
    try {
+       log.debug("fetching asset details from cassandra for customer [{}] and asset [{}]", customerUUID, assetUUID);
        AssetDetails assetDetails = fetchAssetDetails(customerUUID, assetUUID);
+       log.debug("Initiating unmanaged tag creation on portal side  for customer [{}] and asset [{}]", customerUUID, assetUUID);
       // List<TagData> tagDataList = ApplicationContextProvider.getApplicationContext().getBean(TaggingService.class).tagAssetAndFetchDetails( customerUUID);
        List<TagData> tagDataList = new ArrayList<>();
+       log.debug("starting assetDetails into proto conversion for customer [{}] and asset [{}]", customerUUID, assetUUID);
        AssetChangeEventProto.AssetChangeEvent assetProto = this.convertToProto( assetDetails , tagDataList);
+       log.debug("writing proto to kafka for customer  [{}] and asset [{}]", customerUUID, assetUUID);
        writeToTopicForMigration(assetUUID, assetProto);
    }catch (Exception e){
        log.error("Error occurred while migrating the asset data to asset feed for customer [{}] error is ", customerUUID, e);
-
     }
 
        return null;
