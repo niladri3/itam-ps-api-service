@@ -159,25 +159,25 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     @Value("${elasticsearch.freeSearchToken:all_fields}")
     protected String freeSearchToken;
 
-    @Value("${ps.api.es.contextTimeOut: 80000}")
+    @Value("${ps.api.es.contextTimeOut:80000}")
     private Long scrollContextTimeOut;
 
-    @Value("${ps.api.cass.batch.size : 1000}")
+    @Value("${ps.api.cass.batch.size:1000}")
     private long cassBatchSize;
 
-    @Value("${ps.api.countdown.latch.timeout : 3600}")
+    @Value("${ps.api.countdown.latch.timeout:3600}")
     private Integer countdownLatchTimeout;
 
-    @Value("${elasticsearch.asset.scrollFetchCount: 9000}")
+    @Value("${elasticsearch.asset.scrollFetchCount:9000}")
     private Integer esQueryScrollSize;
 
-    @Value("${elasticsearch.query.startdate: 1636025873000}")
+    @Value("${elasticsearch.query.startdate:1636025873000}")
     private String startDate;
 
-    @Value("${elasticsearch.query.enddate: 1649072273000}")
+    @Value("${elasticsearch.query.enddate:1649072273000}")
     private String endDate;
 
-    @Value("${elasticsearch.query.contexttime: 3600}")
+    @Value("${elasticsearch.query.contexttime:3600}")
     private Long scrollContextOpenTime;
 
     public static final String TAG_ES_TYPE = "tag";
