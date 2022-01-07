@@ -21,7 +21,7 @@ public class PsAssetDataMigrationToGRCProcessor {
     @Autowired
     private ITAMKafkaProducer itamKafkaProducer;
 
-    private static final String PRODUCER_NAME = "passive-scanner-asset-feed-itam-ps";
+    private static final String PRODUCER_NAME = "passive-scanner-asset-feed-itam-ps-api";
     private static final String ASSET_MIGRATION_TOPIC = "passive-scanner-asset-feed";
 
     @Autowired
