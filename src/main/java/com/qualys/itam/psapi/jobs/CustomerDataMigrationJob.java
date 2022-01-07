@@ -39,18 +39,21 @@ public class CustomerDataMigrationJob extends ITAMJob {
 
         try {
 
+            int count = 0;
             for (Object ele : migratedDataBatchedList) {
                 try {
                     customerAssetMigrationService.initiateMigrationToGRC(customerUUID, ele.toString());
+                    count++;
                 }catch (Exception e){
                     ITAMPSApiConfiguration.CUSTOMER_MIGRATION_FAILURE_COUNT_MAP.get(customerUUID).getAndIncrement();
                 }
 
             }
-            log.info("No of asset successfully migrated for customer [{}] is [{}]",customerUUID,migratedDataBatchedList.size());
-            latch.countDown();
+            log.info("No of asset successfully migrated for customer [{}] is [{}]",customerUUID,count);
         }catch (Exception c){
             log.error("Exception occurred while initiating  migration for customer [{}]  and exception is ", customerUUID,c);
+        }finally {
+            latch.countDown();
         }
 
     }

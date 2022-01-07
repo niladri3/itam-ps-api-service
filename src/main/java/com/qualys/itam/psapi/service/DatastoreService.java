@@ -1,6 +1,5 @@
 package com.qualys.itam.psapi.service;
 
-import com.codahale.metrics.Timer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.qualys.elasticsearch.config.IndexSearchKey;
 import com.qualys.elasticsearch.search.GroupByQuery;
@@ -15,7 +14,6 @@ import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.config.ITAMPSApiConfiguration;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.constants.AssetGroupByAttribute;
-import com.qualys.itam.psapi.constants.MigrationStatusEnum;
 import com.qualys.itam.psapi.elasticsearch.GroupByType;
 import com.qualys.itam.psapi.elasticsearch.code.QQLValidationError;
 import com.qualys.itam.psapi.elasticsearch.response.*;
@@ -191,7 +189,8 @@ public class DatastoreService {
         log.info("Fetching asset UUID's from ES for customerUUID: " + customerUUID + " took " + timeElapsedEs + "ms.");
         ITAMPSApiConfiguration.CUSTOMER_MIGRATION_FAILURE_COUNT_MAP.put(customerUUID,new AtomicLong(0));
         long assetCount = elasticResult.getTotalCount();
-        int totalNoOfBatches =(int) (assetCount / esConfig.getCassBatchSize());
+       // int tempNoOfBatch =  (int)(assetCount % esConfig.getCassBatchSize());
+        int totalNoOfBatches = (int)(assetCount % esConfig.getCassBatchSize() == 0 ? (assetCount / esConfig.getCassBatchSize()) : (assetCount / esConfig.getCassBatchSize()+1)  );
         ExecutorService executorService = Executors.newFixedThreadPool(esConfig.getCustomerMigrationThreadCount());
         CountDownLatch latch = new CountDownLatch(totalNoOfBatches);
         for( long i = 0; i < elasticResult.getTotalCount(); i = i + esConfig.getCassBatchSize()) {
@@ -214,7 +213,17 @@ public class DatastoreService {
             throw e;
         }
 
-        customerMigrationStatusCache.put(customerUUID,COMPLETED.toString(), esConfig.getCustomerMigrationStatusTtl());
+        long failureCount = ITAMPSApiConfiguration.CUSTOMER_MIGRATION_FAILURE_COUNT_MAP.get(customerUUID).get();
+        log.info("total no of assets failed for customer [{}] is [{}] out of [{}]", customerUUID,failureCount, assetCount);
+        long percentfailure = (failureCount/assetCount)*100;
+        //TODO Need to put into the yml file URGENT
+        if(percentfailure <= esConfig.getFailurePercentThreshold()){
+            customerMigrationStatusCache.put(customerUUID,COMPLETED.toString(), esConfig.getCustomerMigrationStatusTtl());
+        }else {
+            customerMigrationStatusCache.put(customerUUID,FAILED.toString(), esConfig.getCustomerMigrationStatusTtl());
+        }
+
+
 
         return  new ITAMPSAssetSearchResponse();
 

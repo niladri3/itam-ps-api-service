@@ -37,19 +37,20 @@ public class CustomerAssetMigrationService {
     @Autowired
     private PsAssetDataMigrationToGRCProcessor psAssetmigrationProcessor;
 
-    public String initiateMigrationToGRC(String customerUUID, String assetUUID) throws ITAMCassandraException {
+    public String initiateMigrationToGRC(String customerUUID, String assetUUID) throws ITAMCassandraException, JsonProcessingException {
    try {
        log.debug("fetching asset details from cassandra for customer [{}] and asset [{}]", customerUUID, assetUUID);
        AssetDetails assetDetails = fetchAssetDetails(customerUUID, assetUUID);
        log.debug("Initiating unmanaged tag creation on portal side  for customer [{}] and asset [{}]", customerUUID, assetUUID);
-      // List<TagData> tagDataList = ApplicationContextProvider.getApplicationContext().getBean(TaggingService.class).tagAssetAndFetchDetails( customerUUID);
-       List<TagData> tagDataList = new ArrayList<>();
+       List<TagData> tagDataList = ApplicationContextProvider.getApplicationContext().getBean(TaggingService.class).tagAssetAndFetchDetails( customerUUID);
+       //List<TagData> tagDataList = new ArrayList<>();
        log.debug("starting assetDetails into proto conversion for customer [{}] and asset [{}]", customerUUID, assetUUID);
        AssetChangeEventProto.AssetChangeEvent assetProto = this.convertToProto( assetDetails , tagDataList);
        log.debug("writing proto to kafka for customer  [{}] and asset [{}]", customerUUID, assetUUID);
        writeToTopicForMigration(assetUUID, assetProto);
    }catch (Exception e){
-       log.error("Error occurred while migrating the asset data to asset feed for customer [{}] error is ", customerUUID, e);
+       log.error("Error occurred while migrating the asset data to asset feed for customer [{}] and asset [{}] error is ", customerUUID,assetUUID, e);
+       throw e;
     }
 
        return null;
@@ -71,9 +72,9 @@ public class CustomerAssetMigrationService {
                 AssetChangeEventProto.AssetChangeEvent.Builder assetChangeEventBuilder = AssetChangeEventProto.AssetChangeEvent
                         .newBuilder();
                 // TODO Need to check with Sachin Milind UPDATE Event is not present here why
-                /*assetChangeEventBuilder.setEventType(AssetChangeEventProto.AssetChangeEvent.EventType.);*/
+                assetChangeEventBuilder.setEventType(AssetChangeEventProto.AssetChangeEvent.EventType.UPSERT);
                 assetChangeEventBuilder.setSourceEventType(AssetChangeEventProto
-                        .AssetChangeEvent.SourceEventType.UPDATE_EVENT);
+                        .AssetChangeEvent.SourceEventType.UPSERT_EVENT);
                 AssetDataProto.AssetData.Builder assetData = assetChangeEventBuilder.getAssetData().toBuilder();
                 PSAsset psAsset = assetDetails.getAsset();
                 AssetProto.AssetAttribute.Builder assetAttribute = this.convertAsset(psAsset);
@@ -86,11 +87,9 @@ public class CustomerAssetMigrationService {
                 NetworkInterfaceProto.NetworkInterfacesAttribute.Builder networkInterfaceAttrBuilder =
                         this.convertInterface(psInterface);
                 assetData.setNetworkInterfacesAttribute(networkInterfaceAttrBuilder);
-                assetData.setNetworkInterfacesAttribute(networkInterfaceAttrBuilder);
 
                 Set<PSPort> psPort = assetDetails.getOpenPorts();
                 PortProto.PortsAttribute.Builder portAttributeBuilder = this.convertOpenPorts(psPort);
-
                 assetData.setPortsAttribute(portAttributeBuilder);
 
                 SourceInfoProto.SourceInfoAttribute.Builder sourceInfoAttributeBuilder = this
@@ -120,6 +119,7 @@ public class CustomerAssetMigrationService {
             }
         }catch (Exception e){
             log.error("Exception occurred while converting asset migration data to proto for customer [{}] and asset [{}], error is ", assetDetails.getCustomerUUID(), assetDetails.getAssetId(),e);
+            throw e;
         }
 
         return assetChangeEvents;
@@ -147,10 +147,10 @@ public class CustomerAssetMigrationService {
         if(assetDetails.getHardware() != null ) {
             BiosInfoProto.BiosInfo.Builder biosInfoBuilder = BiosInfoProto.BiosInfo.newBuilder();
             PSHardware psHardware = assetDetails.getHardware();
-            if (psHardware.getName() != null && psHardware.getName().equalsIgnoreCase("Unknown")) {
+            if (psHardware.getName() != null && !psHardware.getName().equalsIgnoreCase("Unknown")) {
                 String name = psHardware.getName();
                 if (name != null) {
-                    String nameArr[] = name.split(" ");
+                    String nameArr[] = name.split(" ",2);
                     if(nameArr != null && nameArr.length > 0) {
                         if (nameArr.length > 1) {
                             psHardware.setManufacturer(nameArr[0]);
@@ -163,7 +163,7 @@ public class CustomerAssetMigrationService {
             } else {
                 String fullName = psHardware.getFullName();
                 if (fullName != null) {
-                    String fullNameArr[] = fullName.split(" ");
+                    String fullNameArr[] = fullName.split(" ",2);
                     if(fullNameArr != null && fullNameArr.length > 0) {
                         if (fullNameArr.length > 1) {
                             psHardware.setManufacturer(fullNameArr[0]);
@@ -210,7 +210,7 @@ public class CustomerAssetMigrationService {
             if (assetDetails.getOperatingSystem() != null) {
                 PSOperatingSystem psOperatingSystem = assetDetails.getOperatingSystem();
                 String osName = "";
-                if (psOperatingSystem.getName() != null && psOperatingSystem.getName().equalsIgnoreCase("Unknown")) {
+                if (psOperatingSystem.getName() != null && !psOperatingSystem.getName().equalsIgnoreCase("Unknown")) {
                     osName = psOperatingSystem.getName();
                 } else {
                     osName = psOperatingSystem.getFullName();
@@ -228,6 +228,7 @@ public class CustomerAssetMigrationService {
             }
         }catch (Exception e){
             log.error("Error occurred while converting OS details for customer [{}] and asset [{}, error is ] ", assetDetails.getCustomerUUID(), assetDetails.getAssetId(), e);
+            throw e;
         }
 
         return assetAttributeBuilder;
@@ -389,7 +390,7 @@ public class CustomerAssetMigrationService {
         try {
          assetBuilder.setCustomerUuid(psAsset.getCustomerUUID());
          assetBuilder.setAssetUuid(psAsset.getAssetUUID());
-         assetAttributeBuilder.setAttributeAction(AttributeActionProto.AttributeAction.PARTIAL_UPDATE);
+         assetAttributeBuilder.setAttributeAction(AttributeActionProto.AttributeAction.UPDATE);
          assetBuilder.setTrackingMethod(AssetProto.TRACKING_METHOD.PASSIVE_SCANNER);
          assetBuilder.setAddress(ProtoUtility.
                  getPrimitiveField(String.class, psAsset.getAddress()));
@@ -411,19 +412,21 @@ public class CustomerAssetMigrationService {
 
      }catch (Exception e){
        log.error("Error occurred while converting asset data into asset proto, error is  ", e);
+       throw e;
      }
      return assetAttributeBuilder;
 
 
     }
 
-    private String writeToTopicForMigration(String assetUUID, AssetChangeEventProto.AssetChangeEvent assetProto){
+    private String writeToTopicForMigration(String assetUUID, AssetChangeEventProto.AssetChangeEvent assetProto) throws JsonProcessingException {
 
         String str = "";
         try {
            str = psAssetmigrationProcessor.publishToTopic(assetUUID,assetProto);
         } catch (JsonProcessingException e) {
             log.error("Error occurred while publishing migration data to kafka topic 'passive-scanner-asset-feed' , error is ",e);
+            throw e;
         }
         return str;
     }

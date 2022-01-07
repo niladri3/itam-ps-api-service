@@ -38,8 +38,7 @@ public class PsAssetDataMigrationToGRCProcessor {
         if (assetProto != null ) {
 
             try {
-               // parsedString = objectMapper.writeValueAsString(assetProto);
-                log.debug("Publishing feedback   [{}]  for asset [{}] to kafka topic  [{}]", parsedString, assetUUID, ASSET_MIGRATION_TOPIC);
+                log.info("Publishing asset migration data for customer [{}] and  eventUUID [{}]  for asset [{}] to kafka topic  [{}]", assetProto.getCustomerUuid(),assetProto.getEventUuid(), assetUUID, ASSET_MIGRATION_TOPIC);
                 AssetDataMigrationToGRCProducerCallback callback = new AssetDataMigrationToGRCProducerCallback(assetUUID);
 
                 this.itamKafkaProducer.publish(this.PRODUCER_NAME, assetUUID,

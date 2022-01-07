@@ -36,6 +36,7 @@ elasticsearch:
     enabled: true
   cluster:
     name: qelsitam_eng_sjc01_p10
+
     
   index:
     name: itam-ps-idx1-v1
@@ -122,6 +123,10 @@ ps.api:
       status:
         ttl: 15768000
     threadcount: 5
+    failure:
+      threshold: 2
+
+
 
 # Spring Multipart configuration
 spring.servlet.multipart.enabled: false

@@ -180,6 +180,11 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     @Value("${elasticsearch.query.contexttime:3600}")
     private Long scrollContextOpenTime;
 
+    @Value("${ps.api.customer.migration.failure.threshold:2}")
+    private Long failurePercentThreshold;
+
+
+
     public static final String TAG_ES_TYPE = "tag";
     public static final String TAG_CUSTOMERUUID_FIELD = "customerUuid";
     private static final String TAG_ES_INDEX = "itam-tag-idx1-v1";
