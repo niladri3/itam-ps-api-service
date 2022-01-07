@@ -36,8 +36,11 @@ elasticsearch:
     enabled: true
   cluster:
     name: qelsitam_eng_sjc01_p10
+  query:
+    startdate: 1638873485000
+    enddate: 1649072273000
 
-    
+
   index:
     name: itam-ps-idx1-v1
     type: psreconciledasset
