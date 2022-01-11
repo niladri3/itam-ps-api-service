@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Component
 @Scope("prototype")
@@ -26,30 +27,33 @@ public class CustomerDataMigrationJob extends ITAMJob {
     private List<Object> migratedDataBatchedList = new ArrayList<>();
     private String customerUUID = "";
     private CountDownLatch latch;
+    AtomicInteger count ;
+    AtomicInteger cassMissAtomicCount;
 
     @Override
     public void init(Map<String, Object> map) throws ITAMException {
        this.migratedDataBatchedList =  (List<Object>)map.get("list");
        this.customerUUID = (String)map.get("customerUUID");
        this.latch = (CountDownLatch) map.get("latch");
+       this.count = (AtomicInteger) map.get("atomicCount");
+       this.cassMissAtomicCount = (AtomicInteger) map.get("cassMissAtomicCount");
     }
 
     @Override
     public void execute() {
 
         try {
-
-            int count = 0;
             for (Object ele : migratedDataBatchedList) {
                 try {
-                    customerAssetMigrationService.initiateMigrationToGRC(customerUUID, ele.toString());
-                    count++;
+                    customerAssetMigrationService.initiateMigrationToGRC(customerUUID, ele.toString(), cassMissAtomicCount);
+                    count.getAndIncrement();
                 }catch (Exception e){
                     ITAMPSApiConfiguration.CUSTOMER_MIGRATION_FAILURE_COUNT_MAP.get(customerUUID).getAndIncrement();
                 }
 
             }
-            log.info("No of asset successfully migrated for customer [{}] is [{}]",customerUUID,count);
+            log.info("No of assets successfully migrated for customer [{}] is [{}]",customerUUID,count.intValue()-cassMissAtomicCount.intValue());
+            log.info("No of assets missing in cassandra  for customer [{}] is [{}]",customerUUID,cassMissAtomicCount);
         }catch (Exception c){
             log.error("Exception occurred while initiating  migration for customer [{}]  and exception is ", customerUUID,c);
         }finally {

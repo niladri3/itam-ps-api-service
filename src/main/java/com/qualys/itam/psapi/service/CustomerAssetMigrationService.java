@@ -1,14 +1,10 @@
 package com.qualys.itam.psapi.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.qualys.itam.ps.common.pojo.EventChangeType;
-import com.qualys.itam.ps.common.pojo.ReconciledData;
 import com.qualys.itam.ps.common.pojo.TagData;
 import com.qualys.itam.ps.common.schema.datastax.enums.Level;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
 import com.qualys.itam.ps.common.schema.datastax.udts.*;
-import com.qualys.itam.ps.common.schema.es.Asset;
-import com.qualys.itam.ps.common.schema.es.OperatingSystem;
 import com.qualys.itam.ps.utils.ProtoUtility;
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.cassandra.service.ITAMAssetCassandraService;
@@ -23,6 +19,8 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 @Slf4j
@@ -37,10 +35,15 @@ public class CustomerAssetMigrationService {
     @Autowired
     private PsAssetDataMigrationToGRCProcessor psAssetmigrationProcessor;
 
-    public String initiateMigrationToGRC(String customerUUID, String assetUUID) throws ITAMCassandraException, JsonProcessingException {
+    public String initiateMigrationToGRC(String customerUUID, String assetUUID, AtomicInteger cassMissCount) throws ITAMCassandraException, JsonProcessingException {
    try {
        log.debug("fetching asset details from cassandra for customer [{}] and asset [{}]", customerUUID, assetUUID);
        AssetDetails assetDetails = fetchAssetDetails(customerUUID, assetUUID);
+
+       if(assetDetails == null){
+           cassMissCount.getAndIncrement();
+          // log.info("Count of assets not present in cassandra  for customer [{}] is [{}]",customerUUID,cassMissCount);
+       }
        log.debug("Initiating unmanaged tag creation on portal side  for customer [{}] and asset [{}]", customerUUID, assetUUID);
        List<TagData> tagDataList = ApplicationContextProvider.getApplicationContext().getBean(TaggingService.class).tagAssetAndFetchDetails( customerUUID);
        //List<TagData> tagDataList = new ArrayList<>();
@@ -249,8 +252,10 @@ public class CustomerAssetMigrationService {
                                 assetDetails.getInventory().getCreated()));
                 psSourceInfo.setLastSeen(ProtoUtility.
                         getPrimitiveField(Long.class, assetDetails.getInventory().getLastUpdated()));
-                psSourceInfo.setScannerName(assetDetails.getInventory().getScannerName());
-                psSourceInfo.setScannerLocation(assetDetails.getInventory().getLastLocation());
+                psSourceInfo.setScannerName(ProtoUtility.
+                        getPrimitiveField(String.class,assetDetails.getInventory().getScannerName()));
+                psSourceInfo.setScannerLocation(ProtoUtility.
+                        getPrimitiveField(String.class,assetDetails.getInventory().getLastLocation()));
                 sourceInfoAttributeBuilder.setAttributeAction(AttributeActionProto.AttributeAction.UPDATE);
              }
             psSourceInfo.setLeid(ProtoUtility.

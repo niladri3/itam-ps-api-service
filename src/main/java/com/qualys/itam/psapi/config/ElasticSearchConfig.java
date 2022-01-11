@@ -171,10 +171,10 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     @Value("${elasticsearch.asset.scrollFetchCount:9000}")
     private Integer esQueryScrollSize;
 
-    @Value("${elasticsearch.query.startdate:1636025873000}")
+    @Value("${elasticsearch.query.startdate:}")
     private String startDate;
 
-    @Value("${elasticsearch.query.enddate:1649072273000}")
+    @Value("${elasticsearch.query.enddate:}")
     private String endDate;
 
     @Value("${elasticsearch.query.contexttime:3600}")

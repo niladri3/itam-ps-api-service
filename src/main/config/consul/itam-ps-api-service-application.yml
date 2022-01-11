@@ -37,8 +37,8 @@ elasticsearch:
   cluster:
     name: qelsitam_eng_sjc01_p10
   query:
-    startdate: 1638873485000
-    enddate: 1649072273000
+    startdate:
+    enddate:
 
 
   index:
@@ -125,7 +125,7 @@ ps.api:
     migration:
       status:
         ttl: 15768000
-    threadcount: 5
+      thread.count: 5
     failure:
       threshold: 2
 
