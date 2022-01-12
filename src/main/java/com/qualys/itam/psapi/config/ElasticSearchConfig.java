@@ -128,7 +128,7 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     private int customerMigrationStatusTtl;
 
     @Getter
-    @Value("${ps.api.customer.migration.threadcount:5}")
+    @Value("${ps.api.customer.migration.thread.count:5}")
     private int customerMigrationThreadCount;
 
     @Getter

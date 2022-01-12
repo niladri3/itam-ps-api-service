@@ -37,8 +37,8 @@ elasticsearch:
   cluster:
     name: qelsitam_eng_sjc01_p10
   query:
-    startdate:
-    enddate:
+    startdate: 1639309273000
+    enddate: 1641987673000
 
 
   index:

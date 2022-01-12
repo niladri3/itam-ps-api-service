@@ -183,27 +183,11 @@ public class DatastoreService {
          */
         Boolean useScroll = true;
         ESAssetIdsSearchResult elasticResult = itamAssetElasticSearchService.paginationSearchForAssetIds(customerUUID, userUUID, filterQuery, pageNumber, pageSize, sort, startDate, endDate,useScroll);
-        //ESAssetIdsSearchResult elasticResult = new ESAssetIdsSearchResult();
-        /*elasticResult.getIds().add("53579d6b-0e03-40d0-bfed-ccae726a34f");
-        elasticResult.getIds().add("53579d6b-0e03-40d0-bfed-ccae726a34");
-        elasticResult.getIds().add("53579d6b-0e03-40d0-bfed-ccae726a3");
-        elasticResult.getIds().add("53579d6b-0e03-40d0-bfed-ccae726a");
-        elasticResult.getIds().add("53579d6b-0e03-40d0-bfed-ccae726");
-        elasticResult.getIds().add("53579d6b-0e03-40d0-bfed-cca");
-        elasticResult.getIds().add("53579d6b-0e03-40d0-bfed-ccae");
-        //elasticResult.getCount().put("973a7d56-d8c5-e4ae-83de-c902164fa303", 1L);
-        long totalTempCnt = elasticResult.getTotalCount();
-        elasticResult.setTotalCount(totalTempCnt+7);*/
         Instant endESTime = Instant.now();
         long timeElapsedEs = Duration.between(startESTime, endESTime).toMillis();
         log.info("Fetching asset UUID's from ES for customerUUID: " + customerUUID + " took " + timeElapsedEs + "ms.");
         ITAMPSApiConfiguration.CUSTOMER_MIGRATION_FAILURE_COUNT_MAP.put(customerUUID,new AtomicLong(0));
         long assetCount = elasticResult.getTotalCount();
-
-        /*for( String assetUUID : elasticResult.getIds()) {
-            customerAssetMigrationService.initiateMigrationToGRC(customerUUID, assetUUID);
-        }*/
-       // int tempNoOfBatch =  (int)(assetCount % esConfig.getCassBatchSize());
         int totalNoOfBatches = (int)(assetCount % esConfig.getCassBatchSize() == 0 ? (assetCount / esConfig.getCassBatchSize()) : (assetCount / esConfig.getCassBatchSize()+1)  );
         ExecutorService executorService = Executors.newFixedThreadPool(esConfig.getCustomerMigrationThreadCount());
         CountDownLatch latch = new CountDownLatch(totalNoOfBatches);

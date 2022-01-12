@@ -20,7 +20,6 @@ import org.springframework.util.StringUtils;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 @Slf4j
@@ -28,9 +27,6 @@ public class CustomerAssetMigrationService {
 
     @Autowired
     private ITAMAssetCassandraService itamAssetCassandraService;
-
-    @Autowired
-    private TaggingService taggingService;
 
     @Autowired
     private PsAssetDataMigrationToGRCProcessor psAssetmigrationProcessor;
@@ -42,11 +38,9 @@ public class CustomerAssetMigrationService {
 
        if(assetDetails == null){
            cassMissCount.getAndIncrement();
-          // log.info("Count of assets not present in cassandra  for customer [{}] is [{}]",customerUUID,cassMissCount);
        }
        log.debug("Initiating unmanaged tag creation on portal side  for customer [{}] and asset [{}]", customerUUID, assetUUID);
        List<TagData> tagDataList = ApplicationContextProvider.getApplicationContext().getBean(TaggingService.class).tagAssetAndFetchDetails( customerUUID);
-       //List<TagData> tagDataList = new ArrayList<>();
        log.debug("starting assetDetails into proto conversion for customer [{}] and asset [{}]", customerUUID, assetUUID);
        AssetChangeEventProto.AssetChangeEvent assetProto = this.convertToProto( assetDetails , tagDataList);
        log.debug("writing proto to kafka for customer  [{}] and asset [{}]", customerUUID, assetUUID);
@@ -268,42 +262,12 @@ public class CustomerAssetMigrationService {
                         getPrimitiveField(String.class, assetDetails.getAsset().getMacAddress()));
             }
 
-           // this.buildICSSpecificAttributes(assetDetails,psSourceInfo);
 
             sourceInfoBuilder.setAssetSourceInfoPs(psSourceInfo);
             sourceInfoAttributeBuilder.setSourceInfo(sourceInfoBuilder);
 
 
         return sourceInfoAttributeBuilder;
-    }
-
-
-    public void buildICSSpecificAttributes(AssetDetails assetDetails,
-                                           AssetSourceInfoPsProto.AssetSourceInfoPs.Builder psSourceInfoBuilder){
-        /*psSourceInfoBuilder.setLeid(assetDetails.getLeId());
-        ReconciledData.ICSAttributes icsAttributes= assetDetails.getIcsAttributes();
-        if(icsAttributes!=null){
-            psSourceInfoBuilder.setLeid(icsAttributes.getLeId());
-            psSourceInfoBuilder.addAllSubscription(icsAttributes.getSubscriptions());
-            psSourceInfoBuilder.setRackNumber(icsAttributes.getRackNo());
-            psSourceInfoBuilder.setSlotNumber(icsAttributes.getSlotNo());
-            psSourceInfoBuilder.setRelationship(icsAttributes.getRelationship());
-            psSourceInfoBuilder.setOperatingSystemName(icsAttributes.getOperatingSystem());
-            psSourceInfoBuilder.setDeviceBrandName(icsAttributes.getDeviceBrandName());
-            psSourceInfoBuilder.setDeviceModelName(icsAttributes.getDeviceModelName());
-            psSourceInfoBuilder.setFirmwareVersion(icsAttributes.getFirmwareVersion());
-            psSourceInfoBuilder.setProtocol(icsAttributes.getProtocol());
-            psSourceInfoBuilder.setOrderId(icsAttributes.getOrderId());
-            psSourceInfoBuilder.setVendorId(icsAttributes.getVendorId());
-            psSourceInfoBuilder.setVendorName(icsAttributes.getVendorName());
-            psSourceInfoBuilder.setDeviceType(icsAttributes.getDeviceType());
-            psSourceInfoBuilder.setCookedUp(icsAttributes.getCookedUp());
-            psSourceInfoBuilder.setUnitAddress(icsAttributes.getUnitAddress());
-            psSourceInfoBuilder.setUniqueIdentifier(icsAttributes.getUniqueIdentifier());
-            psSourceInfoBuilder.setFirmwareVersion(icsAttributes.getFirmwareVersion());
-            psSourceInfoBuilder.setBootVersion(icsAttributes.getBootVersion());
-            psSourceInfoBuilder.setBootPatch(icsAttributes.getBootPatch());
-        }*/
     }
 
 
