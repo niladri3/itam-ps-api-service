@@ -38,13 +38,14 @@ public class CustomerAssetMigrationService {
 
        if(assetDetails == null){
            cassMissCount.getAndIncrement();
+       }else {
+           log.debug("Initiating unmanaged tag creation on portal side  for customer [{}] and asset [{}]", customerUUID, assetUUID);
+           List<TagData> tagDataList = ApplicationContextProvider.getApplicationContext().getBean(TaggingService.class).tagAssetAndFetchDetails(customerUUID);
+           log.debug("starting assetDetails into proto conversion for customer [{}] and asset [{}]", customerUUID, assetUUID);
+           AssetChangeEventProto.AssetChangeEvent assetProto = this.convertToProto(assetDetails, tagDataList);
+           log.debug("writing proto to kafka for customer  [{}] and asset [{}]", customerUUID, assetUUID);
+           writeToTopicForMigration(assetUUID, assetProto);
        }
-       log.debug("Initiating unmanaged tag creation on portal side  for customer [{}] and asset [{}]", customerUUID, assetUUID);
-       List<TagData> tagDataList = ApplicationContextProvider.getApplicationContext().getBean(TaggingService.class).tagAssetAndFetchDetails( customerUUID);
-       log.debug("starting assetDetails into proto conversion for customer [{}] and asset [{}]", customerUUID, assetUUID);
-       AssetChangeEventProto.AssetChangeEvent assetProto = this.convertToProto( assetDetails , tagDataList);
-       log.debug("writing proto to kafka for customer  [{}] and asset [{}]", customerUUID, assetUUID);
-       writeToTopicForMigration(assetUUID, assetProto);
    }catch (Exception e){
        log.error("Error occurred while migrating the asset data to asset feed for customer [{}] and asset [{}] error is ", customerUUID,assetUUID, e);
        throw e;

@@ -32,6 +32,8 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -953,7 +955,11 @@ public class ITAMPSAssetResource {
             int pageLimit = esConfig.getEsQueryScrollSize();
             for( String customerUUID : customerUUIDs) {
                 log.info("Customer migration started for the customer [{}] ", customerUUID);
+                Instant currTime = Instant.now();
                 ITAMPSAssetSearchResponse itampsAssetSearchResponse = datastoreService.initiateMigrationOfAssetsToGRC(customerUUID, null, null, startPage, pageLimit, null, esConfig.getStartDate(), esConfig.getEndDate());
+                Instant currSecTime = Instant.now();
+                long timeElapsed = Duration.between(currTime,currSecTime).toMillis();
+                log.info("Time taken to migrate customer [{}] is [{}]",customerUUID,timeElapsed+ " ms");
                 if(itampsAssetSearchResponse != null) {
                     log.debug("Details for customerUUID is [{}] and asset count is ", itampsAssetSearchResponse, itampsAssetSearchResponse.getTotalCount());
                 }
