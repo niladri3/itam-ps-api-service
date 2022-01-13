@@ -28,7 +28,7 @@
         <!-- <docker.image.prefix>qualys</docker.image.prefix> -->
 
         <!-- Platform experimental libraries-es Properties -->
-        <libraries-es.version>3.1.0-7</libraries-es.version>
+        <libraries-es.version>3.2.0-4</libraries-es.version>
         <itam.pscommon.version>1.4.1.0</itam.pscommon.version>
         <itam.common.version>1.4.1.0</itam.common.version>
 
