@@ -3,6 +3,7 @@ package com.qualys.itam.psapi.repository;
 import com.datastax.driver.core.PreparedStatement;
 import com.datastax.driver.core.querybuilder.Update;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
+import com.qualys.itam.ps.common.schema.es.Asset;
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.exception.ITAMDatabaseException;
 
@@ -34,6 +35,8 @@ public interface PSAssetDetailsRepository  {
     */
 
     AssetDetails getAssetAttributes(String customerUUID, String assetUUID) throws ITAMCassandraException;
+
+    AssetDetails getAssetDetailsForMigration(String customerUUID , String assetUUID) throws ITAMCassandraException;
 
     AssetDetails getAssetDetailsForTrafficSummary(String customerUUID, String assetUUID) throws ITAMCassandraException;
     AssetDetails getAssetActivationDetails(String customerUUID, String assetUUID) throws ITAMCassandraException;

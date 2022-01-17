@@ -131,6 +131,19 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
     }
 
     @Override
+    public AssetDetails getAssetDetailsForMigration(String customerUUID, String assetUUID) throws ITAMCassandraException {
+        try{
+
+            return assetDetailsAccessor.getAssetDetails(customerUUID,assetUUID).one();
+
+        }catch (Exception e){
+            log.error("Error while fetching asset details for migration for customer [{}] and asset [{}] and error is ",customerUUID,assetUUID,e);
+            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION,e);
+        }
+
+    }
+
+    @Override
     public AssetDetails getAssetDetailsForTrafficSummary(String customerUUID, String assetUUID) throws ITAMCassandraException {
         try {
             return assetDetailsAccessor.getAssetDetailsForTrafficSummary(customerUUID,assetUUID).one();

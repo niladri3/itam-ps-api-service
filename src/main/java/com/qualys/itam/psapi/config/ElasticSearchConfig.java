@@ -124,8 +124,20 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     private int scopedTagsTtl;
 
     @Getter
+    @Value("${ps.api.customer.migration.status.ttl:15768000}")
+    private int customerMigrationStatusTtl;
+
+    @Getter
+    @Value("${ps.api.customer.migration.thread.count:5}")
+    private int customerMigrationThreadCount;
+
+    @Getter
     @Value("${ps.api.portal.endpoint.getScopedTags:portal-backoffice/rest/user/getScopedTags/'}")
     private String getScopedTagsAPI;
+
+    @Getter
+    @Value("${ps.api.portal.endpoint.create_system_tag}")
+    private String portalBoSysTagCreationEndpoint;
 
     @Getter
     @Value("${itamps-portal-bo-user:na}")
@@ -146,6 +158,32 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
 
     @Value("${elasticsearch.freeSearchToken:all_fields}")
     protected String freeSearchToken;
+
+    @Value("${ps.api.es.contextTimeOut:80000}")
+    private Long scrollContextTimeOut;
+
+    @Value("${ps.api.cass.batch.size:1000}")
+    private long cassBatchSize;
+
+    @Value("${ps.api.countdown.latch.timeout:3600}")
+    private Integer countdownLatchTimeout;
+
+    @Value("${elasticsearch.asset.scrollFetchCount:9000}")
+    private Integer esQueryScrollSize;
+
+    @Value("${elasticsearch.query.startdate:}")
+    private String startDate;
+
+    @Value("${elasticsearch.query.enddate:}")
+    private String endDate;
+
+    @Value("${elasticsearch.query.contexttime:3600}")
+    private Long scrollContextOpenTime;
+
+    @Value("${ps.api.customer.migration.failure.threshold:2}")
+    private Long failurePercentThreshold;
+
+
 
     public static final String TAG_ES_TYPE = "tag";
     public static final String TAG_CUSTOMERUUID_FIELD = "customerUuid";

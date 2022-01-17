@@ -33,6 +33,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.ArrayUtils;
 import org.elasticsearch.action.search.SearchRequestBuilder;
 import org.elasticsearch.action.search.SearchResponse;
+import org.elasticsearch.action.search.SearchScrollRequestBuilder;
 import org.elasticsearch.action.support.IndicesOptions;
 import org.elasticsearch.common.Strings;
 import org.elasticsearch.common.unit.TimeValue;
@@ -194,7 +195,8 @@ public class ElasticSearchService extends AbstractElasticService {
 
 
         if (keepAlive > -1) {
-            searchRequestBuilder.setScroll(new Scroll(TimeValue.timeValueSeconds(keepAlive > 0 ? keepAlive : 60)));
+           // TODO Need to make this as configurable
+            searchRequestBuilder.setScroll(new Scroll(TimeValue.timeValueSeconds(keepAlive > 0 ? keepAlive : 6000)));
         } else {
             searchRequestBuilder.setFrom(pageNumber * pageSize);
         }
@@ -1233,9 +1235,13 @@ public class ElasticSearchService extends AbstractElasticService {
      * @return ElasticResult count and elastic documents
      * @throws ITAMElasticSearchException
      */
-    public ESAssetIdsSearchResult paginationSearchForIds(String customerUUID,ElasticPaginationRequest request, String type, String staticIndex, String... indices) throws ITAMElasticSearchException {
+    public ESAssetIdsSearchResult paginationSearchForIds(String customerUUID,ElasticPaginationRequest request, String type, Boolean useScroll,String staticIndex, String... indices) throws ITAMElasticSearchException {
         try {
-            return paginationSearchForIds(customerUUID,request.getFilter(), request.getPageNumber(), request.getPageSize(), -1, request.getSortParam(), type, staticIndex, indices);
+            int keepAlive = -1;
+            if(useScroll){
+                keepAlive = 1;
+            }
+            return paginationSearchForIds(customerUUID,request.getFilter(), request.getPageNumber(), request.getPageSize(), keepAlive, request.getSortParam(), type, staticIndex, indices);
         } catch (ITAMElasticSearchException e) {
             throw e;
         }
@@ -1284,10 +1290,17 @@ public class ElasticSearchService extends AbstractElasticService {
         }
 
         if (keepAlive > -1) {
-            searchRequestBuilder.setScroll(new Scroll(TimeValue.timeValueSeconds(keepAlive > 0 ? keepAlive : 60)));
+            //TODO Need to make this configurable
+            searchRequestBuilder.setScroll(new Scroll(TimeValue.timeValueSeconds(keepAlive > 0 ? keepAlive : esConfig.getScrollContextTimeOut())));
         } else {
             searchRequestBuilder.setFrom(pageNumber * pageSize);
         }
+
+        /*if(keepAlive > -1){
+            searchQuery = SearchQuery.builder().searchQuery(filterQuery).offset((pageNumber * pageSize)).limit(pageSize).useScroll(true).build();
+        }else{
+            searchQuery = SearchQuery.builder().searchQuery(filterQuery).offset((pageNumber * pageSize)).limit(pageSize).build();
+        }*/
 
         if (pageSize > 0) {
             searchRequestBuilder.setSize(pageSize);
@@ -1989,6 +2002,38 @@ public class ElasticSearchService extends AbstractElasticService {
 
         return elasticResult;
 
+    }
+
+    public ESAssetIdsSearchResult readDataUsingScroll(String scrollId){
+
+        // scrollableSearchCommand.buildScrollRequest(scrollId);
+
+        SearchScrollRequestBuilder result = client.prepareSearchScroll(scrollId).setScroll(TimeValue.timeValueMillis(esConfig.getScrollContextTimeOut()));
+        //return result;
+        SearchResponse searchResponse;
+        searchResponse = result.execute().actionGet();
+
+        SearchHits searchHits = searchResponse.getHits();
+        ESAssetIdsSearchResult elasticIdsResult = new ESAssetIdsSearchResult();
+        if (searchHits != null) {
+            log.info("ES query returned successfully.");
+            elasticIdsResult.setScrollId(searchResponse.getScrollId());
+            long totalCount = searchHits.getTotalHits();
+            log.info("Total hits count : {}", totalCount);
+            elasticIdsResult.setTotalCount(totalCount);
+
+            SearchHit[] searchHitArray = searchHits.getHits();
+            if (searchHitArray != null) {
+                for (SearchHit searchHit : searchHitArray) {
+                    Map<String, Object> sourceMap = searchHit.getSource();
+                    // TODO : Revisit
+                    String assetUUID = sourceMap.get(ElasticConstants.ES_ASSETUUID_PROPERTY_NAME).toString();
+                    elasticIdsResult.getIds().add(assetUUID);
+                }
+            }
+        }
+
+        return elasticIdsResult ;
     }
 
 }
