@@ -2006,20 +2006,18 @@ public class ElasticSearchService extends AbstractElasticService {
 
     public ESAssetIdsSearchResult readDataUsingScroll(String scrollId){
 
-        // scrollableSearchCommand.buildScrollRequest(scrollId);
-
         SearchScrollRequestBuilder result = client.prepareSearchScroll(scrollId).setScroll(TimeValue.timeValueMillis(esConfig.getScrollContextTimeOut()));
-        //return result;
+
         SearchResponse searchResponse;
         searchResponse = result.execute().actionGet();
 
         SearchHits searchHits = searchResponse.getHits();
         ESAssetIdsSearchResult elasticIdsResult = new ESAssetIdsSearchResult();
         if (searchHits != null) {
-            log.info("ES query returned successfully.");
+            log.info("ES query with scroll_id is in progress");
             elasticIdsResult.setScrollId(searchResponse.getScrollId());
             long totalCount = searchHits.getTotalHits();
-            log.info("Total hits count : {}", totalCount);
+            //log.info("Total hits count : {}", totalCount);
             elasticIdsResult.setTotalCount(totalCount);
 
             SearchHit[] searchHitArray = searchHits.getHits();

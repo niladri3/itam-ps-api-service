@@ -288,8 +288,6 @@ public class ITAMAssetElasticSearchService {
                    // System.out.println(scrollIdList);
                 }
 
-                //System.out.println ("Scroll loop Count : " + scrollLoopCount);
-
             }
 
             esAssetIdsSearchResult.setCustomerId(customerUUID);

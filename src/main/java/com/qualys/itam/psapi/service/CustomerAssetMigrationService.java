@@ -1,6 +1,7 @@
 package com.qualys.itam.psapi.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationConfig;
 import com.qualys.itam.ps.common.pojo.TagData;
 import com.qualys.itam.ps.common.schema.datastax.enums.Level;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
@@ -8,6 +9,7 @@ import com.qualys.itam.ps.common.schema.datastax.udts.*;
 import com.qualys.itam.ps.utils.ProtoUtility;
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.cassandra.service.ITAMAssetCassandraService;
+import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.kafka.PsAssetDataMigrationToGRCProcessor;
 import com.qualys.itam.psapi.service.TaggingService.TaggingService;
 import com.qualys.itam.service.config.ApplicationContextProvider;
@@ -20,6 +22,7 @@ import org.springframework.util.StringUtils;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -31,14 +34,18 @@ public class CustomerAssetMigrationService {
     @Autowired
     private PsAssetDataMigrationToGRCProcessor psAssetmigrationProcessor;
 
+    @Autowired
+    private ElasticSearchConfig esConfig;
+
     public String initiateMigrationToGRC(String customerUUID, String assetUUID, AtomicInteger cassMissCount) throws ITAMCassandraException, JsonProcessingException {
    try {
        log.debug("fetching asset details from cassandra for customer [{}] and asset [{}]", customerUUID, assetUUID);
        AssetDetails assetDetails = fetchAssetDetails(customerUUID, assetUUID);
-
        if(assetDetails == null){
            cassMissCount.getAndIncrement();
        }else {
+           filterOpenPorts(assetDetails);
+           filterInterfaces(assetDetails);
            log.debug("Initiating unmanaged tag creation on portal side  for customer [{}] and asset [{}]", customerUUID, assetUUID);
            List<TagData> tagDataList = ApplicationContextProvider.getApplicationContext().getBean(TaggingService.class).tagAssetAndFetchDetails(customerUUID);
            log.debug("starting assetDetails into proto conversion for customer [{}] and asset [{}]", customerUUID, assetUUID);
@@ -52,6 +59,47 @@ public class CustomerAssetMigrationService {
     }
 
        return null;
+    }
+
+    /**
+     * This is the method to pick only configured no of recent interfaces
+     * @param assetDetails
+     */
+
+    private void filterInterfaces(AssetDetails assetDetails){
+
+            if (assetDetails != null) {
+                try {
+                if (assetDetails.getInterfaces() != null && assetDetails.getInterfaces().size() > 0) {
+                    Set<PSInterface> psInterfaceSet = assetDetails.getInterfaces().stream()
+                            .sorted(Comparator.comparingLong(PSInterface::getTimestamp).reversed()).limit(esConfig.getInterfacesThreshold())
+                            .collect(Collectors.toCollection(LinkedHashSet::new));
+                    assetDetails.getInterfaces().clear();
+                    assetDetails.getInterfaces().addAll(psInterfaceSet);
+                }
+                }catch (Exception e){
+                    log.error("Exception occurred while filtering interfaces for migration of customer [{}] and asset [{}]", assetDetails.getCustomerUUID(),assetDetails.getAssetId());
+                }
+            }
+    }
+
+    /**
+     * This is the method to pick only configured no of openPorts
+     * @param assetDetails
+     */
+
+    private void filterOpenPorts(AssetDetails assetDetails){
+        if(assetDetails != null){
+            try {
+                if (assetDetails.getOpenPorts() != null && assetDetails.getOpenPorts().size() > 0) {
+                    Set<PSPort> filteredPsPorts = assetDetails.getOpenPorts().stream().limit(esConfig.getOpenPortThreshold()).collect(Collectors.toSet());
+                    assetDetails.getOpenPorts().clear();
+                    assetDetails.getOpenPorts().addAll(filteredPsPorts);
+                }
+            }catch (Exception e){
+                log.error("Exception occurred while filtering openPorts for customer [{}] and asset [{}] ", assetDetails.getCustomerUUID(),assetDetails.getAssetId());
+            }
+        }
     }
 
 

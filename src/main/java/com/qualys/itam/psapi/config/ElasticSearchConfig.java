@@ -162,7 +162,7 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     @Value("${ps.api.es.contextTimeOut:80000}")
     private Long scrollContextTimeOut;
 
-    @Value("${ps.api.cass.batch.size:1000}")
+    @Value("${ps.api.customer.migration.cass.batch.size:1000}")
     private long cassBatchSize;
 
     @Value("${ps.api.countdown.latch.timeout:3600}")
@@ -170,6 +170,12 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
 
     @Value("${elasticsearch.asset.scrollFetchCount:9000}")
     private Integer esQueryScrollSize;
+
+    @Value("${ps.api.customer.migration.openPortThreshold:1000}")
+    private Integer openPortThreshold;
+
+    @Value("${ps.api.customer.migration.interfacesThreshold:10}")
+    private Integer interfacesThreshold;
 
     @Value("${elasticsearch.query.startdate:}")
     private String startDate;

@@ -953,6 +953,10 @@ public class ITAMPSAssetResource {
         try{
             int startPage = 0;
             int pageLimit = esConfig.getEsQueryScrollSize();
+            log.info("Customer Migration api is invoked with threadCount [{}], openPortThreshold [{}]" +
+                    ", interfaceThreshold [{}], failureThreshold [{}], cassBAtchSize [{}] migraionStatusTtl [{}] ",
+                    esConfig.getCustomerMigrationThreadCount(),esConfig.getOpenPortThreshold(), esConfig.getInterfacesThreshold(),
+                    esConfig.getFailurePercentThreshold(), esConfig.getCassBatchSize(),esConfig.getCustomerMigrationStatusTtl());
             for( String customerUUID : customerUUIDs) {
                 log.info("Customer migration started for the customer [{}] ", customerUUID);
                 Instant currTime = Instant.now();

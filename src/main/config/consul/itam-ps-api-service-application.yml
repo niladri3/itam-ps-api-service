@@ -125,9 +125,16 @@ ps.api:
     migration:
       status:
         ttl: 15768000
-      thread.count: 5
-    failure:
-      threshold: 2
+      thread.count: 10
+      openPortThreshold: 2000
+      interfacesThreshold: 10
+      cass:
+        batch:
+          size: 500
+      failure:
+        threshold: 2
+
+
 
 
 

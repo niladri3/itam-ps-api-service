@@ -183,7 +183,14 @@ public class DatastoreService {
          */
         Boolean useScroll = true;
         ESAssetIdsSearchResult elasticResult = itamAssetElasticSearchService.paginationSearchForAssetIds(customerUUID, userUUID, filterQuery, pageNumber, pageSize, sort, startDate, endDate,useScroll);
+        //ESAssetIdsSearchResult elasticResult = new ESAssetIdsSearchResult();
         Instant endESTime = Instant.now();
+        /*elasticResult.getIds().clear();
+        elasticResult.getIds().add("93aa48fb-30df-36bd-b0bd-f320aab304fe");
+        elasticResult.setTotalCount(1);
+        LinkedHashMap<String, Long> map = new LinkedHashMap<>();
+        map.put("93aa48fb-30df-36bd-b0bd-f320aab304fe",1L);
+        elasticResult.setCount(map);*/
         long timeElapsedEs = Duration.between(startESTime, endESTime).toMillis();
         log.info("Fetching asset UUID's from ES for customerUUID: " + customerUUID + " took " + timeElapsedEs + "ms.");
         ITAMPSApiConfiguration.CUSTOMER_MIGRATION_FAILURE_COUNT_MAP.put(customerUUID,new AtomicLong(0));
