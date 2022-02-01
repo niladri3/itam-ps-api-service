@@ -1,6 +1,6 @@
 #Base Image centos default version:latest
-ARG BASE_IMG=art-hq.intranet.qualys.com:5006/secure/centos7/zing/java-no-root
-ARG BASE_IMG_VERSION=21.08.100.0-1-jdk8.0.311
+ARG BASE_IMG=art-hq.intranet.qualys.com:5006/secure/oraclelinux7/zing/java-no-root
+ARG BASE_IMG_VERSION=21.08.300.0-4-jdk8.0.321
 
 FROM ${BASE_IMG}:${BASE_IMG_VERSION}
 
