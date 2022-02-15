@@ -4,6 +4,7 @@ import com.codahale.metrics.Timer;
 import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
+import com.qualys.itam.psapi.constants.MigrationStatusEnum;
 import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.service.ElasticSearchService;
 import com.qualys.itam.psapi.exception.PlatformException;
@@ -971,9 +972,9 @@ public class ITAMPSAssetResource {
 
         }catch (Exception e){
             MigrationResponse migrationResponse = new MigrationResponse();
-             log.error("Error occurred while migrating ITAM PS data to GRC ", e);
+            log.error("Error occurred while migrating ITAM PS data to GRC ", e);
             migrationResponse.setResponse("Migration Failed due to internal error ");
-             return GenericRESTResponseHandler.generateResponseJSON(migrationResponse,false);
+            return GenericRESTResponseHandler.generateResponseJSON(migrationResponse,false);
         }
 
         return new ResponseEntity("Migration is successful", HttpStatus.OK);
@@ -982,9 +983,16 @@ public class ITAMPSAssetResource {
     @RequestMapping(value = "/fetchmigrationstatus", method = RequestMethod.GET)
     public ResponseEntity getMigrationStatus(@RequestHeader("customerUUID") String customerUUID){
         MigrationResponse migrationResponse = new MigrationResponse();
-        String status = datastoreService.fetchMigrationStatusFromCache(customerUUID);
-
-        migrationResponse.setResponse(status);
+        try {
+            String status = datastoreService.fetchMigrationStatusFromCache(customerUUID);
+            if (status == null || status.equalsIgnoreCase("")) {
+                migrationResponse.setResponse(MigrationStatusEnum.NOT_STARTED.name());
+            } else {
+                migrationResponse.setResponse(status);
+            }
+        }catch (Exception e){
+            return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(),HttpStatus.BAD_REQUEST);
+        }
 
         return GenericRESTResponseHandler.generateResponseJSON(migrationResponse,false);
     }

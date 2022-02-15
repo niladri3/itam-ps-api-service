@@ -16,6 +16,7 @@ import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.config.ITAMPSApiConfiguration;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.constants.AssetGroupByAttribute;
+import com.qualys.itam.psapi.constants.MigrationStatusEnum;
 import com.qualys.itam.psapi.elasticsearch.GroupByType;
 import com.qualys.itam.psapi.elasticsearch.code.QQLValidationError;
 import com.qualys.itam.psapi.elasticsearch.response.*;
@@ -2689,9 +2690,10 @@ public class DatastoreService {
         String status = "";
         try {
             //customerMigrationStatusCache.put(customerUUID+"test", MigrationStatusEnum.COMPLETED.toString(),28460);
-            status = customerMigrationStatusCache.get(customerUUID);
+           status = customerMigrationStatusCache.get(customerUUID);
         }catch (Exception e){
             log.error("Error occurred while fetching status for customer [{}]", customerUUID);
+            throw e;
         }
 
        return status;
