@@ -2699,4 +2699,26 @@ public class DatastoreService {
        return status;
     }
 
+    public String updateMigrationStatus(String customerUUID, String status){
+        String result = "";
+        try {
+            if(status.equalsIgnoreCase(FAILED.name())) {
+                customerMigrationStatusCache.put(customerUUID, FAILED.name(), esConfig.getCustomerMigrationStatusTtl());
+            }else if (status.equalsIgnoreCase(NOT_STARTED.name())){
+                customerMigrationStatusCache.put(customerUUID, NOT_STARTED.toString(), esConfig.getCustomerMigrationStatusTtl());
+            }else if(status.equalsIgnoreCase(IN_PROGRESS.name())){
+                customerMigrationStatusCache.put(customerUUID, IN_PROGRESS.name(), esConfig.getCustomerMigrationStatusTtl());
+            }else if(status.equalsIgnoreCase(COMPLETED.name())){
+                customerMigrationStatusCache.put(customerUUID, COMPLETED.name(), esConfig.getCustomerMigrationStatusTtl());
+            }
+            result = "Successfully updated";
+        }catch (Exception e){
+            result = "Failed";
+            log.error("Error occurred while fetching status for customer [{}]", customerUUID);
+            throw e;
+        }
+
+        return result;
+    }
+
 }

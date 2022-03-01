@@ -997,4 +997,29 @@ public class ITAMPSAssetResource {
         return GenericRESTResponseHandler.generateResponseJSON(migrationResponse,false);
     }
 
+
+    @ApiOperation(value = "Customer specific migration status update api ", produces = "application/json", response = Set.class,
+            notes = "This API operation is used to update the customer migration to grc status")
+    @ApiImplicitParams({
+            @ApiImplicitParam(
+                    name = "customerUUID", value = "Customer UUID", required = true,
+                    dataType = "String", paramType = "header"),
+            @ApiImplicitParam(
+                    name = "status", value = "status value would be FAILED,IN_PROGRESS,COMPLETED,NOT_STARTED ", required = true,
+                    dataType = "String", paramType = "header")
+    })
+
+    @RequestMapping(value = "/updatemigrationstatus", method = RequestMethod.PUT)
+    public ResponseEntity updateMigrationStatus(@RequestHeader("customerUUID") String customerUUID,
+                                                @RequestHeader("status") String status){
+
+        String result = datastoreService.updateMigrationStatus(customerUUID, status);
+        if( result.equalsIgnoreCase("Failed")) {
+            return new ResponseEntity("Failed to update the migration status", HttpStatus.BAD_REQUEST);
+        }else {
+            return new ResponseEntity("Migration status updated successfully", HttpStatus.OK);
+        }
+
+    }
+
 }
