@@ -196,6 +196,7 @@ public class DatastoreService {
         log.info("Fetching asset UUID's from ES for customerUUID: " + customerUUID + " took " + timeElapsedEs + "ms.");
         ITAMPSApiConfiguration.CUSTOMER_MIGRATION_FAILURE_COUNT_MAP.put(customerUUID,new AtomicLong(0));
         long assetCount = elasticResult.getTotalCount();
+        log.info("no of assets fetched from ES for customer [{}] is [{}]",customerUUID, assetCount);
         int totalNoOfBatches = (int)(assetCount % esConfig.getCassBatchSize() == 0 ? (assetCount / esConfig.getCassBatchSize()) : (assetCount / esConfig.getCassBatchSize()+1)  );
         ExecutorService executorService = Executors.newFixedThreadPool(esConfig.getCustomerMigrationThreadCount());
         CountDownLatch latch = new CountDownLatch(totalNoOfBatches);
@@ -225,7 +226,11 @@ public class DatastoreService {
 
         long failureCount = ITAMPSApiConfiguration.CUSTOMER_MIGRATION_FAILURE_COUNT_MAP.get(customerUUID).get();
         log.info("total no of assets failed for customer [{}] is [{}] out of [{}]", customerUUID,failureCount, assetCount);
-        long percentFailure = (failureCount/assetCount)*100;
+        long percentFailure = 0L;
+        if(failureCount != 0 && assetCount != 0) {
+            percentFailure = (failureCount / assetCount) * 100;
+        }
+        log.info("migration failure percentage for customer [{}] is [{}]",customerUUID,percentFailure);
         //TODO Need to put into the yml file URGENT
         if(percentFailure <= esConfig.getFailurePercentThreshold()){
             customerMigrationStatusCache.put(customerUUID,COMPLETED.toString(), esConfig.getCustomerMigrationStatusTtl());
