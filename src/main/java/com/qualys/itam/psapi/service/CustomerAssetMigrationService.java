@@ -2,6 +2,7 @@ package com.qualys.itam.psapi.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationConfig;
+import com.qualys.itam.ps.common.pojo.ReconciledData;
 import com.qualys.itam.ps.common.pojo.TagData;
 import com.qualys.itam.ps.common.schema.datastax.enums.Level;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
@@ -27,6 +28,8 @@ import java.util.stream.Collectors;
 @Service
 @Slf4j
 public class CustomerAssetMigrationService {
+
+    public static final String BLANK_IP="0.0.0.0";
 
     @Autowired
     private ITAMAssetCassandraService itamAssetCassandraService;
@@ -156,7 +159,7 @@ public class CustomerAssetMigrationService {
 
                 assetChangeEventBuilder.setCustomerUuid(assetDetails.getCustomerUUID());
                 assetChangeEventBuilder.setAssetUuid(assetDetails.getAssetUUID());
-                assetChangeEventBuilder.setTrackingMethod(AssetProto.TRACKING_METHOD.PASSIVE_SCANNER);
+                assetChangeEventBuilder.setTrackingMethod(AssetProto.TRACKING_METHOD.PASSIVE_SENSOR);
                 assetChangeEventBuilder.setSource(AssetChangeEventProto.AssetChangeEvent.EventSource
                         .SOURCE_PASSIVE_SCANNER);
                 assetChangeEventBuilder.setEventUuid(UUID.randomUUID().toString());
@@ -270,7 +273,7 @@ public class CustomerAssetMigrationService {
                             psOperatingSystem.getConfidence().getLevel()));
                 }
                 assetAttributeBuilder.setAttributeAction(AttributeActionProto.AttributeAction.UPDATE);
-                assetAttributeBuilder.getAssetBuilder().setTrackingMethod(AssetProto.TRACKING_METHOD.PASSIVE_SCANNER);
+                assetAttributeBuilder.getAssetBuilder().setTrackingMethod(AssetProto.TRACKING_METHOD.PASSIVE_SENSOR);
             }
         }catch (Exception e){
             log.error("Error occurred while converting OS details for customer [{}] and asset [{}, error is ] ", assetDetails.getCustomerUUID(), assetDetails.getAssetId(), e);
@@ -311,12 +314,48 @@ public class CustomerAssetMigrationService {
                         getPrimitiveField(String.class, assetDetails.getAsset().getMacAddress()));
             }
 
-
+            psSourceInfo.setPassiveSensorsAttribute(this.convertMigrateHistory(assetDetails));
             sourceInfoBuilder.setAssetSourceInfoPs(psSourceInfo);
             sourceInfoAttributeBuilder.setSourceInfo(sourceInfoBuilder);
 
 
         return sourceInfoAttributeBuilder;
+    }
+
+
+    public PassiveSensorProto.PassiveSensorsAttribute.Builder convertMigrateHistory(AssetDetails assetDetails){
+        Set<AssetMigrate> assetMigrateHistory=assetDetails.getAssetMigrateHistory();
+        PassiveSensorProto.PassiveSensorsAttribute.Builder passiveSensorAttrBuilder =
+                PassiveSensorProto.PassiveSensorsAttribute.newBuilder();
+        if(assetMigrateHistory!=null && assetMigrateHistory.size()>0) {
+            passiveSensorAttrBuilder.setAttributeAction(AttributeActionProto.AttributeAction.UPDATE);
+
+            for(AssetMigrate assetMigrate:assetMigrateHistory) {
+                PassiveSensorProto.PassiveSensor.Builder passiveSensorBuilder=
+                        PassiveSensorProto.PassiveSensor.newBuilder();
+                passiveSensorBuilder.setLeid(ProtoUtility.
+                        getPrimitiveField(String.class,assetMigrate.getLeId()));
+                passiveSensorBuilder.setSensorName(ProtoUtility.
+                        getPrimitiveField(String.class,assetMigrate.getScannerName()));
+                passiveSensorBuilder.setSensorLocation(ProtoUtility.
+                        getPrimitiveField(String.class,assetMigrate.getLocation()));
+                passiveSensorBuilder.setMacAddress(ProtoUtility.
+                        getPrimitiveField(String.class,assetMigrate.getMacAddress()));
+                passiveSensorBuilder.setLastSeen(ProtoUtility.
+                        getPrimitiveField(Long.class,assetMigrate.getLastSeen()));
+                passiveSensorBuilder.setFirstSeen(ProtoUtility.
+                        getPrimitiveField(Long.class,assetMigrate.getFirstSeen()));
+                AddressTuple addressTuple=assetMigrate.getAddress();
+                if(addressTuple!=null && StringUtils.hasLength(addressTuple.getAddress() )) {
+                    passiveSensorBuilder.setAddress(addressTuple.getAddress());
+                    passiveSensorBuilder.setNetworkId((ProtoUtility.
+                            getPrimitiveField(Long.class,addressTuple.getNetworkId())));
+                }
+                passiveSensorAttrBuilder.addPassiveSensor(passiveSensorBuilder);
+            }
+        }
+
+        return passiveSensorAttrBuilder;
     }
 
 
@@ -361,10 +400,12 @@ public class CustomerAssetMigrationService {
                             .NetworkInterface.newBuilder();
                     if(interfaces.getCurrentAddressIpV4()!=null &&
                             StringUtils.hasLength(interfaces.getCurrentAddressIpV4().getAddress())) {
-                        networkInterfaceBuilder.addIpv4Address(
-                                ProtoUtility.
-                                        getPrimitiveField(String.class,
-                                                interfaces.getCurrentAddressIpV4().getAddress()));
+                        networkInterfaceBuilder.addIpv4Address(StringUtils.hasLength(
+                                interfaces.getCurrentAddressIpV4().getAddress())
+                                ?interfaces.getCurrentAddressIpV4().getAddress():BLANK_IP);
+                        networkInterfaceBuilder.setNetworkUuid(ProtoUtility.
+                                getPrimitiveField(String.class,
+                                        interfaces.getCurrentAddressIpV4().getNetworkUUId()));
                         gatewayAddresses.addAll(ProtoUtility
                                 .getCollectionValue(interfaces.getCurrentAddressIpV4().getGatewayIp()));
                         dnsServers.addAll(ProtoUtility
@@ -372,17 +413,30 @@ public class CustomerAssetMigrationService {
                     }
                     if(interfaces.getCurrentAddressIpV6()!=null &&
                             StringUtils.hasLength(interfaces.getCurrentAddressIpV6().getAddress())) {
-                        networkInterfaceBuilder.addIpv6Address(ProtoUtility.
-                                getPrimitiveField(String.class,
-                                        interfaces.getCurrentAddressIpV6().getAddress())
+                        networkInterfaceBuilder.addIpv6Address(StringUtils.hasLength(
+                                interfaces.getCurrentAddressIpV6().getAddress())
+                                ?interfaces.getCurrentAddressIpV6().getAddress():BLANK_IP
                         );
+                        networkInterfaceBuilder.setNetworkUuid(ProtoUtility.
+                                getPrimitiveField(String.class,
+                                        interfaces.getCurrentAddressIpV6().getNetworkUUId()));
                         gatewayAddresses.addAll(ProtoUtility.getCollectionValue(
                                 interfaces.getCurrentAddressIpV6().getGatewayIp()));
                         dnsServers.addAll(ProtoUtility.getCollectionValue(
                                 interfaces.getCurrentAddressIpV6().getDnsServer()));
                     }
-                    networkInterfaceBuilder.setAddress(ProtoUtility.getPrimitiveField(String.class,
-                            String.join(",", interfaces.getAddress())));
+                    StringBuilder addresses=new StringBuilder();
+                    if(interfaces.getCurrentAddressIpV4()!=null &&
+                            StringUtils.hasLength(interfaces.getCurrentAddressIpV4().getAddress())){
+                        addresses.append(interfaces.getCurrentAddressIpV4().getAddress());
+                    }
+                    if(interfaces.getCurrentAddressIpV6()!=null &&
+                            StringUtils.hasLength(interfaces.getCurrentAddressIpV6().getAddress())){
+                        addresses.append(StringUtils.hasLength((addresses))?","+
+                                interfaces.getCurrentAddressIpV6().getAddress():interfaces.getCurrentAddressIpV6().getAddress());
+                    }
+                    networkInterfaceBuilder.setAddress(
+                            StringUtils.hasLength(addresses)?addresses.toString():BLANK_IP);
                     networkInterfaceBuilder.addAllGatewayAddress(ProtoUtility.getCollectionValue(gatewayAddresses));
                     networkInterfaceBuilder.addAllDnsAddress(ProtoUtility.getCollectionValue(dnsServers));
                     networkInterfaceBuilder.setMacAddress(ProtoUtility.
@@ -409,9 +463,8 @@ public class CustomerAssetMigrationService {
          assetBuilder.setCustomerUuid(psAsset.getCustomerUUID());
          assetBuilder.setAssetUuid(psAsset.getAssetUUID());
          assetAttributeBuilder.setAttributeAction(AttributeActionProto.AttributeAction.UPDATE);
-         assetBuilder.setTrackingMethod(AssetProto.TRACKING_METHOD.PASSIVE_SCANNER);
-         assetBuilder.setAddress(ProtoUtility.
-                 getPrimitiveField(String.class, psAsset.getAddress()));
+         assetBuilder.setTrackingMethod(AssetProto.TRACKING_METHOD.PASSIVE_SENSOR);
+         assetBuilder.setAddress(StringUtils.hasLength(psAsset.getAddress())?psAsset.getAddress():BLANK_IP);
          assetBuilder.setFqdn(ProtoUtility.
                  getPrimitiveField(String.class, psAsset.getFqdn()));
          assetBuilder.setNetBiosName(ProtoUtility.
