@@ -54,7 +54,7 @@
         <graphite.version>3.2.4</graphite.version>
         <aqui.config.release.basedir>config</aqui.config.release.basedir>
         <jedis.version>3.6.0</jedis.version>
-        <libraries.messaging.schema.version>4.4.0.0-45</libraries.messaging.schema.version>
+        <libraries.messaging.schema.version>4.5.0.0-4</libraries.messaging.schema.version>
     </properties>
 
     <dependencies>
