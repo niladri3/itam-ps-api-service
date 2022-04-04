@@ -303,12 +303,18 @@ public class ITAMAssetElasticSearchService {
 
 
     private static String buildLastUpdatedDateFilter(String startDate, String endDate) throws ValidationException {
+
         validateDate(startDate);
         validateDate(endDate);
-
-        String formattedStartDate = "\"" + APIUtils.formatDateFromLong(startDate, Constants.ES_FIELD_DATE_PATTERN) + "\"";
-        String formattedEndDate = "\"" + APIUtils.formatDateFromLong(endDate, Constants.ES_FIELD_DATE_PATTERN) + "\"";
-
+        String formattedStartDate = "";
+        String formattedEndDate = "";
+        if(!(startDate.contains("now") || endDate.contains("now"))) {
+            formattedStartDate = "\"" + APIUtils.formatDateFromLong(startDate, Constants.ES_FIELD_DATE_PATTERN) + "\"";
+            formattedEndDate = "\"" + APIUtils.formatDateFromLong(endDate, Constants.ES_FIELD_DATE_PATTERN) + "\"";
+        }else if(startDate.contains("now") || endDate.contains("now")) {
+            formattedStartDate = startDate;
+            formattedEndDate = endDate;
+        }
         String inventoryLastUpdatedDateRangeFilter = "";
         if (!StringUtils.isEmpty(startDate) && !StringUtils.isEmpty(endDate)) {
             inventoryLastUpdatedDateRangeFilter = " AND inventory.lastUpdated: [" + formattedStartDate + ".." + formattedEndDate + "]";
@@ -324,9 +330,12 @@ public class ITAMAssetElasticSearchService {
 
     private static void validateDate(String date) throws ValidationException {
         try {
-            if (!StringUtils.isEmpty(date)) {
-                Long.parseLong(date);
-            }
+              if(date != null && !date.contains("now")) {
+                  if (!StringUtils.isEmpty(date)) {
+                      Long.parseLong(date);
+                  }
+              }
+
         } catch (NumberFormatException e) {
             // TODO : Some validation exception or an error code for validation failures
             throw new ValidationException("Failed to validate date [" + date + "].", e);
