@@ -123,10 +123,10 @@ public class CustomerAssetMigrationService {
                 // TODO Need to check with Sachin Milind UPDATE Event is not present here why
                 assetChangeEventBuilder.setEventType(AssetChangeEventProto.AssetChangeEvent.EventType.UPSERT);
                 assetChangeEventBuilder.setSourceEventType(AssetChangeEventProto
-                        .AssetChangeEvent.SourceEventType.UPSERT_EVENT);
+                        .AssetChangeEvent.SourceEventType.PS_COMPLETE_EVENT);
                 AssetDataProto.AssetData.Builder assetData = assetChangeEventBuilder.getAssetData().toBuilder();
-                PSAsset psAsset = assetDetails.getAsset();
-                AssetProto.AssetAttribute.Builder assetAttribute = this.convertAsset(psAsset);
+
+                AssetProto.AssetAttribute.Builder assetAttribute = this.convertAsset(assetDetails);
 
                 assetData.setAssetAttribute(assetAttribute);
 
@@ -453,32 +453,50 @@ public class CustomerAssetMigrationService {
         return interfaceBuilder;
     }
 
-    public AssetProto.AssetAttribute.Builder convertAsset(PSAsset psAsset){
+    public AssetProto.AssetAttribute.Builder convertAsset(AssetDetails assetDetails){
         /*NetworkInterfaceProto.NetworkInterfacesAttribute.Builder interfaceBuilder=NetworkInterfaceProto.
                 NetworkInterfacesAttribute.newBuilder();*/
+
+        PSAsset psAsset = assetDetails.getAsset();
 
          AssetProto.AssetAttribute.Builder assetAttributeBuilder = AssetProto.AssetAttribute.newBuilder();
          AssetProto.Asset.Builder assetBuilder = assetAttributeBuilder.getAsset().toBuilder();
         try {
-         assetBuilder.setCustomerUuid(psAsset.getCustomerUUID());
-         assetBuilder.setAssetUuid(psAsset.getAssetUUID());
-         assetAttributeBuilder.setAttributeAction(AttributeActionProto.AttributeAction.UPDATE);
-         assetBuilder.setTrackingMethod(AssetProto.TRACKING_METHOD.PASSIVE_SENSOR);
-         assetBuilder.setAddress(StringUtils.hasLength(psAsset.getAddress())?psAsset.getAddress():BLANK_IP);
-         assetBuilder.setFqdn(ProtoUtility.
-                 getPrimitiveField(String.class, psAsset.getFqdn()));
-         assetBuilder.setNetBiosName(ProtoUtility.
-                 getPrimitiveField(String.class, psAsset.getNetbiosName()));
-         assetBuilder.setDomain(ProtoUtility.
-                 getPrimitiveField(String.class, psAsset.getDomainName()));
-         assetBuilder.setName(ProtoUtility.
-                 getPrimitiveField(String.class, psAsset.getName()));
-         assetBuilder.setHostName(ProtoUtility.
-                 getPrimitiveField(String.class, psAsset.getName()));
-         assetBuilder.setLastLoggedOnUser(ProtoUtility.
-                 getPrimitiveField(String.class, psAsset.getLastLoggedOnUser()));
-         assetBuilder.setOverrideAssetName(AssetProto.Asset.OVERRIDE_ASSET_NAME.UPDATE_ASSET_NAME);
+            if(psAsset != null) {
+                assetBuilder.setCustomerUuid(psAsset.getCustomerUUID());
+                assetBuilder.setAssetUuid(psAsset.getAssetUUID());
+                assetAttributeBuilder.setAttributeAction(AttributeActionProto.AttributeAction.UPDATE);
+                assetBuilder.setTrackingMethod(AssetProto.TRACKING_METHOD.PASSIVE_SENSOR);
+                assetBuilder.setAddress(StringUtils.hasLength(psAsset.getAddress()) ? psAsset.getAddress() : BLANK_IP);
+                assetBuilder.setFqdn(ProtoUtility.
+                        getPrimitiveField(String.class, psAsset.getFqdn()));
+                assetBuilder.setNetBiosName(ProtoUtility.
+                        getPrimitiveField(String.class, psAsset.getNetbiosName()));
+                assetBuilder.setDomain(ProtoUtility.
+                        getPrimitiveField(String.class, psAsset.getDomainName()));
+                assetBuilder.setName(ProtoUtility.
+                        getPrimitiveField(String.class, psAsset.getName()));
+                assetBuilder.setHostName(ProtoUtility.
+                        getPrimitiveField(String.class, psAsset.getName()));
+                assetBuilder.setLastLoggedOnUser(ProtoUtility.
+                        getPrimitiveField(String.class, psAsset.getLastLoggedOnUser()));
+                assetBuilder.setOverrideAssetName(AssetProto.Asset.OVERRIDE_ASSET_NAME.UPDATE_ASSET_NAME);
 
+            }
+
+            PSInventory psInventory = assetDetails.getInventory();
+
+            if(assetDetails.getInventory() != null){
+                assetBuilder.setCreatedDate(ProtoUtility.
+                        getPrimitiveField(Long.class, psInventory.getCreated()));
+                assetBuilder.setLastUpdatedDate(ProtoUtility.
+                        getPrimitiveField(Long.class, psInventory.getLastUpdated()));
+                assetBuilder.setFirstFoundDate(ProtoUtility.
+                        getPrimitiveField(Long.class, psInventory.getCreated()));
+                assetBuilder.setInventoryLastUpdated(
+                        ProtoUtility.
+                                getPrimitiveField(Long.class, psInventory.getLastUpdated()));
+            }
          assetAttributeBuilder.setAsset(assetBuilder);
 
      }catch (Exception e){
