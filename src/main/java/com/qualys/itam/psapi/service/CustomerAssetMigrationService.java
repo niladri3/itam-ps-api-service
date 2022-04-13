@@ -463,6 +463,13 @@ public class CustomerAssetMigrationService {
          AssetProto.Asset.Builder assetBuilder = assetAttributeBuilder.getAsset().toBuilder();
         try {
             if(psAsset != null) {
+                String assetName=StringUtils.hasLength(psAsset.getHostName())
+                        ?psAsset.getHostName():(
+                        StringUtils.hasLength(psAsset.getMacAddress())?
+                                psAsset.getMacAddress():
+                                psAsset.getAddress()
+                );
+
                 assetBuilder.setCustomerUuid(psAsset.getCustomerUUID());
                 assetBuilder.setAssetUuid(psAsset.getAssetUUID());
                 assetAttributeBuilder.setAttributeAction(AttributeActionProto.AttributeAction.UPDATE);
@@ -475,7 +482,7 @@ public class CustomerAssetMigrationService {
                 assetBuilder.setDomain(ProtoUtility.
                         getPrimitiveField(String.class, psAsset.getDomainName()));
                 assetBuilder.setName(ProtoUtility.
-                        getPrimitiveField(String.class, psAsset.getName()));
+                        getPrimitiveField(String.class, assetName));
                 assetBuilder.setHostName(ProtoUtility.
                         getPrimitiveField(String.class, psAsset.getName()));
                 assetBuilder.setLastLoggedOnUser(ProtoUtility.
