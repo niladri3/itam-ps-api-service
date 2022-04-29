@@ -21,11 +21,13 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 
 import java.io.File;
 import java.io.FileOutputStream;
 
 @Slf4j
+@EnableWebMvc
 @EnableDiscoveryClient
 @EnableAutoConfiguration
 @EnableConfigurationProperties

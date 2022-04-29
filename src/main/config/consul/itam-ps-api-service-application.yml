@@ -28,10 +28,15 @@ elasticsearch:
   client.transport.ping_timeout: 10s
   client.transport.nodes_sampler_interval: 10s
   freeSearchToken: _all
+  scheme: http
   client:
     username: admin
     password: admin
     compatibility: V7
+    connection:
+      ssl:
+        truststore:
+          path: /home/app/java/qualys.jks
   auth:
     enabled: true
   cluster:
@@ -39,7 +44,6 @@ elasticsearch:
   query:
     startdate: now
     enddate: now-2M
-
 
   index:
     name: itam-ps-idx1-v1
