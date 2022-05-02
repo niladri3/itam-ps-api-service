@@ -66,7 +66,7 @@ VOLUME ${LIB_DIR}
 
 #Adding required libraries and jars
 #----------------------------------
-ADD ${SERVICE_JAR} ${HOME_DIR}/${TARGET_JAR_NAME}
+ADD ${SERVICE_JAR} ${HOME_DIR}/${TARGET_JAR_NAME}/
 ADD ${STARTUP_SCRIPT} ${HOME_DIR}
 #ADD ${CONFIG_FILE} ${CONFIG_DIR}
 #----------------------------------
