@@ -27,7 +27,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 
 @Slf4j
-@EnableWebMvc
 @EnableDiscoveryClient
 @EnableAutoConfiguration
 @EnableConfigurationProperties
