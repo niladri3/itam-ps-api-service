@@ -23,19 +23,24 @@ itam:
           limit: 100
 
 elasticsearch:
-  hosts: elsdataitam01:50140,elsdataitam02:50140,elsdataitam03:50140,elsdataitam04:50140,elsdataitam05:50140
+  hosts: qosdataitam01:50140,qosdataitam02:50140,qosdataitam03:50140,qosdataitam04:50140,qosdataitam05:50140
   port: 50140
   client.transport.ping_timeout: 10s
   client.transport.nodes_sampler_interval: 10s
   freeSearchToken: _all
+  scheme: https
   client:
     username: admin
     password: admin
     compatibility: V7
+    connection:
+      ssl:
+        truststore:
+          path: /home/app/java/qualys.jks
   auth:
     enabled: true
   cluster:
-    name: qelsitam_eng_sjc01_p10
+    name: qositam_eng_in03_p09
   query:
     startdate: now
     enddate: now-2M
