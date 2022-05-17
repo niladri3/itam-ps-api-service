@@ -27,6 +27,7 @@ JAVAOPTS="-Djava.security.egd=file:/dev/./urandom \
     -XX:MaxMetaspaceSize=$MAX_METASPACE_SIZE \
     -XX:+HeapDumpOnOutOfMemoryError \
     -XX:HeapDumpPath=$HEAP_DUMP_PATH \
+    -XX:GPGCNewGenPoolMXBeanName=GenPauselessNewGen-eden \
     -Dspring.profiles.active=$SPRING_ACTIVE_PROFILE \
     -Dspring.application.version=$APP_VERSION \
 	-Dspring.cloud.consul.host=$CONSUL_HOST \
