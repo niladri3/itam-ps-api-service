@@ -21,7 +21,7 @@ spring:
         enabled: true
         format: files
         fail-fast: true
-        default-context: pod-01/itam-ps-api-service-application
+        default-context: master/itam-ps-api-service-application
         prefix: itamps-api-service
     vault:
       host: vault02.p10.eng.sjc01.qualys.com
@@ -49,7 +49,7 @@ swagger:
 
 management:
   server:
-    port: 57321
+    port: 58888
     base-path: /itam-ps-apiv1
   security:
     enabled: false
