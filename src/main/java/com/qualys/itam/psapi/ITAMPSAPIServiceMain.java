@@ -31,6 +31,7 @@ import java.io.FileOutputStream;
 @EnableAutoConfiguration
 @EnableConfigurationProperties
 @SpringBootApplication
+@EnableWebMvc
 @ComponentScan(basePackages = { "com.qualys" },
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, value ={CacheApplicationStarter.class, ServiceApplicationStarter.class, PSCacheApplicationStarter.class,
                 ITAMDatastoreApplicationStarter.class,ApplicationStarter.class}))

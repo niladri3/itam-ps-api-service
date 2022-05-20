@@ -1,5 +1,6 @@
 spring:
   main.allow-bean-definition-overriding: true
+  main.allow-circular-references: true
   module:
     name: itamps
   application:
