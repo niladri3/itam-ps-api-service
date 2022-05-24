@@ -4,12 +4,13 @@ spring:
   datasource:
     url: jdbc:oracle:thin:@qdb.p09.eng.in03.qualys.com:1521/hds
     driver-class-name: oracle.jdbc.OracleDriver
-
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
 server:
   port: 58888
-  context-path: /itam-ps-apiv1
-  servlet:
-      context-path: /itam-ps-apiv1
+  base-path: /itam-ps-apiv1
+
 
 itam:
   kafka.config.loc: http://${spring.cloud.consul.host}/v1/kv/${spring.cloud.consul.config.prefix}/master/kafka-client.yml?raw
