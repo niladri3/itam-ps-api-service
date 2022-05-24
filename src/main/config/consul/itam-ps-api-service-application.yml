@@ -4,12 +4,12 @@ spring:
   datasource:
     url: jdbc:oracle:thin:@qdb.p09.eng.in03.qualys.com:1521/hds
     driver-class-name: oracle.jdbc.OracleDriver
-  mvc:
-    pathmatch:
-      matching-strategy: ant_path_matcher
+
 server:
   port: 58888
-  base-path: /itam-ps-apiv1
+  context-path: /itam-traffic-apiv1
+  servlet:
+    context-path: /itam-traffic-apiv1
 
 
 itam:
