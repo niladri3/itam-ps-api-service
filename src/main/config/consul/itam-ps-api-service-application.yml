@@ -43,8 +43,8 @@ elasticsearch:
   cluster:
     name: qositam_eng_in03_p09
   query:
-    startdate: now
-    enddate: now-2M
+    startdate: now-5y
+    enddate: now
 
   index:
     name: itam-ps-idx1-v1
