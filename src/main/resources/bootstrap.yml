@@ -1,6 +1,5 @@
 spring:
   main.allow-bean-definition-overriding: true
-  main.allow-circular-references: true
   module:
     name: itamps
   application:
@@ -50,7 +49,8 @@ swagger:
 management:
   server:
     port: 58888
-    base-path: /itam-ps-apiv1
+    servlet:
+      context-path: /itam-ps-apiv1
   security:
     enabled: false
   endpoints.web.exposure.include: "*"
