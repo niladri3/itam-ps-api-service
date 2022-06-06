@@ -22,6 +22,8 @@ itam:
           limit: 100
         assetgroup:
           limit: 100
+  trustStorePath: /home/app/java/qualys.jks
+  trustStorePassword:
 
 elasticsearch:
   hosts: qosdataitam01:50140,qosdataitam02:50140,qosdataitam03:50140,qosdataitam04:50140,qosdataitam05:50140

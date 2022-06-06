@@ -2,6 +2,7 @@ package com.qualys.itam.psapi;
 
 import com.qualys.itam.cache.config.CacheApplicationStarter;
 import com.qualys.itam.kafka.config.ApplicationStarter;
+import com.qualys.itam.kafka.config.KafkaAuthConfigCallback;
 import com.qualys.itam.kafka.config.KafkaInitializer;
 import com.qualys.itam.ps.common.cache.config.PSCacheApplicationStarter;
 import com.qualys.itam.ps.datastore.ITAMDatastoreApplicationStarter;
@@ -46,6 +47,7 @@ public class ITAMPSAPIServiceMain {
 
         //This is kafka prerequisite properties initialization
         KafkaInitializer kafkaInitializer = context.getBean(KafkaInitializer.class);
+        KafkaAuthConfigCallback kafkaAuthConfigCallback=context.getBean(KafkaAuthConfigCallback.class);
         try {
             File tempConfig = File.createTempFile("temp-kafka-config", ".yml");
             CloseableHttpClient client = HttpClients.createDefault();
@@ -59,7 +61,7 @@ public class ITAMPSAPIServiceMain {
                     }
                 }
             }
-            kafkaInitializer.init(tempConfig.getAbsolutePath());
+            kafkaInitializer.init(tempConfig.getAbsolutePath(),kafkaAuthConfigCallback);
         } catch (Exception e) {
             log.error("Error in Kafka Initializing by QConsul,Stopping service", e);
             System.exit(0);
