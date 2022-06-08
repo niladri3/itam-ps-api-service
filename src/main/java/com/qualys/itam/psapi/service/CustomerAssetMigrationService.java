@@ -435,6 +435,10 @@ public class CustomerAssetMigrationService {
                         addresses.append(StringUtils.hasLength((addresses))?","+
                                 interfaces.getCurrentAddressIpV6().getAddress():interfaces.getCurrentAddressIpV6().getAddress());
                     }
+                    if(!StringUtils.hasLength(addresses) && interfaces.getAddress()!=null && interfaces.getAddress().size()>0) {
+                        addresses.append(interfaces.getAddress().iterator().next());
+                        networkInterfaceBuilder.addIpv4Address(addresses.toString());
+                    }
                     networkInterfaceBuilder.setAddress(
                             StringUtils.hasLength(addresses)?addresses.toString():BLANK_IP);
                     networkInterfaceBuilder.addAllGatewayAddress(ProtoUtility.getCollectionValue(gatewayAddresses));
