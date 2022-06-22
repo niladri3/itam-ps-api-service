@@ -19,7 +19,7 @@
     <properties>
 
         <!-- Project Level Properties-->
-        <application.version>07.21.2022</application.version>
+        <application.version>06.2022</application.version>
         <release.number>RELEASE</release.number>
         <java.version>1.8</java.version>
 
