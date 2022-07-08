@@ -41,25 +41,6 @@ groups:
           description: "Required no. of replicas of itam-ps-api-service are not running on K8s cluster. Total running replicas: {{ $value }}"
           summary: "Required no. of replicas of itam-ps-api-service are not running"
 
-      - alert: itam-ps-api-service-HighHeapUsage
-        expr: sum (jvm_memory_used_bytes{area="heap",kubernetes_namespace="itamps",service="itam-ps-api-service"}) by(instance)/
-          sum (jvm_memory_max_bytes{area="heap",kubernetes_namespace="itamps",service="itam-ps-api-service"}) by(instance)  * 100>=70
-        for: 1m
-        labels:
-          severity: critical
-          service: "itam-ps-api-service"
-        annotations:
-          summary: "High heap usage = {{ humanize $value }}% for the instance of itam-ps-api-service running on {{ $labels.instance }}"
-
-      - alert: itam-ps-api-service-HighSystemCPUUsage
-        expr: sum (system_cpu_usage{kubernetes_namespace="itamps",service="itam-ps-api-service"}) by(instance) * 100 >=70
-        for: 5m
-        labels:
-          severity: critical
-          service: "itam-ps-api-service"
-        annotations:
-          summary: "High System CPU usage = {{ $value | printf \"%.2f\"  }}% for an instance of itam-ps-api-service running on {{ $labels.instance }}"
-
       - alert: PortalBOApiFailedException
         expr: portal_bo_api_execution_exception_count_total >=5
         for: 5m
