@@ -19,7 +19,7 @@
     <properties>
 
         <!-- Project Level Properties-->
-        <application.version>1.5.1.0</application.version>
+        <application.version>1.5.2.0</application.version>
         <release.number>RELEASE</release.number>
         <java.version>1.8</java.version>
 
@@ -29,7 +29,7 @@
 
         <!-- Platform experimental libraries-es Properties -->
         <libraries-es.version>4.0.0-1</libraries-es.version>
-        <itam.pscommon.version>1.5.1.0</itam.pscommon.version>
+        <itam.pscommon.version>1.5.2.0</itam.pscommon.version>
         <itam.common.version>1.5.1.0</itam.common.version>
 
 
