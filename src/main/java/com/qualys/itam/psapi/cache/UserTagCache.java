@@ -2,7 +2,6 @@ package com.qualys.itam.psapi.cache;
 
 import com.qualys.itam.cache.caches.KeyValueCache;
 import com.qualys.itam.cache.config.CacheConfiguration;
-import com.qualys.libraries.dynomite.client.DynomiteClient;
 import com.qualys.platform.client.commands.Command;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;

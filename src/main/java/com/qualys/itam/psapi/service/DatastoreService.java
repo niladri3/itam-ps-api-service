@@ -1,6 +1,6 @@
 package com.qualys.itam.psapi.service;
 
-import com.codahale.metrics.Timer;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.qualys.elasticsearch.config.IndexSearchKey;
 import com.qualys.elasticsearch.search.GroupByQuery;
@@ -9,10 +9,14 @@ import com.qualys.itam.cache.caches.TagCache;
 import com.qualys.itam.cache.exception.ITAMCacheException;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
 import com.qualys.itam.ps.common.schema.datastax.udts.*;
+import com.qualys.itam.psapi.cache.CustomerMigrationStatusCache;
+import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.cassandra.service.ITAMAssetCassandraService;
 import com.qualys.itam.psapi.config.ElasticSearchConfig;
+import com.qualys.itam.psapi.config.ITAMPSApiConfiguration;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.constants.AssetGroupByAttribute;
+import com.qualys.itam.psapi.constants.MigrationStatusEnum;
 import com.qualys.itam.psapi.elasticsearch.GroupByType;
 import com.qualys.itam.psapi.elasticsearch.code.QQLValidationError;
 import com.qualys.itam.psapi.elasticsearch.response.*;
@@ -23,6 +27,7 @@ import com.qualys.itam.psapi.elasticsearch.util.ElasticSearchUtil;
 import com.qualys.itam.psapi.exception.ITAMDatabaseException;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.exception.ValidationException;
+import com.qualys.itam.psapi.jobs.CustomerDataMigrationJob;
 import com.qualys.itam.psapi.model.Cassandra.*;
 import com.qualys.itam.psapi.model.elasticsearch.*;
 import com.qualys.itam.psapi.response.*;
@@ -32,9 +37,8 @@ import com.qualys.itam.psapi.util.APIUtils;
 import com.qualys.itam.psapi.util.CollectionUtils;
 import com.qualys.itam.schema.dto.TagDto;
 import com.qualys.itam.schema.dto.catalog.*;
-import com.qualys.itam.schema.dto.udt.Asset;
-import com.qualys.itam.schema.dto.udt.Hardware;
-import jnr.ffi.Address;
+import com.qualys.itam.service.config.ApplicationContextProvider;
+import com.qualys.itam.service.exception.ITAMException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.ArrayUtils;
 import org.elasticsearch.search.SearchHit;
@@ -49,8 +53,12 @@ import java.net.UnknownHostException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
+
+import static com.qualys.itam.psapi.constants.MigrationStatusEnum.*;
 
 
 @Service
@@ -93,10 +101,16 @@ public class DatastoreService {
     TagCache tagCache;
 
     @Autowired
+    CustomerMigrationStatusCache customerMigrationStatusCache;
+
+    @Autowired
     private APIUtils apiUtils;
 
     @Autowired
     ElasticSearchService elasticSearchService;
+
+    @Autowired
+    ITAMPSApiConfiguration itampsApiConfiguration;
 
 
 
@@ -105,7 +119,9 @@ public class DatastoreService {
     // Build a result from the total count and read details.
     public ITAMPSAssetSearchResponse paginationSearch(String customerUUID, String userUUID, String filterQuery, int pageNumber, int pageSize, String sort, String startDate, String endDate) throws ValidationException, ITAMDatabaseException {
         Instant startESTime = Instant.now();
-        ESAssetIdsSearchResult elasticResult = itamAssetElasticSearchService.paginationSearchForAssetIds(customerUUID, userUUID, filterQuery, pageNumber, pageSize, sort, startDate, endDate);
+        //flag for using scroll
+        Boolean useScroll = false;
+        ESAssetIdsSearchResult elasticResult = itamAssetElasticSearchService.paginationSearchForAssetIds(customerUUID, userUUID, filterQuery, pageNumber, pageSize, sort, startDate, endDate,useScroll);
         Instant endESTime = Instant.now();
         long timeElapsedEs = Duration.between(startESTime, endESTime).toMillis();
         log.info("Fetching asset details from ES for customerUUID: " + customerUUID + " took " + timeElapsedEs + "ms.");
@@ -159,6 +175,71 @@ public class DatastoreService {
         }
 
         return itamPsAssetSearchResponse;
+    }
+
+    public ITAMPSAssetSearchResponse initiateMigrationOfAssetsToGRC(String customerUUID, String userUUID, String filterQuery, int pageNumber, int pageSize, String sort, String startDate, String endDate) throws ValidationException, ITAMException, InterruptedException, ITAMCassandraException, JsonProcessingException {
+        Instant startESTime = Instant.now();
+        /**
+         * Sending scroll as true since we have to fetch more than 10K records
+         */
+        Boolean useScroll = true;
+        ESAssetIdsSearchResult elasticResult = itamAssetElasticSearchService.paginationSearchForAssetIds(customerUUID, userUUID, filterQuery, pageNumber, pageSize, sort, startDate, endDate,useScroll);
+        //ESAssetIdsSearchResult elasticResult = new ESAssetIdsSearchResult();
+        Instant endESTime = Instant.now();
+        /*elasticResult.getIds().clear();
+        elasticResult.getIds().add("93aa48fb-30df-36bd-b0bd-f320aab304fe");
+        elasticResult.setTotalCount(1);
+        LinkedHashMap<String, Long> map = new LinkedHashMap<>();
+        map.put("93aa48fb-30df-36bd-b0bd-f320aab304fe",1L);
+        elasticResult.setCount(map);*/
+        long timeElapsedEs = Duration.between(startESTime, endESTime).toMillis();
+        log.info("Fetching asset UUID's from ES for customerUUID: " + customerUUID + " took " + timeElapsedEs + "ms.");
+        ITAMPSApiConfiguration.CUSTOMER_MIGRATION_FAILURE_COUNT_MAP.put(customerUUID,new AtomicLong(0));
+        long assetCount = elasticResult.getTotalCount();
+        log.info("no of assets fetched from ES for customer [{}] is [{}]",customerUUID, assetCount);
+        int totalNoOfBatches = (int)(assetCount % esConfig.getCassBatchSize() == 0 ? (assetCount / esConfig.getCassBatchSize()) : (assetCount / esConfig.getCassBatchSize()+1)  );
+        ExecutorService executorService = Executors.newFixedThreadPool(esConfig.getCustomerMigrationThreadCount());
+        CountDownLatch latch = new CountDownLatch(totalNoOfBatches);
+        AtomicInteger atomicCount = new AtomicInteger(0);
+        AtomicInteger cassMissCount = new AtomicInteger(0);
+        for( long i = 0; i < elasticResult.getTotalCount(); i = i + esConfig.getCassBatchSize()) {
+            long limitSize = esConfig.getCassBatchSize();
+            List<String> assetUUIDBatchedList = new ArrayList<>();
+            assetUUIDBatchedList.addAll(elasticResult.getIds().stream().sorted().skip(i).limit(limitSize).collect(Collectors.toList()));
+            CustomerDataMigrationJob job = ApplicationContextProvider.getApplicationContext().getBean(CustomerDataMigrationJob.class);
+            Map<String,Object> batchDataMap = new HashMap<>();
+            batchDataMap.put("list", assetUUIDBatchedList);
+            batchDataMap.put("customerUUID",customerUUID);
+            batchDataMap.put("latch",latch);
+            batchDataMap.put("atomicCount", atomicCount);
+            batchDataMap.put("cassMissAtomicCount",cassMissCount);
+            job.init(batchDataMap);
+            executorService.execute(job);
+        }
+        try {
+            latch.await(esConfig.getCountdownLatchTimeout(),TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            log.error("Customer migration job interrupted , exception is ",e);
+            customerMigrationStatusCache.put(customerUUID,FAILED.toString(), esConfig.getCustomerMigrationStatusTtl());
+            throw e;
+        }
+
+        long failureCount = ITAMPSApiConfiguration.CUSTOMER_MIGRATION_FAILURE_COUNT_MAP.get(customerUUID).get();
+        log.info("total no of assets failed for customer [{}] is [{}] out of [{}]", customerUUID,failureCount, assetCount);
+        long percentFailure = 0L;
+        if(failureCount != 0 && assetCount != 0) {
+            percentFailure = (failureCount / assetCount) * 100;
+        }
+        log.info("migration failure percentage for customer [{}] is [{}]",customerUUID,percentFailure);
+        //TODO Need to put into the yml file URGENT
+        if(percentFailure <= esConfig.getFailurePercentThreshold()){
+            customerMigrationStatusCache.put(customerUUID,COMPLETED.toString(), esConfig.getCustomerMigrationStatusTtl());
+        }else {
+            customerMigrationStatusCache.put(customerUUID,FAILED.toString(), esConfig.getCustomerMigrationStatusTtl());
+        }
+
+        return  new ITAMPSAssetSearchResponse();
+
     }
 
     private List<ITAMPSAssetSearchResult> sortAssetsList(List<ITAMPSAssetSearchResult> itamAssetSearchResults, String sortField, String sortOrder) {
@@ -2609,5 +2690,40 @@ public class DatastoreService {
         return assetDetailsForTrafficSummaryResponse;
     }
 
+
+    public String fetchMigrationStatusFromCache(String customerUUID){
+        String status = "";
+        try {
+            //customerMigrationStatusCache.put(customerUUID+"test", MigrationStatusEnum.COMPLETED.toString(),28460);
+           status = customerMigrationStatusCache.get(customerUUID);
+        }catch (Exception e){
+            log.error("Error occurred while fetching status for customer [{}]", customerUUID);
+            throw e;
+        }
+
+       return status;
+    }
+
+    public String updateMigrationStatus(String customerUUID, String status){
+        String result = "";
+        try {
+            if(status.equalsIgnoreCase(FAILED.name())) {
+                customerMigrationStatusCache.put(customerUUID, FAILED.name(), esConfig.getCustomerMigrationStatusTtl());
+            }else if (status.equalsIgnoreCase(NOT_STARTED.name())){
+                customerMigrationStatusCache.put(customerUUID, NOT_STARTED.toString(), esConfig.getCustomerMigrationStatusTtl());
+            }else if(status.equalsIgnoreCase(IN_PROGRESS.name())){
+                customerMigrationStatusCache.put(customerUUID, IN_PROGRESS.name(), esConfig.getCustomerMigrationStatusTtl());
+            }else if(status.equalsIgnoreCase(COMPLETED.name())){
+                customerMigrationStatusCache.put(customerUUID, COMPLETED.name(), esConfig.getCustomerMigrationStatusTtl());
+            }
+            result = "Successfully updated";
+        }catch (Exception e){
+            result = "Failed";
+            log.error("Error occurred while fetching status for customer [{}]", customerUUID);
+            throw e;
+        }
+
+        return result;
+    }
 
 }

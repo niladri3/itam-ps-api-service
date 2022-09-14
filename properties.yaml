@@ -12,6 +12,7 @@ project-name: itam-ps-api-service
 image-path: qualys/itam/itam-ps-api-service
 artifacts-to-archive: target/itam-ps-api-service*.jar
 is-instrumentation-enabled: false
+refresh-m2-dependencies: true
 
 
 ## Notification Properties ##

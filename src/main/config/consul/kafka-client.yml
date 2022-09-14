@@ -1,6 +1,8 @@
 kafka.client:
   bootstrap.servers: qkafka01:50360,qkafka02:50360,qkafka03:50360
   zookeeper.connect: qzkpr01:50024,qzkpr02:50024,qzkpr03:50024/qkafka
+  #Uncomment the below security.protocol configuration and used bootstrap servers port as 50364 for supporting SSL.
+  #security.protocol: SSL
 
 
 kafka.topic.producers:
@@ -26,6 +28,23 @@ kafka.topic.producers:
     client.id: itam-ps-indexing-ps-api
     key.serializer: org.apache.kafka.common.serialization.StringSerializer
     value.serializer: org.apache.kafka.common.serialization.StringSerializer
+    compression.type: snappy
+    retries: 100
+    retry.backoff.ms: 100
+    batch.size: 9000000
+    linger.ms: 10
+    max.block.ms: 5000
+    max.request.size: 21071520
+    receive.buffer.bytes: 32768
+    send.buffer.bytes: 16777216
+    request.timeout.ms: 300000
+    max.in.flight.requests.per.connection: 10
+    buffer.memory: 524288000
+  - name: passive-scanner-asset-feed-itam-ps-api
+    topic: passive-scanner-asset-feed
+    client.id: passive-scanner-asset-feed-ps-api
+    key.serializer: org.apache.kafka.common.serialization.StringSerializer
+    value.serializer: com.qualys.platform.schema.protobuf.serializer.AssetChangeSyncEventSerializer
     compression.type: snappy
     retries: 100
     retry.backoff.ms: 100

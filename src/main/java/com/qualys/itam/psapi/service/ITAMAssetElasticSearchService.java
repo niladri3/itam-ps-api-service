@@ -164,7 +164,7 @@ public class ITAMAssetElasticSearchService {
     }
 
 
-    public ESAssetIdsSearchResult paginationSearchForAssetIds(String customerUUID, String userUUID, String filterQuery, int pageNumber, int pageSize, String sort, String startDate, String endDate) throws ServiceException, ValidationException {
+    public ESAssetIdsSearchResult paginationSearchForAssetIds(String customerUUID, String userUUID, String filterQuery, int pageNumber, int pageSize, String sort, String startDate, String endDate, Boolean useScroll) throws ServiceException, ValidationException {
 
         try {
 
@@ -251,7 +251,45 @@ public class ITAMAssetElasticSearchService {
 
             String searchIndexName = assetESUtils.getIndexNameForCustomer(customerUUID);
             log.info("Searching for matching asset IDs in ES on type [{}] and index [{}]", esConfig.getEsPSAssetDocumentType(), CollectionUtils.getArray(searchIndexName));
-            ESAssetIdsSearchResult esAssetIdsSearchResult = elasticSearchService.paginationSearchForIds(customerUUID,elasticPaginationRequest, esConfig.getEsPSAssetDocumentType(), esConfig.getEsPSAssetStaticIndexName(), CollectionUtils.getArray(searchIndexName));
+            ESAssetIdsSearchResult esAssetIdsSearchResult = elasticSearchService.paginationSearchForIds(customerUUID,elasticPaginationRequest, esConfig.getEsPSAssetDocumentType(), useScroll, esConfig.getEsPSAssetStaticIndexName(), CollectionUtils.getArray(searchIndexName));
+
+            /**
+             * This is the code to query ES based on the scroll.
+             */
+
+            if(useScroll){
+                /*StringBuilder sbScroll = new StringBuilder();
+                //sbScroll.append(elasticPaginationRequest.getFilter());
+                sbScroll.append(" scroll : ").append("1m");
+                sbScroll.append(" and scroll_id: ").append("\"" +esAssetIdsSearchResult.getScrollId().toString() + "\"");
+
+                elasticPaginationRequest.setFilter(sbScroll.toString());
+                elasticSearchService.isValidQQLFilter(elasticPaginationRequest.getFilter());
+                for(int i = 1; i < 5; i++) {
+                    elasticPaginationRequest.setPageNumber(i);
+                    esAssetIdsSearchResultScroll = elasticSearchService.paginationSearchForIds(customerUUID, elasticPaginationRequest,  null,null, CollectionUtils.getArray(searchIndexName));
+                    sbScroll = new StringBuilder();
+                    sbScroll.append(" scroll : ").append("1m");
+                    sbScroll.append(" and scroll_id: ").append(esAssetIdsSearchResultScroll.getScrollId().toString());
+                    elasticPaginationRequest.setFilter("\"" + sbScroll.toString() + "\"");
+                }*/
+                ESAssetIdsSearchResult esAssetIdsResult = new ESAssetIdsSearchResult();
+                List<String> scrollIdList = new ArrayList<>();
+                Boolean loopFlag = true;
+                // int scrollLoopCount = 0;
+                while(esAssetIdsResult.getIds().size() > 0 || loopFlag) {
+                    //  scrollLoopCount++;
+                    loopFlag = false;
+                    StringBuilder scrollId = new StringBuilder(esAssetIdsSearchResult.getScrollId());
+                    esAssetIdsResult = elasticSearchService.readDataUsingScroll(scrollId.toString());
+                    scrollId = new StringBuilder(esAssetIdsResult.getScrollId());
+                    // scrollIdList.addAll(esAssetIdsResult.getIds());
+                    esAssetIdsSearchResult.getIds().addAll(esAssetIdsResult.getIds());
+                   // System.out.println(scrollIdList);
+                }
+
+            }
+
             esAssetIdsSearchResult.setCustomerId(customerUUID);
             return esAssetIdsSearchResult;
         }  catch (Exception ex) {
@@ -265,12 +303,18 @@ public class ITAMAssetElasticSearchService {
 
 
     private static String buildLastUpdatedDateFilter(String startDate, String endDate) throws ValidationException {
+
         validateDate(startDate);
         validateDate(endDate);
-
-        String formattedStartDate = "\"" + APIUtils.formatDateFromLong(startDate, Constants.ES_FIELD_DATE_PATTERN) + "\"";
-        String formattedEndDate = "\"" + APIUtils.formatDateFromLong(endDate, Constants.ES_FIELD_DATE_PATTERN) + "\"";
-
+        String formattedStartDate = "";
+        String formattedEndDate = "";
+        if(!(startDate.contains("now") || endDate.contains("now"))) {
+            formattedStartDate = "\"" + APIUtils.formatDateFromLong(startDate, Constants.ES_FIELD_DATE_PATTERN) + "\"";
+            formattedEndDate = "\"" + APIUtils.formatDateFromLong(endDate, Constants.ES_FIELD_DATE_PATTERN) + "\"";
+        }else if(startDate.contains("now") || endDate.contains("now")) {
+            formattedStartDate = startDate;
+            formattedEndDate = endDate;
+        }
         String inventoryLastUpdatedDateRangeFilter = "";
         if (!StringUtils.isEmpty(startDate) && !StringUtils.isEmpty(endDate)) {
             inventoryLastUpdatedDateRangeFilter = " AND inventory.lastUpdated: [" + formattedStartDate + ".." + formattedEndDate + "]";
@@ -286,9 +330,12 @@ public class ITAMAssetElasticSearchService {
 
     private static void validateDate(String date) throws ValidationException {
         try {
-            if (!StringUtils.isEmpty(date)) {
-                Long.parseLong(date);
-            }
+              if(date != null && !date.contains("now")) {
+                  if (!StringUtils.isEmpty(date)) {
+                      Long.parseLong(date);
+                  }
+              }
+
         } catch (NumberFormatException e) {
             // TODO : Some validation exception or an error code for validation failures
             throw new ValidationException("Failed to validate date [" + date + "].", e);
