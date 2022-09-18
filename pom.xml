@@ -19,7 +19,7 @@
     <properties>
 
         <!-- Project Level Properties-->
-        <application.version>1.5.2.0</application.version>
+        <application.version>0.9.0.0</application.version>
         <release.number>RELEASE</release.number>
         <java.version>1.8</java.version>
 
@@ -152,6 +152,11 @@
                     <artifactId>log4j-to-slf4j</artifactId>
                 </exclusion>
             </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.qualys.itam.ps-common</groupId>
+            <artifactId>itam-ps-service</artifactId>
+            <version>${itam.pscommon.version}</version>
         </dependency>
         <dependency>
             <groupId>com.qualys.itam.ps-common</groupId>
@@ -625,27 +630,6 @@
                             <deleteModeEnabled>true</deleteModeEnabled>
                         </sync>
                     </consul>
-                    <grafana>
-                        <namespace>itam-ps-api-service</namespace>
-                        <sync>
-                            <enabled>true</enabled>
-                            <deleteModeEnabled>true</deleteModeEnabled>
-                        </sync>
-                    </grafana>
-                    <prometheus>
-                        <namespace>itam-ps-api-service</namespace>
-                        <sync>
-                            <enabled>true</enabled>
-                            <deleteModeEnabled>true</deleteModeEnabled>
-                        </sync>
-                    </prometheus>
-                    <alertmanager>
-                        <namespace>itam-ps-api-service</namespace>
-                        <sync>
-                            <enabled>true</enabled>
-                            <deleteModeEnabled>true</deleteModeEnabled>
-                        </sync>
-                    </alertmanager>
 
                 </configuration>
                 <executions>
@@ -653,9 +637,6 @@
                         <phase>generate-resources</phase>
                         <goals>
                             <goal>consul</goal>
-                            <goal>grafana</goal>
-                            <goal>prometheus</goal>
-                            <goal>alertmanager</goal>
                         </goals>
                     </execution>
                 </executions>

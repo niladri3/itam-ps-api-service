@@ -1,5 +1,0 @@
-receivers:
-  - name: itam-ps-api-service-default
-    unique_name: 'itam-ps-api-service-default'
-    email_configs:
-      - to: sbihade@qualys.com,dkumar@qualys.com,asithole@qualys.com,snagmoti@qualys.com
