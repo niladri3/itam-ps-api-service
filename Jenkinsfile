@@ -3,7 +3,7 @@ import com.qualys.pipeline.*
 
 def templateName = "generic-docker-template"
 def branch = "master"
-def nodeLabel = "oeljenkinsworker002"
+def nodeLabel = "slave"
 
 pipeline = loadPipelineTemplate(templateName, branch, nodeLabel)
 pipeline.runPipeline("properties.yaml", nodeLabel)
