@@ -1,5 +1,4 @@
 package com.qualys.itam.psapi.config;
-import com.qualys.itam.psapi.kafka.service.CommonKafkaService;
 import com.qualys.libraries.mom.QkafkaClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -44,16 +43,16 @@ public class ITAMPSApiKafkaService {
                 kafkaClientFileName = "kafka-client.yml";
             log.info("Kafka Client File Name System Property value is -- " + kafkaClientFileName);
 
-            String kafkaHostsConfig = CommonKafkaService.getConsulPropertiesInputStream(consulBaseUrl, itampsMetricsConsulPrefix, kafkaClientFileName);
+           // String kafkaHostsConfig = CommonKafkaService.getConsulPropertiesInputStream(consulBaseUrl, itampsMetricsConsulPrefix, kafkaClientFileName);
             String consulFolderForService[] = this.defaultContext.split("/");
             String consulPrefixForService = this.consulPrefix + "/" + consulFolderForService[0];
-            String serviceKafkaProperties = CommonKafkaService.getConsulPropertiesInputStream(consulBaseUrl, consulPrefixForService, kafkaClientFileName);
+            //String serviceKafkaProperties = CommonKafkaService.getConsulPropertiesInputStream(consulBaseUrl, consulPrefixForService, kafkaClientFileName);
 
-            String kafkaProperties = kafkaHostsConfig + "\n" + serviceKafkaProperties;
-            log.info("Combined kafka properties : [{}]", kafkaProperties);
-            InputStream kafkaInputStream = new ByteArrayInputStream(kafkaProperties.getBytes());
+           // String kafkaProperties = kafkaHostsConfig + "\n" + serviceKafkaProperties;
+           // log.info("Combined kafka properties : [{}]", kafkaProperties);
+           // InputStream kafkaInputStream = new ByteArrayInputStream(kafkaProperties.getBytes());
 
-            QkafkaClient.loadConfiguration(kafkaInputStream);
+           // QkafkaClient.loadConfiguration(kafkaInputStream);
             log.info("Kafka initialization successful");
         }catch (Exception e){
             log.error("Error in kafka initialization , error is : ", e);
