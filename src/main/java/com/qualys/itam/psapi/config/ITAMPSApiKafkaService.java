@@ -1,6 +1,5 @@
 package com.qualys.itam.psapi.config;
-
-import com.qualys.itam.ps.service.kafka.CommonKafkaService;
+import com.qualys.itam.psapi.kafka.service.CommonKafkaService;
 import com.qualys.libraries.mom.QkafkaClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
