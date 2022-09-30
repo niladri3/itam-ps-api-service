@@ -18,11 +18,9 @@ import org.springframework.context.annotation.FilterType;
 
 
 @Slf4j
-@EnableDiscoveryClient
 @EnableAutoConfiguration
-@EnableConfigurationProperties
 @SpringBootApplication
-@ComponentScan(basePackages = { "com.qualys" },
+@ComponentScan(basePackages = { "com.qualys.itam" },
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, value ={CacheApplicationStarter.class, ServiceApplicationStarter.class, PSCacheApplicationStarter.class,
                 ITAMDatastoreApplicationStarter.class,ApplicationStarter.class}))
 public class ITAMPSAPIServiceMain {
