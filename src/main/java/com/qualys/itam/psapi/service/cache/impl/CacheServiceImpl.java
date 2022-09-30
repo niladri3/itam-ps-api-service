@@ -6,6 +6,7 @@ import com.qualys.itam.psapi.util.CollectionUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.reflections.Reflections;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -26,8 +27,12 @@ public class CacheServiceImpl implements CacheService {
     @Autowired
     private ApplicationContext applicationContext;
 
+    @Value("${spring.datasource.url}")
+    private  String datasourceUrl;
+
     @PostConstruct
     public void configure() {
+        log.info("datasource url is : [{}]",datasourceUrl);
         Reflections reflections = new Reflections("com.qualys.itam.ps.common.cache.caches");
         Set<Class<? extends CacheRepositoryImpl>> allClasses = reflections.getSubTypesOf(CacheRepositoryImpl.class);
         if (allClasses != null) {
