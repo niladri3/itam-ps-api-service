@@ -18,9 +18,11 @@ import org.springframework.context.annotation.FilterType;
 
 
 @Slf4j
+@EnableDiscoveryClient
 @EnableAutoConfiguration
+@EnableConfigurationProperties
 @SpringBootApplication
-@ComponentScan(basePackages = { "com.qualys.itam" },
+@ComponentScan(basePackages = { "com.qualys" },
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, value ={CacheApplicationStarter.class, ServiceApplicationStarter.class, PSCacheApplicationStarter.class,
                 ITAMDatastoreApplicationStarter.class,ApplicationStarter.class}))
 public class ITAMPSAPIServiceMain {
@@ -30,7 +32,7 @@ public class ITAMPSAPIServiceMain {
         try {
             ConfigurableApplicationContext context = SpringApplication.run(ITAMPSAPIServiceMain.class, args);
             System.setProperty("es.set.netty.runtime.available.processors", "false");
-            context.getBean(ITAMPSApiKafkaService.class).init();
+           // context.getBean(ITAMPSApiKafkaService.class).init();
         }catch (Exception e){
             log.error("exception occurred while starting the application");
         }
