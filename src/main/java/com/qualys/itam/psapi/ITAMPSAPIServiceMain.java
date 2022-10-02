@@ -32,7 +32,7 @@ public class ITAMPSAPIServiceMain {
         try {
             ConfigurableApplicationContext context = SpringApplication.run(ITAMPSAPIServiceMain.class, args);
             System.setProperty("es.set.netty.runtime.available.processors", "false");
-           // context.getBean(ITAMPSApiKafkaService.class).init();
+            context.getBean(ITAMPSApiKafkaService.class).init();
         }catch (Exception e){
             log.error("exception occurred while starting the application");
         }
