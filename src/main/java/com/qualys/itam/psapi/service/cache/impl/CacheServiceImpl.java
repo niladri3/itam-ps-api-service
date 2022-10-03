@@ -27,12 +27,8 @@ public class CacheServiceImpl implements CacheService {
     @Autowired
     private ApplicationContext applicationContext;
 
-    @Value("${spring.datasource.url}")
-    private  String datasourceUrl;
-
     @PostConstruct
     public void configure() {
-        log.info("datasource url is : [{}]",datasourceUrl);
         Reflections reflections = new Reflections("com.qualys.itam.ps.common.cache.caches");
         Set<Class<? extends CacheRepositoryImpl>> allClasses = reflections.getSubTypesOf(CacheRepositoryImpl.class);
         if (allClasses != null) {
