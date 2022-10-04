@@ -29,7 +29,7 @@
 
         <!-- Platform experimental libraries-es Properties -->
         <libraries-es.version>4.0.0-1</libraries-es.version>
-        <itam.pscommon.version>0.9.0.0</itam.pscommon.version>
+        <itam.pscommon.version>1.5.3.0</itam.pscommon.version>
         <itam.common.version>1.5.1.0</itam.common.version>
 
 
@@ -153,11 +153,11 @@
                 </exclusion>
             </exclusions>
         </dependency>
-<!--        <dependency>
+        <dependency>
             <groupId>com.qualys.itam.ps-common</groupId>
             <artifactId>itam-ps-service</artifactId>
             <version>${itam.pscommon.version}</version>
-        </dependency>-->
+        </dependency>
         <dependency>
             <groupId>com.qualys.itam.ps-common</groupId>
             <artifactId>itam-ps-datastore</artifactId>
