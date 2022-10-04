@@ -71,3 +71,5 @@ management:
 
 prometheus.prefix: itam_ps_api_service
 
+kafkaClientFileName: kafka-client.yml
+

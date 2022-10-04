@@ -29,7 +29,7 @@
 
         <!-- Platform experimental libraries-es Properties -->
         <libraries-es.version>4.0.0-1</libraries-es.version>
-        <itam.pscommon.version>1.5.2.0</itam.pscommon.version>
+        <itam.pscommon.version>1.5.3.0</itam.pscommon.version>
         <itam.common.version>1.5.1.0</itam.common.version>
 
 
@@ -152,6 +152,11 @@
                     <artifactId>log4j-to-slf4j</artifactId>
                 </exclusion>
             </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.qualys.itam.ps-common</groupId>
+            <artifactId>itam-ps-service</artifactId>
+            <version>${itam.pscommon.version}</version>
         </dependency>
         <dependency>
             <groupId>com.qualys.itam.ps-common</groupId>
@@ -625,27 +630,6 @@
                             <deleteModeEnabled>true</deleteModeEnabled>
                         </sync>
                     </consul>
-                    <grafana>
-                        <namespace>itam-ps-api-service</namespace>
-                        <sync>
-                            <enabled>true</enabled>
-                            <deleteModeEnabled>true</deleteModeEnabled>
-                        </sync>
-                    </grafana>
-                    <prometheus>
-                        <namespace>itam-ps-api-service</namespace>
-                        <sync>
-                            <enabled>true</enabled>
-                            <deleteModeEnabled>true</deleteModeEnabled>
-                        </sync>
-                    </prometheus>
-                    <alertmanager>
-                        <namespace>itam-ps-api-service</namespace>
-                        <sync>
-                            <enabled>true</enabled>
-                            <deleteModeEnabled>true</deleteModeEnabled>
-                        </sync>
-                    </alertmanager>
 
                 </configuration>
                 <executions>
@@ -653,9 +637,6 @@
                         <phase>generate-resources</phase>
                         <goals>
                             <goal>consul</goal>
-                            <goal>grafana</goal>
-                            <goal>prometheus</goal>
-                            <goal>alertmanager</goal>
                         </goals>
                     </execution>
                 </executions>
