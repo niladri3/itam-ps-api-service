@@ -1,5 +1,7 @@
 spring:
   main.allow-bean-definition-overriding: true
+  profiles:
+    active: override
   module:
     name: itamps
   application:
@@ -9,7 +11,7 @@ spring:
     consul:
       #host: qconsul.p10.eng.sjc01.qualys.com
       #host: 10.44.4.116 # points to qconsul.p10.eng.sjc01.qualys.com
-      host: 10.114.12.87 # points to qconsul.p09.eng.in03.qualys.com
+      host: qconsul.p09.eng.in03.qualys.com # points to qconsul.p09.eng.in03.qualys.com
       port: 80
       discovery:
         tags: itam-ps-api-service
