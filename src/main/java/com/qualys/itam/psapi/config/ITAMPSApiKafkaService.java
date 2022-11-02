@@ -57,6 +57,7 @@ public class ITAMPSApiKafkaService {
             log.info("Kafka initialization successful");
         }catch (Exception e){
             log.error("Error in kafka initialization , error is : ", e);
+            System.exit(-1);
         }
     }
 
