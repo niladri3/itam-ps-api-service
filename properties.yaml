@@ -15,6 +15,7 @@ is-instrumentation-enabled: false
 refresh-m2-dependencies: true
 
 is-coverity-enabled : true
+cov-project-name: ITAM-PS
 
 ## Notification Properties ##
 
