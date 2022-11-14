@@ -13,8 +13,10 @@ image-path: qualys/itam/itam-ps-api-service
 artifacts-to-archive: target/itam-ps-api-service*.jar
 is-instrumentation-enabled: false
 refresh-m2-dependencies: true
+release-branch: hotfix/1.5.3.2
 
 is-coverity-enabled : true
+cov-project-name: ITAM-PS
 
 ## Notification Properties ##
 
