@@ -11,6 +11,9 @@ server:
   servlet:
     context-path: /itam-ps-apiv1
 
+springfox:
+  documentation:
+    enabled: false
 
 itam:
   kafka.config.loc: http://${spring.cloud.consul.host}/v1/kv/${spring.cloud.consul.config.prefix}/master/kafka-client.yml?raw
@@ -59,7 +62,7 @@ elasticsearch:
     index.prefix: itam-ps-idx1-v1
     type: psreconciledasset
     scrollFetchCount: 9999
-      
+
 
 spring-retry:
   noOfRetries: 6
