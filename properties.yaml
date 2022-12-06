@@ -13,7 +13,7 @@ image-path: qualys/itam/itam-ps-api-service
 artifacts-to-archive: target/itam-ps-api-service*.jar
 is-instrumentation-enabled: false
 refresh-m2-dependencies: true
-release-branch: release/1.5.4.0
+#release-branch: release/1.5.4.0
 
 is-coverity-enabled : true
 cov-project-name: ITAM-PS
