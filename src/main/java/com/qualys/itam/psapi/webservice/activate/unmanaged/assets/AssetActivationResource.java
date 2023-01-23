@@ -3,16 +3,13 @@ package com.qualys.itam.psapi.webservice.activate.unmanaged.assets;
 import com.qualys.itam.psapi.config.ActivateAssetConfig;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.exception.ServiceException;
-import com.qualys.itam.psapi.model.elasticsearch.ITAMPSAssetSearchResult;
-import com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetActivationDetails;
 import com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetIPWrapper;
-import com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetInfo;
 import com.qualys.itam.psapi.service.activate.unmanaged.assets.ActivationAPIValidator;
 import com.qualys.itam.psapi.service.activate.unmanaged.assets.AssetActivationService;
 import com.qualys.itam.psapi.util.AGMSApiUtil;
 import com.qualys.itam.psapi.util.GenericRESTResponseHandler;
 import com.qualys.itam.psapi.util.ITAMApiServiceErrorCode;
-import io.swagger.annotations.*;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -23,7 +20,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping(value = "/asset", produces = {"application/json", "application/vnd.qualys.itam.psapi.v1.0+json"})
-@Api
+
 @Slf4j
 public class AssetActivationResource {
 
@@ -43,29 +40,7 @@ public class AssetActivationResource {
         this.monitoringConfig=monitoringConfig;
 
     }
-    @ApiOperation(value = "Get API for fetching required details for unmanaged asset activation ", produces = "application/json",
-            response = AssetActivationDetails.class,
-            notes = "GET API for fetching details required to populate asset activation form")
-//    @ApiImplicitParams({
-//            @ApiImplicitParam(
-//                    name = "customerUUID", value = "Customer UUID", required = true,
-//                    dataType = "String", paramType = "header"),
-//            @ApiImplicitParam(
-//                    name = "assetUUIDs", value = "Asset UUIDs",required = true,
-//                    dataType = "String", paramType = "header",allowMultiple = true),
-//            @ApiImplicitParam(
-//                    name = "subscriptionId",required = true,
-//                    dataType = "int", paramType = "header"),
-//            @ApiImplicitParam(
-//                    name = "userId",required = true,
-//                    dataType = "int", paramType = "header"),
-//            @ApiImplicitParam(
-//                    name = "userRole",required = true,
-//                    dataType = "String", paramType = "query"),
-//            @ApiImplicitParam(
-//                    name = "assignedModules", value = "assignedModules",required = true,
-//                    dataType = "string", paramType = "query",allowMultiple = true)
-//    })
+    @Operation(summary = "Get API for fetching required details for unmanaged asset activation.GET API for fetching details required to populate asset activation form")
     @RequestMapping(value = "/activationdetails", method = RequestMethod.GET)
     @ResponseBody
     public ResponseEntity getAssetActivationDetails(
@@ -90,23 +65,7 @@ public class AssetActivationResource {
     }
     return responseEntity;
     }
-//    @ApiOperation(value = "Get API for fetching required details for unmanaged asset activation ", produces = "application/json",
-//            response = AssetActivationDetails.class,
-//            notes = "GET API for fetching details required to populate asset activation form")
-//    @ApiImplicitParams({
-//            @ApiImplicitParam(
-//                    name = "subscriptionId",required = true,
-//                    dataType = "int", paramType = "header"),
-//            @ApiImplicitParam(
-//                    name = "userId",required = true,
-//                    dataType = "int", paramType = "header"),
-//            @ApiImplicitParam(
-//                    name = "userRole",required = true,
-//                    dataType = "String", paramType = "query"),
-//            @ApiImplicitParam(
-//                    name = "assignedModules", value = "assignedModules",required = true,
-//                    dataType = "string", paramType = "query",allowMultiple = true)
-//    })
+
     @RequestMapping(value = "/assetgroups", method = RequestMethod.GET)
     @ResponseBody
     public ResponseEntity getAssignedAGByNetwork(
@@ -128,38 +87,10 @@ public class AssetActivationResource {
         }
         return responseEntity;
     }
-    @ApiOperation(value = "POST API for adding ip to modules/ activating unmanaged asset ", produces = "application/json",
-            response = AssetActivationDetails.class,
-            notes = "POST API for adding ip to modules/ activating unmanaged asset",consumes ="application/json" )
-//    @ApiImplicitParams({
-//            @ApiImplicitParam(
-//                    name = "customerUUID", value = "Customer UUID", required = true,
-//                    dataType = "String", paramType = "header"),
-//            @ApiImplicitParam(
-//                    name = "assetIPWrapperList", value = "Asset Details",required = true,
-//                    dataType = "com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetIPWrapper", paramType = "body",allowMultiple = true),
-//            @ApiImplicitParam(
-//                    name = "subscriptionId",required = true,
-//                    dataType = "int", paramType = "header"),
-//            @ApiImplicitParam(
-//                    name = "userId",required = true,
-//                    dataType = "int", paramType = "header"),
-//            @ApiImplicitParam(
-//                    name = "userRole",required = true,
-//                    dataType = "String", paramType = "query"),
-//            @ApiImplicitParam(
-//                    name = "networkId",required = true,
-//                    dataType = "int", paramType = "query"),
-//            @ApiImplicitParam(
-//                    name = "assetGroupId",
-//                    dataType = "int", paramType = "query"),
-//            @ApiImplicitParam(
-//                    name = "modules", value = "modules",required = true,
-//                    dataType = "string", paramType = "query",example = "VM,PC,SCA,etc",allowMultiple = true),
-//            @ApiImplicitParam(
-//                    name = "trackingMethods", value = "trackingMethods",required = true,
-//                    dataType = "string", paramType = "query",example = "IP,DNS,NETBIOS,etc",allowMultiple = true)
-//    })
+
+    
+    @Operation(summary = "POST API for adding ip to modules/ activating unmanaged asset . POST API for adding ip to modules/ activating unmanaged asset")
+
     @RequestMapping(value = "/addIptoModules", method = RequestMethod.POST)
     @ResponseBody
     public ResponseEntity addIptoModules(

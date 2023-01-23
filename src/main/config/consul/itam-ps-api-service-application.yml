@@ -11,9 +11,6 @@ server:
   servlet:
     context-path: /itam-ps-apiv1
 
-springfox:
-  documentation:
-    enabled: false
 
 itam:
   kafka.config.loc: http://${spring.cloud.consul.host}/v1/kv/${spring.cloud.consul.config.prefix}/master/kafka-client.yml?raw
@@ -145,9 +142,6 @@ ps.api:
         threshold: 2
 
 
-
-
-
 # Spring Multipart configuration
 spring.servlet.multipart.enabled: false
 
@@ -187,3 +181,17 @@ hystrix.command.CountCommand.execution.isolation.thread.timeoutInMilliseconds: 6
 hystrix.threadpool.elasticsearch.coreSize: 30
 hystrix.threadpool.elasticsearch.maxQueueSize: 300
 hystrix.threadpool.elasticsearch.queueSizeRejectionThreshold: 200
+
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui
+    config-url: ${K8S_INGRESS_PATH}/v3/api-docs/swagger-config
+    url: ${K8S_INGRESS_PATH}/v3/api-docs
+    doc-expansion: none
+    disable-swagger-default-url: true
+    defaultModelsExpandDepth: -1
+  packages-to-scan: com.qualys.itam.psapi
