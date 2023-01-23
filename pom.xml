@@ -8,7 +8,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>2.5.6</version>
+        <version>2.5.8</version>
     </parent>
 
     <groupId>com.qualys.itam</groupId>
@@ -19,7 +19,7 @@
     <properties>
 
         <!-- Project Level Properties-->
-        <application.version>1.4.1.0</application.version>
+        <application.version>1.5.4.0</application.version>
         <release.number>RELEASE</release.number>
         <java.version>1.8</java.version>
 
@@ -28,9 +28,10 @@
         <!-- <docker.image.prefix>qualys</docker.image.prefix> -->
 
         <!-- Platform experimental libraries-es Properties -->
-        <libraries-es.version>3.1.0-7</libraries-es.version>
-        <itam.pscommon.version>1.4.1.0</itam.pscommon.version>
-        <itam.common.version>1.4.1.0</itam.common.version>
+        <libraries-es.version>4.0.0-1</libraries-es.version>
+        <itam.pscommon.version>1.5.4.0</itam.pscommon.version>
+        <itam.common.version>1.5.4.0</itam.common.version>
+
 
         <!-- Other Required Properties-->
         <!-- <consul.version>1.1.2.RELEASE</consul.version> -->
@@ -52,10 +53,17 @@
         <cloud.vault.version>3.0.4</cloud.vault.version>
         <graphite.version>3.2.4</graphite.version>
         <aqui.config.release.basedir>config</aqui.config.release.basedir>
-        <jedis.version>3.6.0</jedis.version>
+        <jedis.version>3.7.0</jedis.version>
+        <libraries.messaging.schema.version>4.5.0.0-15</libraries.messaging.schema.version>
     </properties>
 
     <dependencies>
+        <dependency>
+            <groupId>com.qualys.platform</groupId>
+            <artifactId>libraries-messaging-schema</artifactId>
+            <version>${libraries.messaging.schema.version}</version>
+        </dependency>
+
         <dependency>
             <groupId>redis.clients</groupId>
             <artifactId>jedis</artifactId>
@@ -147,6 +155,11 @@
         </dependency>
         <dependency>
             <groupId>com.qualys.itam.ps-common</groupId>
+            <artifactId>itam-ps-service</artifactId>
+            <version>${itam.pscommon.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.qualys.itam.ps-common</groupId>
             <artifactId>itam-ps-datastore</artifactId>
             <version>${itam.pscommon.version}</version>
             <exclusions>
@@ -185,6 +198,7 @@
                     <groupId>com.thoughtworks.xstream</groupId>
                     <artifactId>xstream</artifactId>
                 </exclusion>
+
             </exclusions>
         </dependency>
         <dependency>
@@ -219,18 +233,23 @@
         <dependency>
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-to-slf4j</artifactId>
-            <version>2.16.0</version>
+            <version>2.19.0</version>
         </dependency>
         <dependency>
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-api</artifactId>
-            <version>2.16.0</version>
+            <version>2.19.0</version>
         </dependency>
 
         <dependency>
             <groupId>info.archinnov</groupId>
             <artifactId>achilles-core</artifactId>
             <version>${achilles.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>commons-io</groupId>
+            <artifactId>commons-io</artifactId>
+            <version>2.11.0</version>
         </dependency>
 
         <dependency>
@@ -261,6 +280,7 @@
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-context</artifactId>
+            <version>5.3.21</version>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
@@ -269,7 +289,7 @@
         <dependency>
             <groupId>com.google.code.gson</groupId>
             <artifactId>gson</artifactId>
-            <version>2.8.2</version>
+            <version>2.8.9</version>
         </dependency>
 
         <dependency>
@@ -291,6 +311,128 @@
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-registry-prometheus</artifactId>
             <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <!-- Upgraded transitive dependency in hotfix 0.9.3.1 because of vulnerability exists in 5.3.12   -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-core</artifactId>
+            <version>5.3.24</version>
+            <scope>compile</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-beans</artifactId>
+            <version>5.3.24</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-web</artifactId>
+            <version>5.3.24</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-function-context</artifactId>
+            <version>3.2.6</version>
+        </dependency>
+        <dependency>
+            <groupId>com.github.jnr</groupId>
+            <artifactId>jnr-posix</artifactId>
+            <version>3.1.14</version>
+        </dependency>
+        <dependency>
+            <groupId>com.sun.jersey</groupId>
+            <artifactId>jersey-core</artifactId>
+            <version>1.19.4</version>
+        </dependency>
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp</artifactId>
+            <version>4.9.3</version>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>2.14.1</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.classgraph</groupId>
+            <artifactId>classgraph</artifactId>
+            <version>4.8.147</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-expression</artifactId>
+            <version>5.3.21</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+            <version>31.1-jre</version>
+        </dependency>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-common</artifactId>
+            <version>4.1.86.Final</version>
+        </dependency>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-handler</artifactId>
+            <version>4.1.86.Final</version>
+        </dependency>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-codec</artifactId>
+            <version>4.1.86.Final</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-messaging</artifactId>
+            <version>5.3.21</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.protobuf</groupId>
+            <artifactId>protobuf-java</artifactId>
+            <version>3.21.7</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-text</artifactId>
+            <version>1.10.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-dbcp2</artifactId>
+            <version>2.9.0</version>
+        </dependency>
+        <!-- Adding this explicitly do to overwrite 1.28 from spring-boot-starter -->
+        <dependency>
+            <groupId>org.yaml</groupId>
+            <artifactId>snakeyaml</artifactId>
+            <version>1.33</version>
+        </dependency>
+        <!-- Adding explicitly to fix ClassNotFoundException -->
+
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-annotations</artifactId>
+            <version>2.14.1</version>
+        </dependency>
+        <!-- Adding explicitly to fix ClassNotFoundException -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-core</artifactId>
+            <version>2.14.1</version>
         </dependency>
     </dependencies>
 
@@ -332,7 +474,7 @@
         <plugins>
                <!--  This is the plugin to create bom.xml,
                  it should be commented here while code is pushed -->
-                        <!--<plugin>
+                       <!--<plugin>
                             <groupId>org.cyclonedx</groupId>
                             <artifactId>cyclonedx-maven-plugin</artifactId>
                             <version>2.2.0</version>
@@ -518,27 +660,6 @@
                             <deleteModeEnabled>true</deleteModeEnabled>
                         </sync>
                     </consul>
-                    <grafana>
-                        <namespace>itam-ps-api-service</namespace>
-                        <sync>
-                            <enabled>true</enabled>
-                            <deleteModeEnabled>true</deleteModeEnabled>
-                        </sync>
-                    </grafana>
-                    <prometheus>
-                        <namespace>itam-ps-api-service</namespace>
-                        <sync>
-                            <enabled>true</enabled>
-                            <deleteModeEnabled>true</deleteModeEnabled>
-                        </sync>
-                    </prometheus>
-                    <alertmanager>
-                        <namespace>itam-ps-api-service</namespace>
-                        <sync>
-                            <enabled>true</enabled>
-                            <deleteModeEnabled>true</deleteModeEnabled>
-                        </sync>
-                    </alertmanager>
 
                 </configuration>
                 <executions>
@@ -546,9 +667,6 @@
                         <phase>generate-resources</phase>
                         <goals>
                             <goal>consul</goal>
-                            <goal>grafana</goal>
-                            <goal>prometheus</goal>
-                            <goal>alertmanager</goal>
                         </goals>
                     </execution>
                 </executions>

@@ -27,6 +27,7 @@ JAVAOPTS="-Djava.security.egd=file:/dev/./urandom \
     -XX:MaxMetaspaceSize=$MAX_METASPACE_SIZE \
     -XX:+HeapDumpOnOutOfMemoryError \
     -XX:HeapDumpPath=$HEAP_DUMP_PATH \
+    -XX:GPGCNewGenPoolMXBeanName=GenPauselessNewGen-eden \
     -Dspring.profiles.active=$SPRING_ACTIVE_PROFILE \
     -Dspring.application.version=$APP_VERSION \
 	-Dspring.cloud.consul.host=$CONSUL_HOST \
@@ -47,9 +48,9 @@ JAVAOPTS="-Djava.security.egd=file:/dev/./urandom \
 	-Dlogging.file=$FILE_NAME \
 	-Dlogging.path=$FILE_PATH \
 	-Dspring.cloud.consul.config.watch.enabled=$CONSUL_REFRESH_WATCH_ENABLED \
-	-Djavax.net.ssl.trustStore=$TRUST_STORE
-	-Ddomain_name=$(echo "$CONSUL_HOST" | cut -d "." -f2-20) "
-
+	-Djavax.net.ssl.trustStore=$TRUST_STORE \
+	-Ddomain_name=$(echo "$CONSUL_HOST" | cut -d "." -f2-20) \
+  -DitampsMetricsConsulPrefix=$ITAMPS_METRICS_CONSUL_PREFIX "
 ENABLE_JMX_CMD="-Dcom.sun.management.jmxremote.rmi.port=$JMX_PORT \
                 -Dcom.sun.management.jmxremote=true \
                 -Dcom.sun.management.jmxremote.port=$JMX_PORT \
