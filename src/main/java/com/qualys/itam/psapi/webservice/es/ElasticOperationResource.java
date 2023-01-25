@@ -3,7 +3,6 @@ package com.qualys.itam.psapi.webservice.es;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.service.es.ElasticSearchCrudService;
 import com.qualys.itam.psapi.util.GenericRESTResponseHandler;
-import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -15,7 +14,6 @@ import org.springframework.web.bind.annotation.*;
  */
 @RestController
 @RequestMapping(value = "/elasticCrud", produces = {"application/json", "application/vnd.qualys.itam.ps.api.v1.0+json"})
-@Api(value = "APIs to operate on ES Index data", description = "APIs to operate on ES Index data", produces = "application/json", consumes = "application/json")
 @Slf4j
 public class ElasticOperationResource {
     @Autowired

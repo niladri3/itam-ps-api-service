@@ -4,8 +4,7 @@ import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.service.cache.CacheService;
 import com.qualys.itam.psapi.util.GenericRESTResponseHandler;
 import static com.qualys.itam.ps.common.schema.PSSchemaConstants.*;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -17,15 +16,13 @@ import org.springframework.web.bind.annotation.*;
  */
 @RestController
 @RequestMapping(value = "/cache", produces = {"application/json", "application/vnd.qualys.itam.ps.api.v1.0+json"})
-@Api(value = "APIs to get/delete ITAM PS cache values", description = "APIs to get/delete ITAM PS cache values", produces = "application/json", consumes = "application/json")
 @Slf4j
 public class ITAMCacheResource {
 
     @Autowired
     private CacheService cacheService;
 
-    @ApiOperation(value = "Cleans all the ITAM PS Cache.", produces = "application/json", response = Void.class,
-            notes = "This will clean all the ITAM PS caches. HANDLE with CARE. Pass the api token provided in the header." +
+    @Operation(summary = "Cleans all the ITAM PS Cache. This will clean all the ITAM PS caches. HANDLE with CARE. Pass the api token provided in the header." +
                     "cacheNames should to provided comma separated")
     @RequestMapping(value = "/cleanall", method = RequestMethod.DELETE)
     public @ResponseBody

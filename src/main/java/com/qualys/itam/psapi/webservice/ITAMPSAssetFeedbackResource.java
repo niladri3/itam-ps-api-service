@@ -8,8 +8,7 @@ import com.qualys.itam.psapi.repository.PSAssetFeedbackDetailsRepository;
 import com.qualys.itam.psapi.response.AssetFeedbackStatusResponse;
 import com.qualys.itam.psapi.service.AssetFeedbackService;
 import com.qualys.itam.psapi.util.GenericRESTResponseHandler;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -20,7 +19,6 @@ import java.text.ParseException;
 import java.util.concurrent.TimeUnit;
 
 @RestController
-@Api(value = "APIs for customer feedback", description = "APIs to get ITAM Asset feedback", produces = "application/json"/*, consumes = "application/json"*/)
 @Slf4j
 public class ITAMPSAssetFeedbackResource {
 
@@ -34,10 +32,7 @@ public class ITAMPSAssetFeedbackResource {
     private ITAMPSApiMonitoringConfig monitoringConfig;
 
 
-
-    @ApiOperation(value = "API to submit the feedback ", produces = "application/json", response = Void.class,
-            notes = "This API operation is used to get submit the feedback ")
-
+    @Operation(summary = "Api to submit feedback for particular customer and asset.")
     @RequestMapping(value = "/submitfeedback", method = RequestMethod.POST)
     public ResponseEntity submitFeedback(@RequestHeader(name = "customerUUID") String customerUUID,
                                          @RequestHeader(name = "assetUUID") String assetUUID,

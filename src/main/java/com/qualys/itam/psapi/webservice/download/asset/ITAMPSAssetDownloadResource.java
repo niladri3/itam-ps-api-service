@@ -17,9 +17,7 @@ import com.qualys.itam.psapi.service.DatastoreService;
 import com.qualys.itam.psapi.service.download.DownloadPSAssetAPIService;
 import com.qualys.itam.psapi.util.GenericRESTResponseHandler;
 import com.qualys.itam.psapi.util.SanityValidator;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -55,42 +53,7 @@ public class ITAMPSAssetDownloadResource {
     private static final Integer DEFAULT_PAGE_NUMBER = 0;
     private static final Integer DEFAULT_PAGE_SIZE = 5000;
 
-    @ApiOperation(value = "Get asset information with count grouped by Asset information for given customer and search criteria.", produces = "application/json", response = GenericGroupByIdResponseEntry.class,
-            notes = "This API operation is used to get asset information along with the count of assets grouped by asset information, for a given customer after applying given filter. " +
-                    "Assets will be bucketed based on the group by token. User can limit number of buckets using limit. " +
-                    "Response data will be sorted on sort field. Sort fields which are not part of group by fields will be ignored.")
-    @ApiImplicitParams({
-            @ApiImplicitParam(
-                    name = "customerUUID", value = "Customer UUID", required = true,
-                    dataType = "String", paramType = "header"),
-            @ApiImplicitParam(
-                    name = "userUUID", value = "User UUID",
-                    dataType = "String", paramType = "header"),
-            @ApiImplicitParam(
-                    name = "groupByToken", value = "asset field on which to apply group-by", required = true,
-                    dataType = "String", paramType = "query"),
-            @ApiImplicitParam(
-                    name = "filter", value = "Filter criteria to list assets",
-                    dataType = "String", paramType = "query"),
-            @ApiImplicitParam(
-                    name = "limit", value = "DEPRECATED.Limit number of rows to be returned e.g. 5",
-                    dataType = "Number", paramType = "query"),
-            @ApiImplicitParam(
-                    name = "sort", value = "Sorting fields in JSON format e.g. [{\"dateTime\":\"asc\"}]",
-                    dataType = "String", paramType = "query"),
-            @ApiImplicitParam(
-                    name = "startDate", value = "Starting timestamp in the range over which groupby will be happen",
-                    dataType = "String", paramType = "query"),
-            @ApiImplicitParam(
-                    name = "endDate", value = "Ending timestamp in the range over which groupby will be happen",
-                    dataType = "String", paramType = "query"),
-            @ApiImplicitParam(
-                    name = "pageNumber", value = "Page Number, start from zero e.g. 2",
-                    dataType = "Number", paramType = "query"),
-            @ApiImplicitParam(
-                    name = "pageSize", value = "Limit number of rows to be returned per page, default is -1  e.g. 50.Setting pageSize to -1 will get all the records",
-                    dataType = "Number", paramType = "query")
-    })
+    @Operation(summary = "This api is no longer in use.")
     @RequestMapping(value = "/itamassets/groupByAssetInfo", method = RequestMethod.GET)
     @ResponseBody
     public ResponseEntity getITAMAssetDataWithCountGroupByAssetToken(
@@ -150,35 +113,7 @@ public class ITAMPSAssetDownloadResource {
     }
 
 
-    @ApiOperation(value = "Get ITAM asset data for a given customer and search criteria.", produces = "application/json", response = ITAMPSAssetSearchResult.class,
-            notes = "This API operation is used to get ITAM asset data for given customer after applying given filter. " +
-                    "User can specify starting page number and page size. Response data will be sorted on sort field.")
-    @ApiImplicitParams({
-            @ApiImplicitParam(
-                    name = "customerUUID", value = "Customer UUID", required = true,
-                    dataType = "String", paramType = "header"),
-            @ApiImplicitParam(
-                    name = "userUUID", value = "User UUID",
-                    dataType = "String", paramType = "header"),
-            @ApiImplicitParam(
-                    name = "filter", value = "Filter criteria to list assets e.g. netbiosName: 'acme' AND name: 'acme.qualys.com'",
-                    dataType = "String", paramType = "query"),
-            @ApiImplicitParam(
-                    name = "pageNumber", value = "Page Number, start from zero Default is 0. e.g. 2",
-                    dataType = "Number", paramType = "query"),
-            @ApiImplicitParam(
-                    name = "pageSize", value = "Limit number of rows to be returned per page, default is 5000  e.g. 50",
-                    dataType = "Number", paramType = "query"),
-            @ApiImplicitParam(
-                    name = "sort", value = "Sorting fields in JSON format e.g. [{\"operatingSystem.category\":\"asc\"}]",
-                    dataType = "String", paramType = "query"),
-            @ApiImplicitParam(
-                    name = "startDate", value = "Starting timestamp in the range over which asset details will be fetched",
-                    dataType = "String", paramType = "query"),
-            @ApiImplicitParam(
-                    name = "endDate", value = "Ending timestamp in the range over which asset details will be fetched",
-                    dataType = "String", paramType = "query"),
-    })
+   @Operation(summary = "This api is no longer in use.")
     @RequestMapping(value = "/itamassets", method = RequestMethod.GET)
     @ResponseBody
     public ResponseEntity getItamAssetData(
