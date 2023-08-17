@@ -36,7 +36,7 @@ public interface PSAssetDetailsRepository  {
 
     AssetDetails getAssetAttributes(String customerUUID, String assetUUID) throws ITAMCassandraException;
 
-    AssetDetails getAssetDetailsForMigration(String customerUUID , String assetUUID) throws ITAMCassandraException;
+    AssetDetails getAssetDetails(String customerUUID , String assetUUID) throws ITAMCassandraException;
 
     AssetDetails getAssetDetailsForTrafficSummary(String customerUUID, String assetUUID) throws ITAMCassandraException;
     AssetDetails getAssetActivationDetails(String customerUUID, String assetUUID) throws ITAMCassandraException;

@@ -88,7 +88,7 @@ public class AssetActivationResource {
         return responseEntity;
     }
 
-    
+
     @Operation(summary = "POST API for adding ip to modules/ activating unmanaged asset . POST API for adding ip to modules/ activating unmanaged asset")
 
     @RequestMapping(value = "/addIptoModules", method = RequestMethod.POST)

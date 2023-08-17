@@ -131,7 +131,7 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
     }
 
     @Override
-    public AssetDetails getAssetDetailsForMigration(String customerUUID, String assetUUID) throws ITAMCassandraException {
+    public AssetDetails getAssetDetails(String customerUUID, String assetUUID) throws ITAMCassandraException {
         try{
 
             return assetDetailsAccessor.getAssetDetails(customerUUID,assetUUID).one();

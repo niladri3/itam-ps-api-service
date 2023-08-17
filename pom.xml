@@ -19,8 +19,8 @@
     <properties>
 
         <!-- Project Level Properties-->
-        <application.version>1.0.0.0-SNAPSHOT</application.version>
-        <release.number>RELEASE</release.number>
+        <application.version>1.0.0.0</application.version>
+        <release.number>SNAPSHOT</release.number>
         <java.version>1.8</java.version>
 
         <!-- Docker Image Properties -->
@@ -29,8 +29,8 @@
 
         <!-- Platform experimental libraries-es Properties -->
         <libraries-es.version>4.0.0-1</libraries-es.version>
-        <itam.pscommon.version>1.5.4.0</itam.pscommon.version>
-        <itam.common.version>1.5.4.0</itam.common.version>
+        <itam.pscommon.version>1.6.0.0</itam.pscommon.version>
+        <itam.common.version>1.6.0.0</itam.common.version>
 
         <!--Cassandra Dependency Properties-->
         <achilles.version>6.0.1</achilles.version>
@@ -40,11 +40,18 @@
         <antlr.version>4.5</antlr.version>
         <consul.version>3.0.4</consul.version>
         <cloud.vault.version>3.0.4</cloud.vault.version>
+        <spring-vault-core-version>2.3.3</spring-vault-core-version>
         <graphite.version>3.2.4</graphite.version>
         <aqui.config.release.basedir>config</aqui.config.release.basedir>
         <jedis.version>3.7.0</jedis.version>
         <libraries.messaging.schema.version>4.5.0.0-15</libraries.messaging.schema.version>
         <openapi-ui.version>1.6.13</openapi-ui.version>
+        <tomcat-embed-core.version>9.0.72</tomcat-embed-core.version>
+        <spring.version>5.3.29</spring.version>
+        <netty.version>4.1.94.Final</netty.version>
+        <json-smart.version>2.4.10</json-smart.version>
+        <jackson.version>2.14.3</jackson.version>
+        <guava.version>32.0.0-jre</guava.version>
     </properties>
 
     <dependencies>
@@ -52,6 +59,12 @@
             <groupId>com.qualys.platform</groupId>
             <artifactId>libraries-messaging-schema</artifactId>
             <version>${libraries.messaging.schema.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.json</groupId>
+                    <artifactId>json</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <dependency>
@@ -95,7 +108,7 @@
             <version>${itam.pscommon.version}</version>
             <exclusions>
                 <exclusion>
-                    <groupId> org.apache.commons</groupId>
+                    <groupId>org.apache.commons</groupId>
                     <artifactId>commons-compress</artifactId>
                 </exclusion>
                 <exclusion>
@@ -264,16 +277,8 @@
 
         <dependency>
             <groupId>org.springframework</groupId>
-            <artifactId>spring-beans</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework</groupId>
             <artifactId>spring-context</artifactId>
-            <version>5.3.21</version>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-web</artifactId>
+            <version>${spring.version}</version>
         </dependency>
         <dependency>
             <groupId>com.google.code.gson</groupId>
@@ -295,6 +300,17 @@
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-vault-config</artifactId>
             <version>${cloud.vault.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.vault</groupId>
+                    <artifactId>spring-vault-core</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.vault</groupId>
+            <artifactId>spring-vault-core</artifactId>
+            <version>${spring-vault-core-version}</version>
         </dependency>
         <dependency>
             <groupId>io.micrometer</groupId>
@@ -309,20 +325,20 @@
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-core</artifactId>
-            <version>5.3.24</version>
+            <version>${spring.version}</version>
             <scope>compile</scope>
         </dependency>
 
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-beans</artifactId>
-            <version>5.3.24</version>
+            <version>${spring.version}</version>
             <scope>compile</scope>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-web</artifactId>
-            <version>5.3.24</version>
+            <version>${spring.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.cloud</groupId>
@@ -342,12 +358,12 @@
         <dependency>
             <groupId>com.squareup.okhttp3</groupId>
             <artifactId>okhttp</artifactId>
-            <version>4.9.3</version>
+            <version>4.11.0</version>
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
-            <version>2.14.1</version>
+            <version>${jackson.version}</version>
         </dependency>
         <dependency>
             <groupId>io.github.classgraph</groupId>
@@ -357,32 +373,32 @@
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-expression</artifactId>
-            <version>5.3.21</version>
+            <version>${spring.version}</version>
         </dependency>
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
-            <version>31.1-jre</version>
+            <version>${guava.version}</version>
         </dependency>
         <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-common</artifactId>
-            <version>4.1.86.Final</version>
+            <version>${netty.version}</version>
         </dependency>
         <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-handler</artifactId>
-            <version>4.1.86.Final</version>
+            <version>${netty.version}</version>
         </dependency>
         <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-codec</artifactId>
-            <version>4.1.86.Final</version>
+            <version>${netty.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-messaging</artifactId>
-            <version>5.3.21</version>
+            <version>${spring.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.security</groupId>
@@ -415,13 +431,28 @@
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-annotations</artifactId>
-            <version>2.14.1</version>
+            <version>${jackson.version}</version>
         </dependency>
         <!-- Adding explicitly to fix ClassNotFoundException -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-core</artifactId>
-            <version>2.14.1</version>
+            <version>${jackson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-core</artifactId>
+            <version>${tomcat-embed-core.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-expression</artifactId>
+            <version>${spring.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-webmvc</artifactId>
+            <version>${spring.version}</version>
         </dependency>
     </dependencies>
 
@@ -634,7 +665,7 @@
                 <configuration>
                     <baseDir>src/main/config</baseDir>
                     <moduleName>itamps-api-service</moduleName>
-                    <moduleGroup>com.qualys.itam</moduleGroup>
+                    <moduleGroup>com.qualys.nac</moduleGroup>
                     <moduleVersion>${application.version}</moduleVersion>
                     <consul>
                         <kvPrefix>itamps-api-service/master</kvPrefix>
@@ -660,7 +691,51 @@
                     </execution>
                 </executions>
             </plugin>
+            <plugin>
+                <groupId>org.cyclonedx</groupId>
+                <artifactId>cyclonedx-maven-plugin</artifactId>
+                <version>2.7.4</version>
+                <executions>
+                    <execution>
+                        <phase>none</phase>
+                        <goals>
+                            <goal>makeAggregateBom</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.jetbrains.kotlin</groupId>
+                <artifactId>kotlin-stdlib</artifactId>
+                <version>1.6.21</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.kafka</groupId>
+                <artifactId>kafka-clients</artifactId>
+                <version>2.8.2</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-core</artifactId>
+                <version>${tomcat-embed-core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-expression</artifactId>
+                <version>${spring.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-webmvc</artifactId>
+                <version>${spring.version}</version>
+            </dependency>
+
+        </dependencies>
+    </dependencyManagement>
 
 </project>

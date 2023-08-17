@@ -41,6 +41,9 @@ public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
     @MetricName(name = "passive_scanner_api_hit_count")
     public Counter passiveScannerApiCounter;
 
+    @MetricName(name = "caps_api_hit_count")
+    public Counter capsApiCounter;
+
     @MetricName(name = "open_ports_api_hit_count")
     public Counter openPortsApiCounter;
 
@@ -96,6 +99,9 @@ public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
 
     @MetricName(name = "execution_time_for_passive_scanner_api")
     public Timer passiveScannerApiTimer;
+
+    @MetricName(name = "execution_time_for_caps_api")
+    public Timer capsApiTimer;
 
     @MetricName(name = "execution_time_for_open_ports_api")
     public Timer openPortsApiTimer;
@@ -194,6 +200,9 @@ public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
 
     @MetricName(name = "cassandra_execution_time_for_passive_scanner_api")
     public Timer passiveScannerApiCassTimer;
+
+    @MetricName(name = "cassandra_execution_time_for_caps_api")
+    public Timer capsApiCassTimer;
 
     @MetricName(name = "cassandra_execution_time_for_system_information_api")
     public Timer systemInformationApiCassTimer;

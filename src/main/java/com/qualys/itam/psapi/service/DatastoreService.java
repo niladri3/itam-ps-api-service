@@ -7,6 +7,7 @@ import com.qualys.elasticsearch.search.GroupByQuery;
 import com.qualys.itam.cache.caches.CatalogArtifactCache;
 import com.qualys.itam.cache.caches.TagCache;
 import com.qualys.itam.cache.exception.ITAMCacheException;
+import com.qualys.itam.ps.common.schema.PSSchemaConstants;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
 import com.qualys.itam.ps.common.schema.datastax.udts.*;
 import com.qualys.itam.psapi.cache.CustomerMigrationStatusCache;
@@ -16,7 +17,6 @@ import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.config.ITAMPSApiConfiguration;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.constants.AssetGroupByAttribute;
-import com.qualys.itam.psapi.constants.MigrationStatusEnum;
 import com.qualys.itam.psapi.elasticsearch.GroupByType;
 import com.qualys.itam.psapi.elasticsearch.code.QQLValidationError;
 import com.qualys.itam.psapi.elasticsearch.response.*;
@@ -29,7 +29,9 @@ import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.exception.ValidationException;
 import com.qualys.itam.psapi.jobs.CustomerDataMigrationJob;
 import com.qualys.itam.psapi.model.Cassandra.*;
+import com.qualys.itam.ps.common.schema.grc.GRCAssetDetails;
 import com.qualys.itam.psapi.model.elasticsearch.*;
+import com.qualys.itam.psapi.repository.grc.AssetRepository;
 import com.qualys.itam.psapi.response.*;
 import com.qualys.itam.psapi.service.helper.sort.asset.*;
 import com.qualys.itam.psapi.service.util.AssetESUtils;
@@ -111,6 +113,9 @@ public class DatastoreService {
 
     @Autowired
     ITAMPSApiConfiguration itampsApiConfiguration;
+
+    @Autowired
+    AssetRepository assetRepository;
 
 
 
@@ -2237,52 +2242,55 @@ public class DatastoreService {
             log.error("Asset with assetUUID [{}] and custUUID [{}] not found in cassandra.", assetUUID, customerUUID);
             return passiveScannerEntries;
         }
-        if (!CollectionUtils.isNullOrEmpty(psAssetDetails.getAssetMigrateHistory())) {
-            for (AssetMigrate assetMigrate : psAssetDetails.getAssetMigrateHistory()) {
-                ScannerInfo scannerInfo = new ScannerInfo();
-                scannerInfo.setId(assetMigrate.getLeId());
-                scannerInfo.setName(assetMigrate.getScannerName());
-                scannerInfo.setLocation(assetMigrate.getLocation());
-                scannerInfo.setFirstSeen(assetMigrate.getFirstSeen());
-                scannerInfo.setLastSeen(assetMigrate.getLastSeen());
-                //TODO
+        if (CollectionUtils.isNullOrEmpty(psAssetDetails.getAssetMigrateHistory())) {
+            log.debug("Passive Scanner details is not available for Asset with assetUUID [{}] and customerUUID [{}].", assetUUID, customerUUID);
+            return passiveScannerEntries;
+        }
+
+        for (AssetMigrate assetMigrate : psAssetDetails.getAssetMigrateHistory()) {
+            ScannerInfo scannerInfo = new ScannerInfo();
+            scannerInfo.setId(assetMigrate.getLeId());
+            scannerInfo.setName(assetMigrate.getScannerName());
+            scannerInfo.setLocation(assetMigrate.getLocation());
+            scannerInfo.setFirstSeen(assetMigrate.getFirstSeen());
+            scannerInfo.setLastSeen(assetMigrate.getLastSeen());
+            //TODO
                 /*//"-" has been put if asset has address and mac null. so for 1.3.0 CA pod. passive sensor tab was breaking due to
                 check was missin on ui. so provided alternative fix need o remove from future releases.*/
-                scannerInfo.setMacAddress(assetMigrate.getMacAddress() != null ? assetMigrate.getMacAddress() : "-");
-                AddressTuple addressTuple = assetMigrate.getAddress();
-                if(addressTuple != null) {
-                    scannerInfo.setAddress(addressTuple.getAddress() != null ? addressTuple.getAddress() : "-");
-                }else {
-                    scannerInfo.setAddress("-");
-                }
-
-                Map<String, AddressTuple> addressTupleMap = assetMigrate.getPreviousAddresses();
-
-                List<IpAddressHistory> ipAddrHistoryList = new ArrayList<>();
-                if(addressTupleMap != null) {
-                    for (Map.Entry<String, AddressTuple> entry : addressTupleMap.entrySet()) {
-                        AddressTuple addressTupleVal = entry.getValue();
-                        IpAddressHistory ipAddressHistory = new IpAddressHistory();
-                        if(addressTupleVal != null) {
-                            ipAddressHistory.setFirstSeen(addressTupleVal.getFirstSeen());
-                            ipAddressHistory.setLastSeen(addressTupleVal.getLastSeen());
-                            ipAddressHistory.setIpAddress(addressTupleVal.getAddress() != null ? addressTupleVal.getAddress() : "-");
-                            ipAddressHistory.setGatewayIp(addressTupleVal.getGatewayIp());
-                        }else {
-                            ipAddressHistory.setIpAddress("-");
-                        }
-
-                        ipAddrHistoryList.add(ipAddressHistory);
-                    }
-                }
-
-                //Sorting the ipAddressHistoryList
-                Collections.sort(ipAddrHistoryList, new IpAddressHistoryLastSeenComparator());
-
-                scannerInfo.getIpAddressHistoryList().addAll(ipAddrHistoryList);
-
-                scanners.add(scannerInfo);
+            scannerInfo.setMacAddress(assetMigrate.getMacAddress() != null ? assetMigrate.getMacAddress() : "-");
+            AddressTuple addressTuple = assetMigrate.getAddress();
+            if (addressTuple != null) {
+                scannerInfo.setAddress(addressTuple.getAddress() != null ? addressTuple.getAddress() : "-");
+            } else {
+                scannerInfo.setAddress("-");
             }
+
+            Map<String, AddressTuple> addressTupleMap = assetMigrate.getPreviousAddresses();
+
+            List<IpAddressHistory> ipAddrHistoryList = new ArrayList<>();
+            if (addressTupleMap != null) {
+                for (Map.Entry<String, AddressTuple> entry : addressTupleMap.entrySet()) {
+                    AddressTuple addressTupleVal = entry.getValue();
+                    IpAddressHistory ipAddressHistory = new IpAddressHistory();
+                    if (addressTupleVal != null) {
+                        ipAddressHistory.setFirstSeen(addressTupleVal.getFirstSeen());
+                        ipAddressHistory.setLastSeen(addressTupleVal.getLastSeen());
+                        ipAddressHistory.setIpAddress(addressTupleVal.getAddress() != null ? addressTupleVal.getAddress() : "-");
+                        ipAddressHistory.setGatewayIp(addressTupleVal.getGatewayIp());
+                    } else {
+                        ipAddressHistory.setIpAddress("-");
+                    }
+
+                    ipAddrHistoryList.add(ipAddressHistory);
+                }
+            }
+
+            //Sorting the ipAddressHistoryList
+            Collections.sort(ipAddrHistoryList, new IpAddressHistoryLastSeenComparator());
+
+            scannerInfo.getIpAddressHistoryList().addAll(ipAddrHistoryList);
+
+            scanners.add(scannerInfo);
         }
 
 
@@ -2305,7 +2313,8 @@ public class DatastoreService {
             scannerMap.put(scanner, listForAScanner.stream().sorted(new ScannerInfo.ScannerLastSeenComparator()).collect(Collectors.toList()));
         }
 
-        scannerMap.keySet().stream().sorted(new ScannerInfo.ScannerLastSeenComparator()).collect(Collectors.toSet());
+        scannerMap = scannerMap.entrySet().stream().sorted(Map.Entry.comparingByKey(new ScannerInfo.ScannerLastSeenComparator())).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
+                (oldValue, newValue) -> oldValue, LinkedHashMap::new));
 
         // Build response.
         if (!scannerMap.isEmpty()) {
@@ -2319,6 +2328,43 @@ public class DatastoreService {
         return passiveScannerEntries;
     }
 
+    public CapsAgentResponse getCapsDetails(String customerUUID, String assetUUID) throws ITAMDatabaseException {
+        CapsAgentResponse capsAgentResponse = null;
+        long startTime = System.nanoTime();
+        AssetDetails assetDetails = itamPSAssetCassandraService.getAssetDetailsForCAPS(customerUUID, assetUUID);
+        long cassProcessingTime = System.nanoTime() - startTime;
+        monitoringConfig.getCapsApiCassTimer().record(cassProcessingTime, TimeUnit.NANOSECONDS);
+        if (assetDetails == null) {
+            log.error("Asset with assetUUID [{}] and customerUUID [{}] not found in cassandra.", assetUUID, customerUUID);
+            return capsAgentResponse;
+        }
+        if(CollectionUtils.isNullOrEmpty(assetDetails.getCapsAssetMigrateHistory())) {
+            log.debug("CAPS agent details is not available for Asset with assetUUID [{}] and customerUUID [{}].", assetUUID, customerUUID);
+            return capsAgentResponse;
+        }
+        capsAgentResponse = new CapsAgentResponse();
+        if (!CollectionUtils.isNullOrEmpty(assetDetails.getCapsAssetMigrateHistory())) {
+            CapsAssetMigrate assetMigrate = assetDetails.getCapsAssetMigrateHistory().stream().findFirst().get();
+
+            String agentUuid = assetMigrate.getAgentUuid();
+            capsAgentResponse.setAgentUuid(agentUuid);
+            capsAgentResponse.setFirstSeen(assetMigrate.getFirstSeen());
+            capsAgentResponse.setLastSeen(assetMigrate.getLastSeen());
+            capsAgentResponse.setMacAddress(assetMigrate.getMacAddress() != null ? assetMigrate.getMacAddress() : "-");
+            AddressTuple addressTuple = assetMigrate.getAddress();
+            capsAgentResponse.setAddress(null != addressTuple && addressTuple.getAddress() != null ? addressTuple.getAddress() : "-");
+
+
+            GRCAssetDetails agentDetails = assetRepository.getAssetInfo(agentUuid);
+            if (null != agentDetails) {
+                capsAgentResponse.setName(agentDetails.getHostname());
+                capsAgentResponse.setGeographicalIP(agentDetails.getIpAddress());
+                capsAgentResponse.setLastCheckedInDate(agentDetails.getLastCheckedIn().toString());
+            }
+        }
+
+        return capsAgentResponse;
+    }
     public ITAMGrpByResponse groupByHwProductTwoLevel(String customerUUID, String userUUID, String filterQuery, List<String> groupByList, Number limit, String sort, String startDate, String endDate, Long pageNumber, Long pageSize) throws ServiceException, ITAMCacheException, IOException, ValidationException {
         //for logging the time taken for count query
         Instant startTimeForES = Instant.now();

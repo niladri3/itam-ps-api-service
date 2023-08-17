@@ -620,10 +620,10 @@ public class ITAMPSAssetResource {
     }
 
 
-    @Operation(summary = "Get passive scanner information for a given customer and leAssetId.This API operation is used to get passive scanner the asset. ")
+    @Operation(summary = "Get passive scanner information for a given customer and assetUuid.This API operation is used to get passive scanner the asset. ")
     @RequestMapping(value = "/itampsassetdetails/passivescanners", method = RequestMethod.GET)
     @ResponseBody
-    public ResponseEntity getAssetScannerSummary(
+    public ResponseEntity getAssetScannerSummary (
             @RequestHeader(name = "customerUUID") String customerUUID,
             @RequestParam(name = "assetUUID") String assetUUID) {
 
@@ -642,7 +642,7 @@ public class ITAMPSAssetResource {
             try {
                 SanityValidator.validateUUIDString(assetUUID);
             } catch (ValidationException e) {
-                String errorMsg = "Failed to validate leAssetId. " + e.getMessage();
+                String errorMsg = "Failed to validate assetUuid. " + e.getMessage();
                 log.error(errorMsg, e);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.BAD_REQUEST);
             }
@@ -669,6 +669,54 @@ public class ITAMPSAssetResource {
         }
     }
 
+    @Operation(summary = "Get CAPS information for a given customer and assetUuid.This API operation is used to get CAPS asset. ")
+    @RequestMapping(value = "/itampsassetdetails/caps", method = RequestMethod.GET)
+    @ResponseBody
+    public ResponseEntity getAssetCAPSSummary (
+            @RequestHeader(name = "customerUUID") String customerUUID,
+            @RequestParam(name = "assetUUID") String assetUUID) {
+
+        long processingStartTime = System.nanoTime();
+        monitoringConfig.getCapsApiCounter().increment();
+
+        try {
+
+            try {
+                SanityValidator.validateUUIDString(customerUUID);
+            } catch (ValidationException e) {
+                String errorMsg = "Failed to validate customerUUID. " + e.getMessage();
+                log.error(errorMsg, e);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.BAD_REQUEST);
+            }
+            try {
+                SanityValidator.validateUUIDString(assetUUID);
+            } catch (ValidationException e) {
+                String errorMsg = "Failed to validate assetUuid. " + e.getMessage();
+                log.error(errorMsg, e);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.BAD_REQUEST);
+            }
+
+            try {
+                CapsAgentResponse capsAgentResponse = datastoreService.getCapsDetails(customerUUID, assetUUID);
+                if (null == capsAgentResponse) {
+                    return GenericRESTResponseHandler.generateErrorResponseJSON("No matching CAPS agent found for the asset.", HttpStatus.NOT_FOUND);
+                }
+                return GenericRESTResponseHandler.generateResponseJSON(capsAgentResponse, false);
+            } catch (ServiceException exception) {
+                log.error("Error while retrieving caps information.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            } catch (PlatformException exception) {
+                log.error("Error while retrieving caps information.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            } catch (Exception exception) {
+                log.error("Error while retrieving caps information.", exception);
+                return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        } finally {
+            long processingTime = System.nanoTime() - processingStartTime;
+            monitoringConfig.getCapsApiTimer().record(processingTime, TimeUnit.NANOSECONDS);
+        }
+    }
 
     @Operation(summary = "This api is no longer in use.")
     @RequestMapping(value = "/itampsassetdetails/assetdetails", method = RequestMethod.GET)

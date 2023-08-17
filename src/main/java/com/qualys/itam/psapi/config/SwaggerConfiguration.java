@@ -16,7 +16,7 @@ import java.util.List;
 @Slf4j
 public class SwaggerConfiguration {
 
-    @Value("${server.servlet.contextPath:/itam-ps-apiv1}")
+    @Value("${server.servlet.context-path}")
     private String servletContextPath;
 
     @Bean

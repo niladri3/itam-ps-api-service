@@ -94,8 +94,6 @@ cassandra:
 cache:
   cluster:
     name: itam_ps_api_cluster
-    username: default
-    password:
   retry:
     noOfRetries: 5
     backoffIntervalMultiplier: 2

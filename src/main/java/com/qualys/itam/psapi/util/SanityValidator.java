@@ -1,7 +1,7 @@
 package com.qualys.itam.psapi.util;
 
 import com.qualys.itam.psapi.exception.ValidationException;
-import org.springframework.util.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.UUID;
 

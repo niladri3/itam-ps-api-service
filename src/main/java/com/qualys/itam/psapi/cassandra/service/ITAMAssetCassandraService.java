@@ -57,4 +57,9 @@ public class ITAMAssetCassandraService {
         return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
                 .getAssetAttributes(customerUUID,assetUUID);
     }
+
+    public AssetDetails getAssetDetailsForCAPS(String customerUuid, String assetUuid) throws ITAMCassandraException {
+        return ApplicationContextProvider.getApplicationContext().getBean(PSAssetDetailsRepository.class)
+                .getAssetDetails(customerUuid,assetUuid);
+    }
 }

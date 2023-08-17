@@ -50,7 +50,7 @@ public class ITAMPSApiKafkaService {
             String serviceKafkaProperties = CommonKafkaService.getConsulPropertiesInputStream(consulBaseUrl, consulPrefixForService, kafkaClientFileName);
 
             String kafkaProperties = kafkaHostsConfig + "\n" + serviceKafkaProperties;
-            log.info("Combined kafka properties : [{}]", kafkaProperties);
+            log.debug("Combined kafka properties : [{}]", kafkaProperties);
             InputStream kafkaInputStream = new ByteArrayInputStream(kafkaProperties.getBytes());
 
             QkafkaClient.loadConfiguration(kafkaInputStream);
