@@ -26,7 +26,7 @@ itam:
   trustStorePassword:
 
 elasticsearch:
-  hosts: qosdataitam01:50140,qosdataitam02:50140,qosdataitam03:50140,qosdataitam04:50140,qosdataitam05:50140
+  hosts: qosdataitam01.p09.eng.in03.qualys.com:50140,qosdataitam02.p09.eng.in03.qualys.com:50140,qosdataitam03.p09.eng.in03.qualys.com:50140
   port: 50140
   client.transport.ping_timeout: 10s
   client.transport.nodes_sampler_interval: 10s
