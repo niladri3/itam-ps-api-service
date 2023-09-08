@@ -48,7 +48,7 @@
         <openapi-ui.version>1.6.13</openapi-ui.version>
         <tomcat-embed-core.version>9.0.72</tomcat-embed-core.version>
         <spring.version>5.3.29</spring.version>
-        <netty.version>4.1.94.Final</netty.version>
+        <netty.version>4.1.97.Final</netty.version>
         <json-smart.version>2.4.10</json-smart.version>
         <jackson.version>2.14.3</jackson.version>
         <guava.version>32.0.0-jre</guava.version>
@@ -160,6 +160,12 @@
             <groupId>com.qualys.itam.ps-common</groupId>
             <artifactId>itam-ps-service</artifactId>
             <version>${itam.pscommon.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.squareup.okio</groupId>
+                    <artifactId>okio</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>com.qualys.itam.ps-common</groupId>
@@ -354,11 +360,6 @@
             <groupId>com.sun.jersey</groupId>
             <artifactId>jersey-core</artifactId>
             <version>1.19.4</version>
-        </dependency>
-        <dependency>
-            <groupId>com.squareup.okhttp3</groupId>
-            <artifactId>okhttp</artifactId>
-            <version>4.11.0</version>
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
@@ -718,6 +719,12 @@
                 <groupId>org.apache.kafka</groupId>
                 <artifactId>kafka-clients</artifactId>
                 <version>2.8.2</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>org.xerial.snappy</groupId>
+                        <artifactId>snappy-java</artifactId>
+                    </exclusion>
+                </exclusions>
             </dependency>
             <dependency>
                 <groupId>org.apache.tomcat.embed</groupId>
