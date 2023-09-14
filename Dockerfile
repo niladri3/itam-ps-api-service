@@ -1,6 +1,6 @@
-#Base Image centos default version:latest
-ARG BASE_IMG=art-hq.intranet.qualys.com:5006/secure/oraclelinux7/zing/java-no-root
-ARG BASE_IMG_VERSION=22.08.300.0-2-jdk8.0.361
+#Non Root Distroless Base Image
+ARG BASE_IMG=art-hq.intranet.qualys.com:5006/secure/distroless/zing/java-nonroot
+ARG BASE_IMG_VERSION=23.02.200.0-1-jre8.0.372
 
 FROM ${BASE_IMG}:${BASE_IMG_VERSION}
 
@@ -20,20 +20,10 @@ ARG STARTUP_SCRIPT=run_itam_ps_api_service.sh
 ARG CONFIG_FILE=0
 ARG CONFIG_DIR=/tmp/config/
 ARG LOG_DIR=/tmp/logs/
-ARG HOME_DIR=/home/app/java
 ARG DATA_DIR=/tmp/itam/itam_ps_api_data
 ARG TARGET_JAR_NAME=app.jar
 ARG LIB_DIR=/tmp/lib/
 ARG SPRING_ACTIVE_PROFILE=override
-#----------------------------------
-
-
-#Image build time initialization
-#----------------------------------
-RUN mkdir -p ${HOME_DIR} &&\
-	mkdir -p ${DATA_DIR} &&\
-    mkdir -p ${LOG_DIR} &&\
-	mkdir -p ${LIB_DIR}
 #----------------------------------
 
 
@@ -47,7 +37,6 @@ ENV SERVICE_JAR=${SERVICE_JAR}
 ENV CONFIG_FILE=${CONFIG_FILE}
 ENV CONFIG_DIR=${CONFIG_DIR}
 ENV DATA_DIR=${DATA_DIR}
-ENV HOME_DIR=${HOME_DIR}
 ENV LOG_DIR=${LOG_DIR}
 ENV LIB_DIR=${LIB_DIR}
 ENV TARGET_JAR_NAME=${TARGET_JAR_NAME}
@@ -63,22 +52,21 @@ VOLUME ${CONFIG_DIR}
 VOLUME ${LIB_DIR}
 #----------------------------------
 
+USER root
+#Image build time initialization
+RUN /busybox/mkdir -p ${HOME}
+RUN /busybox/mkdir -p ${DATA_DIR}
+RUN /busybox/mkdir -p ${LOG_DIR}
+RUN /busybox/mkdir -p ${LIB_DIR}
+RUN /busybox/chmod 755 ${HOME}/
+RUN /busybox/chmod 755 ${LOG_DIR}/
+WORKDIR ${HOME}
 
 #Adding required libraries and jars
-#----------------------------------
-ADD ${SERVICE_JAR} ${HOME_DIR}/${TARGET_JAR_NAME}
-ADD ${STARTUP_SCRIPT} ${HOME_DIR}
-#ADD ${CONFIG_FILE} ${CONFIG_DIR}
-#----------------------------------
+ADD --chown=app:app ./target/${SERVICE_JAR} ${HOME}/${TARGET_JAR_NAME}
+ADD --chown=app:app ./docker/${STARTUP_SCRIPT} ${HOME}/${STARTUP_SCRIPT}
+RUN /busybox/chmod 775 ${HOME}/${STARTUP_SCRIPT}
 
-#Setting working directory to root
-WORKDIR ${HOME_DIR}
-
-#make app as owner of /tmp and give rwx permission.
-USER root
-RUN chown -R app:app ${HOME_DIR}
-RUN chmod -R 755 ${HOME_DIR}
 USER app
-
 #Startup script
-ENTRYPOINT ["sh", "-c","${HOME_DIR}/run_itam_ps_api_service.sh"]
+ENTRYPOINT ["/busybox/sh", "/home/app/run_itam_ps_api_service.sh"]
