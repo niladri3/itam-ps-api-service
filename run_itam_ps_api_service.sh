@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/busybox/sh
 
 
 : ${CONSUL_HOST:=""}
@@ -58,8 +58,8 @@ ENABLE_JMX_CMD="-Dcom.sun.management.jmxremote.rmi.port=$JMX_PORT \
                 -Dcom.sun.management.jmxremote.authenticate=false \
                 -Dcom.sun.management.jmxremote.local.only=false \
                 -Djava.rmi.server.hostname=$HOST_IP "
-SERVICE_RUN_CMD="/usr/bin/java $JAVAOPTS"
-JAR_CMD="-jar $HOME_DIR/$TARGET_JAR_NAME"
+SERVICE_RUN_CMD="java $JAVAOPTS"
+JAR_CMD="-jar $HOME/$TARGET_JAR_NAME"
 if [ $ENABLE_JMX -eq 1 ]
 then
 	SERVICE_RUN_CMD="$SERVICE_RUN_CMD $ENABLE_JMX_CMD"
