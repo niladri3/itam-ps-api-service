@@ -58,14 +58,14 @@ RUN /busybox/mkdir -p ${HOME}
 RUN /busybox/mkdir -p ${DATA_DIR}
 RUN /busybox/mkdir -p ${LOG_DIR}
 RUN /busybox/mkdir -p ${LIB_DIR}
-RUN /busybox/chmod 755 ${HOME}/
-RUN /busybox/chmod 755 ${LOG_DIR}/
 WORKDIR ${HOME}
 
 #Adding required libraries and jars
-ADD --chown=app:app ./target/${SERVICE_JAR} ${HOME}/${TARGET_JAR_NAME}
-ADD --chown=app:app ./docker/${STARTUP_SCRIPT} ${HOME}/${STARTUP_SCRIPT}
-RUN /busybox/chmod 775 ${HOME}/${STARTUP_SCRIPT}
+ADD ${SERVICE_JAR} ${HOME}/${TARGET_JAR_NAME}
+ADD ${STARTUP_SCRIPT} ${HOME}
+
+RUN /busybox/chown -R app:app ${HOME}
+RUN /busybox/chmod -R 755 ${HOME}
 
 USER app
 #Startup script
