@@ -52,6 +52,7 @@
         <json-smart.version>2.4.10</json-smart.version>
         <jackson.version>2.14.3</jackson.version>
         <guava.version>32.0.0-jre</guava.version>
+        <qappender.version>0.1.0-3</qappender.version>
     </properties>
 
     <dependencies>
@@ -454,6 +455,12 @@
             <groupId>org.springframework</groupId>
             <artifactId>spring-webmvc</artifactId>
             <version>${spring.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.qualys.qappender</groupId>
+            <artifactId>qappender</artifactId>
+            <version>${qappender.version}</version>
         </dependency>
     </dependencies>
 
