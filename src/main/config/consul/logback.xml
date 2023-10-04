@@ -19,9 +19,9 @@
         <athenaEnabled>false</athenaEnabled>
         <rollingFilePath>${logging_path}/${application_name}/${logging_file}</rollingFilePath>
         <rollingFilePattern>${logging_path}/${application_name}/archive_%d{yyyy-MM-dd}.%i.json</rollingFilePattern>
-        <maxFileSize>1GB</maxFileSize>
-        <maxHistory>50</maxHistory>
-        <totalSizeCap>10GB</totalSizeCap>
+        <maxFileSize>10MB</maxFileSize>
+        <maxHistory>5</maxHistory>
+        <totalSizeCap>1GB</totalSizeCap>
 
         <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
             <providers>
