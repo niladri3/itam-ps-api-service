@@ -4,6 +4,7 @@
     <!--<shutdownHook class="ch.qos.logback.core.hook.DelayingShutdownHook"/>-->
 
     <springProperty scope="local" name="application_name" source="spring.application.name"/>
+    <springProperty scope="local" name="module_name" source="spring.module.name"/>
     <springProperty scope="local" name="application_version" source="spring.application.version"/>
     <springProperty scope="local" name="logging_path" source="logging.path"/>
     <springProperty scope="local" name="logging_file" source="logging.file"/>
@@ -28,15 +29,15 @@
                 <pattern>
                     <pattern>
                         {
-                        "host": "${hostname}",
-                        "type": "nac",
+                        "containerId": "${hostname}",
+                        "instanceId": "${INSTANCE_ID}",
+                        "type": "${module_name}",
                         "appName" : "${application_name}",
                         "appVersion" : "${application_version}",
                         "domainName": "${domain_name}",
                         "@timestamp": "%date{\"yyyy-MM-dd'T'HH:mm:ss.SSSXXX\", UTC}",
                         "loglevel": "%level",
                         "logger": "%logger",
-                        "containerId": "${hostname}",
                         "hostname": "${NODE_NAME}"
                         }
                     </pattern>
