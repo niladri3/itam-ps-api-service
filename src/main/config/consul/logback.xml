@@ -17,8 +17,8 @@
         <bufferFilePattern>${logging_path}/Athena/nac/${application_name}/archive_%d{yyyy-MM-dd}.json.%i</bufferFilePattern>
         <useFileAppender>true</useFileAppender>
         <athenaEnabled>false</athenaEnabled>
-        <rollingFilePath>${logging_path}/${application_name}/${logging_file}</rollingFilePath>
-        <rollingFilePattern>${logging_path}/${application_name}/archive_%d{yyyy-MM-dd}.%i.json</rollingFilePattern>
+        <rollingFilePath>${logging_path}/${module_name}-${application_name}/${logging_file}</rollingFilePath>
+        <rollingFilePattern>${logging_path}/${module_name}-${application_name}/archive_%d{yyyy-MM-dd}.%i.json</rollingFilePattern>
         <maxFileSize>10MB</maxFileSize>
         <maxHistory>5</maxHistory>
         <totalSizeCap>1GB</totalSizeCap>
