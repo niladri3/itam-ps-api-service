@@ -94,7 +94,7 @@ public class ElasticSearchCrudServiceImpl implements ElasticSearchCrudService {
                     .filter(index -> {
                         String[] s = index.split("-");
                         LocalDate date = LocalDate.of(Integer.parseInt(s[2]), Integer.parseInt(s[3]), Integer.parseInt(s[4]));
-                        return date.isBefore(local) || date.isEqual(local);
+                        return date.isBefore(deleteOlderThanEqual) || date.isEqual(deleteOlderThanEqual);
                     }).toArray(String[]::new);
 
             if (indicesToBeDeleted.length == 0) {
