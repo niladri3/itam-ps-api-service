@@ -34,4 +34,20 @@ public class ElasticOperationResource {
         }
         return responseEntity;
     }
+
+    @RequestMapping(value = "/trafficIndices", method = RequestMethod.DELETE)
+    public @ResponseBody
+    ResponseEntity deleteTrafficIndicesOldThan(@RequestHeader(name = "days") int days) {
+        ResponseEntity responseEntity;
+        try {
+            responseEntity = GenericRESTResponseHandler.generateResponseJSON(elasticSearchCrudService.cleanTrafficIndexOlderThan(days), false);
+        } catch (ServiceException exception) {
+            log.error("Error while deleting traffic indices", exception);
+            return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        } catch (Exception exception) {
+            log.error("Error while deleting traffic indices.", exception);
+            return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+        return responseEntity;
+    }
 }
