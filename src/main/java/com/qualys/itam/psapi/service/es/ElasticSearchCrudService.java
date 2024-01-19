@@ -10,4 +10,5 @@ import java.util.List;
 * */
 public interface ElasticSearchCrudService {
     ElasticSearchCrudResponse cleanOlderTrafficIndex(int startingDay, int daysToLookBack);
+    ElasticSearchCrudResponse cleanTrafficIndexOlderThan(int days);
 }
