@@ -90,14 +90,12 @@ public class ElasticSearchCrudServiceImpl implements ElasticSearchCrudService {
             //filter indices to be deleted
             LocalDate deleteOlderThanEqual = LocalDate.now().minusDays(days);
 
-            indicesToBeDeleted = Stream.of(indexNames).map(index -> {
-                String[] s = index.split("-");
-                return String.join("-", s[2], s[3], s[4]);
-            }).filter(index -> {
-                String[] i = index.split("-");
-                LocalDate date = LocalDate.of(Integer.parseInt(i[0]), Integer.parseInt(i[1]), Integer.parseInt(i[2]));
-                return date.isBefore(deleteOlderThanEqual) || date.isEqual(deleteOlderThanEqual);
-            }).toArray(String[]::new);
+            indicesToBeDeleted = Stream.of(indexNames)
+                    .filter(index -> {
+                        String[] s = index.split("-");
+                        LocalDate date = LocalDate.of(Integer.parseInt(s[2]), Integer.parseInt(s[3]), Integer.parseInt(s[4]));
+                        return date.isBefore(local) || date.isEqual(local);
+                    }).toArray(String[]::new);
 
             if (indicesToBeDeleted.length == 0) {
                 log.info("Indices with regex {} and less than {} are not found. No need to delete.", regex, days);
