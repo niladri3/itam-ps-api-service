@@ -107,7 +107,7 @@ public class ElasticSearchCrudServiceImpl implements ElasticSearchCrudService {
             IndicesOptions indicesOptions = IndicesOptions.fromOptions(true,
                     true, true, true);
 
-            DeleteIndexRequest deleteIndexRequest = new DeleteIndexRequest(indexNames);
+            DeleteIndexRequest deleteIndexRequest = new DeleteIndexRequest(indicesToBeDeleted);
             deleteIndexRequest.indicesOptions(indicesOptions);
             DeleteIndexResponse deleteResponse = client.admin().indices().delete(deleteIndexRequest).actionGet();
             response.setIndexNames(indicesToBeDeleted);
