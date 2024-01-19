@@ -78,7 +78,7 @@ public class ElasticSearchCrudServiceImpl implements ElasticSearchCrudService {
                     .getIndex(new GetIndexRequest().indices("itam-traffic-*-v2"))
                     .actionGet().getIndices();
             if (null == indexNames)
-                return null;
+                return response;
 
             log.info("Total {} indices found with regex {}. Deleting indices older than {} days if found.", indexNames.length, "itam-traffic-*-v2", days);
 
