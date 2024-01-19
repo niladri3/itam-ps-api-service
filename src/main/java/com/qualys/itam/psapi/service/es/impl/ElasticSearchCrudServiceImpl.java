@@ -70,22 +70,21 @@ public class ElasticSearchCrudServiceImpl implements ElasticSearchCrudService {
         if (days < 10) {
             throw new IllegalArgumentException("Invalid values for days should be >= 10");
         }
-        String regex = "itam-traffic-*-v2";
         ElasticSearchCrudResponse response = new ElasticSearchCrudResponse();
         String[] indicesToBeDeleted = null;
         try {
             String[] indexNames = client.admin().indices()
-                    .getIndex(new GetIndexRequest().indices(regex))
+                    .getIndex(new GetIndexRequest().indices(config.getEsTrafficIndexNamePrefixV2()))
                     .actionGet().getIndices();
             if (null == indexNames || indexNames.length == 0) {
-                log.info("Indices with regex {} are not found. No need to delete.", regex);
+                log.info("Indices with regex {} are not found. No need to delete.", config.getEsTrafficIndexNamePrefixV2());
                 response.setStatus(ResponseStatus.SUCCESS);
                 response.setMessage("No indices found!");
                 return response;
             }
 
 
-            log.info("Total {} indices found with regex {}. Deleting indices older than {} days if found.", indexNames.length, regex, days);
+            log.info("Total {} indices found with regex {}. Deleting indices older than {} days if found.", indexNames.length, config.getEsTrafficIndexNamePrefixV2(), days);
 
             //filter indices to be deleted
             LocalDate deleteOlderThanEqual = LocalDate.now().minusDays(days);
@@ -98,7 +97,7 @@ public class ElasticSearchCrudServiceImpl implements ElasticSearchCrudService {
                     }).toArray(String[]::new);
 
             if (indicesToBeDeleted.length == 0) {
-                log.info("Indices with regex {} and less than {} are not found. No need to delete.", regex, days);
+                log.info("Indices with regex {} and less than {} are not found. No need to delete.", config.getEsTrafficIndexNamePrefixV2(), days);
                 response.setStatus(ResponseStatus.SUCCESS);
                 response.setMessage("No indices found!");
                 return response;
