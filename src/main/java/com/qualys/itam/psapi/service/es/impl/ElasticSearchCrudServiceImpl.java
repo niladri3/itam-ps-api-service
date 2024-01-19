@@ -70,17 +70,22 @@ public class ElasticSearchCrudServiceImpl implements ElasticSearchCrudService {
         if (days < 10) {
             throw new IllegalArgumentException("Invalid values for days should be >= 10");
         }
-        // String[] indexNames = this.buildIndexNames(startingDay, daysToLookBack);
+        String regex = "itam-traffic-*-v2";
         ElasticSearchCrudResponse response = new ElasticSearchCrudResponse();
         String[] indicesToBeDeleted = null;
         try {
             String[] indexNames = client.admin().indices()
-                    .getIndex(new GetIndexRequest().indices("itam-traffic-*-v2"))
+                    .getIndex(new GetIndexRequest().indices(regex))
                     .actionGet().getIndices();
-            if (null == indexNames)
+            if (null == indexNames || indexNames.length == 0) {
+                log.info("Indices with regex {} are not found. No need to delete.", regex);
+                response.setStatus(ResponseStatus.SUCCESS);
+                response.setMessage("No indices found!");
                 return response;
+            }
 
-            log.info("Total {} indices found with regex {}. Deleting indices older than {} days if found.", indexNames.length, "itam-traffic-*-v2", days);
+
+            log.info("Total {} indices found with regex {}. Deleting indices older than {} days if found.", indexNames.length, regex, days);
 
             //filter indices to be deleted
             LocalDate deleteOlderThanEqual = LocalDate.now().minusDays(days);
@@ -94,12 +99,19 @@ public class ElasticSearchCrudServiceImpl implements ElasticSearchCrudService {
                 return date.isBefore(deleteOlderThanEqual) || date.isEqual(deleteOlderThanEqual);
             }).toArray(String[]::new);
 
+            if (indicesToBeDeleted.length == 0) {
+                log.info("Indices with regex {} and less than {} are not found. No need to delete.", regex, days);
+                response.setStatus(ResponseStatus.SUCCESS);
+                response.setMessage("No indices found!");
+                return response;
+            }
+
             IndicesOptions indicesOptions = IndicesOptions.fromOptions(true,
                     true, true, true);
 
             DeleteIndexRequest deleteIndexRequest = new DeleteIndexRequest(indexNames);
             deleteIndexRequest.indicesOptions(indicesOptions);
-            DeleteIndexResponse deleteResponse = (DeleteIndexResponse) client.admin().indices().delete(deleteIndexRequest).actionGet();
+            DeleteIndexResponse deleteResponse = client.admin().indices().delete(deleteIndexRequest).actionGet();
             response.setIndexNames(indicesToBeDeleted);
             response.setStatus(ResponseStatus.SUCCESS);
             response.setResponse(deleteResponse);
