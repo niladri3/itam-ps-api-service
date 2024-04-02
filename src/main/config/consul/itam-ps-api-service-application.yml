@@ -11,6 +11,27 @@ server:
   servlet:
     context-path: /itam-ps-apiv1
 
+management:
+  server:
+    port: 57774
+    servlet:
+      context-path: /itam-ps-apiv1
+  security:
+    enabled: false
+  endpoints.web.exposure.include: "*"
+  endpoint:
+    metrics.enabled: true
+    prometheus.enabled: true
+    metrics.export.prometheus.enabled: true
+    health.show-details: always
+  health:
+    binders:
+      enabled: false
+    vault.enabled: true
+    es.enabled: true
+    elasticsearch.enabled: false
+    livenessstate.enabled: true
+    readynessstate.enabled: true
 
 itam:
   kafka.config.loc: http://${spring.cloud.consul.host}/v1/kv/${spring.cloud.consul.config.prefix}/master/kafka-client.yml?raw
