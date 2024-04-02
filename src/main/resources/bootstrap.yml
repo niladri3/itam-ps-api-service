@@ -52,7 +52,7 @@ swagger:
 
 management:
   server:
-    port: 58888
+    port: 57774
     servlet:
       context-path: /itam-ps-apiv1
   security:
