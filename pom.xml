@@ -44,16 +44,20 @@
         <graphite.version>3.2.4</graphite.version>
         <aqui.config.release.basedir>config</aqui.config.release.basedir>
         <jedis.version>3.7.0</jedis.version>
-        <libraries.messaging.schema.version>4.5.0.0-15</libraries.messaging.schema.version>
+        <libraries.messaging.schema.version>5.1.0.0-20</libraries.messaging.schema.version>
         <openapi-ui.version>1.6.13</openapi-ui.version>
         <tomcat-embed-core.version>9.0.72</tomcat-embed-core.version>
-        <spring.version>5.3.31</spring.version>
-        <netty.version>4.1.104.Final</netty.version>
+        <spring.version>5.3.34</spring.version>
+        <netty.version>4.1.109.Final</netty.version>
         <json-smart.version>2.4.10</json-smart.version>
         <jackson.version>2.14.3</jackson.version>
         <guava.version>32.0.0-jre</guava.version>
         <qappender.version>0.1.0-3</qappender.version>
         <ch.qos.logback.version>1.2.13</ch.qos.logback.version>
+        <commons-configuration.version>1.10</commons-configuration.version>
+        <json-path.version>2.9.0</json-path.version>
+        <ion-java.version>1.5.1</ion-java.version>
+        <joda.time.version>2.12.7</joda.time.version>
     </properties>
 
     <dependencies>
@@ -65,6 +69,10 @@
                 <exclusion>
                     <groupId>org.json</groupId>
                     <artifactId>json</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.kafka</groupId>
+                    <artifactId>kafka-clients</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
@@ -374,11 +382,6 @@
             <version>4.8.147</version>
         </dependency>
         <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-expression</artifactId>
-            <version>${spring.version}</version>
-        </dependency>
-        <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
             <version>${guava.version}</version>
@@ -463,6 +466,28 @@
             <artifactId>qappender</artifactId>
             <version>${qappender.version}</version>
         </dependency>
+
+        <!-- https://mvnrepository.com/artifact/commons-configuration/commons-configuration -->
+        <dependency>
+            <groupId>commons-configuration</groupId>
+            <artifactId>commons-configuration</artifactId>
+            <version>${commons-configuration.version}</version>
+        </dependency>
+
+        <!-- https://mvnrepository.com/artifact/com.jayway.jsonpath/json-path -->
+        <dependency>
+            <groupId>com.jayway.jsonpath</groupId>
+            <artifactId>json-path</artifactId>
+            <version>${json-path.version}</version>
+        </dependency>
+
+        <!-- https://mvnrepository.com/artifact/software.amazon.ion/ion-java -->
+        <dependency>
+            <groupId>software.amazon.ion</groupId>
+            <artifactId>ion-java</artifactId>
+            <version>${ion-java.version}</version>
+        </dependency>
+
     </dependencies>
 
 
@@ -727,12 +752,6 @@
                 <groupId>org.apache.kafka</groupId>
                 <artifactId>kafka-clients</artifactId>
                 <version>2.8.2</version>
-                <exclusions>
-                    <exclusion>
-                        <groupId>org.xerial.snappy</groupId>
-                        <artifactId>snappy-java</artifactId>
-                    </exclusion>
-                </exclusions>
             </dependency>
             <dependency>
                 <groupId>org.apache.tomcat.embed</groupId>
@@ -758,6 +777,11 @@
                 <groupId>ch.qos.logback</groupId>
                 <artifactId>logback-classic</artifactId>
                 <version>${ch.qos.logback.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>joda-time</groupId>
+                <artifactId>joda-time</artifactId>
+                <version>${joda.time.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
