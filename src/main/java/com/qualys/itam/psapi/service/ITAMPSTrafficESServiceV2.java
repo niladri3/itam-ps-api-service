@@ -1,6 +1,6 @@
 package com.qualys.itam.psapi.service;
 
-import com.codahale.metrics.Timer;
+
 import com.fasterxml.jackson.databind.InjectableValues;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
@@ -9,22 +9,23 @@ import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticPaginationRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticSearchAggregationRequest;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticSearchRequest;
-import com.qualys.itam.psapi.elasticsearch.response.ElasticResult;
 import com.qualys.itam.psapi.elasticsearch.service.AbstractElasticService;
 import com.qualys.itam.psapi.elasticsearch.service.ElasticSearchAggregationService;
 import com.qualys.itam.psapi.elasticsearch.service.ElasticSearchService;
 import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.model.Cassandra.DestinationPort;
 import com.qualys.itam.psapi.model.elasticsearch.TrafficDetailsV2;
+import com.qualys.itam.psapi.response.ElasticResult;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
-import com.qualys.itam.psapi.service.util.TrafficESUtilsV2;
-import com.qualys.itam.psapi.util.CollectionUtils;
+import com.qualys.itam.psapi.util.TrafficESUtilsV2;
+import com.qualys.itam.psapi.util.Constants;
 import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.index.query.QueryBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.io.IOException;
@@ -185,7 +186,7 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
 
     private List<GenericGroupByIdResponseEntry> readExpandedRows(List<GenericGroupByIdResponseEntry> responseEntries, String customerUUID, List<String> assetUUIDs, String filterQuery,
                                                                  String startTs, String endTs, List<String> trafficIndices,String trafficType) {
-        if (CollectionUtils.isNullOrEmpty(responseEntries)) {
+        if (CollectionUtils.isEmpty(responseEntries)) {
             return responseEntries;
         }
 
@@ -218,7 +219,7 @@ public class ITAMPSTrafficESServiceV2 extends AbstractElasticService {
     }
 
     private List<TrafficDetailsV2> parseTrafficDetailsFromESResult(ElasticResult elasticResult,String trafficType) {
-        if (elasticResult == null || CollectionUtils.isNullOrEmpty(elasticResult.getData())) {
+        if (elasticResult == null || CollectionUtils.isEmpty(elasticResult.getData())) {
             return null;
         }
 

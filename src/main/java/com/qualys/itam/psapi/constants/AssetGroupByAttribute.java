@@ -6,6 +6,7 @@ import lombok.Getter;
 import java.util.HashSet;
 import java.util.Set;
 
+@Getter
 public enum AssetGroupByAttribute {
 
     ASSET_OPEN_PORT("openPorts.port", "openPorts.port", "openPorts.port", false),
@@ -53,10 +54,8 @@ public enum AssetGroupByAttribute {
        e.g. if user wants to group assets by OS market version. It needs us to group assets by (category, publisher, os name and market version).
        Hence, we group by market versionId.
      */
-    @Getter
     private String multiFieldGroupByEsAttribute;
 
-    @Getter
     private String countGroupByToken;
 
     // List of allowed attribute values.
@@ -89,50 +88,5 @@ public enum AssetGroupByAttribute {
         this.cacheReadRequired = cacheReadRequired;
     }
 
-    public String getAttributeValue() {
-        return attributeValue;
-    }
-
-    public void setAttributeValue(String attributeValue) {
-        this.attributeValue = attributeValue;
-    }
-
-    public boolean isCacheReadRequired() {
-        return cacheReadRequired;
-    }
-
-    public void setCacheReadRequired(boolean cacheReadRequired) {
-        this.cacheReadRequired = cacheReadRequired;
-    }
-
-    /**
-     * Returns instance of this enum for input group by attribute string.
-     *
-     * @param attributeValue
-     * @return
-     */
-    public static AssetGroupByAttribute forAttributeValue(String attributeValue) {
-        AssetGroupByAttribute[] statusArr = AssetGroupByAttribute.values();
-        for (AssetGroupByAttribute status : statusArr) {
-            if (status.attributeValue.equalsIgnoreCase(attributeValue)) {
-                return status;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * TODO : More validations.
-     *
-     * @param value
-     * @throws ValidationException
-     */
-    public static void validate(String value) throws ValidationException {
-        AssetGroupByAttribute attribute = forAttributeValue(value);
-        if (attribute == null) {
-            throw new ValidationException("Invalid group-by attribute [" + value + "]. Allowed values : "
-                    + attributeList + ".");
-        }
-    }
 }
 

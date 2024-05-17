@@ -1,6 +1,6 @@
 package com.qualys.itam.psapi.repository;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetFeedbackDetails;
-import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
+import com.qualys.itam.psapi.exception.ITAMCassandraException;
 
 
 public interface PSAssetFeedbackDetailsRepository  {

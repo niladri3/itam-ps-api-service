@@ -7,7 +7,6 @@ import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetIPActivationMapping;
 import com.qualys.itam.ps.datastore.accessors.AssetDetailsAccessor;
 import com.qualys.itam.ps.datastore.accessors.FeedbackDetailsAccessor;
-import com.qualys.itam.ps.datastore.accessors.TrafficDetailsAccessor;
 import com.qualys.itam.psapi.manager.MappingManagerRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;

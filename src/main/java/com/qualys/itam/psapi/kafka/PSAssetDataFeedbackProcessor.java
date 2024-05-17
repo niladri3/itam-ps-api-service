@@ -2,9 +2,9 @@ package com.qualys.itam.psapi.kafka;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.qualys.itam.kafka.producer.ITAMKafkaProducer;
 import com.qualys.itam.ps.common.pojo.AssetFeedbackPojo;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
+import com.qualys.libraries.mom.QkafkaClient;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,10 +17,6 @@ import org.springframework.stereotype.Component;
 @Data
 public class PSAssetDataFeedbackProcessor {
 
-    @Autowired
-    private ITAMKafkaProducer itamKafkaProducer;
-
-    private static final String PRODUCER_NAME = "itam-asset-feedback";
     private static final String FEEDBACK_TOPIC = "itam-asset-feedback";
 
     @Autowired
@@ -30,28 +26,26 @@ public class PSAssetDataFeedbackProcessor {
     private ITAMPSApiMonitoringConfig monitoringConfig;
 
 
-    public String publishToTopic(String assetUUID, AssetFeedbackPojo assetFeedbackPojo) throws JsonProcessingException {
+    public String publishToTopic(String assetUUID, AssetFeedbackPojo assetFeedbackPojo) {
 
         String result = null;
         String parsedString = "";
-        if (assetFeedbackPojo != null ) {
+        if (assetFeedbackPojo != null) {
 
             try {
 
                 parsedString = objectMapper.writeValueAsString(assetFeedbackPojo);
                 log.info("Publishing feedback   [{}]  for asset [{}] to kafka topic  [{}]", parsedString, assetUUID, FEEDBACK_TOPIC);
-                ITAMKafkaFeedbackProducerCallback callback = new ITAMKafkaFeedbackProducerCallback(assetUUID);
-
-                this.itamKafkaProducer.publish(this.PRODUCER_NAME, assetUUID,
-                        parsedString, callback);
+                ITAMKafkaFeedbackProducerCallback callback = new ITAMKafkaFeedbackProducerCallback(assetUUID, monitoringConfig.droppedFeedbackMessageToTopic);
+                QkafkaClient.getProducer(FEEDBACK_TOPIC).send(assetUUID, parsedString, callback);
                 monitoringConfig.getPublishFeedbackToKafkaCounter().increment();
                 log.info("Published feedback asset data to topic: [{}] for assetUUID: [{}]", FEEDBACK_TOPIC, assetUUID);
 
-            }catch (JsonProcessingException jpe){
+            } catch (JsonProcessingException jpe) {
                 result = "Exception occurred while Process object into json " + jpe.getMessage();
             } catch (Exception e) {
                 result = "Exception occurred while writing data into topic " + e.getMessage();
-                log.error("Error is publishing feedback data to topic [{}] for assetUUID: [{}] :", FEEDBACK_TOPIC,assetUUID,e);
+                log.error("Error is publishing feedback data to topic [{}] for assetUUID: [{}] :", FEEDBACK_TOPIC, assetUUID, e);
             }
         }
         return result;

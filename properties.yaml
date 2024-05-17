@@ -1,6 +1,6 @@
 ### Tools #####
 maven: apache-maven-3.6.3
-jdk: JDK_8
+jdk: JDK_17
 #build-additional-args: -DskipTests=true -Drelease.number="${BUILD_ID}"
 #build-additional-args: -Drelease.number="${BUILD_ID}"
 

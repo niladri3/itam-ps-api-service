@@ -1,13 +1,13 @@
 package com.qualys.itam.psapi.service.cache.impl;
 
-import com.qualys.itam.cache.repository.impl.CacheRepositoryImpl;
+import com.qualys.itam.ps.common.cache.caches.impl.CacheImpl;
 import com.qualys.itam.psapi.service.cache.CacheService;
-import com.qualys.itam.psapi.util.CollectionUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.reflections.Reflections;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.annotation.PostConstruct;
@@ -29,13 +29,13 @@ public class CacheServiceImpl implements CacheService {
     @PostConstruct
     public void configure() {
         Reflections reflections = new Reflections("com.qualys.itam.ps.common.cache.caches");
-        Set<Class<? extends CacheRepositoryImpl>> allClasses = reflections.getSubTypesOf(CacheRepositoryImpl.class);
+        Set<Class<? extends CacheImpl>> allClasses = reflections.getSubTypesOf(CacheImpl.class);
         if (allClasses != null) {
-            for (Class<? extends CacheRepositoryImpl> clazz : allClasses) {
+            for (Class<? extends CacheImpl> clazz : allClasses) {
                 try {
                     Method method = clazz.getDeclaredMethod("getCacheName");
                     method.setAccessible(true);
-                    CacheRepositoryImpl object=clazz.cast(applicationContext.getBean(clazz));
+                    CacheImpl object=clazz.cast(applicationContext.getBean(clazz));
                     String cacheName = method.invoke(object).toString();
                     cacheRepositoryMap.put(cacheName, object);
                 }catch (Exception e){
@@ -53,22 +53,22 @@ public class CacheServiceImpl implements CacheService {
             return cleanedCaches ;
         }
         List<String> cacheList=Arrays.asList(cacheNames.split(","));
-        if (cacheRepositoryMap.size() <= 0 || CollectionUtils.isNullOrEmpty(cacheRepositoryMap.keySet())) {
+        if (cacheRepositoryMap.size() <= 0 || CollectionUtils.isEmpty(cacheRepositoryMap.keySet())) {
             log.error("No ITAM PS cache is present for cleanup.");
             return new ArrayList<>();
         }
         log.info("Cache Cleanup started");
-        CacheRepositoryImpl cacheRepositoryImpl;
+        CacheImpl CacheImpl;
         int count = 0;
         for(String cacheToClean: cacheList){
-            cacheRepositoryImpl = (CacheRepositoryImpl) cacheRepositoryMap.get(cacheToClean);
-            if(cacheRepositoryImpl!=null) {
+            CacheImpl = (CacheImpl) cacheRepositoryMap.get(cacheToClean);
+            if(CacheImpl!=null) {
                 try {
                     log.info("----------[{}]----------", ++count);
-                    log.info("Cleaning cache [{}]. Count before cleaning [{}].", cacheToClean, cacheRepositoryImpl.size());
-                    cacheRepositoryImpl.deleteCache();
-                    log.info("Cache [{}] cleaned. Count after cleaning [{}].", cacheToClean, cacheRepositoryImpl.size());
-                    cleanedCaches.add(cacheToClean + " = " + cacheRepositoryImpl.size());
+                    log.info("Cleaning cache [{}]. Count before cleaning [{}].", cacheToClean, CacheImpl.size());
+                    CacheImpl.deleteCache();
+                    log.info("Cache [{}] cleaned. Count after cleaning [{}].", cacheToClean, CacheImpl.size());
+                    cleanedCaches.add(cacheToClean + " = " + CacheImpl.size());
                 } catch (Exception e) {
                     log.error("Error while cleaning cache [{}],", cacheToClean, e);
                 }
@@ -82,15 +82,15 @@ public class CacheServiceImpl implements CacheService {
 
     @Override
     public List<String> getAllCount() {
-        if (cacheRepositoryMap.size() <= 0 || CollectionUtils.isNullOrEmpty(cacheRepositoryMap.keySet())) {
+        if (cacheRepositoryMap.size() <= 0 || CollectionUtils.isEmpty(cacheRepositoryMap.keySet())) {
             log.error("No ITAM PS cache is present for finding count.");
             return new ArrayList<>();
         }
-        CacheRepositoryImpl cacheRepositoryImpl;
+        CacheImpl CacheImpl;
         List<String> cacheNameCountList = new ArrayList<>();
         for (Map.Entry<String, Object> cacheEntry : cacheRepositoryMap.entrySet()) {
-            cacheRepositoryImpl = (CacheRepositoryImpl) cacheEntry.getValue();
-            cacheNameCountList.add(cacheEntry.getKey() + " = " + cacheRepositoryImpl.size());
+            CacheImpl = (CacheImpl) cacheEntry.getValue();
+            cacheNameCountList.add(cacheEntry.getKey() + " = " + CacheImpl.size());
         }
         return cacheNameCountList;
     }

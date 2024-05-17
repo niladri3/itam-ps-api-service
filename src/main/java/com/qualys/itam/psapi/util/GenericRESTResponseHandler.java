@@ -10,15 +10,6 @@ import java.util.Map;
 
 public class GenericRESTResponseHandler {
 
-    public static ResponseEntity generateResponseJSON(Object incomingObject) {
-        Map<String, Object> responseJSON = new HashMap<String, Object>();
-        String objectClassName = incomingObject.getClass().getSimpleName();
-        if (incomingObject instanceof List && !((List) incomingObject).isEmpty()) {
-            objectClassName += "(s)";
-        }
-        responseJSON.put(objectClassName, incomingObject);
-        return new ResponseEntity(responseJSON, HttpStatus.OK);
-    }
 
     public static ResponseEntity generateResponseJSON(Object incomingObject, boolean showClassName) {
         Map<String, Object> responseJSON = new HashMap<String, Object>();

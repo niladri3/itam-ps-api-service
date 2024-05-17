@@ -5,11 +5,11 @@ import com.qualys.elasticsearch.config.IndexSearchKey;
 import com.qualys.elasticsearch.schema.Field;
 import com.qualys.elasticsearch.search.GroupByQuery;
 import com.qualys.itam.psapi.elasticsearch.ElasticConstants;
-import com.qualys.itam.psapi.elasticsearch.code.ElasticSearchErrorCode;
 import com.qualys.itam.psapi.elasticsearch.exception.ITAMElasticSearchException;
 import com.qualys.itam.psapi.elasticsearch.request.ElasticSearchAggregationRequest;
 import com.qualys.itam.psapi.elasticsearch.service.AbstractElasticService;
 import com.qualys.itam.psapi.elasticsearch.service.ElasticSearchAggregationService;
+import com.qualys.itam.psapi.error.ITAMApiServiceErrorCode;
 import com.qualys.itam.psapi.response.GenericGroupByIdResponseEntry;
 import com.qualys.qql.QqlInterpreter;
 import lombok.extern.slf4j.Slf4j;
@@ -22,7 +22,6 @@ import org.elasticsearch.search.aggregations.Aggregation;
 import org.elasticsearch.search.aggregations.AggregationBuilders;
 import org.elasticsearch.search.aggregations.bucket.terms.Terms;
 import org.elasticsearch.search.aggregations.bucket.terms.TermsAggregationBuilder;
-import com.qualys.itam.psapi.service.GroupBYOperation;
 import org.elasticsearch.search.aggregations.metrics.sum.Sum;
 import org.elasticsearch.search.aggregations.metrics.sum.SumAggregationBuilder;
 import org.springframework.stereotype.Service;
@@ -31,25 +30,26 @@ import org.springframework.util.StringUtils;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
-
-import static com.qualys.itam.psapi.service.GroupBYOperation.SUM;
 
 @Slf4j
 /*
-* created by sbihade on 03/2020
-* */
+ * created by sbihade on 03/2020
+ * */
 /*
-* This class is for multi field aggregation using inline script
-* */
+ * This class is for multi field aggregation using inline script
+ * */
 @Service("ESMultiFieldAggs")
 public class ElasticSearchMultiFiledAggregationService extends AbstractElasticService implements ElasticSearchAggregationService {
 
 
-
     @Override
-    public List<GenericGroupByIdResponseEntry> query(ElasticSearchAggregationRequest elasticSearchRequest, String type, String... indices){
+    public List<GenericGroupByIdResponseEntry> query(ElasticSearchAggregationRequest elasticSearchRequest, String type, String... indices) {
         List<GenericGroupByIdResponseEntry> result = new ArrayList<>();
         try {
             log.debug("Preparing SearchRequestBuilder");
@@ -66,7 +66,7 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
                     builders.forEach(searchRequestBuilder::setQuery);
             }
 
-            List<AbstractAggregationBuilder> aggregationBuilderList = buildAggregations(elasticSearchRequest,mappingIndex);
+            List<AbstractAggregationBuilder> aggregationBuilderList = buildAggregations(elasticSearchRequest, mappingIndex);
 
             aggregationBuilderList.forEach(searchRequestBuilder::addAggregation);
             searchRequestBuilder.setFetchSource(false);
@@ -84,9 +84,9 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
                 long timeElapsed = Duration.between(startESTime, finishESTime).toMillis();
                 log.info("ES query for traffic table aggregations took: " + timeElapsed + " ms.");
                 log.debug("ES query returned response : {}", response);
-                result= this.readAggregationResult(elasticSearchRequest,response);
+                result = this.readAggregationResult(elasticSearchRequest, response);
             } catch (Exception e) {
-                throw new ITAMElasticSearchException(ElasticSearchErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
+                throw new ITAMElasticSearchException(ITAMApiServiceErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
             }
             return result;
 
@@ -110,17 +110,17 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
     @Override
     public List<AbstractAggregationBuilder> buildAggregations(ElasticSearchAggregationRequest elasticSearchRequest, IndexSearchKey indexName) {
         List<AbstractAggregationBuilder> aggregationBuilderList = new ArrayList<>(1);
-        TermsAggregationBuilder termsAggregationBuilder=null;
-        StringBuilder scriptBuilder=new StringBuilder();
-        if(elasticSearchRequest.getGroupByList()!=null && elasticSearchRequest.getGroupByList().size()>0) {
-            log.info("Building aggregations for : [{}]",elasticSearchRequest.getGroupByList());
-            int groupByListCount= elasticSearchRequest.getGroupByList().size();
-            int currentCount=0;
-           for(String groupByFieldStr: elasticSearchRequest.getGroupByList()){
+        TermsAggregationBuilder termsAggregationBuilder = null;
+        StringBuilder scriptBuilder = new StringBuilder();
+        if (elasticSearchRequest.getGroupByList() != null && elasticSearchRequest.getGroupByList().size() > 0) {
+            log.info("Building aggregations for : [{}]", elasticSearchRequest.getGroupByList());
+            int groupByListCount = elasticSearchRequest.getGroupByList().size();
+            int currentCount = 0;
+            for (String groupByFieldStr : elasticSearchRequest.getGroupByList()) {
                 try {
-                    String groupByFeildToken=groupByFieldStr;
+                    String groupByFeildToken = groupByFieldStr;
                     Field groupByField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByFieldStr);
-                    String groupByFieldType=groupByField.type();
+                    String groupByFieldType = groupByField.type();
                     if (ElasticConstants.TEXT_STR.equalsIgnoreCase(groupByFieldType)) {
                         //Field currGroupByTokenKeywordField = elasticSearchFactory.getSchemaMetaDataManager().getType(indexName).fields().get(groupByField.fullName() + ".keyword");
                         Field currGroupByTokenKeywordField = elasticSearchFactory.getSchemaMetaDataManager().getField(indexName, groupByField.fullName() + ".keyword");
@@ -132,24 +132,24 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
                     }
                     currentCount++;
                     scriptBuilder.append("doc['").append(groupByFeildToken).append("'].value");
-                    if(currentCount<groupByListCount)
+                    if (currentCount < groupByListCount)
                         scriptBuilder.append(" + '#' + ");
-                }catch (Exception e){
-                    throw new ITAMElasticSearchException("Exception while building aggregation request for multi field aggregations",e);
+                } catch (Exception e) {
+                    throw new ITAMElasticSearchException("Exception while building aggregation request for multi field aggregations", e);
                 }
-           }
+            }
         }
         termsAggregationBuilder = getMultiFieldTermsAggregationBuilder(ElasticConstants.MULTIFIELD_TERMS_AGGREGATION_NAME, scriptBuilder.toString());
         // TODO : Note this will aggregate only over these many docs. How about docs are more in number for some asset?
         termsAggregationBuilder.size(esConfig.getGroupByListPageTermsMaxSize());
-        if(elasticSearchRequest.getGroupByQueryList()!=null && elasticSearchRequest.getGroupByQueryList().size()>0){
-            for(GroupByQuery groupByQuery:elasticSearchRequest.getGroupByQueryList()){
-                for( GroupByQuery.GroupByField groupByField : groupByQuery.getGroupByFields()) {
+        if (elasticSearchRequest.getGroupByQueryList() != null && elasticSearchRequest.getGroupByQueryList().size() > 0) {
+            for (GroupByQuery groupByQuery : elasticSearchRequest.getGroupByQueryList()) {
+                for (GroupByQuery.GroupByField groupByField : groupByQuery.getGroupByFields()) {
                     SumAggregationBuilder sumAggregationBuilder = null;
                     switch (groupByField.getGroupOperation()) {
                         case SUM:
                             //sumAggregationBuilder = AggregationBuilders.sum(groupByQuery.getGroupByField()).field(groupByQuery.getGroupByField());
-                           // sumAggregationBuilder = AggregationBuilders.sum(groupByQuery.getGroupByFields().get(0).getFieldName()).field(groupByQuery.getGroupByFields().get(0).getFieldName());
+                            // sumAggregationBuilder = AggregationBuilders.sum(groupByQuery.getGroupByFields().get(0).getFieldName()).field(groupByQuery.getGroupByFields().get(0).getFieldName());
                             sumAggregationBuilder = AggregationBuilders.sum(groupByField.getFieldName()).field(groupByField.getFieldName());
 
                             break;
@@ -167,10 +167,10 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
     }
 
     @Override
-    public List<GenericGroupByIdResponseEntry> readAggregationResult(ElasticSearchAggregationRequest elasticSearchRequest,  SearchResponse response) {
-        Map<String, Aggregation> aggregationMap=null;
+    public List<GenericGroupByIdResponseEntry> readAggregationResult(ElasticSearchAggregationRequest elasticSearchRequest, SearchResponse response) {
+        Map<String, Aggregation> aggregationMap = null;
         List<GenericGroupByIdResponseEntry> responseEntries = new ArrayList<>();
-        if(response.getHits().getTotalHits() != 0) {
+        if (response.getHits().getTotalHits() != 0) {
             aggregationMap = response.getAggregations().getAsMap();
             Iterator<String> keyIterator = aggregationMap.keySet().iterator();
             while (keyIterator.hasNext()) {
@@ -190,15 +190,15 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
                     GenericGroupByIdResponseEntry outerEntry = new GenericGroupByIdResponseEntry();
                     String concatenatedKey = bucket.getKeyAsString();
                     String[] splitKeys = parseConcatenatedMultiFieldKey(concatenatedKey);
-                    int splitKeysCount=splitKeys.length;
+                    int splitKeysCount = splitKeys.length;
                     LinkedHashMap<String, String> fieldMap = new LinkedHashMap<>();
                     for (int i = 0; i < termsFields.size(); i++) {
-                        String value=(i>=splitKeysCount) || splitKeys[i].equals("null") ? "" : splitKeys[i];
+                        String value = (i >= splitKeysCount) || splitKeys[i].equals("null") ? "" : splitKeys[i];
                         fieldMap.put(termsFields.get(i), value);
                     }
-                    Long total=0L;
-                    for(GroupByQuery groupByQuery: elasticSearchRequest.getGroupByQueryList()){
-                        for(int i = 0; i < groupByQuery.getGroupByFields().size(); i ++) {
+                    Long total = 0L;
+                    for (GroupByQuery groupByQuery : elasticSearchRequest.getGroupByQueryList()) {
+                        for (int i = 0; i < groupByQuery.getGroupByFields().size(); i++) {
                             switch (groupByQuery.getGroupByFields().get(i).getGroupOperation()) {
                                 case SUM:
                                     Sum first = (Sum) bucket.getAggregations().get(groupByQuery.getGroupByFields().get(i).getFieldName());
@@ -213,7 +213,7 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
                         }
                     }
                     fieldMap.put("total", "" + Long.valueOf(total));
-                    if(elasticSearchRequest.getCustomAggregationBucket()!=null && elasticSearchRequest.getCustomAggregationBucket().size()>0){
+                    if (elasticSearchRequest.getCustomAggregationBucket() != null && elasticSearchRequest.getCustomAggregationBucket().size() > 0) {
                         fieldMap.putAll(elasticSearchRequest.getCustomAggregationBucket());
                     }
                     outerEntry.setFields(fieldMap);
@@ -223,6 +223,7 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
         }
         return responseEntries;
     }
+
     private String[] parseConcatenatedMultiFieldKey(String concatenatedKey) {
         if (!StringUtils.isEmpty(concatenatedKey)) {
             String[] keys = concatenatedKey.split("#");
@@ -230,10 +231,11 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
         }
         return null;
     }
-    private String getAggregationBucketFieldName(Map<String,String> customAggregationBucketMapping,String originalName){
-        if(customAggregationBucketMapping!=null && customAggregationBucketMapping.size()>0){
-            if(customAggregationBucketMapping.get(originalName)!=null){
-                originalName=customAggregationBucketMapping.get(originalName);
+
+    private String getAggregationBucketFieldName(Map<String, String> customAggregationBucketMapping, String originalName) {
+        if (customAggregationBucketMapping != null && customAggregationBucketMapping.size() > 0) {
+            if (customAggregationBucketMapping.get(originalName) != null) {
+                originalName = customAggregationBucketMapping.get(originalName);
             }
         }
         return originalName;

@@ -1,7 +1,6 @@
 package com.qualys.itam.psapi.response.activate.unmanaged.assets;
 
 import lombok.Data;
-import sun.nio.ch.Net;
 
 @Data
 public class Network {

@@ -1,6 +1,6 @@
 package com.qualys.itam.psapi.config;
 
-import com.qualys.itam.kafka.producer.callback.ITAMKafkaProducerCallback;
+import com.qualys.itam.ps.datastore.callback.QKafkaProducerCallback;
 import lombok.Data;
 import lombok.Getter;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -83,8 +83,8 @@ public class ActivateAssetConfig {
 
     @Bean("ITAMKafkaProducerCallbackMeterIndexing")
     @Scope("prototype")
-    public ITAMKafkaProducerCallback callback(){
-        return new ITAMKafkaProducerCallback(monitoringConfig.getSentMessagesIndexingTopic(),monitoringConfig.getDroppedMessagesIndexingTopic());
+    public QKafkaProducerCallback callback() {
+        return new QKafkaProducerCallback(monitoringConfig.getDroppedMessagesIndexingTopic());
     }
 }
 

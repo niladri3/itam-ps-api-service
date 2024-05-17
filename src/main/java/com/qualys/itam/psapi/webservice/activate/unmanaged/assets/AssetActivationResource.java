@@ -6,9 +6,8 @@ import com.qualys.itam.psapi.exception.ServiceException;
 import com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetIPWrapper;
 import com.qualys.itam.psapi.service.activate.unmanaged.assets.ActivationAPIValidator;
 import com.qualys.itam.psapi.service.activate.unmanaged.assets.AssetActivationService;
-import com.qualys.itam.psapi.util.AGMSApiUtil;
 import com.qualys.itam.psapi.util.GenericRESTResponseHandler;
-import com.qualys.itam.psapi.util.ITAMApiServiceErrorCode;
+import com.qualys.itam.psapi.error.ITAMApiServiceErrorCode;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,26 +19,16 @@ import java.util.List;
 
 @RestController
 @RequestMapping(value = "/asset", produces = {"application/json", "application/vnd.qualys.itam.psapi.v1.0+json"})
-
 @Slf4j
 public class AssetActivationResource {
 
-
+    @Autowired
     AssetActivationService assetActivationService;
+    @Autowired
     ActivationAPIValidator validator;
-    AGMSApiUtil agmsApiUtil;
-
+    @Autowired
     ITAMPSApiMonitoringConfig monitoringConfig;
-    public AssetActivationResource(@Autowired AssetActivationService assetActivationService,
-                                   @Autowired  ActivationAPIValidator validator,
-                                   @Autowired AGMSApiUtil agmsApiUtil,
-                                   @Autowired ITAMPSApiMonitoringConfig monitoringConfig){
-        this.assetActivationService=assetActivationService;
-        this.validator=validator;
-        this.agmsApiUtil=agmsApiUtil;
-        this.monitoringConfig=monitoringConfig;
-
-    }
+    
     @Operation(summary = "Get API for fetching required details for unmanaged asset activation.GET API for fetching details required to populate asset activation form")
     @RequestMapping(value = "/activationdetails", method = RequestMethod.GET)
     @ResponseBody
@@ -61,7 +50,7 @@ public class AssetActivationResource {
         log.error("Failed, something went wrong while processing the request for /activationdetails,",e);
         responseEntity= GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
     }catch (Exception e){
-        responseEntity= GenericRESTResponseHandler.generateErrorResponseJSON(agmsApiUtil.getAGMSErrorText(e), HttpStatus.INTERNAL_SERVER_ERROR);
+        responseEntity= GenericRESTResponseHandler.generateErrorResponseJSON(validator.getAGMSErrorText(e), HttpStatus.INTERNAL_SERVER_ERROR);
     }
     return responseEntity;
     }
@@ -83,7 +72,7 @@ public class AssetActivationResource {
             log.error(e.getMessage());
             responseEntity= GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }catch (Exception e){
-            responseEntity= GenericRESTResponseHandler.generateErrorResponseJSON(agmsApiUtil.getAGMSErrorText(e), HttpStatus.INTERNAL_SERVER_ERROR);
+            responseEntity= GenericRESTResponseHandler.generateErrorResponseJSON(validator.getAGMSErrorText(e), HttpStatus.INTERNAL_SERVER_ERROR);
         }
         return responseEntity;
     }
@@ -121,7 +110,7 @@ public class AssetActivationResource {
             responseEntity= GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }catch (Exception e){
             monitoringConfig.totalNumberOfAssetsActivationFailed.increment();
-            responseEntity= GenericRESTResponseHandler.generateErrorResponseJSON(agmsApiUtil.getAGMSErrorText(e), HttpStatus.INTERNAL_SERVER_ERROR);
+            responseEntity= GenericRESTResponseHandler.generateErrorResponseJSON(validator.getAGMSErrorText(e), HttpStatus.INTERNAL_SERVER_ERROR);
         }
         return responseEntity;
     }

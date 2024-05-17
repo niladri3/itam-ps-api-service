@@ -1,31 +1,32 @@
 package com.qualys.itam.psapi.kafka;
 
-import com.codahale.metrics.Meter;
-import com.qualys.itam.kafka.producer.callback.ITAMKafkaProducerCallback;
 import com.qualys.itam.ps.common.cache.caches.AssetFeedbackCache;
 import com.qualys.itam.ps.common.pojo.FeedbackStatus;
-import com.qualys.itam.psapi.service.Constants;
-import com.qualys.itam.psapi.service.util.AssetFeedbackUtils;
+import com.qualys.itam.psapi.util.AssetFeedbackUtils;
 import com.qualys.libraries.mom.kafka.producer.ProducerCallback;
+import io.micrometer.core.instrument.Counter;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.producer.RecordMetadata;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 @Component
 @Scope("prototype")
+@Slf4j
 public class ITAMKafkaFeedbackProducerCallback extends ProducerCallback {
-    private static final Logger log = LoggerFactory.getLogger(ITAMKafkaProducerCallback.class);
+
 
     @Autowired
     private AssetFeedbackUtils assetFeedbackUtils;
 
     String assetUUID;
 
-    public ITAMKafkaFeedbackProducerCallback(String assetUUID){
+    public Counter counter;
+
+    public ITAMKafkaFeedbackProducerCallback(String assetUUID, Counter counter) {
         this.assetUUID = assetUUID;
+        this.counter = counter;
     }
 
 
@@ -36,7 +37,9 @@ public class ITAMKafkaFeedbackProducerCallback extends ProducerCallback {
         if (exception != null) {
             log.error("Error in sending message to Kafka broker : " + exception.getMessage() + " ::::: " + this.getRecord().key() + " ::::: " + this.getRecord().value(), exception);
             assetFeedbackUtils.updatingFeedbackWithRetryMechnism(assetUUID, FeedbackStatus.FAILED.toString());
-           // this.meter.mark();
+            if (null != counter) {
+                counter.increment();
+            }
 
         }
 
