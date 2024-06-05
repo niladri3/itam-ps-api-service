@@ -29,10 +29,9 @@
 
         <!-- Platform experimental libraries-es Properties -->
         <libraries-es.version>4.1.0-1</libraries-es.version>
-        <itam.pscommon.version>1.6.2.0</itam.pscommon.version>
+        <itam.pscommon.version>1.6.4.0</itam.pscommon.version>
 
         <!--Cassandra Dependency Properties-->
-        <achilles.version>6.0.1</achilles.version>
         <cassandra-driver>3.6.0</cassandra-driver>
         <jacoco.version>0.8.7</jacoco.version>
         <jacoco.codecoverage.ratio>0.1</jacoco.codecoverage.ratio>
@@ -42,7 +41,8 @@
         <spring-vault-core-version>3.0.4</spring-vault-core-version>
         <aqui.config.release.basedir>config</aqui.config.release.basedir>
         <jedis.version>3.8.0</jedis.version>
-        <libraries.messaging.schema.version>4.5.0.0-15</libraries.messaging.schema.version>
+        <libraries.messaging.schema.version>5.1.0.0-20</libraries.messaging.schema.version>
+        <openapi-ui.version>1.6.13</openapi-ui.version>
         <spring.version>6.0.19</spring.version>
         <netty.version>4.1.109.Final</netty.version>
         <json-smart.version>2.4.10</json-smart.version>
@@ -51,6 +51,11 @@
         <qappender.version>0.1.0-3</qappender.version>
         <ch.qos.logback.version>1.4.14</ch.qos.logback.version>
         <oracle.jdbc.version>19.7.0.0</oracle.jdbc.version>
+        <hibernate-core.version>6.2.6.Final</hibernate-core.version>
+        <commons-configuration.version>1.10</commons-configuration.version>
+        <json-path.version>2.9.0</json-path.version>
+        <ion-java.version>1.5.1</ion-java.version>
+        <joda.time.version>2.12.7</joda.time.version>
     </properties>
 
     <dependencies>
@@ -63,7 +68,16 @@
                     <groupId>org.json</groupId>
                     <artifactId>json</artifactId>
                 </exclusion>
+                <exclusion>
+                    <groupId>org.apache.kafka</groupId>
+                    <artifactId>kafka-clients</artifactId>
+                </exclusion>
             </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>${hibernate-core.version}</version>
         </dependency>
         <dependency>
             <groupId>com.oracle.database.jdbc</groupId>
@@ -244,7 +258,7 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
-
+        <!-- not in nac check why it is used  -->
         <dependency>
             <groupId>com.netflix.archaius</groupId>
             <artifactId>archaius-core</artifactId>
@@ -324,7 +338,7 @@
         <dependency>
             <groupId>com.github.jnr</groupId>
             <artifactId>jnr-posix</artifactId>
-            <version>3.1.14</version>
+            <version>3.1.15</version>
         </dependency>
         <dependency>
             <groupId>com.sun.jersey</groupId>
@@ -340,11 +354,6 @@
             <groupId>io.github.classgraph</groupId>
             <artifactId>classgraph</artifactId>
             <version>4.8.147</version>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-expression</artifactId>
-            <version>${spring.version}</version>
         </dependency>
         <dependency>
             <groupId>com.google.guava</groupId>
@@ -371,11 +380,11 @@
             <artifactId>spring-messaging</artifactId>
             <version>${spring.version}</version>
         </dependency>
-        <dependency>
+        <!--<dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-crypto</artifactId>
             <version>6.0.0</version>
-        </dependency>
+        </dependency>-->
         <dependency>
             <groupId>com.google.protobuf</groupId>
             <artifactId>protobuf-java</artifactId>
@@ -426,6 +435,28 @@
             <artifactId>qappender</artifactId>
             <version>${qappender.version}</version>
         </dependency>
+
+        <!-- https://mvnrepository.com/artifact/commons-configuration/commons-configuration -->
+        <dependency>
+            <groupId>commons-configuration</groupId>
+            <artifactId>commons-configuration</artifactId>
+            <version>${commons-configuration.version}</version>
+        </dependency>
+
+        <!-- https://mvnrepository.com/artifact/com.jayway.jsonpath/json-path -->
+        <dependency>
+            <groupId>com.jayway.jsonpath</groupId>
+            <artifactId>json-path</artifactId>
+            <version>${json-path.version}</version>
+        </dependency>
+
+        <!-- https://mvnrepository.com/artifact/software.amazon.ion/ion-java -->
+        <dependency>
+            <groupId>software.amazon.ion</groupId>
+            <artifactId>ion-java</artifactId>
+            <version>${ion-java.version}</version>
+        </dependency>
+
     </dependencies>
 
 
@@ -464,13 +495,13 @@
 
     <build>
         <plugins>
-               <!--  This is the plugin to create bom.xml,
-                 it should be commented here while code is pushed -->
-                       <!--<plugin>
-                            <groupId>org.cyclonedx</groupId>
-                            <artifactId>cyclonedx-maven-plugin</artifactId>
-                            <version>2.2.0</version>
-                        </plugin>-->
+            <!--  This is the plugin to create bom.xml,
+              it should be commented here while code is pushed -->
+            <!--<plugin>
+                 <groupId>org.cyclonedx</groupId>
+                 <artifactId>cyclonedx-maven-plugin</artifactId>
+                 <version>2.2.0</version>
+             </plugin>-->
 
             <!--
             <plugin>
@@ -587,7 +618,8 @@
                     <target>${java.version}</target>
                     <useIncrementalCompilation>false</useIncrementalCompilation>
                     <annotationProcessors>
-                        <annotationProcessor>lombok.launch.AnnotationProcessorHider$AnnotationProcessor</annotationProcessor>
+                        <annotationProcessor>lombok.launch.AnnotationProcessorHider$AnnotationProcessor
+                        </annotationProcessor>
                     </annotationProcessors>
                 </configuration>
             </plugin>
@@ -596,9 +628,6 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <executable>true</executable>
-                    <jvmArguments>
-                        -Xrunjdwp:transport=dt_socket,server=y,suspend=n,address=5005
-                    </jvmArguments>
                 </configuration>
             </plugin>
 
@@ -700,6 +729,11 @@
                 <groupId>ch.qos.logback</groupId>
                 <artifactId>logback-classic</artifactId>
                 <version>${ch.qos.logback.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>joda-time</groupId>
+                <artifactId>joda-time</artifactId>
+                <version>${joda.time.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

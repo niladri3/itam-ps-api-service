@@ -42,7 +42,6 @@ import java.security.NoSuchAlgorithmException;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -294,7 +293,7 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         requestFactory.setHttpClient(httpClient);
         RestTemplate restTemplate = new RestTemplate(requestFactory);
         restTemplate.getInterceptors().add(new BasicAuthenticationInterceptor(this.portalBOUserName, this.password));
-        restTemplate.setMessageConverters(Arrays.asList(new MappingJackson2HttpMessageConverter()));
+        restTemplate.setMessageConverters(List.of(new MappingJackson2HttpMessageConverter()));
         return restTemplate;
     }
 
