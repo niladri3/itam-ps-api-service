@@ -1,4 +1,4 @@
-package com.qualys.itam.psapi.elasticsearch.exception;
+package com.qualys.itam.psapi.exception;
 
 import com.qualys.itam.psapi.code.ErrorCode;
 import lombok.Getter;

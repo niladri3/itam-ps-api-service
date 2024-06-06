@@ -1,4 +1,4 @@
-package com.qualys.itam.psapi.elasticsearch;
+package com.qualys.itam.psapi.constants;
 /**
  * This class holds the various constants used while building ES queries or aggregations.
  * Created by dkumar on 12/03/2018.

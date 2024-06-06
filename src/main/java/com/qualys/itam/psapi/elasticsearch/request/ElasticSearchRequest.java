@@ -1,7 +1,7 @@
 package com.qualys.itam.psapi.elasticsearch.request;
 
 import com.qualys.elasticsearch.search.GroupByQuery;
-import com.qualys.itam.psapi.elasticsearch.ElasticConstants;
+import com.qualys.itam.psapi.constants.ElasticConstants;
 import lombok.Getter;
 import lombok.Setter;
 

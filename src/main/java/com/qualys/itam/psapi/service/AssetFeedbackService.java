@@ -1,14 +1,13 @@
 package com.qualys.itam.psapi.service;
 
 import com.qualys.itam.ps.common.cache.caches.AssetFeedbackCache;
+import com.qualys.itam.ps.common.cache.caches.CacheConfiguration;
 import com.qualys.itam.ps.common.pojo.AssetFeedbackPojo;
 import com.qualys.itam.ps.common.pojo.FeedbackStatus;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetFeedbackDetails;
-import com.qualys.itam.psapi.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.kafka.PSAssetDataFeedbackProcessor;
 import com.qualys.itam.psapi.repository.PSAssetFeedbackDetailsRepository;
 import com.qualys.itam.psapi.response.AssetFeedbackStatusResponse;
-import com.qualys.itam.psapi.util.AssetFeedbackUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -32,7 +31,7 @@ public class AssetFeedbackService {
     private PSAssetFeedbackDetailsRepository psAssetFeedbackDetailsRepository;
 
     @Autowired
-    private AssetFeedbackUtils assetFeedbackUtils;
+    private CacheConfiguration cacheConfiguration;
 
 
     public AssetFeedbackStatusResponse submitFeedback(String assetUUID, AssetFeedbackPojo assetFeedbackPojo) throws ParseException {
@@ -50,12 +49,12 @@ public class AssetFeedbackService {
             assetFeedbackPojo.setTimestamp(sdf.parse(strDateTime).getTime());
 
             // Updating the cache with feedback status
-            assetFeedbackUtils.updatingFeedbackWithRetryMechnism(assetUUID, FeedbackStatus.INPROGRESS.toString());
+            updatingFeedbackWithRetryMechnism(assetUUID, FeedbackStatus.INPROGRESS.toString());
 
             res = psAssetDataFeedbackProcessor.publishToTopic(assetUUID, assetFeedbackPojo);
 
             if (res != null) {
-                assetFeedbackUtils.updatingFeedbackWithRetryMechnism(assetUUID, FeedbackStatus.FAILED.toString());
+                updatingFeedbackWithRetryMechnism(assetUUID, FeedbackStatus.FAILED.toString());
             }
 
             assetFeedbackStatusResponse.setStatus(FeedbackStatus.INPROGRESS.toString());
@@ -96,6 +95,17 @@ public class AssetFeedbackService {
             log.error("error occurred while fetching feedback status for customerUUID [{}] and assetUUID [{}] and error msg [{}]", customerUUID, assetUUID, e.getMessage(), e);
         }
         return assetFeedbackStatusResponse;
+    }
+
+    public void updatingFeedbackWithRetryMechnism(String assetUUID, String status) {
+
+        cacheConfiguration.getRetryTemplate().execute(retryContext -> {
+            // updating cache for given asset
+            assetFeedbackCache.put(assetUUID, status);
+            return false;
+
+        });
+
     }
 
 

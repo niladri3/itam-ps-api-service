@@ -9,7 +9,7 @@ import com.qualys.elasticsearch.service.ElasticSearchFactory;
 import com.qualys.itam.ps.datastore.provider.PSCustomerIndexProvider;
 import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.config.SearchTokenMapping;
-import com.qualys.itam.psapi.elasticsearch.exception.ITAMElasticSearchException;
+import com.qualys.itam.psapi.exception.ITAMElasticSearchException;
 import com.qualys.itam.psapi.error.ITAMApiServiceErrorCode;
 import com.qualys.qql.QqlInterpreter;
 import lombok.extern.slf4j.Slf4j;

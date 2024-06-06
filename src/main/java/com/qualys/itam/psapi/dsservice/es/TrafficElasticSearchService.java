@@ -5,7 +5,7 @@ import com.qualys.elasticsearch.service.ElasticSearchFactory;
 import com.qualys.elasticsearch.service.SearchQueryService;
 import com.qualys.itam.psapi.config.ElasticSearchConfig;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
-import com.qualys.itam.psapi.elasticsearch.exception.ITAMElasticSearchException;
+import com.qualys.itam.psapi.exception.ITAMElasticSearchException;
 import com.qualys.itam.psapi.error.ITAMApiServiceErrorCode;
 import com.qualys.itam.psapi.provider.ElasticAggregationProvider;
 import com.qualys.itam.psapi.provider.ElasticSearchPasedResultProvider;

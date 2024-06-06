@@ -1,8 +1,6 @@
-package com.qualys.itam.psapi.kafka;
+package com.qualys.itam.psapi.callback;
 
-import com.qualys.itam.ps.common.cache.caches.AssetFeedbackCache;
-import com.qualys.itam.ps.common.pojo.FeedbackStatus;
-import com.qualys.itam.psapi.util.AssetFeedbackUtils;
+import com.qualys.common.logging.service.LoggingService;
 import com.qualys.libraries.mom.kafka.producer.ProducerCallback;
 import io.micrometer.core.instrument.Counter;
 import lombok.extern.slf4j.Slf4j;
@@ -11,39 +9,37 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+/**
+ * Created by sambhore on 7/12/2017.
+ */
+@Slf4j
 @Component
 @Scope("prototype")
-@Slf4j
-public class ITAMKafkaFeedbackProducerCallback extends ProducerCallback {
+public class QKafkaProducerCallback extends ProducerCallback {
+    Counter sentMessagesCounter;
+    Counter droppedMessagesCounter;
 
-
-    @Autowired
-    private AssetFeedbackUtils assetFeedbackUtils;
-
-    String assetUUID;
-
-    public Counter counter;
-
-    public ITAMKafkaFeedbackProducerCallback(String assetUUID, Counter counter) {
-        this.assetUUID = assetUUID;
-        this.counter = counter;
+    public QKafkaProducerCallback() {
     }
 
+    @Autowired
+    public QKafkaProducerCallback(Counter droppedMessages) {
+        this.droppedMessagesCounter = droppedMessages;
+    }
 
     @Autowired
-    private AssetFeedbackCache assetFeedbackCache;
+    public QKafkaProducerCallback(Counter sentMessages, Counter droppedMessages) {
+        this.sentMessagesCounter = sentMessages;
+        this.droppedMessagesCounter = droppedMessages;
+    }
 
+    @Override
     public void onCompletion(RecordMetadata metadata, Exception exception) {
         if (exception != null) {
+            if (droppedMessagesCounter != null)
+                droppedMessagesCounter.increment();
             log.error("Error in sending message to Kafka broker : " + exception.getMessage() + " ::::: " + this.getRecord().key() + " ::::: " + this.getRecord().value(), exception);
-            assetFeedbackUtils.updatingFeedbackWithRetryMechnism(assetUUID, FeedbackStatus.FAILED.toString());
-            if (null != counter) {
-                counter.increment();
-            }
-
-        }
-
-        if (metadata != null) {
+        } else if (metadata != null) {
             log.debug("Kafka message sent to [{}]", new Object[]{this.getRecord().key(), metadata.partition(), metadata.offset()});
         }
 

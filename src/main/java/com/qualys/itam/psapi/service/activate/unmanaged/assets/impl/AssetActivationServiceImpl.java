@@ -16,12 +16,12 @@ import com.qualys.itam.ps.common.schema.datastax.udts.AddressTuple;
 import com.qualys.itam.ps.common.schema.datastax.udts.AssetMigrate;
 import com.qualys.itam.ps.common.schema.datastax.udts.PSInterface;
 import com.qualys.itam.ps.common.schema.es.AssetDocument;
-import com.qualys.itam.ps.datastore.callback.QKafkaProducerCallback;
-import com.qualys.itam.ps.datastore.config.PSElasticSearchIndexingServiceClient;
+import com.qualys.itam.psapi.callback.QKafkaProducerCallback;
 import com.qualys.itam.ps.datastore.provider.PSCustomerIndexProvider;
 import com.qualys.itam.ps.exception.ITAMDatabaseException;
 import com.qualys.itam.psapi.config.ActivateAssetConfig;
 import com.qualys.itam.psapi.config.ElasticSearchConfig;
+import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.itam.psapi.error.ITAMApiServiceErrorCode;
 import com.qualys.itam.psapi.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.exception.ServiceException;
@@ -37,6 +37,7 @@ import com.qualys.itam.psapi.response.agms.AddIPResponse;
 import com.qualys.itam.psapi.response.agms.AssetGroupResponse;
 import com.qualys.itam.psapi.response.agms.ModuleIPCountResponse;
 import com.qualys.itam.psapi.response.agms.NetworkResponse;
+import com.qualys.itam.psapi.service.KafkaMessagePublishingService;
 import com.qualys.itam.psapi.service.activate.unmanaged.assets.AssetActivationService;
 import com.qualys.itam.psapi.service.agms.AGMSHelperService;
 import lombok.extern.slf4j.Slf4j;
@@ -69,10 +70,15 @@ public class AssetActivationServiceImpl implements AssetActivationService {
     Mapper<AssetActivationResponse> assetActivationResponseMapper;
     Mapper<AssetIPActivationMapping> assetIPActivationMappingMapper;
     Session session;
-    PSElasticSearchIndexingServiceClient indexingClient;
     PSCustomerIndexProvider customerIndexProvider;
     ElasticSearchConfig esConfig;
     ObjectMapper objectMapper;
+
+    @Autowired
+    private KafkaMessagePublishingService kafkaMessagePublishingService;
+
+    @Autowired
+    private ITAMPSApiMonitoringConfig monitoringConfig;
 
 
     public AssetActivationServiceImpl(@Autowired AGMSHelperService agmsHelperService,
@@ -80,7 +86,6 @@ public class AssetActivationServiceImpl implements AssetActivationService {
                                       @Autowired Mapper<AssetActivationResponse> assetActivationResponseMapper,
                                       @Autowired Mapper<AssetIPActivationMapping> assetIPActivationMappingMapper,
                                       @Autowired Session session,
-                                      @Autowired PSElasticSearchIndexingServiceClient indexingClient,
                                       @Autowired PSCustomerIndexProvider customerIndexProvider,
                                       @Autowired ElasticSearchConfig esConfig,
                                       @Autowired @Qualifier("ObjectMapperNonNull") ObjectMapper objectMapper) {
@@ -89,7 +94,6 @@ public class AssetActivationServiceImpl implements AssetActivationService {
         this.assetActivationResponseMapper = assetActivationResponseMapper;
         this.assetIPActivationMappingMapper = assetIPActivationMappingMapper;
         this.session = session;
-        this.indexingClient = indexingClient;
         this.customerIndexProvider = customerIndexProvider;
         this.esConfig = esConfig;
         this.objectMapper = objectMapper;
@@ -407,15 +411,11 @@ public class AssetActivationServiceImpl implements AssetActivationService {
     }
 
     public void publishAssetUpdatesToIndexing(String customerUUID, String assetUUID, Set<String> activatedForModules) {
-        QKafkaProducerCallback callback = ApplicationContextProvider.getApplicationContext().getBean("ITAMKafkaProducerCallbackMeterIndexing", QKafkaProducerCallback.class);
+        QKafkaProducerCallback callback = new QKafkaProducerCallback(monitoringConfig.getDroppedMessagesIndexingTopic());
         AssetDocument assetDocument = new AssetDocument();
         assetDocument.setCustomerUUID(customerUUID);
         assetDocument.setAssetUUID(assetUUID);
-        // assetDocument.setActivatedForModules(activatedForModules);
-
-        this.indexingClient.publishUpdateEvent(customerIndexProvider.getCustomerIndexName(customerUUID),
-                indexingClient.getAssetDocumentType(), assetDocument,
-                assetUUID, objectMapper, callback);
+        kafkaMessagePublishingService.publishUpdateEvent(customerIndexProvider.getCustomerIndexName(customerUUID), assetDocument, assetUUID, callback);
     }
 
     public String getDefaultTrackingMethodForAsset(AssetInfo assetInfo) {

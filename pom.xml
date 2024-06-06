@@ -28,7 +28,7 @@
         <!-- <docker.image.prefix>qualys</docker.image.prefix> -->
 
         <!-- Platform experimental libraries-es Properties -->
-        <libraries-es.version>4.1.0-1</libraries-es.version>
+        <libraries-es.version>5.0.0-1</libraries-es.version>
         <itam.pscommon.version>1.6.4.0</itam.pscommon.version>
 
         <!--Cassandra Dependency Properties-->

@@ -3,6 +3,7 @@ package com.qualys.itam.psapi.kafka;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.qualys.itam.ps.common.pojo.AssetFeedbackPojo;
+import com.qualys.itam.psapi.callback.ITAMKafkaFeedbackProducerCallback;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
 import com.qualys.libraries.mom.QkafkaClient;
 import lombok.Data;
