@@ -233,9 +233,6 @@ public class DatastoreService {
                             networkInformationInterface.setScannerName(psInventory.getScannerName());
                         }
 
-                        //Set<PSInterface> interfaces = psAssetDetails.getInterfaces();
-                        //currInterface.
-
                         networkInformationInterfaceList.add(networkInformationInterface);
 
                     }
