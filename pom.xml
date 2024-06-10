@@ -29,7 +29,7 @@
 
         <!-- Platform experimental libraries-es Properties -->
         <libraries-es.version>5.0.0-1</libraries-es.version>
-        <itam.pscommon.version>1.6.4.0</itam.pscommon.version>
+        <itam.pscommon.version>1.0.0-SNAPSHOT</itam.pscommon.version>
 
         <!--Cassandra Dependency Properties-->
         <cassandra-driver>3.6.0</cassandra-driver>
