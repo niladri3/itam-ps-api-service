@@ -6,10 +6,9 @@ import com.datastax.driver.core.querybuilder.Update;
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
 
 import com.qualys.itam.ps.datastore.accessors.AssetDetailsAccessor;
-import com.qualys.itam.psapi.cassandra.code.CassandraErrorCode;
-import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
+import com.qualys.itam.psapi.error.ITAMApiServiceErrorCode;
+import com.qualys.itam.psapi.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.config.ITAMPSApiMonitoringConfig;
-import com.qualys.itam.psapi.exception.ITAMDatabaseException;
 import com.qualys.itam.psapi.repository.PSAssetDetailsRepository;
 
 import lombok.extern.slf4j.Slf4j;
@@ -43,43 +42,7 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
     void init(){
         this.createdAssetPreparedStatementMap();
     }
-    @Override
-    public AssetDetails getByCustUUIDAndAssetUUID(String customerUUID, String assetUUID) throws ITAMCassandraException {
-
-        try {
-
-            return  assetDetailsAccessor.getByCustUUIDAndAssetUUID(customerUUID,assetUUID).one();
-        } catch (Exception e) {
-            monitoringConfig.getCassExceptionTagCounter().increment("getByCustUUIDAndAssetUUID");
-            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
-        }
-
-    }
-
-
-
-    @Override
-    public AssetDetails getPSAssetDetailsAssetSummary(String customerUUID, String assetUUID) throws ITAMCassandraException {
-        try {
-
-            return assetDetailsAccessor.getPSAssetDetailsAssetSummary(customerUUID,assetUUID).one();
-        } catch (Exception e) {
-            monitoringConfig.getCassExceptionTagCounter().increment("getPSAssetDetailsAssetSummary");
-            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
-        }
-    }
-
-
-    @Override
-    public AssetDetails getPSAssetDetailsSystemInformation(String customerUUID, String assetUUId) throws ITAMCassandraException {
-        try {
-
-            return assetDetailsAccessor.getPSAssetDetailsSystemInformation(customerUUID,assetUUId).one();
-        } catch (Exception e) {
-            monitoringConfig.getCassExceptionTagCounter().increment("getPSAssetDetailsSystemInformation");
-            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
-        }
-    }
+  
 
 
     @Override
@@ -89,7 +52,7 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
             return assetDetailsAccessor.getPSAssetDetailsNetworkInformation(customerUUID,assetUUID).one();
         } catch (Exception e) {
             monitoringConfig.getCassExceptionTagCounter().increment("getPSAssetDetailsNetworkInformation");
-            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
+            throw new ITAMCassandraException(ITAMApiServiceErrorCode.CASSANDRA_READ_EXCEPTION, e);
         }
     }
 
@@ -101,7 +64,7 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
            return assetDetailsAccessor.getPSAssetMergeHistory(customerUUID,assetUUID).one();
         } catch (Exception e) {
             monitoringConfig.getCassExceptionTagCounter().increment("getPSAssetMergeHistory");
-            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
+            throw new ITAMCassandraException(ITAMApiServiceErrorCode.CASSANDRA_READ_EXCEPTION, e);
         }
     }
 
@@ -112,7 +75,7 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
             return assetDetailsAccessor.getNetworkInformationForAssetActivation(customerUUID,assetUUID).one();
         } catch (Exception e) {
             monitoringConfig.getCassExceptionTagCounter().increment("getAssetScannerDetails");
-            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
+            throw new ITAMCassandraException(ITAMApiServiceErrorCode.CASSANDRA_READ_EXCEPTION, e);
         }
     }
 
@@ -126,7 +89,7 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
             return assetDetails;
 
         }catch (Exception c){
-            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, c);
+            throw new ITAMCassandraException(ITAMApiServiceErrorCode.CASSANDRA_READ_EXCEPTION, c);
         }
     }
 
@@ -138,19 +101,9 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
 
         }catch (Exception e){
             log.error("Error while fetching asset details for migration for customer [{}] and asset [{}] and error is ",customerUUID,assetUUID,e);
-            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION,e);
+            throw new ITAMCassandraException(ITAMApiServiceErrorCode.CASSANDRA_READ_EXCEPTION,e);
         }
 
-    }
-
-    @Override
-    public AssetDetails getAssetDetailsForTrafficSummary(String customerUUID, String assetUUID) throws ITAMCassandraException {
-        try {
-            return assetDetailsAccessor.getAssetDetailsForTrafficSummary(customerUUID,assetUUID).one();
-        } catch (Exception e) {
-            monitoringConfig.getCassExceptionTagCounter().increment("getAssetDetailsForTrafficSummary");
-            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
-        }
     }
     @Override
     public AssetDetails getAssetActivationDetails(String customerUUID, String assetUUID) throws ITAMCassandraException{
@@ -159,8 +112,13 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
             // return null;
         } catch (Exception e) {
             monitoringConfig.getCassExceptionTagCounter().increment("getAssetDetailsForTrafficSummary");
-            throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
+            throw new ITAMCassandraException(ITAMApiServiceErrorCode.CASSANDRA_READ_EXCEPTION, e);
         }
+    }
+
+    @Override
+    public AssetDetails getActiveAsset(String customerUUID, String assetUUID) throws Exception {
+        return null;
     }
 
     @Override

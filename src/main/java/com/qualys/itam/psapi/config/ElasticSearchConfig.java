@@ -1,4 +1,5 @@
 package com.qualys.itam.psapi.config;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.ImmutableMap;
@@ -6,24 +7,25 @@ import com.qualys.elasticsearch.config.EntityConfig;
 import com.qualys.elasticsearch.config.EntityOneToMany;
 import com.qualys.elasticsearch.config.IndexSearchKey;
 import com.qualys.elasticsearch.service.ElasticSearchFactory;
-import com.qualys.itam.datastore.cassandra.exception.ITAMDatabaseException;
-import com.qualys.itam.datastore.elasticsearch.config.ElasticSearchConfiguration;
+import com.qualys.itam.ps.datastore.config.ElasticSearchConfiguration;
+import com.qualys.itam.ps.exception.ITAMDatabaseException;
 import com.qualys.itam.psapi.exception.RetriableException;
 import lombok.Data;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.conn.ssl.NoopHostnameVerifier;
-import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.ssl.SSLContexts;
-import org.apache.http.ssl.TrustStrategy;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.client5.http.ssl.NoopHostnameVerifier;
+import org.apache.hc.client5.http.ssl.SSLConnectionSocketFactory;
+import org.apache.hc.core5.ssl.SSLContexts;
+import org.apache.hc.core5.ssl.TrustStrategy;
 import org.elasticsearch.client.Client;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
-import org.springframework.http.client.support.BasicAuthorizationInterceptor;
+import org.springframework.http.client.support.BasicAuthenticationInterceptor;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.retry.RetryPolicy;
 import org.springframework.retry.backoff.ExponentialBackOffPolicy;
@@ -39,7 +41,11 @@ import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 @Data
 @Configuration
@@ -76,10 +82,7 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     @Value("${elasticsearch.traffic.index.prefix:itam-ps-traffic}")
     private String esTrafficIndexNamePrefix;
 
-    @Value("${elasticsearch.traffic.type:pstraffic}")
-    private String esTrafficType;
-
-    @Value("${elasticsearch.traffic.static.index.name}")
+    @Value("${elasticsearch.traffic.static.index.name:itam-traffic-static-idx}")
     private String esTrafficStaticIndexName;
 
     @Value("${elasticsearch.traffic.index.prefix.v2:itam-traffic-*-v2}")
@@ -88,16 +91,17 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     @Value("${elasticsearch.traffic.type.v2:traffic}")
     private String esTrafficTypeV2;
 
-    @Value("${elasticsearch.traffic.static.index.name.v2:itam-traffic-static-idx}")
-    private String esTrafficStaticIndexNameV2;
+    @Getter
+    @Value("${cacheTagsTtl:21600}")
+    private int tagIdNameTtl;
 
-    @Value("${elasticsearch.asset.index.prefix}")
+    @Value("${elasticsearch.asset.index.prefix:itam-ps-idx1-v1}")
     private String esPSAssetIndexNamePrefix;
 
-    @Value("${elasticsearch.asset.static.index.name}")
+    @Value("${elasticsearch.asset.static.index.name:itam-ps-idx1-v1}")
     private String esPSAssetStaticIndexName;
 
-    @Value("${elasticsearch.asset.type}")
+    @Value("${elasticsearch.asset.type:psreconciledasset}")
     private String esPSAssetDocumentType;
 
     @Value("${elasticsearch.aggregation.termsMaxSize.groupByListPage:50000}")
@@ -190,12 +194,10 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
     private Long failurePercentThreshold;
 
 
-
     public static final String TAG_ES_TYPE = "tag";
     public static final String TAG_CUSTOMERUUID_FIELD = "customerUuid";
     private static final String TAG_ES_INDEX = "itam-tag-idx1-v1";
-    private static final String TRAFFIC_ES_TYPE = "pstraffic";
-    private static final String TRAFFIC_ES_TYPE_V2 = "traffic";
+    public static final String TRAFFIC_ES_TYPE = "traffic";
 
     private HashMap<String, IndexSearchKey> indexKeyMap = new HashMap<>();
 
@@ -208,24 +210,29 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
 
     @PostConstruct
     public void initializeIndexKeyMap() {
-        indexKeyMap.put(esIndexDocumentType, IndexSearchKey.ofIndex(esIndexName, esIndexDocumentType,esIndexDocumentType));
+        indexKeyMap.put(esIndexDocumentType, IndexSearchKey.ofIndex(esIndexName, esIndexDocumentType, esIndexDocumentType));
 
-        indexKeyMap.put(TAG_ES_TYPE, IndexSearchKey.ofIndex (TAG_ES_INDEX, TAG_ES_TYPE, TAG_ES_TYPE));
+        indexKeyMap.put(TAG_ES_TYPE, IndexSearchKey.ofIndex(TAG_ES_INDEX, TAG_ES_TYPE, TAG_ES_TYPE));
 
         //Index for traffic version 2
-        indexKeyMap.put(TRAFFIC_ES_TYPE_V2, IndexSearchKey.ofIndex(esTrafficStaticIndexNameV2, TRAFFIC_ES_TYPE_V2,TRAFFIC_ES_TYPE_V2));
+        indexKeyMap.put(TRAFFIC_ES_TYPE, IndexSearchKey.ofIndex(esTrafficStaticIndexName, TRAFFIC_ES_TYPE, TRAFFIC_ES_TYPE));
 
     }
 
 
-    @Bean(name = "elasticRetryTemplate")
+    public QQLParserContext qqlParserContext(String enityType) {
+        Map<String, Object> ctx = new HashMap<>();
+        ctx.put("INDEX_ENTITY_MAPPING", ImmutableMap.copyOf(indexKeyMap));
+        ctx.put("platform.entityClass", enityType);
+        return new QQLParserContext(ctx);
+
+    }
+
+    @Bean(name = "apiRetryTemplate")
     public RetryTemplate retryTemplate() {
         RetryTemplate template = new RetryTemplate();
 
         ExponentialBackOffPolicy exponentialBackOffPolicy = new ExponentialBackOffPolicy();
-        exponentialBackOffPolicy.setMultiplier(backoffIntervalMultiplier);
-        exponentialBackOffPolicy.setMaxInterval(backoffMaxInterval);
-        exponentialBackOffPolicy.setInitialInterval(backoffInitialInterval);
 
         template.setBackOffPolicy(exponentialBackOffPolicy);
 
@@ -242,18 +249,8 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         return template;
     }
 
-
-    public QQLParserContext qqlParserContext(String enityType) {
-        Map<String, Object> ctx = new HashMap<>();
-        ctx.put("INDEX_ENTITY_MAPPING", ImmutableMap.copyOf(indexKeyMap));
-        ctx.put("platform.entityClass", enityType);
-        //  ctx.put("ignoreNesting", Boolean.valueOf(true));
-        return new QQLParserContext(ctx);
-
-    }
-
     @Bean
-    public ElasticSearchFactory elasticSearchFactory() throws  ITAMDatabaseException {
+    public ElasticSearchFactory elasticSearchFactory() throws ITAMDatabaseException {
         log.info("Initializing Elasticsearch factory");
         Client client = this.client();
         ElasticSearchFactory.ElasticSearchFactoryBuilder builder = ElasticSearchFactory.builder();
@@ -262,13 +259,17 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         List<EntityConfig> configList = new ArrayList<>();
         EntityConfig reconAssetIndex = new EntityConfig(esIndexDocumentType);
         reconAssetIndex.setDefaultSearchField(freeSearchToken);
-        EntityConfig tagindex = new EntityConfig(TAG_ES_TYPE);
-
+        EntityConfig tagIndex = new EntityConfig(TAG_ES_TYPE);
+        EntityConfig trafficIndex = new EntityConfig(TRAFFIC_ES_TYPE);
+        trafficIndex.setDefaultSearchField(freeSearchToken);
+        trafficIndex.addEntityOneToMany(new EntityOneToMany.EntityOneToManyBuilder().oneToMany("sourceAsset.tagIds").to(TAG_ES_TYPE).build());
+        trafficIndex.addEntityOneToMany(new EntityOneToMany.EntityOneToManyBuilder().oneToMany("destinationAsset.tagIds").to(TAG_ES_TYPE).build());
+        //reconAssetIndex.addEntityOneToMany(new IndexOneToMany.IndexOneToManyBuilder().oneToMany("tagIds").to(TAG_ES_TYPE).build());
+        configList.add(trafficIndex);
+        configList.add(tagIndex);
         reconAssetIndex.addEntityOneToMany(new EntityOneToMany.EntityOneToManyBuilder().oneToMany("tagIds").to(TAG_ES_TYPE).build());
         configList.add(reconAssetIndex);
-        configList.add(tagindex);
-
-        configList.add(new EntityConfig(TRAFFIC_ES_TYPE_V2));
+        configList.add(new EntityConfig(TRAFFIC_ES_TYPE));
 
         builder.configList(configList);
         ElasticSearchFactory esFactory = builder.build();
@@ -287,20 +288,20 @@ public class ElasticSearchConfig extends ElasticSearchConfiguration {
         };
         SSLContext sslContext = SSLContexts.custom().loadTrustMaterial(null, acceptingTrustStrategy).build();
         SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(sslContext, new NoopHostnameVerifier());
-        CloseableHttpClient httpClient = HttpClients.custom().setSSLSocketFactory(csf).build();
+        CloseableHttpClient httpClient = HttpClients.custom().setConnectionManager(PoolingHttpClientConnectionManagerBuilder.create().setSSLSocketFactory(csf).build()).build();
         HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory();
         requestFactory.setHttpClient(httpClient);
         RestTemplate restTemplate = new RestTemplate(requestFactory);
-        restTemplate.getInterceptors().add(new BasicAuthorizationInterceptor(this.portalBOUserName, this.password));
-        restTemplate.setMessageConverters(Arrays.asList(new MappingJackson2HttpMessageConverter()));
+        restTemplate.getInterceptors().add(new BasicAuthenticationInterceptor(this.portalBOUserName, this.password));
+        restTemplate.setMessageConverters(List.of(new MappingJackson2HttpMessageConverter()));
         return restTemplate;
     }
 
     @Bean("ObjectMapperNonNull")
-    public ObjectMapper getObjectMapperNonNull(){
-        ObjectMapper mapper= new ObjectMapper();
+    public ObjectMapper getObjectMapperNonNull() {
+        ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
-        return  mapper;
+        return mapper;
     }
 
 

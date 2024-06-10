@@ -1,7 +1,7 @@
 package com.qualys.itam.psapi.service.helper.sort.asset;
 
 import com.qualys.itam.psapi.model.elasticsearch.ITAMPSAssetSearchResult;
-import com.qualys.itam.psapi.service.Constants;
+import com.qualys.itam.psapi.util.Constants;
 import lombok.Getter;
 import lombok.Setter;
 

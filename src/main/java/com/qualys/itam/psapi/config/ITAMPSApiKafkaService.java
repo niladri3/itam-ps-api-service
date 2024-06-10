@@ -1,15 +1,17 @@
 package com.qualys.itam.psapi.config;
-import com.qualys.itam.ps.service.kafka.CommonKafkaService;
+import com.qualys.itam.ps.service.CommonKafkaService;
 import com.qualys.libraries.mom.QkafkaClient;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.util.StringUtils;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 
-@Configuration
+@Service
 @Slf4j
 public class ITAMPSApiKafkaService {
     @Value("${spring.cloud.consul.host}")
@@ -30,7 +32,8 @@ public class ITAMPSApiKafkaService {
     @Value("${itampsMetricsConsulPrefix}")
     private String itampsMetricsConsulPrefix;
 
-    public void init()
+    @PostConstruct
+    private void init()
     {
         try {
             log.info("consulHost System Property value is -- " + consulHost);

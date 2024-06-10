@@ -1,14 +1,16 @@
 package com.qualys.itam.psapi.config;
+
 import com.codahale.metrics.health.HealthCheck;
-import com.qualys.itam.service.monitoring.actuator.MonitoringConfig;
-import com.qualys.itam.service.monitoring.actuator.TaggedCounter;
-import com.qualys.itam.service.monitoring.actuator.TaggedTimer;
+import com.qualys.itam.ps.datastore.config.MonitoringConfig;
+import com.qualys.itam.ps.datastore.config.TaggedCounter;
+import com.qualys.itam.ps.datastore.config.TaggedTimer;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Timer;
 import lombok.Data;
-import lombok.Getter;
+import lombok.EqualsAndHashCode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Configuration;
+
 import javax.annotation.PostConstruct;
 import java.util.SortedMap;
 
@@ -18,6 +20,7 @@ import java.util.SortedMap;
 @Configuration
 @Slf4j
 @Data
+@EqualsAndHashCode(callSuper = false)
 public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
 
 
@@ -26,8 +29,8 @@ public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
     @MetricName(name = "list_api_hit_count")
     public Counter itamPsAssetApiCounter;
 
-    @MetricName(name = "traffic_volume_api_hit_count", tagName = "groupByAttribute")
-    public TaggedCounter trafficVolumeApiCounter;
+    @MetricName(name = "traffic_volume_api_hit_count")
+    public Counter trafficVolumeApiCounter;
 
     @MetricName(name = "traffic_table_api_hit_count")
     public Counter trafficTableApiCounter;
@@ -74,7 +77,10 @@ public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
     @MetricName(name = "publish_feedback_to_kafka_count")
     public Counter publishFeedbackToKafkaCounter;
 
-    @MetricName(name = "download_group_by_asset_info_api_count", tagName= "groupByAttribute")
+    @MetricName(name = "asset_feedback_message_dropped_count")
+    public Counter droppedFeedbackMessageToTopic;
+
+    @MetricName(name = "download_group_by_asset_info_api_count", tagName = "groupByAttribute")
     public TaggedCounter downloadGroupByAssetInfoApiTagCounter;
 
     @MetricName(name = "download_itam_ps_asset_api_count")
@@ -173,10 +179,6 @@ public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
     public Timer esProcessingTimeForTrafficTableTimer;
 
 
-
-
-
-
     // Timer and TaggedTimer for CASSANDRA read execution time--------------------------------------------------------------
 
     @MetricName(name = "cassandra_execution_time_for_list_api_hit_count")
@@ -258,8 +260,92 @@ public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
     public Counter totalNumberOfAssetsActivated;
     @MetricName(name = "asset_activated_failed_total")
     public Counter totalNumberOfAssetsActivationFailed;
+
+    /**
+     * Traffic service metrics
+     */
+
+    //Counter and TaggedCounter on API level-------------------------------------------
+
+    @MetricName(name = "list_api_hit_count")
+    public Counter listApiCounter;
+
+    @MetricName(name = "traffic_details_api_hit_count")
+    public Counter trafficDetailsApiCounter;
+
+    @MetricName(name = "active_asset_api_hit_count")
+    public Counter activeAssetApiCounter;
+
+    @MetricName(name = "unique_asset_api_hit_count", tagName = "groupByAttribute")
+    public TaggedCounter totalUniqueAssetApiTagCounter;
+
+    @MetricName(name = "groupBy_count_api_hit_count", tagName = "groupByAttribute")
+    public TaggedCounter groupByCountApiTagCounter;
+
+    @MetricName(name = "groupBy_api_hit_count", tagName = "groupByAttribute")
+    public TaggedCounter groupByApiTagCounter;
+
+    @MetricName(name = "serviceFamily_api_hit_count", tagName = "groupByAttribute")
+    public TaggedCounter serviceFamilyApiTagCounter;
+
+    //TaggedTimer and Timer On API Level----------------------------------------------------------------
+
+    @MetricName(name = "execution_time_for_groupBy_count_api", tagName = "groupByAttribute")
+    public TaggedTimer groupByCountApiTagTimer;
+
+    @MetricName(name = "execution_time_for_groupBy_api", tagName = "groupByAttribute")
+    public TaggedTimer groupByApiTagTimer;
+
+    @MetricName(name = "execution_time_for_service_family_api", tagName = "groupByAttribute")
+    public TaggedTimer serviceFamilyApiTagTimer;
+
+    @MetricName(name = "execution_time_for_list_api")
+    public Timer listApiTimer;
+
+    @MetricName(name = "execution_time_for_traffic_details_api")
+    public Timer trafficDetailsApiTimer;
+
+    @MetricName(name = "execution_time_for_traffic_volume_api")
+    public Timer trafficVolumeApiTimer;
+
+    @MetricName(name = "execution_time_for_unique_assets_api", tagName = "groupByAttribute")
+    public TaggedTimer totalUniqueAssetsApiTagTimer;
+
+    @MetricName(name = "execution_time_for_active_asset_api")
+    public Timer activeAssetApiTimer;
+
+    //TaggedTimer and Timer for Es Execution Level
+
+    @MetricName(name = "es_read_time_for_groupBy_count_api", tagName = "groupByAttribute")
+    public TaggedTimer groupByCountApiTagEsTimer;
+
+    @MetricName(name = "es_read_time_for_groupBy_api", tagName = "groupByAttribute")
+    public TaggedTimer groupByApiTagEsTimer;
+
+    @MetricName(name = "es_execution_time_for_service_family_api", tagName = "groupByAttribute")
+    public TaggedTimer serviceFamilyApiTagEsTimer;
+
+    @MetricName(name = "es_execution_time_for_list_api")
+    public Timer listApiEsTimer;
+
+    @MetricName(name = "es_execution_time_for_traffic_details_api")
+    public Timer trafficDetailsApiEsTimer;
+
+    @MetricName(name = "es_execution_time_for_traffic_volume_api")
+    public Timer trafficVolumeApiEsTimer;
+
+    @MetricName(name = "es_execution_time_for_unique_assets_api", tagName = "groupByAttribute")
+    public TaggedTimer totalUniqueAssetsApiTagEsTimer;
+
+
+    //ElasticSearch Exception Counter
+
+    @MetricName(name = "es_query_execution_exception_counter", tagName = "methodName")
+    public TaggedCounter esExecutionExceptionTagCounter;
+
     public ITAMPSApiMonitoringConfig() {
     }
+
     private SortedMap<String, HealthCheck.Result> results;
 
 

@@ -24,7 +24,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Future;
 
-import static com.qualys.itam.psapi.util.ITAMApiServiceErrorCode.*;
+import static com.qualys.itam.psapi.error.ITAMApiServiceErrorCode.*;
 
 @Service
 @Slf4j

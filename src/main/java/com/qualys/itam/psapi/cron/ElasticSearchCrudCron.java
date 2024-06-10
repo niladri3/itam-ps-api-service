@@ -14,23 +14,24 @@ import org.springframework.scheduling.annotation.Scheduled;
 @Slf4j
 @Configuration
 @EnableScheduling
-@ComponentScan(basePackages = { "com.qualys.itam.psapi" })
+@ComponentScan(basePackages = {"com.qualys.itam.psapi"})
 public class ElasticSearchCrudCron {
     @Autowired
     ElasticSearchCrudService elasticSearchCrudService;
     @Autowired
     ElasticSearchConfig elasticSearchConfig;
+
     @Autowired
     @Scheduled(cron = "${itam.ps.es.delete.traffic.index.cron:0 0 0 * * ?}")
-    public void scheduleTrafficIndexDeletion(){
+    public void scheduleTrafficIndexDeletion() {
         log.info("Starting scheduled traffic index deletion job with params: [{}], :[{}], :[{}]",
-                elasticSearchConfig.getStartingDay(),elasticSearchConfig.getDaysToLookBack(),
+                elasticSearchConfig.getStartingDay(), elasticSearchConfig.getDaysToLookBack(),
                 elasticSearchConfig.getEsTrafficIndexDeletionCronExp());
-       ElasticSearchCrudResponse elasticSearchCrudResponse=
-               elasticSearchCrudService.cleanOlderTrafficIndex(elasticSearchConfig.getStartingDay(),
-                elasticSearchConfig.getDaysToLookBack());
+        ElasticSearchCrudResponse elasticSearchCrudResponse =
+                elasticSearchCrudService.cleanOlderTrafficIndex(elasticSearchConfig.getStartingDay(),
+                        elasticSearchConfig.getDaysToLookBack());
         log.info("Finished scheduled traffic index deletion job with params: [{}], :[{}] with response:[{}]",
-                elasticSearchConfig.getStartingDay(),elasticSearchConfig.getDaysToLookBack(),
+                elasticSearchConfig.getStartingDay(), elasticSearchConfig.getDaysToLookBack(),
                 elasticSearchCrudResponse);
     }
 }

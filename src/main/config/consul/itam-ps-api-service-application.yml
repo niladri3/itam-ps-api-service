@@ -53,8 +53,6 @@ elasticsearch:
   freeSearchToken: _all
   scheme: https
   client:
-    username: admin
-    password: admin
     compatibility: V7
     connection:
       ssl:
@@ -79,6 +77,10 @@ elasticsearch:
     index.prefix: itam-ps-idx1-v1
     type: psreconciledasset
     scrollFetchCount: 9999
+  aggregation:
+    termsMaxSize:
+      groupByListPage: 50000
+      assetLeftFilter: 10000
 
 
 spring-retry:
@@ -122,7 +124,7 @@ cache:
 
 # Logging
 logging:
-  config: http://${spring.cloud.consul.host}:${spring.cloud.consul.port}/v1/kv/${spring.cloud.consul.config.prefix}/master/logback.xml?raw=true&xml
+  config: http://${spring.cloud.consul.host}:${spring.cloud.consul.port}/v1/kv/${spring.cloud.consul.config.prefix}/master/logback.xml?raw=true&.xml
   destination: 10.44.26.52:54001
   ringbuffersize: 16384
   file: application.json
@@ -159,6 +161,7 @@ ps.api:
       failure:
         threshold: 2
 
+cacheTagsTtl: 21600
 
 # Spring Multipart configuration
 spring.servlet.multipart.enabled: false
@@ -190,6 +193,45 @@ search:
     gatewayAddress: gatewayIp
     tags.name: tagIds.name
     asset.activatedForModules: activatedForModules
+
+    inventory.scannerLocation: inventory.lastLocation
+    inventory.scannerID: inventory.scannerId
+    client.type: sourceAsset.assetStatus
+    client.assetID: sourceAsset.assetUUID
+    client.name: sourceAsset.name
+    client.lastLoggedOnUser: sourceAsset.lastLoggedOnUser
+    client.hardware.category: sourceAsset.hardware.category
+    client.hardware: sourceAsset.hardware.fullName
+    client.operatingSystem.category: sourceAsset.operatingSystem.category
+    client.operatingSystem: sourceAsset.operatingSystem.fullName
+    client.interfaces.macAddress: sourceAsset.macAddress
+    client.interfaces.address: sourceAsset.address
+    client.tags.name: sourceAsset.tagIds.name
+    client.tags.id: sourceAsset.tagIds
+
+    server.type: destinationAsset.assetStatus
+    server.assetID: destinationAsset.assetUUID
+    server.name: destinationAsset.name
+    server.lastLoggedOnUser: destinationAsset.lastLoggedOnUser
+    server.hardware.category: destinationAsset.hardware.category
+    server.hardware: destinationAsset.hardware.fullName
+    server.operatingSystem.category: destinationAsset.operatingSystem.category
+    server.operatingSystem: destinationAsset.operatingSystem.fullName
+    server.interfaces.macAddress: destinationAsset.macAddress
+    server.interfaces.address: destinationAsset.address
+    server.tags.name: destinationAsset.tagIds.name
+    server.tags.id: destinationAsset.tagIds
+
+    traffic.serverPort: destinationAsset.port
+    traffic.protocol: protocol
+    traffic.family: serviceFamily
+    traffic.application: serverApplication
+    traffic.service: detectedService
+    traffic.reportingStartTime: startTime
+    traffic.reportingEndTime: endTime
+    traffic.total.volume: totalBytes
+    traffic.stc.volume: rxBytes
+    traffic.cts.volume: txBytes
 
 hystrix.command.SearchCommand.execution.isolation.thread.timeoutInMilliseconds: 120000
 hystrix.command.SlowScrollableSearchCommand.execution.isolation.thread.timeoutInMilliseconds: 900000

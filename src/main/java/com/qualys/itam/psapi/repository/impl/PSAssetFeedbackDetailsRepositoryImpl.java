@@ -2,8 +2,8 @@ package com.qualys.itam.psapi.repository.impl;
 
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetFeedbackDetails;
 import com.qualys.itam.ps.datastore.accessors.FeedbackDetailsAccessor;
-import com.qualys.itam.psapi.cassandra.code.CassandraErrorCode;
-import com.qualys.itam.psapi.cassandra.exception.ITAMCassandraException;
+import com.qualys.itam.psapi.error.ITAMApiServiceErrorCode;
+import com.qualys.itam.psapi.exception.ITAMCassandraException;
 import com.qualys.itam.psapi.repository.PSAssetFeedbackDetailsRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +12,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 @Slf4j
-public class PSAssetFeedbackDetailsRepositoryImpl  implements PSAssetFeedbackDetailsRepository {
+public class PSAssetFeedbackDetailsRepositoryImpl implements PSAssetFeedbackDetailsRepository {
 
 
     @Autowired
@@ -20,14 +20,14 @@ public class PSAssetFeedbackDetailsRepositoryImpl  implements PSAssetFeedbackDet
 
     public AssetFeedbackDetails getAssetFeedbackDetails(String customerUUID, String assetUUID) throws ITAMCassandraException {
 
-     try {
+        try {
 
-         return feedbackDetailsAccessor.getAssetFeedbackDetails(customerUUID,assetUUID).one();
+            return feedbackDetailsAccessor.getAssetFeedbackDetails(customerUUID, assetUUID).one();
 
-     }catch (Exception e){
-         log.error("error occurred while fetching feedback status for customerUUID [{}] and assetUUID [{}] and error msg [{}]",customerUUID, assetUUID, e);
-         throw new ITAMCassandraException(CassandraErrorCode.CASSANDRA_READ_EXCEPTION, e);
-     }
+        } catch (Exception e) {
+            log.error("error occurred while fetching feedback status for customerUUID [{}] and assetUUID [{}] and error msg [{}]", customerUUID, assetUUID, e.getMessage(), e);
+            throw new ITAMCassandraException(ITAMApiServiceErrorCode.CASSANDRA_READ_EXCEPTION, e);
+        }
 
     }
 }

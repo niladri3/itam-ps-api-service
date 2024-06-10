@@ -1,7 +1,6 @@
 package com.qualys.itam.psapi.model.elasticsearch;
 
 import com.qualys.itam.psapi.elasticsearch.response.IpAddressHistory;
-import com.qualys.itam.psapi.service.Constants;
 import lombok.Data;
 
 import java.util.ArrayList;

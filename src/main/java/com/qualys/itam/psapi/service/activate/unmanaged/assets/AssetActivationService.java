@@ -1,7 +1,9 @@
 package com.qualys.itam.psapi.service.activate.unmanaged.assets;
 
 import com.qualys.itam.ps.common.schema.datastax.tables.AssetDetails;
-import com.qualys.itam.psapi.exception.ITAMDatabaseException;
+import com.qualys.itam.ps.exception.ITAMDatabaseException;
+import com.qualys.itam.psapi.exception.ITAMCassandraException;
+
 import com.qualys.itam.psapi.response.activate.unmanaged.assets.*;
 import com.qualys.itam.psapi.response.agms.AddIPResponse;
 import com.qualys.itam.psapi.response.agms.ModuleIPCountResponse;
@@ -39,7 +41,7 @@ public interface AssetActivationService {
      *
      * */
     AssetDetails getAssetSpecificDetailsForActivation(String customerUUID,String assetUUID)
-            throws ITAMDatabaseException;
+            throws ITAMDatabaseException, ITAMCassandraException;
     /*
     * This methods fetches available IP Count for a module my calling AGMS's
     * /asset/ipCountInfo API

@@ -2,6 +2,11 @@ package com.qualys.itam.psapi.service.activate.unmanaged.assets;
 
 import com.qualys.itam.psapi.response.activate.unmanaged.assets.AssetIPWrapper;
 import com.qualys.itam.psapi.util.GenericRESTResponseHandler;
+import lombok.extern.slf4j.Slf4j;
+import org.json.simple.JSONArray;
+import org.json.simple.JSONObject;
+import org.json.simple.parser.JSONParser;
+import org.json.simple.parser.ParseException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -10,6 +15,7 @@ import org.springframework.util.StringUtils;
 
 import java.util.List;
 @Service
+@Slf4j
 public class ActivationAPIValidator {
     public static final Integer MAX_ASSET_ACTIVATION_ALLOWED=100;
     public ResponseEntity validateAssetActivationDetailsAPIRequest(String customerUUID, List<String> assetUUIDs,
@@ -109,5 +115,18 @@ public class ActivationAPIValidator {
             return true;
         }
         return false;
+    }
+
+    public String getAGMSErrorText(Exception e){
+        String err=e.getMessage().split(": ")[1];
+
+        JSONParser jsonParser=new JSONParser();
+        JSONArray jsonArray= null;
+        try {
+            jsonArray = (JSONArray) jsonParser.parse(err);
+        } catch (ParseException parseException) {
+            log.error("Error while parsing the AGMS exception message",e);
+        }
+        return ((JSONObject)jsonArray.get(0)).get("errorMessage").toString();
     }
 }

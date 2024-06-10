@@ -2,7 +2,6 @@ package com.qualys.itam.psapi.model.elasticsearch;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import info.archinnov.achilles.annotations.JSON;
 import lombok.*;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
