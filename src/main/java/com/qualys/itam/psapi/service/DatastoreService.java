@@ -414,7 +414,7 @@ public class DatastoreService {
         // Note : ITAM-1090 : When the API is called for the managed asset's scanner details which is never scanner through passive scanner
         // Note continued : we return.
         if (psAssetDetails == null) {
-            log.error("Asset with assetUUID [{}] and custUUID [{}] not found in cassandra.", assetUUID, customerUUID);
+            log.debug("Asset with assetUUID [{}] and customerUUID [{}] not found in cassandra.", assetUUID, customerUUID);
             return passiveScannerEntries;
         }
         if (CollectionUtils.isEmpty(psAssetDetails.getAssetMigrateHistory())) {
@@ -510,7 +510,7 @@ public class DatastoreService {
         long cassProcessingTime = System.nanoTime() - startTime;
         monitoringConfig.getCapsApiCassTimer().record(cassProcessingTime, TimeUnit.NANOSECONDS);
         if (assetDetails == null) {
-            log.error("Asset with assetUUID [{}] and customerUUID [{}] not found in cassandra.", assetUUID, customerUUID);
+            log.debug("Asset with assetUUID [{}] and customerUUID [{}] not found in cassandra.", assetUUID, customerUUID);
             return capsAgentResponse;
         }
         if (CollectionUtils.isEmpty(assetDetails.getCapsAssetMigrateHistory())) {
