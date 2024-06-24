@@ -58,7 +58,7 @@ public class ElasticSearchService extends AbstractElasticService {
     @Autowired
     private ElasticUtils elasticUtils;
 
-    @Value("${elasticsearch.traffic.static.index.name:itam-traffic-idx1-v1}")
+    @Value("${elasticsearch.traffic.static.index.name:itam-traffic-static-idx}")
     private String esTrafficIndexName;
 
     @Autowired
