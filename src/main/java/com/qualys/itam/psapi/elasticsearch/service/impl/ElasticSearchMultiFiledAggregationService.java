@@ -170,7 +170,7 @@ public class ElasticSearchMultiFiledAggregationService extends AbstractElasticSe
     public List<GenericGroupByIdResponseEntry> readAggregationResult(ElasticSearchAggregationRequest elasticSearchRequest, SearchResponse response) {
         Map<String, Aggregation> aggregationMap = null;
         List<GenericGroupByIdResponseEntry> responseEntries = new ArrayList<>();
-        if (response.getHits().getTotalHits() != 0) {
+        if (response.getHits() != null && response.getHits().getTotalHits() != 0) {
             aggregationMap = response.getAggregations().getAsMap();
             Iterator<String> keyIterator = aggregationMap.keySet().iterator();
             while (keyIterator.hasNext()) {

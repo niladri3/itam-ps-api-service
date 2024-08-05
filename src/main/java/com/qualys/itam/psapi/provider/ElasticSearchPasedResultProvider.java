@@ -50,7 +50,7 @@ public class ElasticSearchPasedResultProvider {
 
     public ListAPIResponse parseListAPIResponse(SearchResponse response, String customerUUID) {
         ListAPIResponse result = new ListAPIResponse();
-        if (response.getHits().getTotalHits() == 0) {
+        if (response.getHits() == null || response.getHits().getTotalHits() == 0) {
             return result;
         }
 
@@ -144,7 +144,7 @@ public class ElasticSearchPasedResultProvider {
         ElasticResult elasticResult = new ElasticResult();
 
         try {
-            if (response.getHits().getTotalHits() == 0) {
+            if (response.getHits() == null || response.getHits().getTotalHits() == 0) {
                 return elasticResult;
             }
 
@@ -174,7 +174,7 @@ public class ElasticSearchPasedResultProvider {
     public ElasticResult parseTotalUniqueAssetCountEsResponse(SearchResponse response, String customerUUID) {
         ElasticResult elasticResult = new ElasticResult();
         try {
-            if (response.getHits().getTotalHits() == 0) {
+            if (response.getHits() == null || response.getHits().getTotalHits() == 0) {
                 return elasticResult;
             }
             Map<String, Aggregation> resultMap = response.getAggregations().getAsMap();
@@ -246,7 +246,7 @@ public class ElasticSearchPasedResultProvider {
         ElasticResult elasticResult = new ElasticResult();
 
         try {
-            if (response.getHits().getTotalHits() == 0) {
+            if (response.getHits() == null || response.getHits().getTotalHits() == 0) {
                 return elasticResult;
             }
 
@@ -316,7 +316,7 @@ public class ElasticSearchPasedResultProvider {
         List<GroupByServiceFinalResponse> groupByServiceFinalResponsesList = new ArrayList<>();
 
         try {
-            if (response.getHits().getTotalHits() == 0) {
+            if (response.getHits() == null || response.getHits().getTotalHits() == 0) {
                 return elasticResult;
             }
 
