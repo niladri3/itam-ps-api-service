@@ -14,4 +14,5 @@ public class CapsAgentResponse {
     private String macAddress;
     private String address;
     private String lastCheckedInDate;
+    private String dnsSuffix;
 }
