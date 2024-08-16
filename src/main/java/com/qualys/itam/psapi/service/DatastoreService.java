@@ -538,6 +538,10 @@ public class DatastoreService {
             }
         }
 
+        if(null != assetDetails.getAsset()){
+            capsAgentResponse.setDnsSuffix(assetDetails.getAsset().getDnsSuffix());
+        }
+
         return capsAgentResponse;
     }
 }
