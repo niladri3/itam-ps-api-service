@@ -34,6 +34,8 @@ spring:
       authentication: APPROLE
       token: e1192958-d139-e794-2c0a-c85476cdb7e1
       application-name: database_secret/cassdb/itamps_dml_user,secret/itamps/qdb
+      dynamic-secret-path: qdb/static-creds/grc_user
+      dynamic-secret-enabled: false
       app-role:
         role-id: 1ef568eb-b7f1-1afd-76d9-a3e9d280657e
         secret-id: e5ea2ab1-5f8f-d956-2203-e66f4eadb242
