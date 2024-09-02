@@ -39,6 +39,7 @@ public class VaultConfig {
                         PropertyNameTransformer propertyNameTransformer = new PropertyNameTransformer();
                         if (path.endsWith("grc_user")) {
                             propertyNameTransformer.addKeyTransformation("password", "spring.datasource.password");
+                            propertyNameTransformer.addKeyTransformation("username", "spring.datasource.username");
                             configurer.add(path, propertyNameTransformer);
                         }
                     }
