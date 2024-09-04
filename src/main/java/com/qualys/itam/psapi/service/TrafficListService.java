@@ -12,6 +12,7 @@ import com.qualys.itam.psapi.util.Constants;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -49,7 +50,7 @@ public class TrafficListService {
             sort = Constants.END_TIME_STR + Constants.COLON_STR + Constants.DESC;
         }
 
-        String sortArr[] = sort.split(Constants.COLON_STR);
+        String[] sortArr = sort.split(Constants.COLON_STR);
         ListAPIResponse trafficListRes = new ListAPIResponse();
         //Get customerID first for fetching tagID
         if (filter != null) {
@@ -58,25 +59,31 @@ public class TrafficListService {
 
         try {
             trafficListRes = esServiceWrapper.getTrafficDataForList(customerUUID, userUUID, filter, pageNumber, pageSize, sort, startDate, endDate);
+            if (null == trafficListRes || CollectionUtils.isEmpty(trafficListRes.getTrafficFlows())) {
+                log.debug("Traffic data for list is null or empty for customerUuid: {}, filter: {}, sort: {}", customerUUID, filter, sort);
+                return new ListAPIResponse();
+            }
+
         } catch (Exception e) {
-            //log.error("Exception occurred while fetching the data for list");
+            log.error("Exception occurred while fetching the traffic data for list API for customerUuid: {}, filter: {}, sort: {}", customerUUID, filter, sort);
             throw e;
         }
 
         try {
             if (sort.contains(Constants.CLIENT_STR + Constants.DOT_STR + Constants.NAME_STR)) {
-                Collections.sort(trafficListRes.getTrafficFlows(), new TrafficListComparator(sortArr[1].trim().toString(), sortArr[0].trim().toString()));
+                trafficListRes.getTrafficFlows().sort(new TrafficListComparator(sortArr[1].trim(), sortArr[0].trim()));
             } else if (sort.contains(Constants.SERVER_STR + Constants.DOT_STR + Constants.NAME_STR)) {
-                Collections.sort(trafficListRes.getTrafficFlows(), new TrafficListComparator(sortArr[1].trim().toString(), sortArr[0].trim().toString()));
+                trafficListRes.getTrafficFlows().sort(new TrafficListComparator(sortArr[1].trim(), sortArr[0].trim()));
             } else if (sort.contains(Constants.END_TIME_STR)) {
-                Collections.sort(trafficListRes.getTrafficFlows(), new TrafficListComparator(sortArr[1].trim().toString(), sortArr[0].trim().toString()));
+                trafficListRes.getTrafficFlows().sort(new TrafficListComparator(sortArr[1].trim(), sortArr[0].trim()));
             } else {
-                Collections.sort(trafficListRes.getTrafficFlows(), new TrafficListComparator(Constants.DESC, Constants.END_TIME_STR));
+                trafficListRes.getTrafficFlows().sort(new TrafficListComparator(Constants.DESC, Constants.END_TIME_STR));
             }
             resultList = paginationProvider.getPaginatedResultForListAPI(trafficListRes, pageNumber, pageSize);
 
         } catch (Exception e) {
-            log.error("Exception occurred while sorting the list data is  ", e);
+            log.debug("Exception occurred while sorting the list data for customerUuid: {}, trafficList: {}", customerUUID, trafficListRes);
+            log.error("Exception occurred while sorting the list data is  {}", e.getMessage(), e);
             //throw e;
         }
 
