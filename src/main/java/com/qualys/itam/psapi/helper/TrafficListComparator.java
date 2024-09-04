@@ -3,6 +3,7 @@ package com.qualys.itam.psapi.helper;
 import com.qualys.itam.psapi.response.SourceDestinationAssetAggsResult;
 import com.qualys.itam.psapi.util.Constants;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Comparator;
 
@@ -23,14 +24,14 @@ public class TrafficListComparator implements Comparator<SourceDestinationAssetA
     public int compare(SourceDestinationAssetAggsResult o1, SourceDestinationAssetAggsResult o2) {
         try {
 
-            if (sortName.contains(Constants.START_TIME_STR)) {
-                return minTimeComparision(o1, o2);
-            } else if (sortName.contains(Constants.END_TIME_STR)) {
-                return maxTimeComparision(o1, o2);
-            } else if (sortName.contains(Constants.CLIENT_STR + Constants.DOT_STR + Constants.NAME_STR)) {
-                return sourceAssetNameComparisions(o1, o2);
+            if (sortName.contains(Constants.CLIENT_STR + Constants.DOT_STR + Constants.NAME_STR)) {
+                return sourceAssetNameComparisons(o1, o2);
             } else if (sortName.contains(Constants.SERVER_STR + Constants.DOT_STR + Constants.NAME_STR)) {
-                return destinationAssetNameComparisions(o1, o2);
+                return destinationAssetNameComparisons(o1, o2);
+            } else if (sortName.contains(Constants.START_TIME_STR)) {
+                return minTimeComparison(o1, o2);
+            } else {
+                return maxTimeComparison(o1, o2);
             }
         } catch (Exception e) {
             log.error("Error occurred while sorting the data for list page, error is ", e);
@@ -39,114 +40,72 @@ public class TrafficListComparator implements Comparator<SourceDestinationAssetA
     }
 
 
-    public int sourceAssetNameComparisions(SourceDestinationAssetAggsResult o1, SourceDestinationAssetAggsResult o2) {
-        try {
-            if (order.contains(OrderAsc)) {
-                if (o1.getSourceAssetName() == null || o2.getSourceAssetName() == null || o2.getSourceAssetName().equals("") || o1.getSourceAssetName().equals("")) {
-                    return putNullElementAtLast(o1.getSourceAssetName(), o2.getSourceAssetName());
-                }
-                return o1.getSourceAssetName().compareTo(o2.getSourceAssetName());
-            } else if (order.contains(orderDesc)) {
-                if (o1.getSourceAssetName() == null || o2.getSourceAssetName() == null || o2.getSourceAssetName().equals("")) {
-                    return putNullElementAtLast(o1.getSourceAssetName(), o2.getSourceAssetName());
-                }
-                return o2.getSourceAssetName().compareTo(o1.getSourceAssetName());
-            }
-        } catch (Exception e) {
-            log.error("Exception occurred while sorting based on client asset name is ", e);
-        }
-
-        return 0;
-    }
-
-    public int destinationAssetNameComparisions(SourceDestinationAssetAggsResult o1, SourceDestinationAssetAggsResult o2) {
+    public int sourceAssetNameComparisons(SourceDestinationAssetAggsResult o1, SourceDestinationAssetAggsResult o2) {
 
         if (order.contains(OrderAsc)) {
-            if (o1.getDestinationAssetName() == null || o2.getDestinationAssetName() == null || o2.getDestinationAssetName().equals("") || o1.getDestinationAssetName().equals("")) {
+            if (StringUtils.isEmpty(o1.getSourceAssetName()) || StringUtils.isEmpty(o2.getSourceAssetName())) {
+                return putNullElementAtLast(o1.getSourceAssetName(), o2.getSourceAssetName());
+            }
+            return o1.getSourceAssetName().compareTo(o2.getSourceAssetName());
+        } else {
+            if (StringUtils.isEmpty(o1.getSourceAssetName()) || StringUtils.isEmpty(o2.getSourceAssetName())) {
+                return putNullElementAtLast(o1.getSourceAssetName(), o2.getSourceAssetName());
+            }
+            return o2.getSourceAssetName().compareTo(o1.getSourceAssetName());
+        }
+
+    }
+
+    public int destinationAssetNameComparisons(SourceDestinationAssetAggsResult o1, SourceDestinationAssetAggsResult o2) {
+        if (order.contains(OrderAsc)) {
+            if (StringUtils.isEmpty(o1.getDestinationAssetName()) || StringUtils.isEmpty(o2.getDestinationAssetName())) {
                 return putNullElementAtLast(o1.getDestinationAssetName(), o2.getDestinationAssetName());
             }
             return o1.getDestinationAssetName().compareTo(o2.getDestinationAssetName());
 
-        } else if (order.contains(orderDesc)) {
-            if (o1.getDestinationAssetName() == null || o2.getDestinationAssetName() == null || o2.getDestinationAssetName().equals("")) {
+        } else {
+            if (StringUtils.isEmpty(o1.getDestinationAssetName()) || StringUtils.isEmpty(o2.getDestinationAssetName())) {
                 return putNullElementAtLast(o1.getDestinationAssetName(), o2.getDestinationAssetName());
             }
             return o2.getDestinationAssetName().compareTo(o1.getDestinationAssetName());
 
         }
-
-        return 0;
     }
 
-    public int minTimeComparision(SourceDestinationAssetAggsResult o1, SourceDestinationAssetAggsResult o2) {
+    public int minTimeComparison(SourceDestinationAssetAggsResult o1, SourceDestinationAssetAggsResult o2) {
 
         if (order.contains(OrderAsc)) {
-            if (o1.getMinTs() == null || o2.getMinTs() == null || o2.getMinTs().equals("")) {
-                putNullElementAtLast(o1.getMinTs(), o2.getMinTs());
-
+            if (o1.getMinTs() == null || o2.getMinTs() == null) {
+                return putNullElementAtLast(o1.getMinTs(), o2.getMinTs());
             }
-            if (o1.getMinTs() > o2.getMinTs()) {
-                return 1;
-            } else if (o1.getMinTs() == o2.getMinTs()) {
-                return 0;
-            } else {
-                return -1;
+            return o1.getMinTs().compareTo(o2.getMinTs());
+
+        } else {
+            if (o1.getMinTs() == null || o2.getMinTs() == null) {
+                return putNullElementAtLast(o1.getMinTs(), o2.getMinTs());
             }
-
-        } else if (order.contains(orderDesc)) {
-
-            if (o1.getMinTs() == null || o2.getMinTs() == null || o2.getMinTs().equals("")) {
-                putNullElementAtLast(o1.getMinTs(), o2.getMinTs());
-            }
-
-            if (o1.getMinTs() < o2.getMinTs()) {
-                return 1;
-            } else if (o1.getMinTs() == o2.getMinTs()) {
-                return 0;
-            } else {
-                return -1;
-            }
-
+            return o2.getMinTs().compareTo(o1.getMinTs());
         }
-
-        return 0;
 
     }
 
-    public int maxTimeComparision(SourceDestinationAssetAggsResult o1, SourceDestinationAssetAggsResult o2) {
+    public int maxTimeComparison(SourceDestinationAssetAggsResult o1, SourceDestinationAssetAggsResult o2) {
 
         if (order.contains(OrderAsc)) {
 
-            if (o1.getMaxTs() == null || o2.getMaxTs() == null || o2.getMaxTs().equals("")) {
-                putNullElementAtLast(o1.getMaxTs(), o2.getMaxTs());
+            if (o1.getMaxTs() == null || o2.getMaxTs() == null) {
+                return putNullElementAtLast(o1.getMaxTs(), o2.getMaxTs());
             }
 
-            if (o1.getMaxTs() > o2.getMaxTs()) {
-                return 1;
-            } else if (o1.getMaxTs() == o2.getMaxTs()) {
-                return 0;
-            } else {
-                return -1;
+            return o1.getMaxTs().compareTo(o2.getMaxTs());
+
+        } else {
+
+            if (o1.getMaxTs() == null || o2.getMaxTs() == null) {
+                return putNullElementAtLast(o1.getMaxTs(), o2.getMaxTs());
             }
-
-        } else if (order.contains(orderDesc)) {
-
-            if (o1.getMaxTs() == null || o2.getMaxTs() == null || o2.getMaxTs().equals("")) {
-                putNullElementAtLast(o1.getMaxTs(), o2.getMaxTs());
-            }
-
-            if (o1.getMaxTs() < o2.getMaxTs()) {
-                return 1;
-            } else if (o1.getMaxTs() == o2.getMaxTs()) {
-                return 0;
-            } else {
-                return -1;
-            }
-
-
+            return o2.getMaxTs().compareTo(o1.getMaxTs());
         }
-
-        return 0;
 
     }
 
