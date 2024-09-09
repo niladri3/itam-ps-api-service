@@ -39,6 +39,8 @@ JAVAOPTS="-Djava.security.egd=file:/dev/./urandom \
     -Dspring.cloud.vault.authentication=$VAULT_AUTHENTICATION \
     -Dspring.cloud.vault.token=$(head -1 $VAULT_TOKEN_FILE) \
     -Dspring.cloud.vault.application-name=$VAULT_APP_NAME \
+    -Dspring.cloud.vault.dynamic-secret-path=$DYNAMIC_VAULT_APP_NAME \
+    -Dspring.cloud.vault.dynamic-secret-enabled=$DYNAMIC_SECRET_ENABLED \
     -Dspring.cloud.vault.app-role.role-id=$ROLEID_FILE \
     -Dspring.cloud.vault.app-role.secret-id=$SECRETID_FILE \
     -Dswagger.host=$K8S_LB_HOST \
