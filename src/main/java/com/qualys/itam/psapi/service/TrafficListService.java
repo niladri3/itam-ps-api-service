@@ -82,7 +82,7 @@ public class TrafficListService {
             resultList = paginationProvider.getPaginatedResultForListAPI(trafficListRes, pageNumber, pageSize);
 
         } catch (Exception e) {
-            log.debug("Exception occurred while sorting the list data for customerUuid: {}, trafficList: {}", customerUUID, trafficListRes);
+            log.error("Exception occurred while sorting the list data for customerUuid: {}, trafficList: {}", customerUUID, trafficListRes);
             log.error("Exception occurred while sorting the list data is  {}", e.getMessage(), e);
             //throw e;
         }
