@@ -21,7 +21,7 @@ cov-project-name: ITAM-PS
 ### Blackduck scan properties ###
 is-blackduck-enabled: true
 blackduck-project-name: NAC_itam-ps-api-service
-blackduck-additional-arguments: --detect.cleanup=true
+blackduck-artifacts-to-scan: /
 
 ## Notification Properties ##
 
