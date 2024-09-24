@@ -254,8 +254,6 @@ public class ITAMPSApiMonitoringConfig extends MonitoringConfig {
 
     @MetricName(name = "asset_indexing_events_dropped_total")
     public Counter droppedMessagesIndexingTopic;
-    @MetricName(name = "asset_indexing_events_total")
-    public Counter sentMessagesIndexingTopic;
     @MetricName(name = "asset_activated_total")
     public Counter totalNumberOfAssetsActivated;
     @MetricName(name = "asset_activated_failed_total")
