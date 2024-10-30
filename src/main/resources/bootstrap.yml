@@ -25,7 +25,6 @@ spring:
         enabled: true
         format: files
         fail-fast: true
-        default-context: master/itam-ps-api-service-application
         prefix: itamps-api-service
     vault:
       host: vault02.p10.eng.sjc01.qualys.com

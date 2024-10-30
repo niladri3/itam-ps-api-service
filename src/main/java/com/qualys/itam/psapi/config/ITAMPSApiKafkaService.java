@@ -26,9 +26,6 @@ public class ITAMPSApiKafkaService {
     @Value("${kafkaClientFileName}")
     private String kafkaClientFileName;
 
-    @Value("${spring.cloud.consul.config.default-context:na}")
-    private String defaultContext;
-
     @Value("${itampsMetricsConsulPrefix}")
     private String itampsMetricsConsulPrefix;
 
@@ -48,9 +45,7 @@ public class ITAMPSApiKafkaService {
             log.info("Kafka Client File Name System Property value is -- " + kafkaClientFileName);
 
             String kafkaHostsConfig = CommonKafkaService.getConsulPropertiesInputStream(consulBaseUrl, itampsMetricsConsulPrefix, kafkaClientFileName);
-            String consulFolderForService[] = this.defaultContext.split("/");
-            String consulPrefixForService = this.consulPrefix + "/" + consulFolderForService[0];
-            String serviceKafkaProperties = CommonKafkaService.getConsulPropertiesInputStream(consulBaseUrl, consulPrefixForService, kafkaClientFileName);
+            String serviceKafkaProperties = CommonKafkaService.getConsulPropertiesInputStream(consulBaseUrl, consulPrefix, kafkaClientFileName);
 
             String kafkaProperties = kafkaHostsConfig + "\n" + serviceKafkaProperties;
             log.debug("Combined kafka properties : [{}]", kafkaProperties);
