@@ -1,0 +1,15 @@
+redisCluster:
+  consul:
+    host: "http://qconsul.p09.eng.in03.qualys.com/"       # Consul's base URL; edit as needed
+    service: "qredis-shared"                               # name of the Consul service the host info is stored under; edit as needed
+  connTimeout: 300000       # default 2000ms, connection timeout, https://github.com/redis/jedis/pull/842
+  soTimeout: 1200000         # default 2000ms, read timeout
+  maxAttempts: 5          # default 5
+  maxRetry: 5             # default 5
+  maxTotal: 30            # default 30 (8 from jedis), The maximum number of connections that are supported by the pool.
+  maxIdle: 30             # default 30 (8 from jedis), The maximum number of idle connections in the pool.
+  minIdle: 1              # default 1 (0 from jedis), The minimum number of idle connections in the pool.
+  maxWaitMillis: 10000    # default 10000ms ( infinite from jedis), wait for get jedis resource pool
+  clientName: "itam_ps_api_cluster"   # client name, easy to track in redis
+  #  enableSSL: true
+  trustStoreLocation: "/home/app/java/qualys.jks"
