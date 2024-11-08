@@ -635,40 +635,6 @@
                     </nonFilteredFileExtensions>
                 </configuration>
             </plugin>
-
-            <plugin>
-                <groupId>com.qualys.aqui.config</groupId>
-                <artifactId>config-release-maven-plugin</artifactId>
-                <version>0.5.0.0-22</version>
-                <configuration>
-                    <baseDir>src/main/config</baseDir>
-                    <moduleName>itamps-api-service</moduleName>
-                    <moduleGroup>com.qualys.nac</moduleGroup>
-                    <moduleVersion>${application.version}</moduleVersion>
-                    <consul>
-                        <kvPrefix>itamps-api-service/master</kvPrefix>
-                        <sync>
-                            <enabled>true</enabled>
-                            <constraintCheck>
-                                <enabled>false</enabled>
-                                <mode>consul</mode>
-                                <keyPath>itamps-api-service/master</keyPath>
-                                <expectedValue>true</expectedValue>
-                            </constraintCheck>
-                            <deleteModeEnabled>true</deleteModeEnabled>
-                        </sync>
-                    </consul>
-
-                </configuration>
-                <executions>
-                    <execution>
-                        <phase>generate-resources</phase>
-                        <goals>
-                            <goal>consul</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
             <plugin>
                 <groupId>org.cyclonedx</groupId>
                 <artifactId>cyclonedx-maven-plugin</artifactId>
