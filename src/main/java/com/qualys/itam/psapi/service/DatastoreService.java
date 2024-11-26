@@ -418,7 +418,7 @@ public class DatastoreService {
             return passiveScannerEntries;
         }
         if (CollectionUtils.isEmpty(psAssetDetails.getAssetMigrateHistory())) {
-            log.debug("Passive Scanner details is not available for Asset with assetUUID [{}] and customerUUID [{}].", assetUUID, customerUUID);
+            log.debug("Passive Sensor details is not available for Asset with assetUUID [{}] and customerUUID [{}].", assetUUID, customerUUID);
             return passiveScannerEntries;
         }
 
