@@ -1,4 +1,5 @@
 package com.qualys.itam.psapi.config;
+
 import com.qualys.itam.ps.service.CommonKafkaService;
 import com.qualys.libraries.mom.QkafkaClient;
 import lombok.extern.slf4j.Slf4j;
@@ -26,12 +27,8 @@ public class ITAMPSApiKafkaService {
     @Value("${kafkaClientFileName}")
     private String kafkaClientFileName;
 
-    @Value("${itampsMetricsConsulPrefix}")
-    private String itampsMetricsConsulPrefix;
-
     @PostConstruct
-    private void init()
-    {
+    private void init() {
         try {
             log.info("consulHost System Property value is -- " + consulHost);
             log.info("consulPort System Property value is -- " + consulPort);
@@ -43,17 +40,12 @@ public class ITAMPSApiKafkaService {
             if (StringUtils.isEmpty(kafkaClientFileName))
                 kafkaClientFileName = "kafka-client.yml";
             log.info("Kafka Client File Name System Property value is -- " + kafkaClientFileName);
-
-            String kafkaHostsConfig = CommonKafkaService.getConsulPropertiesInputStream(consulBaseUrl, itampsMetricsConsulPrefix, kafkaClientFileName);
             String serviceKafkaProperties = CommonKafkaService.getConsulPropertiesInputStream(consulBaseUrl, consulPrefix, kafkaClientFileName);
-
-            String kafkaProperties = kafkaHostsConfig + "\n" + serviceKafkaProperties;
-            log.debug("Combined kafka properties : [{}]", kafkaProperties);
-            InputStream kafkaInputStream = new ByteArrayInputStream(kafkaProperties.getBytes());
+            InputStream kafkaInputStream = new ByteArrayInputStream(serviceKafkaProperties.getBytes());
 
             QkafkaClient.loadConfiguration(kafkaInputStream);
             log.info("Kafka initialization successful");
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error("Error in kafka initialization , error is : ", e);
             System.exit(-1);
         }
