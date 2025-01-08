@@ -30,9 +30,7 @@ public class VaultConfig {
         return new VaultConfigurer() {
             @Override
             public void addSecretBackends(SecretBackendConfigurer configurer) {
-                for (String secretPath : secretPaths) {
-                    configurer.add(secretPath);
-                }
+
                 if (dynamicSecretEnabled) {
                     log.info("Dynamic Secret Enabled: {} ", dynamicSecretEnabled);
                     for (String path : dynamicSecretPaths) {
@@ -43,6 +41,9 @@ public class VaultConfig {
                             configurer.add(path, propertyNameTransformer);
                         }
                     }
+                }
+                for (String secretPath : secretPaths) {
+                    configurer.add(secretPath);
                 }
                 configurer.registerDefaultKeyValueSecretBackends(false);
                 configurer.registerDefaultDiscoveredSecretBackends(true);
