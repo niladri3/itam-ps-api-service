@@ -276,12 +276,12 @@ public class AssetActivationServiceImpl implements AssetActivationService {
             } catch (ITAMDatabaseException e) {
                 log.error("Database exception while querying db for fetching asset specific details for activation of" +
                                 "asset customeruuid:[{}],assetuuid:[{}]",
-                        customerUUID, assetUUID);
+                        customerUUID, assetUUID, e);
                 throw new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_QUERY_DB_FOR_ACTIVATION);
             }
             if (assetDetails == null) {
                 log.error("Fatal, asset details not found for activation " +
-                        "of asset customeruuid:[{}],assetuuid:[{}]", customerUUID, assetUUID);
+                        "of asset customeruuid:[{}],assetuuid:[{}] | No Stack Trace", customerUUID, assetUUID);
                 throw new ServiceException(ITAMApiServiceErrorCode.ASSET_NOT_FOUND);
             }
             String defaultScannerName = null;
