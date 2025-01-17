@@ -47,7 +47,7 @@ public class AssetActivationResource {
             responseEntity= GenericRESTResponseHandler.generateResponseJSON(assetActivationService.getAssetActivationDetails(customerUUID, assetUUIDs,
                 subscriptionId, userId, userRole,assignedModules), null, false);
     }catch (ServiceException e){
-        log.error("Failed, something went wrong while processing the request for /activationdetails,",e);
+        log.error("Failed, something went wrong while processing the request for /activationdetails, Error Message: [{}] : ",e.getMessage(),e);
         responseEntity= GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
     }catch (Exception e){
         responseEntity= GenericRESTResponseHandler.generateErrorResponseJSON(validator.getAGMSErrorText(e), HttpStatus.INTERNAL_SERVER_ERROR);

@@ -63,7 +63,7 @@ public class AGMSHelperServiceImpl implements AGMSHelperService {
                         ?responseEntity.getBody().toString():"");
             }
         }catch (RestClientException e){
-            log.error("Error while calling network list api for subscriptionId:[{}], userId:[{}]",subscriptionId,userId,e);
+            log.error("Error while calling network list api for subscriptionId:[{}], userId:[{}], Error Message: [{}]",subscriptionId,userId,e.getMessage(),e);
             throw e;
         }
         return responseEntity.getBody();
@@ -96,8 +96,8 @@ public class AGMSHelperServiceImpl implements AGMSHelperService {
                        responseEntity!=null?responseEntity.getBody():responseEntity);
             }
         }catch (RestClientException e){
-            log.error("Error while calling asset group api for subscriptionId:[{}], userId:[{}],networkid:[{}]",
-                    subscriptionId,userId,networkId,e);
+            log.error("Error while calling asset group api for subscriptionId:[{}], userId:[{}],networkid:[{}], Error Message: [{}]",
+                    subscriptionId,userId,networkId,e.getMessage(),e);
             throw e;
         }
         return responseEntity.getBody();
@@ -132,8 +132,8 @@ public class AGMSHelperServiceImpl implements AGMSHelperService {
                        responseEntity!=null?responseEntity.getBody():responseEntity);
             }
         }catch (RestClientException e){
-            log.error("Error while calling asset ip count for subscriptionId:[{}],userId:[{}]",
-                    subscriptionId,userId,e);
+            log.error("Error while calling asset ip count for subscriptionId:[{}],userId:[{}], Error Message:[{}]",
+                    subscriptionId,userId,e.getMessage(),e);
             throw e;
         }
         return new AsyncResult(responseEntity.getBody().getCountResponseList());
@@ -177,8 +177,8 @@ public class AGMSHelperServiceImpl implements AGMSHelperService {
                         :responseEntity);
             }
         }catch (RestClientException e){
-            log.error("Error while calling add IPs to Module API for subscriptionId:[{}],userId:[{}]",
-                    subscriptionId,userId,e);
+            log.error("Error while calling add IPs to Module API for subscriptionId:[{}],userId:[{}], Error Message:[{}]",
+                    subscriptionId,userId,e.getMessage(),e);
             throw e;
         }
         return responseEntity.getBody();

@@ -209,7 +209,7 @@ public class DatastoreService {
                                         networkInformationInterface.setIpv6Address(address);
                                     }
                                 } catch (UnknownHostException e) {
-                                    log.error("Error while determining type of IP address : [{}]", address, e);
+                                    log.error("Error while determining type of IP address : [{}], Error Message: [{}]", address, e.getMessage(),e);
                                 }
                             }
                         }
@@ -371,7 +371,7 @@ public class DatastoreService {
             }
 
         } catch (Exception e) {
-            log.error("Exception occurred while fetching the active asset for customer [{}] and asset [{}] is", customerUUID, assetUUID, e);
+            log.error("Exception occurred while fetching the active asset for customer [{}] and asset [{}], Error Message: [{}] : ", customerUUID, assetUUID, e.getMessage(),e);
         }
         return activeAssetResponse;
     }

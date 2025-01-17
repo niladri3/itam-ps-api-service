@@ -26,7 +26,7 @@ public class ElasticOperationResource {
         try {
             responseEntity = GenericRESTResponseHandler.generateResponseJSON(elasticSearchCrudService.cleanOlderTrafficIndex(startingDay,daysToLookBack), false);
         } catch (ServiceException exception) {
-            log.error("Error while deleting traffic indices", exception);
+            log.error("Error while deleting traffic indices, Error Message: [{}]", exception.getMessage(),exception);
             return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         } catch (Exception exception) {
             log.error("Error while deleting traffic indices.", exception);
@@ -42,7 +42,7 @@ public class ElasticOperationResource {
         try {
             responseEntity = GenericRESTResponseHandler.generateResponseJSON(elasticSearchCrudService.cleanTrafficIndexOlderThan(days), false);
         } catch (ServiceException exception) {
-            log.error("Error while deleting traffic indices", exception);
+            log.error("Error while deleting traffic indices, Error Message: [{}]", exception.getMessage(),exception);
             return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         } catch (Exception exception) {
             log.error("Error while deleting traffic indices.", exception);

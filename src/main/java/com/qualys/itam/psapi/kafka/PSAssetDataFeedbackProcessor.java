@@ -46,7 +46,7 @@ public class PSAssetDataFeedbackProcessor {
                 result = "Exception occurred while Process object into json " + jpe.getMessage();
             } catch (Exception e) {
                 result = "Exception occurred while writing data into topic " + e.getMessage();
-                log.error("Error is publishing feedback data to topic [{}] for assetUUID: [{}] :", FEEDBACK_TOPIC, assetUUID, e);
+                log.error("Error is publishing feedback data to topic [{}] for assetUUID: [{}] , Error Message: [{}]:", FEEDBACK_TOPIC, assetUUID, e.getMessage(), e);
             }
         }
         return result;

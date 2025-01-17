@@ -100,7 +100,7 @@ public class PSAssetDetailsRepositoryImpl implements PSAssetDetailsRepository {
             return assetDetailsAccessor.getAssetDetails(customerUUID,assetUUID).one();
 
         }catch (Exception e){
-            log.error("Error while fetching asset details for migration for customer [{}] and asset [{}] and error is ",customerUUID,assetUUID,e);
+            log.error("Error while fetching asset details for migration for customer [{}] and asset [{}], Error Message: [{}] and error is ",customerUUID,assetUUID,e.getMessage(),e);
             throw new ITAMCassandraException(ITAMApiServiceErrorCode.CASSANDRA_READ_EXCEPTION,e);
         }
 

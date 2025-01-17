@@ -32,7 +32,7 @@ public class TagMetadataProvider {
                     (rs, rowNum) -> new TagMetadata(rs.getString("id"), rs.getString("name")));
 
         }catch (Exception e){
-            log.error("Exception occurred while fetcing data from GRC asset tag table, exception is  ", e);
+            log.error("Exception occurred while fetching data from GRC asset tag table, Error Message: [{}], exception is  ", e.getMessage(),e);
         }
 
         return tagMetadataList;

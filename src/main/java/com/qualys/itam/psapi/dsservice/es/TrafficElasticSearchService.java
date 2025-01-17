@@ -98,13 +98,13 @@ public class TrafficElasticSearchService {
                 long processingTime = System.nanoTime() - processingStartTime;
                 monitoringConfig.getListApiEsTimer().record(processingTime, TimeUnit.NANOSECONDS);
             } catch (Exception e) {
-                log.error("Elastic search query failed to execute to get TrafficDataForList for customer [{}] ,  exception  is ", customerUUID, e);
+                log.error("Elastic search query failed to execute to get TrafficDataForList for customer [{}], Error Message: [{}], exception  is ", customerUUID, e.getMessage(), e);
             }
             //customerUUIID has been passed for logging that customer
             trafficListRes = elasticSearchPasedResultProvider.parseListAPIResponse(response, customerUUID);
 
         } catch (Exception e) {
-            log.error("Error occurred while fetching TrafficDataForList for customer [{}] is ", customerUUID, e);
+            log.error("Error occurred while fetching TrafficDataForList for customer [{}], Error Message: [{}] : ", customerUUID, e.getMessage(), e);
         }
 
         return trafficListRes;
@@ -131,13 +131,13 @@ public class TrafficElasticSearchService {
                     monitoringConfig.getTotalUniqueAssetsApiTagEsTimer().record(Constants.UNDERSCORE_BLANK_STR, processingTime);
                 }
             } catch (Exception e) {
-                log.error("Elastic search query failed to execute to get totalUniqueAssets for customer[{}], exception is ", customerUUID, e);
+                log.error("Elastic search query failed to execute to get totalUniqueAssets for customer[{}], Error Message: [{}], exception is ", customerUUID, e.getMessage(), e);
             }
             //customerUUID is passing to parse method only for logging purpose so that it could be helpful for debugging the code
             elasticResult = elasticSearchPasedResultProvider.parseTotalUniqueAssetCountEsResponse(response, customerUUID);
 
         } catch (Exception e) {
-            log.error("Exception occurred while fetching total unique assets for customer [{}] is ", customerUUID, e);
+            log.error("Exception occurred while fetching total unique assets for customer [{}], Error Message: [{}] : ", customerUUID, e.getMessage(), e);
         }
         return elasticResult;
     }
@@ -158,13 +158,13 @@ public class TrafficElasticSearchService {
                 long processingTime = System.nanoTime() - processingStartTime;
                 monitoringConfig.getGroupByCountApiTagEsTimer().record(elasticSearchRequest.getGroupBy(), processingTime);
             } catch (Exception e) {
-                log.error("Elastic search query failed to execute to get groupByCount [{}] for customer[{}], exception is", elasticSearchRequest.getGroupBy(), customerUUID, e);
+                log.error("Elastic search query failed to execute to get groupByCount [{}] for customer[{}], Error Message: [{}], exception is", elasticSearchRequest.getGroupBy(), customerUUID, e.getMessage(), e);
             }
 
             elasticResult = elasticSearchPasedResultProvider.parseGroupByCountEsResponse(response, customerUUID);
 
         } catch (Exception e) {
-            log.error("Exception occurred while getting groupByCount [{}] for customer [{}] is ", elasticSearchRequest.getGroupBy(), customerUUID, e);
+            log.error("Exception occurred while getting groupByCount [{}] for customer [{}], Error Message: [{}] :", elasticSearchRequest.getGroupBy(), customerUUID, e.getMessage(), e);
         }
 
         return elasticResult;
@@ -199,13 +199,13 @@ public class TrafficElasticSearchService {
                     monitoringConfig.getTrafficVolumeApiEsTimer().record(processingTime, TimeUnit.NANOSECONDS);
                 }
             } catch (Exception e) {
-                log.error("Elastic search query failed to execute to get trafficDetails for customer[{}], exception is", customerUUID, e);
+                log.error("Elastic search query failed to execute to get trafficDetails for customer[{}], Error Message: [{}],  exception is", customerUUID, e.getMessage(), e);
             }
 
             elasticResult = elasticSearchPasedResultProvider.parseTrafficDetailsEsResponse(response, statusFlag, customerUUID);
 
         } catch (Exception e) {
-            log.error("Exception occurred while fetching the trafficDetails for customer [{}], exception is ", customerUUID, e);
+            log.error("Exception occurred while fetching the trafficDetails for customer [{}], Error Message: [{}], exception is ", customerUUID, e.getMessage(),e);
         }
 
         return elasticResult;
@@ -230,13 +230,13 @@ public class TrafficElasticSearchService {
                 long processingTime = System.nanoTime() - processingStartTime;
                 monitoringConfig.getServiceFamilyApiTagEsTimer().record(elasticSearchRequest.getGroupBy(), processingTime);
             } catch (Exception e) {
-                log.error("Elastic search query failed to execute in getServiceFamily for customer[{}] , exception is ", customerUUID, e);
+                log.error("Elastic search query failed to execute in getServiceFamily for customer[{}], Error Message: [{}], exception is ", customerUUID, e.getMessage(),e);
             }
 
             elasticResult = elasticSearchPasedResultProvider.parseServiceFamilyTotalBytesGrpByESResponse(response, customerUUID, elasticSearchRequest.getGroupBy());
 
         } catch (Exception e) {
-            log.error("Error occurred while fetching group by serviceFamily and totalBytes for customer [{}]  is ", customerUUID, e);
+            log.error("Error occurred while fetching group by serviceFamily and totalBytes for customer [{}], Error Message: [{}] : ", customerUUID, e.getMessage(),e);
         }
 
         return elasticResult;
@@ -257,13 +257,13 @@ public class TrafficElasticSearchService {
                 long processingTime = System.nanoTime() - processingStartTime;
                 monitoringConfig.getActiveAssetApiTimer().record(processingTime, TimeUnit.NANOSECONDS);
             } catch (Exception e) {
-                log.error("Elastic search query failed to execute in activeAssets for customer[{}] , error is ", customerUUID, e);
+                log.error("Elastic search query failed to execute in activeAssets for customer[{}] , Error Message: [{}], Error : ", customerUUID, e.getMessage(), e);
             }
 
             activeAssetResponse = elasticSearchPasedResultProvider.parseActiveAssetESResponse(response, customerUUID);
 
         } catch (Exception e) {
-            log.error("Error occurred while fetching the activeAssets from ES for customer [{}] is ", customerUUID, e);
+            log.error("Error occurred while fetching the activeAssets from ES for customer [{}], Error Message: [{}] : ", customerUUID, e.getMessage(),e);
         }
 
         return activeAssetResponse;
@@ -289,7 +289,7 @@ public class TrafficElasticSearchService {
                 long processingTime = System.nanoTime() - processingStartTime;
                 monitoringConfig.getGroupByApiTagEsTimer().record(elasticSearchRequest.getGroupBy(), processingTime);
             } catch (Exception e) {
-                log.error("Elastic search query failed to execute in getGroupByResult for customer[{}] , exception is ", customerUUID, e);
+                log.error("Elastic search query failed to execute in getGroupByResult for customer[{}] , , Error Message: [{}] , Exception : ", customerUUID, e.getMessage(), e);
             }
 
             //if(elasticSearchRequest.getGroupBy().equalsIgnoreCase(Constants.DETECTED_SERVICE_STR)) {

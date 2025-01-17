@@ -43,7 +43,7 @@ public class TagRepositoryImpl implements TagRepository {
         try {
             result = jdbcTemplate.query(sb.toString(), new TagDetailsDeserializer());
         } catch (Exception e) {
-            log.error("Exception occurred while executing oracle query or mapping data, error is : ", e);
+            log.error("Exception occurred while executing oracle query or mapping data, , Error Message: [{}], error is : ", e.getMessage(),e);
         }
 
         return result;
@@ -60,7 +60,7 @@ public class TagRepositoryImpl implements TagRepository {
         try {
             customerId = jdbcTemplate.queryForObject(tempStr, new CustomerIDDeserializer());
         } catch (Exception e) {
-            log.error("Exception occurred while fetching the customerID, error is  : ", e);
+            log.error("Exception occurred while fetching the customerID, Error Message: [{}], error is  : ", e.getMessage(),e);
         }
 
         return customerId.getCustomerId();

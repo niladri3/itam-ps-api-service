@@ -34,7 +34,7 @@ public class TrafficListComparator implements Comparator<SourceDestinationAssetA
                 return maxTimeComparison(o1, o2);
             }
         } catch (Exception e) {
-            log.error("Error occurred while sorting the data for list page, error is ", e);
+            log.error("Error occurred while sorting the data for list page, , Error Message: [{}] and Error is ", e.getMessage(), e);
         }
         return 0;
     }
