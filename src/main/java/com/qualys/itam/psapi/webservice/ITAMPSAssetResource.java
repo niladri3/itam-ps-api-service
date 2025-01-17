@@ -87,10 +87,10 @@ public class ITAMPSAssetResource {
 
                 return GenericRESTResponseHandler.generateResponseJSON(itampsAssetDetailsNetworkInformation, false);
             } catch (ServiceException exception) {
-                log.error("Error while retrieving network information, Error Message: [{}]", exception.getMessage(),exception);
+                log.error("Error while retrieving network information, Error Message: [{}]", exception.getMessage(), exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             } catch (PlatformException exception) {
-                log.error("Error while retrieving network information, Error Message: [{}]", exception.getMessage(),exception);
+                log.error("Error while retrieving network information, Error Message: [{}]", exception.getMessage(), exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             } catch (Exception exception) {
                 log.error("Error while retrieving network information.", exception);
@@ -133,13 +133,13 @@ public class ITAMPSAssetResource {
 
                 return GenericRESTResponseHandler.generateResponseJSON(trafficVolume, false);
             } catch (ServiceException exception) {
-                log.error("Error while retrieving traffic summary information, Error Message: [{}]", exception.getMessage(),exception);
+                log.error("Error while retrieving traffic summary information, Error Message: [{}]", exception.getMessage(), exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             } catch (PlatformException exception) {
-                log.error("Error while retrieving traffic summary information, Error Message: [{}]", exception.getMessage(),exception);
+                log.error("Error while retrieving traffic summary information, Error Message: [{}]", exception.getMessage(), exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             } catch (Exception e) {
-                log.error("Error while retrieving traffic summary information, Error Message: [{}]", e.getMessage(),e);
+                log.error("Error while retrieving traffic summary information, Error Message: [{}]", e.getMessage(), e);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         } finally {
@@ -170,13 +170,13 @@ public class ITAMPSAssetResource {
 
                 return GenericRESTResponseHandler.generateResponseJSON(groupByIdResponseEntries, false);
             } catch (ServiceException exception) {
-                log.error("Error while retrieving traffic summary information, Error Message: [{}]", exception.getMessage(),exception);
+                log.error("Error while retrieving traffic summary information, Error Message: [{}]", exception.getMessage(), exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             } catch (PlatformException exception) {
-                log.error("Error while retrieving traffic summary information, Error Message: [{}]", exception.getMessage(),exception);
+                log.error("Error while retrieving traffic summary information, Error Message: [{}]", exception.getMessage(), exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             } catch (Exception exception) {
-                log.error("Error while retrieving traffic summary information, Error Message: [{}]", exception.getMessage(),exception);
+                log.error("Error while retrieving traffic summary information, Error Message: [{}]", exception.getMessage(), exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         } finally {
@@ -208,10 +208,10 @@ public class ITAMPSAssetResource {
 
                 return GenericRESTResponseHandler.generateResponseJSON(elasticResult.getGenericCount(), false);
             } catch (ServiceException exception) {
-                log.error("Error while retrieving traffic summary information, Error Message: [{}]", exception.getMessage(),exception);
+                log.error("Error while retrieving traffic summary information, Error Message: [{}]", exception.getMessage(), exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             } catch (PlatformException exception) {
-                log.error("Error while retrieving traffic summary information, Error Message: [{}]", exception.getMessage(),exception);
+                log.error("Error while retrieving traffic summary information, Error Message: [{}]", exception.getMessage(), exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             } catch (Exception exception) {
                 log.error("Error while retrieving traffic summary information.", exception);
@@ -258,10 +258,10 @@ public class ITAMPSAssetResource {
                 }
                 return GenericRESTResponseHandler.generateResponseJSON(passiveScannerListResponseEntries, false);
             } catch (ServiceException exception) {
-                log.error("Error while retrieving passive sensor information, Error Message: [{}]", exception.getMessage(),exception);
+                log.error("Error while retrieving passive sensor information, Error Message: [{}]", exception.getMessage(), exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             } catch (PlatformException exception) {
-                log.error("Error while retrieving passive sensor information, Error Message: [{}]", exception.getMessage(),exception);
+                log.error("Error while retrieving passive sensor information, Error Message: [{}]", exception.getMessage(), exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             } catch (Exception exception) {
                 log.error("Error while retrieving passive sensor information.", exception);
@@ -307,10 +307,10 @@ public class ITAMPSAssetResource {
                 }
                 return GenericRESTResponseHandler.generateResponseJSON(capsAgentResponse, false);
             } catch (ServiceException exception) {
-                log.error("Error while retrieving caps information, Error Message: [{}]", exception.getMessage(),exception);
+                log.error("Error while retrieving caps information, Error Message: [{}]", exception.getMessage(), exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             } catch (PlatformException exception) {
-                log.error("Error while retrieving caps information, Error Message: [{}]", exception.getMessage(),exception);
+                log.error("Error while retrieving caps information, Error Message: [{}]", exception.getMessage(), exception);
                 return GenericRESTResponseHandler.generateErrorResponseJSON(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
             } catch (Exception exception) {
                 log.error("Error while retrieving caps information.", exception);

@@ -23,7 +23,7 @@ public class TagMetadataProvider {
     @Autowired
     NamedParameterJdbcTemplate namedParameterJdbcTemplate;
 
-    public List<TagMetadata> fetchTagMetadataFromGRC(Set<String> ids){
+    public List<TagMetadata> fetchTagMetadataFromGRC(Set<String> ids) {
         List<TagMetadata> tagMetadataList = new ArrayList<>();
         try {
             SqlParameterSource parameters = new MapSqlParameterSource("ids", ids);
@@ -31,8 +31,8 @@ public class TagMetadataProvider {
             tagMetadataList = namedParameterJdbcTemplate.query(strQry, parameters,
                     (rs, rowNum) -> new TagMetadata(rs.getString("id"), rs.getString("name")));
 
-        }catch (Exception e){
-            log.error("Exception occurred while fetching data from GRC asset tag table, Error Message: [{}], exception is  ", e.getMessage(),e);
+        } catch (Exception e) {
+            log.error("Exception occurred while fetching data from GRC asset tag table, Error Message: [{}], exception is  ", e.getMessage(), e);
         }
 
         return tagMetadataList;

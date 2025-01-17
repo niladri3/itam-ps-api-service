@@ -171,7 +171,7 @@ public class AssetActivationServiceImpl implements AssetActivationService {
             assetDetails = assetDetailsRepository.getAssetScannerDetails(customerUUID, assetUUID);
         } catch (ITAMDatabaseException e) {
             log.error("Error while querying db for asset activation details customeruuid:" +
-                    "[{}], assetuuid:[{}], Error Message: [{}]", customerUUID, assetUUID, e.getMessage(),e);
+                    "[{}], assetuuid:[{}], Error Message: [{}]", customerUUID, assetUUID, e.getMessage(), e);
             throw e;
         }
         return assetDetails;
@@ -183,13 +183,13 @@ public class AssetActivationServiceImpl implements AssetActivationService {
             return agmsHelperService.getAssetIPCount(subscriptionId, userId, modules).get();
         } catch (InterruptedException e) {
             log.error("Error while calling AGMS IP Count API for subscriptionId:[{}],userId:[{}], module:[{}], Error Message: [{}]",
-                    subscriptionId, userId, modules, e.getMessage(),e);
+                    subscriptionId, userId, modules, e.getMessage(), e);
             throw new ServiceException(FAILED_TO_EXECUTE_AGMS_IP_COUNT_API,
                     "Error while calling asset group api for subscriptionId:{}, userId:{}: {}",
                     subscriptionId, userId, e.getMessage());
         } catch (ExecutionException e) {
             log.error("Error while calling AGMS IP Count API for subscriptionId:[{}],userId:[{}], module:[{}], Error Message: [{}]",
-                    subscriptionId, userId, modules, e.getMessage(),e);
+                    subscriptionId, userId, modules, e.getMessage(), e);
             throw new ServiceException(FAILED_TO_EXECUTE_AGMS_IP_COUNT_API,
                     "Error while calling asset group api for subscriptionId:{}, userId:{}: {}",
                     subscriptionId, userId, e.getMessage());
@@ -276,7 +276,7 @@ public class AssetActivationServiceImpl implements AssetActivationService {
             } catch (ITAMDatabaseException e) {
                 log.error("Database exception while querying db for fetching asset specific details for activation of" +
                                 "asset customeruuid:[{}],assetuuid:[{}], Error Message: [{}]",
-                        customerUUID, assetUUID, e.getMessage(),e);
+                        customerUUID, assetUUID, e.getMessage(), e);
                 throw new ServiceException(ITAMApiServiceErrorCode.FAILED_TO_QUERY_DB_FOR_ACTIVATION);
             }
             if (assetDetails == null) {
@@ -346,7 +346,7 @@ public class AssetActivationServiceImpl implements AssetActivationService {
             assetActivationResponseMapper.save(assetActivationResponse);
         } catch (Exception e) {
             log.error("Error while saving activation response in db for customeruuid:[{}],assetuuid:[{}], Error Message:[{}]",
-                    customerUUID, assetUUID, e.getMessage(),e);
+                    customerUUID, assetUUID, e.getMessage(), e);
         }
     }
 
@@ -362,7 +362,7 @@ public class AssetActivationServiceImpl implements AssetActivationService {
                 assetIPActivationMappingMapper.save(assetIPActivationMapping);
             } catch (Exception e) {
                 log.error("Error while saving asset ip activation mapping in db for customeruuid:[{}],assetuuid:[{}], Error Message:[{}]",
-                        customerUUID, assetUUID, e.getMessage(),e);
+                        customerUUID, assetUUID, e.getMessage(), e);
             }
         }
     }
@@ -394,18 +394,18 @@ public class AssetActivationServiceImpl implements AssetActivationService {
             Futures.addCallback(session.executeAsync(batchStatement), new FutureCallback<ResultSet>() {
                 @Override
                 public void onSuccess(@Nullable ResultSet result) {
-                   log.debug("Successfully updated activation asset details in db for customerUuid:[{}],assetUuid:[{}]", customerUUID, assetUUID);
+                    log.debug("Successfully updated activation asset details in db for customerUuid:[{}],assetUuid:[{}]", customerUUID, assetUUID);
                 }
 
                 @Override
                 public void onFailure(Throwable t) {
                     log.error("Error while updating activation asset details in db for customeruuid:[{}],assetuuid:[{}], Error Message: [{}]",
-                            customerUUID, assetUUID, t.getMessage(),t);
+                            customerUUID, assetUUID, t.getMessage(), t);
                 }
             }, MoreExecutors.directExecutor());
         } catch (Exception e) {
             log.error("Error while updating activation asset details in db for customeruuid:[{}],assetuuid:[{}], Error Message: [{}]",
-                    customerUUID, assetUUID, e.getMessage(),e);
+                    customerUUID, assetUUID, e.getMessage(), e);
         }
         this.publishAssetUpdatesToIndexing(customerUUID, assetUUID, activatedForModules);
     }

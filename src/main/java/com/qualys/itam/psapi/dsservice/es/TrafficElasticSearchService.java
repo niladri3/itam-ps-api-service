@@ -205,7 +205,7 @@ public class TrafficElasticSearchService {
             elasticResult = elasticSearchPasedResultProvider.parseTrafficDetailsEsResponse(response, statusFlag, customerUUID);
 
         } catch (Exception e) {
-            log.error("Exception occurred while fetching the trafficDetails for customer [{}], Error Message: [{}], exception is ", customerUUID, e.getMessage(),e);
+            log.error("Exception occurred while fetching the trafficDetails for customer [{}], Error Message: [{}], exception is ", customerUUID, e.getMessage(), e);
         }
 
         return elasticResult;
@@ -230,13 +230,13 @@ public class TrafficElasticSearchService {
                 long processingTime = System.nanoTime() - processingStartTime;
                 monitoringConfig.getServiceFamilyApiTagEsTimer().record(elasticSearchRequest.getGroupBy(), processingTime);
             } catch (Exception e) {
-                log.error("Elastic search query failed to execute in getServiceFamily for customer[{}], Error Message: [{}], exception is ", customerUUID, e.getMessage(),e);
+                log.error("Elastic search query failed to execute in getServiceFamily for customer[{}], Error Message: [{}], exception is ", customerUUID, e.getMessage(), e);
             }
 
             elasticResult = elasticSearchPasedResultProvider.parseServiceFamilyTotalBytesGrpByESResponse(response, customerUUID, elasticSearchRequest.getGroupBy());
 
         } catch (Exception e) {
-            log.error("Error occurred while fetching group by serviceFamily and totalBytes for customer [{}], Error Message: [{}] : ", customerUUID, e.getMessage(),e);
+            log.error("Error occurred while fetching group by serviceFamily and totalBytes for customer [{}], Error Message: [{}] : ", customerUUID, e.getMessage(), e);
         }
 
         return elasticResult;
@@ -263,7 +263,7 @@ public class TrafficElasticSearchService {
             activeAssetResponse = elasticSearchPasedResultProvider.parseActiveAssetESResponse(response, customerUUID);
 
         } catch (Exception e) {
-            log.error("Error occurred while fetching the activeAssets from ES for customer [{}], Error Message: [{}] : ", customerUUID, e.getMessage(),e);
+            log.error("Error occurred while fetching the activeAssets from ES for customer [{}], Error Message: [{}] : ", customerUUID, e.getMessage(), e);
         }
 
         return activeAssetResponse;

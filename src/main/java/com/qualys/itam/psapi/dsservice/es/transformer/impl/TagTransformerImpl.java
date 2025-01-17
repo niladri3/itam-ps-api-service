@@ -156,7 +156,7 @@ public class TagTransformerImpl<T extends TransformableEntity> implements Transf
             try {
                 tagsIdNameMap.put(tagMetadata.getTagId(), tagMetadata.getTagName());
             } catch (Exception e) {
-                log.error("Error occurred while putting tag data in map for key [{}] and value [{}] , Error Message: [{}], Error : ", tagMetadata.getTagId(), tagMetadata.getTagName(), e.getMessage(),e);
+                log.error("Error occurred while putting tag data in map for key [{}] and value [{}] , Error Message: [{}], Error : ", tagMetadata.getTagId(), tagMetadata.getTagName(), e.getMessage(), e);
             }
         }
     }

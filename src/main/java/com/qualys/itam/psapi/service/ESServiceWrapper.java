@@ -77,7 +77,7 @@ public class ESServiceWrapper {
             trafficListRes = trafficElasticSearchService.getTrafficDataForList(elasticSearchRequest, customerUUID, startDate, endDate, TRAFFIC_ES_TYPE, indices.toArray(new String[indices.size()]));
 
         } catch (Exception e) {
-            log.error("Exception occurred while fetching TrafficDataForList page for customer [{}], Error Message: [{}] : ", customerUUID, e.getMessage(),e);
+            log.error("Exception occurred while fetching TrafficDataForList page for customer [{}], Error Message: [{}] : ", customerUUID, e.getMessage(), e);
         }
 
         return trafficListRes;
