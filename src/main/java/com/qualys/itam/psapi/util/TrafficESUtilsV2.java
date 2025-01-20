@@ -59,7 +59,7 @@ public class TrafficESUtilsV2 {
                 startDate = sf.parse(srtStartDate);
             }
         } catch (Exception e) {
-            log.error("Exception occurred while formatting date for customer [{}] is ", customerUUID, e);
+            log.error("Exception occurred while formatting date for customer [{}], Error Message: [{}] :", customerUUID, e.getMessage(), e);
         }
 
         return indicesV2;

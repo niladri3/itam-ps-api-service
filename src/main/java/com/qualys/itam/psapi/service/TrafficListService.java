@@ -65,7 +65,7 @@ public class TrafficListService {
             }
 
         } catch (Exception e) {
-            log.error("Exception occurred while fetching the traffic data for list API for customerUuid: {}, filter: {}, sort: {}", customerUUID, filter, sort);
+            log.error("Exception occurred while fetching the traffic data for list API for customerUuid: {}, filter: {}, sort: {}", customerUUID, filter, sort, e);
             throw e;
         }
 

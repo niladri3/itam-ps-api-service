@@ -60,7 +60,7 @@ public class ElasticSearchCrudServiceImpl implements ElasticSearchCrudService {
         } catch (Exception e) {
             response.setStatus(ResponseStatus.FAILURE);
             response.setMessage("Error while deleting traffic indices:" + e.getMessage());
-            log.error("Error while deleting traffic indices:[{}]", indexNames, e);
+            log.error("Error while deleting traffic indices:[{}], Error Message: [{}]", indexNames, e.getMessage(), e);
         }
         return response;
     }
@@ -116,7 +116,7 @@ public class ElasticSearchCrudServiceImpl implements ElasticSearchCrudService {
         } catch (Exception e) {
             response.setStatus(ResponseStatus.FAILURE);
             response.setMessage("Error while deleting traffic indices:" + e.getMessage());
-            log.error("Error while deleting traffic indices:[{}]", indicesToBeDeleted, e);
+            log.error("Error while deleting traffic indices:[{}], Error Message: [{}]", indicesToBeDeleted, e.getMessage(), e);
         }
         return response;
     }

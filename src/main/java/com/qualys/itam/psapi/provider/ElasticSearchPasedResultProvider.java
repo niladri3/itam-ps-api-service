@@ -133,7 +133,7 @@ public class ElasticSearchPasedResultProvider {
 
 
         } catch (Exception e) {
-            log.error("Error occurred for customer [{}] while parsing the list api response ", customerUUID, e);
+            log.error("Error occurred for customer [{}] while parsing the list api response, Error Message: [{}] : ", customerUUID, e.getMessage(), e);
         }
 
         return result;
