@@ -23,7 +23,7 @@
 : ${CONSUL_REFRESH_WATCH_ENABLED:=false}
 
 JAVAOPTS="-Djava.security.egd=file:/dev/./urandom \
-    -Xmx$XMX_VALUE \
+    -XX:MaxRAMPercentage=$XMX_VALUE \
     -XX:MaxMetaspaceSize=$MAX_METASPACE_SIZE \
     -XX:+HeapDumpOnOutOfMemoryError \
     -XX:HeapDumpPath=$HEAP_DUMP_PATH \
