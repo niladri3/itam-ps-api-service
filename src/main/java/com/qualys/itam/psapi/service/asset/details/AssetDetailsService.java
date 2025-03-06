@@ -42,7 +42,7 @@ public class AssetDetailsService {
              assetDetails = itamPSAssetCassandraService.getAssetAttributes(customerUUID, assetUUID);
 
         }catch (Exception e){
-            log.error("Error occurred while fetching record from Cassandra");
+            log.error("Error occurred while fetching record from Cassandra, error message : {}, stackTrace : {}", e.getMessage(), e.getStackTrace());
             throw new Exception("Error occurred while feteching records from cassandra");
         }
 
