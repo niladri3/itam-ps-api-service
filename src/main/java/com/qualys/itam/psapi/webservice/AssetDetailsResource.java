@@ -30,6 +30,9 @@ public class AssetDetailsResource {
                                                  @RequestHeader("assetUUID") String assetUUID) throws Exception {
 
         AssetDetailsResponse assetDetailsResponse = new AssetDetailsResponse();
+
+        dummyExceptionCatcher();
+
         try {
              assetDetailsResponse = assetDetailsService.getAssetAttributes(customerUUID, assetUUID);
         }catch (Exception e){
@@ -40,5 +43,18 @@ public class AssetDetailsResource {
         }else {
             return new ResponseEntity(assetDetailsResponse, HttpStatus.OK);
         }
+    }
+
+    public void dummyExceptionCatcher() {
+        log.info("TRYING TO CATCH A DUMMY ERROR");
+        try {
+            throwException();
+        }catch (Exception e){
+            log.error("Exception found, error message : {}, stackTrace : {}", e.getMessage(), e.getStackTrace());
+        }
+    }
+
+    public void throwException() {
+        throw new RuntimeException("Dummy Runtime Exception");
     }
 }
