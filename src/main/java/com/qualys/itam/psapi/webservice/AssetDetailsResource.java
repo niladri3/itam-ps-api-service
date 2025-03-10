@@ -30,13 +30,6 @@ public class AssetDetailsResource {
                                                  @RequestHeader("assetUUID") String assetUUID) throws Exception {
 
         AssetDetailsResponse assetDetailsResponse = new AssetDetailsResponse();
-
-        // Throw a dummy error to track error loggers
-
-        catchDummyException();
-
-        catchDummyExceptionWithoutStackTrace();
-
         try {
              assetDetailsResponse = assetDetailsService.getAssetAttributes(customerUUID, assetUUID);
         }catch (Exception e){
@@ -47,32 +40,6 @@ public class AssetDetailsResource {
         }else {
             return new ResponseEntity(assetDetailsResponse, HttpStatus.OK);
         }
-    }
-
-    public void catchDummyException() {
-
-        log.info("Catching dummy runtime exception");
-        try {
-            throwException();
-        } catch(Exception e) {
-            log.error("Dummy exception caught, error message : {} , stackTrace : {}.", e.getMessage(), e.getStackTrace());
-        }
-
-    }
-
-    public void catchDummyExceptionWithoutStackTrace() {
-
-        log.info("Catching dummy runtime exception again");
-        try {
-            throwException();
-        } catch(Exception e) {
-            log.error("Dummy exception caught, error message : {}, exception : ", e.getMessage(), e);
-        }
-
-    }
-
-    public void throwException() {
-        throw new RuntimeException("Test Runtime Exception");
     }
     
 }
