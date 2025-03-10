@@ -237,7 +237,7 @@ public class ITAMTrafficApiResource {
             log.error(errorMsg, e);
             return GenericRESTResponseHandler.generateErrorResponseJSON(errorMsg, HttpStatus.BAD_REQUEST);
         } catch (Exception e) {
-            log.error("Exception occurred in getting assetDetails for customer [{}]", customerUUID, e);
+            log.error("Exception occurred in getting assetDetails for customer : [{}], error message : [{}]", customerUUID, e.getMessage(), e);
         } finally {
             long processingTime = System.nanoTime() - processingStartTime;
             monitoringConfig.getTrafficDetailsApiTimer().record(processingTime, TimeUnit.NANOSECONDS);
