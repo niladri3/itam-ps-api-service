@@ -281,7 +281,7 @@ public class ITAMTrafficApiResource {
             log.error(errorMsg, e);
             return GenericRESTResponseHandler.generateErrorResponseJSON(errorMsg, HttpStatus.BAD_REQUEST);
         } catch (Exception e) {
-            log.error("Exception occurred in getting getServiceFamily for customer [{}]", customerUUID, e);
+            log.error("Exception occurred in getting getServiceFamily for customer : [{}], error message : [{}]", customerUUID, e.getMessage(), e);
         } finally {
             long processingTime = System.nanoTime() - processingStartTime;
             monitoringConfig.getServiceFamilyApiTagTimer().record(groupBy, processingTime);
@@ -345,7 +345,7 @@ public class ITAMTrafficApiResource {
             elasticResult = trafficListService.getTrafficDetails(customerUUID, userUUID, filter, fieldToIncludeStr, sort, startDate, endDate, startPage, pageLimit, statusFlag);
 
         } catch (Exception e) {
-            log.error("Exception occurred in getting assetDetails for customer [{}]", customerUUID, e);
+            log.error("Exception occurred in getting assetDetails for customer : [{}], error message : [{}]", customerUUID, e.getMessage(), e);
         } finally {
             long processingTime = System.nanoTime() - processingStartTime;
             monitoringConfig.getTrafficVolumeApiTimer().record(processingTime, TimeUnit.NANOSECONDS);
@@ -436,7 +436,7 @@ public class ITAMTrafficApiResource {
             log.error(errorMsg, e);
             return GenericRESTResponseHandler.generateErrorResponseJSON(errorMsg, HttpStatus.BAD_REQUEST);
         } catch (Exception e) {
-            log.error("Exception occurred in getting getGroupByResult for customer [{}]", customerUUID, e);
+            log.error("Exception occurred in getting getGroupByResult for customer : [{}], error message : [{}]", customerUUID, e.getMessage(), e);
         } finally {
             long processingTime = System.nanoTime() - processingStartTime;
             monitoringConfig.getGroupByApiTagTimer().record(groupByToken, processingTime);
