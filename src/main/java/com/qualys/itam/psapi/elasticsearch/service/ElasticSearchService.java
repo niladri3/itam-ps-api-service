@@ -304,7 +304,7 @@ public class ElasticSearchService extends AbstractElasticService {
                     // Set total count
                     elasticResult.setTotalCount(response.getHits().getTotalHits());
                 } catch (Exception e) {
-                    log.error("Es execution failed in method countQueryForDiffAggTypes in elase part for query : [{}], Error Message: [{}] and exception is  ", searchRequestBuilder, e.getMessage(), e);
+                    log.error("Es execution failed in method countQueryForDiffAggTypes in elase part for query : [{}], Error Message: [{}]", searchRequestBuilder, e.getMessage(), e);
                     monitoringConfig.getEsExceptionTagCounter().increment(String.valueOf(elasticSearchRequest.getGroupByList()));
                     throw new ITAMElasticSearchException(ITAMApiServiceErrorCode.ELASTIC_READ_EXCEPTION, "ElasticSearch Query execution failed due to:" + e.getMessage(), e);
                 }

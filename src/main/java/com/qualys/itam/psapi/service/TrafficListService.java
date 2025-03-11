@@ -153,7 +153,7 @@ public class TrafficListService {
             elasticResult = esServiceWrapper.getTotalUniqueAssetsInTrafficFlow(customerUUID, userUUID, groupByToken, filter, startDate, endDate);
 
         } catch (Exception e) {
-            log.error("Error occurred while getting total unique assets for customer [{}], exception is ", customerUUID, e);
+            log.error("Error occurred while getting total unique assets for customer : [{}], error message : [{}]", customerUUID, e.getMessage(), e);
         }
 
 
