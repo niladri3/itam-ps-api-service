@@ -62,9 +62,8 @@ ENABLE_JMX_CMD="-Dcom.sun.management.jmxremote.rmi.port=$JMX_PORT \
                 -Djava.rmi.server.hostname=$HOST_IP "
 SERVICE_RUN_CMD="java $JAVAOPTS"
 JAR_CMD="-jar $HOME/$TARGET_JAR_NAME"
-if [ $ENABLE_JMX -eq 1 ]
-then
-	SERVICE_RUN_CMD="$SERVICE_RUN_CMD $ENABLE_JMX_CMD"
+if $ENABLE_JMX; then
+  SERVICE_RUN_CMD="$SERVICE_RUN_CMD $ENABLE_JMX_CMD"
 fi
 
 SERVICE_RUN_CMD="$SERVICE_RUN_CMD $JAR_CMD"
