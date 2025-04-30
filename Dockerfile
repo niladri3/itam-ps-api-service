@@ -1,6 +1,6 @@
 #Non Root Distroless Base Image
-ARG BASE_IMG=art-hq.intranet.qualys.com:5006/secure/distroless/zing/java-nonroot
-ARG BASE_IMG_VERSION=23.02.400.0-2-jdk17.0.8.1
+ARG BASE_IMG=art-hq.intranet.qualys.com:5006/secure/distroless/debian12/zing/java-nonroot
+ARG BASE_IMG_VERSION=24.08.300.0-2-jre17.0.13.0.101
 
 FROM ${BASE_IMG}:${BASE_IMG_VERSION}
 

@@ -41,5 +41,4 @@ public class AssetDetailsResource {
             return new ResponseEntity(assetDetailsResponse, HttpStatus.OK);
         }
     }
-    
 }

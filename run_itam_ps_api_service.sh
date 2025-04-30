@@ -1,25 +1,8 @@
 #!/busybox/sh
 
 
-: ${CONSUL_HOST:=""}
-: ${POD_HOST:="p09.eng.in03.qualys.com"}
-: ${CONSUL_PORT:=80}
-: ${CONSUL_PREFIX:=""}
-: ${LOGSTASH_SERVER:=""}
-: ${RING_BUFFER:="16384"}
-: ${FILE_NAME:="application.json"}
-: ${FILE_PATH:="/var/log"}
-: ${XMX_VALUE:=""}
-: ${MAX_METASPACE_SIZE:=""}
-: ${HEAP_DUMP_PATH:="/tmp"}
-: ${APP_VERSION:=""}
 : ${SPRING_ACTIVE_PROFILE:="override"}
-: ${VAULT_HOST:=""}
-: ${VAULT_PORT:=80}
-: ${VAULT_SCHEME:="http"}
-: ${VAULT_AUTHENTICATION:="TOKEN"}
 : ${VAULT_TOKEN_FILE:=""}
-: ${VAULT_APP_NAME:="itamps"}
 : ${CONSUL_REFRESH_WATCH_ENABLED:=false}
 
 JAVAOPTS="-Djava.security.egd=file:/dev/./urandom \
@@ -61,9 +44,8 @@ ENABLE_JMX_CMD="-Dcom.sun.management.jmxremote.rmi.port=$JMX_PORT \
                 -Djava.rmi.server.hostname=$HOST_IP "
 SERVICE_RUN_CMD="java $JAVAOPTS"
 JAR_CMD="-jar $HOME/$TARGET_JAR_NAME"
-if [ $ENABLE_JMX -eq 1 ]
-then
-	SERVICE_RUN_CMD="$SERVICE_RUN_CMD $ENABLE_JMX_CMD"
+if $ENABLE_JMX; then
+  SERVICE_RUN_CMD="$SERVICE_RUN_CMD $ENABLE_JMX_CMD"
 fi
 
 SERVICE_RUN_CMD="$SERVICE_RUN_CMD $JAR_CMD"
