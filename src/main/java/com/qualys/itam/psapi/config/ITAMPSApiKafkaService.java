@@ -27,8 +27,15 @@ public class ITAMPSApiKafkaService {
     @Value("${kafkaClientFileName}")
     private String kafkaClientFileName;
 
+    @Value("${spring.cloud.consul.config.default-context:na}")
+    private String defaultContext;
+
+    @Value("${itampsMetricsConsulPrefix}")
+    private String itampsMetricsConsulPrefix;
+
     @PostConstruct
-    private void init() {
+    private void init()
+    {
         try {
             log.info("consulHost System Property value is -- " + consulHost);
             log.info("consulPort System Property value is -- " + consulPort);
@@ -40,12 +47,19 @@ public class ITAMPSApiKafkaService {
             if (StringUtils.isEmpty(kafkaClientFileName))
                 kafkaClientFileName = "kafka-client.yml";
             log.info("Kafka Client File Name System Property value is -- " + kafkaClientFileName);
-            String serviceKafkaProperties = CommonKafkaService.getConsulPropertiesInputStream(consulBaseUrl, consulPrefix, kafkaClientFileName);
-            InputStream kafkaInputStream = new ByteArrayInputStream(serviceKafkaProperties.getBytes());
+
+            String kafkaHostsConfig = CommonKafkaService.getConsulPropertiesInputStream(consulBaseUrl, itampsMetricsConsulPrefix, kafkaClientFileName);
+            String consulFolderForService[] = this.defaultContext.split("/");
+            String consulPrefixForService = this.consulPrefix + "/" + consulFolderForService[0];
+            String serviceKafkaProperties = CommonKafkaService.getConsulPropertiesInputStream(consulBaseUrl, consulPrefixForService, kafkaClientFileName);
+
+            String kafkaProperties = kafkaHostsConfig + "\n" + serviceKafkaProperties;
+            log.debug("Combined kafka properties : [{}]", kafkaProperties);
+            InputStream kafkaInputStream = new ByteArrayInputStream(kafkaProperties.getBytes());
 
             QkafkaClient.loadConfiguration(kafkaInputStream);
             log.info("Kafka initialization successful");
-        } catch (Exception e) {
+        }catch (Exception e){
             log.error("Error in kafka initialization , error is : ", e);
             System.exit(-1);
         }
