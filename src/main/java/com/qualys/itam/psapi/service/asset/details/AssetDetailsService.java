@@ -43,7 +43,7 @@ public class AssetDetailsService {
 
         }catch (Exception e){
             log.error("Error occurred while fetching record from Cassandra");
-            throw new Exception("Error occurred while feteching records from cassandra");
+            throw new Exception("Error occurred while fetching records from cassandra");
         }
 
         // buildResponseForAssetAttributes(assetDetails);
