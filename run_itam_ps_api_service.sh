@@ -48,6 +48,21 @@ if $ENABLE_JMX; then
   SERVICE_RUN_CMD="$SERVICE_RUN_CMD $ENABLE_JMX_CMD"
 fi
 
+if $APPD_ENABLED; then
+  ENABLE_APPD_CMD=" -javaagent:$APPD_JAVA_AGENT \
+      -Dappdynamics.http.proxyHost=$APPD_JAVA_AGENT_PROXY_HOST \
+      -Dappdynamics.http.proxyPort=$APPD_JAVA_AGENT_PROXY_PORT \
+      -Dappdynamics.agent.nodeName=$APPD_NODE_NAME \
+      -Dappdynamics.agent.accountAccessKey=$APPD_ACCESS_KEY \
+      -Dappdynamics.agent.applicationName=$APPD_APPLICATION_NAME \
+      -Dappdynamics.jvm.shutdown.mark.node.as.historical=true \
+      -Dappdynamics.agent.tierName=$APPD_TIER_NAME "
+fi
+
+if $APPD_ENABLED; then
+  SERVICE_RUN_CMD="$SERVICE_RUN_CMD $ENABLE_APPD_CMD"
+fi
+
 SERVICE_RUN_CMD="$SERVICE_RUN_CMD $JAR_CMD"
 
 echo "Running command : [$SERVICE_RUN_CMD]"
