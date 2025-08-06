@@ -145,7 +145,7 @@ public class DatastoreService {
                         }
 
                         if (currInterface.getReleasedAddress() != null) {
-                            networkInformationInterface.setReleasedIpAddresses(currInterface.getReleasedAddress());
+                            networkInformationInterface.setReleasedIpAddresses(normalizeReleasedIpv6Addresses(currInterface.getReleasedAddress()));
                         }
 
                         String currMacAddress = currInterface.getMacAddress();
@@ -168,7 +168,7 @@ public class DatastoreService {
                                 if (addressTuple != null) {
                                     ipAddressHistory.setFirstSeen(addressTuple.getFirstSeen());
                                     ipAddressHistory.setLastSeen(addressTuple.getLastSeen());
-                                    ipAddressHistory.setIpAddress(addressTuple.getAddress());
+                                    ipAddressHistory.setIpAddress(ifRequiredConvertToShortenedIPv6(addressTuple.getAddress()));
                                     ipAddressHistory.setGatewayIp(addressTuple.getGatewayIp());
                                 }
 
@@ -195,7 +195,7 @@ public class DatastoreService {
                         // if ipv4 adn ipv6 both are null then set ipv4 and ipv6 from previous address field for keep it backward compatible
 
                         if (ipv6Tuple != null && ipv6Tuple.getAddress() != null) {
-                            networkInformationInterface.setIpv6Address(ipv6Tuple.getAddress());
+                            networkInformationInterface.setIpv6Address(ifRequiredConvertToShortenedIPv6(ipv6Tuple.getAddress()));
                             isIpv6Found = true;
                         }
                         if (ipv4Tuple != null && ipv4Tuple.getAddress() != null) {
@@ -546,6 +546,12 @@ public class DatastoreService {
         }
 
         return capsAgentResponse;
+    }
+
+    private Set<String> normalizeReleasedIpv6Addresses(Set<String> releasedIpAddresses) {
+        return releasedIpAddresses.stream()
+                .map(ipAddress -> ifRequiredConvertToShortenedIPv6(ipAddress))
+                .collect(Collectors.toSet());
     }
 
     private String ifRequiredConvertToShortenedIPv6(String ipAddress) {
