@@ -26,8 +26,11 @@ import com.qualys.itam.psapi.response.PassiveScannerListResponseEntry;
 import com.qualys.itam.psapi.response.TrafficSearchResponse;
 import com.qualys.itam.psapi.service.helper.sort.asset.IpAddressHistoryLastSeenComparator;
 import com.qualys.itam.psapi.util.Constants;
+import inet.ipaddr.IPAddress;
+import inet.ipaddr.IPAddressString;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.elasticsearch.search.SearchHit;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -434,8 +437,8 @@ public class DatastoreService {
                 check was missin on ui. so provided alternative fix need o remove from future releases.*/
             scannerInfo.setMacAddress(assetMigrate.getMacAddress() != null ? assetMigrate.getMacAddress() : "-");
             AddressTuple addressTuple = assetMigrate.getAddress();
-            if (addressTuple != null) {
-                scannerInfo.setAddress(addressTuple.getAddress() != null ? addressTuple.getAddress() : "-");
+            if (addressTuple != null && !StringUtils.isEmpty(addressTuple.getAddress())) {
+                scannerInfo.setAddress(ifRequiredConvertToShortenedIPv6(addressTuple.getAddress()));
             } else {
                 scannerInfo.setAddress("-");
             }
@@ -450,7 +453,7 @@ public class DatastoreService {
                     if (addressTupleVal != null) {
                         ipAddressHistory.setFirstSeen(addressTupleVal.getFirstSeen());
                         ipAddressHistory.setLastSeen(addressTupleVal.getLastSeen());
-                        ipAddressHistory.setIpAddress(addressTupleVal.getAddress() != null ? addressTupleVal.getAddress() : "-");
+                        ipAddressHistory.setIpAddress(!StringUtils.isEmpty(addressTupleVal.getAddress()) ? ifRequiredConvertToShortenedIPv6(addressTupleVal.getAddress()) : "-");
                         ipAddressHistory.setGatewayIp(addressTupleVal.getGatewayIp());
                     } else {
                         ipAddressHistory.setIpAddress("-");
@@ -543,5 +546,14 @@ public class DatastoreService {
         }
 
         return capsAgentResponse;
+    }
+
+    private String ifRequiredConvertToShortenedIPv6(String ipAddress) {
+        IPAddress address = new IPAddressString(ipAddress).getAddress();
+        if (address.isIPv4() || !address.isIPv6()) {
+            return ipAddress;
+        }
+
+        return address.toNormalizedString();
     }
 }
