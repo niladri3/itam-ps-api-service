@@ -8,7 +8,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.3.9</version>
+        <version>3.3.13</version>
     </parent>
 
     <groupId>com.qualys.itam</groupId>
@@ -43,7 +43,7 @@
         <jedis.version>3.8.0</jedis.version>
         <libraries.messaging.schema.version>5.1.0.0-20</libraries.messaging.schema.version>
         <openapi-ui.version>1.6.13</openapi-ui.version>
-        <spring.version>6.1.15</spring.version>
+        <spring.version>6.1.21</spring.version>
         <netty.version>4.1.119.Final</netty.version>
         <json-smart.version>2.4.10</json-smart.version>
         <jackson.version>2.17.2</jackson.version>

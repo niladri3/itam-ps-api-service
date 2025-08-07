@@ -61,8 +61,8 @@ RUN /busybox/mkdir -p ${LIB_DIR}
 WORKDIR ${HOME}
 
 #Adding required libraries and jars
-ADD ${SERVICE_JAR} ${HOME}/${TARGET_JAR_NAME}
-ADD ${STARTUP_SCRIPT} ${HOME}
+COPY ${SERVICE_JAR} ${HOME}/${TARGET_JAR_NAME}
+COPY ${STARTUP_SCRIPT} ${HOME}
 
 RUN /busybox/chown -R app:app ${HOME}
 RUN /busybox/chmod -R 755 ${HOME}
