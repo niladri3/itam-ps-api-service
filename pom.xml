@@ -58,7 +58,6 @@
         <joda.time.version>2.12.7</joda.time.version>
         <log4j.version>2.23.1</log4j.version>
         <spring-cloud.version>4.1.5</spring-cloud.version>
-        <ipaddress.version>5.5.1</ipaddress.version>
     </properties>
 
     <dependencies>
@@ -486,13 +485,6 @@
             <groupId>com.jayway.jsonpath</groupId>
             <artifactId>json-path</artifactId>
             <version>${json-path.version}</version>
-        </dependency>
-
-        <!-- https://mvnrepository.com/artifact/com.github.seancfoley/ipaddress -->
-        <dependency>
-            <groupId>com.github.seancfoley</groupId>
-            <artifactId>ipaddress</artifactId>
-            <version>${ipaddress.version}</version>
         </dependency>
 
     </dependencies>

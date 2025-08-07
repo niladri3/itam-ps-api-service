@@ -54,6 +54,8 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
+import static com.qualys.itam.ps.utils.IPAddressUtil.ifRequiredConvertToShortenedIPv6;
+
 
 @Service
 @Slf4j
@@ -145,7 +147,7 @@ public class DatastoreService {
                         }
 
                         if (currInterface.getReleasedAddress() != null) {
-                            networkInformationInterface.setReleasedIpAddresses(normalizeReleasedIpv6Addresses(currInterface.getReleasedAddress()));
+                            networkInformationInterface.setReleasedIpAddresses(convertToIpv6Addresses(currInterface.getReleasedAddress()));
                         }
 
                         String currMacAddress = currInterface.getMacAddress();
@@ -548,18 +550,9 @@ public class DatastoreService {
         return capsAgentResponse;
     }
 
-    private Set<String> normalizeReleasedIpv6Addresses(Set<String> releasedIpAddresses) {
+    private Set<String> convertToIpv6Addresses(Set<String> releasedIpAddresses) {
         return releasedIpAddresses.stream()
                 .map(ipAddress -> ifRequiredConvertToShortenedIPv6(ipAddress))
                 .collect(Collectors.toSet());
-    }
-
-    private String ifRequiredConvertToShortenedIPv6(String ipAddress) {
-        IPAddress address = new IPAddressString(ipAddress).getAddress();
-        if (address.isIPv4() || !address.isIPv6()) {
-            return ipAddress;
-        }
-
-        return address.toNormalizedString();
     }
 }
